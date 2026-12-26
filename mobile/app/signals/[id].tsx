@@ -73,20 +73,27 @@ export default function SignalDetailScreen() {
   }, [id]);
 
   const refreshAccess = useCallback(async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user) {
+    const deny = () => {
       setHasAccess(false);
+      setSignal(null);
+      setUpdates([]);
       setIsLoading(false);
-      return;
-    }
+      return false;
+    };
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return deny();
     try {
       const paid = await fetchPaidSignalAccess(supabase, session.user.id);
       setHasAccess(paid);
-      if (!paid) setIsLoading(false);
+      if (!paid) {
+        setSignal(null);
+        setUpdates([]);
+        setIsLoading(false);
+      }
+      return paid;
     } catch (error) {
       console.error('Error checking signal access:', error);
-      setHasAccess(false);
-      setIsLoading(false);
+      return deny();
     }
   }, []);
 
@@ -100,7 +107,8 @@ export default function SignalDetailScreen() {
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await fetchSignalAndUpdates(true);
+    const paid = await refreshAccess();
+    if (paid) await fetchSignalAndUpdates(true);
     setRefreshing(false);
   };
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { Check } from 'lucide-react-native';
 import { Colors } from '../../shared/constants/colors';
 import { supabase } from '../lib/supabase';
 import type { SignalPricing } from '../../shared/types/signal';
@@ -153,20 +154,46 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Pay for signals</Text>
-      <Text style={styles.hint}>Choose a duration and confirm the number that should receive the USSD prompt.</Text>
+      <Text style={styles.eyebrow}>Signal access</Text>
+      <Text style={styles.title}>Choose a pass</Text>
+      <Text style={styles.hint}>Pick a duration, then confirm the number that should receive the USSD prompt.</Text>
 
       {SIGNAL_DURATIONS.map((option) => {
         const plan = plans.find((item) => item.pricing_type === option.id);
         const active = duration === option.id;
+        const price = plan ? Number(plan.price) : null;
+        const dailyRate = price && option.days > 1
+          ? `${Math.round(price / option.days).toLocaleString('en-TZ')} TZS / day`
+          : null;
         return (
           <TouchableOpacity
             key={option.id}
             style={[styles.option, active && styles.optionActive]}
             onPress={() => setDuration(option.id)}
+            activeOpacity={0.88}
           >
-            <Text style={styles.optionLabel}>{option.label}</Text>
-            <Text style={styles.optionPrice}>{plan ? formatTzs(Number(plan.price)) : '—'}</Text>
+            <View style={[styles.radio, active && styles.radioSelected]}>
+              {active ? <Check size={14} color="#111111" strokeWidth={3} /> : null}
+            </View>
+            <View style={styles.optionCopy}>
+              <View style={styles.optionTitleRow}>
+                <Text style={styles.optionLabel}>{option.label}</Text>
+                {option.id === 'monthly' ? (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>Best value</Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text style={styles.optionDetail}>
+                {option.days} {option.days === 1 ? 'day' : 'days'} of live signals
+              </Text>
+            </View>
+            <View style={styles.optionPriceBlock}>
+              <Text style={[styles.optionPrice, active && styles.optionPriceActive]}>
+                {plan ? formatTzs(Number(plan.price)) : '—'}
+              </Text>
+              {dailyRate ? <Text style={styles.optionRate}>{dailyRate}</Text> : null}
+            </View>
           </TouchableOpacity>
         );
       })}
@@ -215,48 +242,108 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#1A1A1A',
-    borderRadius: 16,
-    padding: 16,
+    backgroundColor: '#161616',
+    borderRadius: 20,
+    padding: 18,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: 'rgba(244, 196, 100, 0.28)',
+  },
+  eyebrow: {
+    color: Colors.gold,
+    fontSize: 12,
+    fontFamily: 'Axiforma-Medium',
+    marginBottom: 6,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 24,
     fontFamily: 'Axiforma-Bold',
     marginBottom: 8,
   },
   hint: {
-    color: '#A0A0A0',
+    color: '#B5B5B5',
     fontSize: 14,
     fontFamily: 'Axiforma-Regular',
-    lineHeight: 20,
-    marginBottom: 16,
+    lineHeight: 21,
+    marginBottom: 18,
   },
   option: {
     borderWidth: 1,
-    borderColor: '#2A2A2A',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 8,
+    borderColor: '#2C2C2C',
+    backgroundColor: '#1E1E1E',
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    marginBottom: 10,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
   },
   optionActive: {
     borderColor: Colors.gold,
     backgroundColor: 'rgba(244, 196, 100, 0.08)',
   },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    borderColor: '#5A5A5A',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  radioSelected: {
+    backgroundColor: Colors.gold,
+    borderColor: Colors.gold,
+  },
+  optionCopy: {
+    flex: 1,
+    paddingRight: 10,
+  },
+  optionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 4,
+  },
   optionLabel: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: 'Axiforma-Bold',
+  },
+  badge: {
+    backgroundColor: Colors.gold,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  badgeText: {
+    color: '#111111',
+    fontSize: 10,
+    fontFamily: 'Axiforma-Bold',
+  },
+  optionDetail: {
+    color: '#A0A0A0',
+    fontSize: 12,
+    fontFamily: 'Axiforma-Regular',
+  },
+  optionPriceBlock: {
+    alignItems: 'flex-end',
+  },
+  optionPrice: {
     color: '#FFFFFF',
     fontSize: 15,
     fontFamily: 'Axiforma-Bold',
   },
-  optionPrice: {
+  optionPriceActive: {
     color: Colors.gold,
-    fontSize: 14,
-    fontFamily: 'Axiforma-Bold',
+  },
+  optionRate: {
+    color: '#8E8E8E',
+    fontSize: 11,
+    fontFamily: 'Axiforma-Regular',
+    marginTop: 3,
   },
   fieldLabel: {
     color: '#FFFFFF',

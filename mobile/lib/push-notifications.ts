@@ -10,6 +10,7 @@ const DEFAULT_CHANNEL_ID = 'default';
  * Call once at app startup.
  */
 export function setNotificationHandler(): void {
+  if (Platform.OS === 'web') return;
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldPlaySound: true,

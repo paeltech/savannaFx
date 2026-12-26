@@ -41,6 +41,11 @@ mobile/web-build/
 .env.local
 .env.*.local
 
+# App Store Connect API keys (never commit)
+AuthKey_*.p8
+*.p8
+credentials/
+
 # Shared code is tracked, but build outputs are not
 shared/**/*.js
 shared/**/*.js.map

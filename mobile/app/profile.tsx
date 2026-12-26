@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../../shared/constants/colors';
 import { 
@@ -112,16 +112,33 @@ export default function ProfileScreen() {
           text: 'Logout',
           style: 'destructive',
           onPress: async () => {
-            const { data: { session: s } } = await supabase.auth.getSession();
-            if (s?.user) {
-              await supabase.from('push_tokens').delete().eq('user_id', s.user.id);
+            try {
+              const { data: { session: s } } = await supabase.auth.getSession();
+              if (s?.user) {
+                await supabase.from('push_tokens').delete().eq('user_id', s.user.id);
+              }
+            } catch (error) {
+              console.error('Error clearing push token:', error);
             }
-            const { error } = await supabase.auth.signOut();
-            if (!error) {
-              router.replace('/auth/login');
-            } else {
-              Alert.alert('Error', 'Failed to log out. Please try again.');
+            try {
+              await supabase.removeAllChannels();
+            } catch (error) {
+              console.error('Error closing live updates:', error);
             }
+            try {
+              const { error } = await supabase.auth.signOut();
+              if (error) {
+                await supabase.auth.signOut({ scope: 'local' });
+              }
+            } catch (error) {
+              console.error('Error logging out:', error);
+              try {
+                await supabase.auth.signOut({ scope: 'local' });
+              } catch {
+                // Still leave the signed-in screens below.
+              }
+            }
+            router.replace('/auth/login');
           },
         },
       ]
@@ -280,7 +297,9 @@ export default function ProfileScreen() {
                 <Text style={styles.accountStatusHint}>
                   {isPaidMember
                     ? 'Your signal subscription is active.'
-                    : 'Pay for signals to become a paid member.'}
+                    : Platform.OS === 'android'
+                      ? 'Subscribe with Google Play to become a paid member.'
+                      : 'Pay for signals to become a paid member.'}
                 </Text>
               </View>
             </>

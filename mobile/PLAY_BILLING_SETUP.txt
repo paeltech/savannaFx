@@ -1,0 +1,44 @@
+Google Play Billing — Android signal passes
+==========================================
+
+The Android app sells three one-time passes through Google Play. Mobile money stays on the website. iOS is unchanged.
+
+Package name: com.savannafx.mobile
+
+Products (Play Console → Monetize → Products → One-time products)
+-----------------------------------------------------------------
+Create these as consumable one-time products. They must be consumable so a member can buy the same pass again when it runs out. The server consumes the purchase after it grants access, which also acknowledges it.
+
+  Product ID        Access
+  signals_daily     1 day
+  signals_weekly    7 days
+  signals_monthly   30 days
+
+Set the Tanzania price on each product. The app shows the price Google Play returns.
+
+Activate the products. Billing works only after this app is on an internal, closed, or open test track, and the tester is on the license-test list or an eligible tester account. Expo Go cannot complete a purchase.
+
+Service account
+---------------
+1. Google Cloud → APIs & Services → enable Google Play Android Developer API.
+2. Create a service account and a JSON key.
+3. Play Console → Users and permissions → invite the service account email.
+   Grant it "View financial data, orders, and cancellation survey responses" and
+   "Manage orders and subscriptions" so it can read and consume purchases.
+4. Store the JSON as a Supabase secret named GOOGLE_PLAY_SERVICE_ACCOUNT.
+   The value is the whole JSON file. Do not commit the file.
+
+   supabase secrets set GOOGLE_PLAY_SERVICE_ACCOUNT="$(cat play-service-account.json)" --project-ref iurstpwtdnlmpvwyhqfn
+
+5. Deploy the receipt check:
+
+   supabase functions deploy verify-play-purchase --project-ref iurstpwtdnlmpvwyhqfn
+
+App build
+---------
+expo-iap is a native module. After it is installed, make a new Android build:
+
+  cd mobile
+  npx eas-cli build --platform android --profile preview
+
+Install that build on a licensed tester device. A store account that already paid on the website still unlocks without buying again.

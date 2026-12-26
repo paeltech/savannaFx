@@ -29,6 +29,12 @@
       "ios": {
         "ascAppId": "6758828332"
       }
+    },
+    "closed": {
+      "android": {
+        "track": "alpha",
+        "releaseStatus": "draft"
+      }
     }
   }
 }

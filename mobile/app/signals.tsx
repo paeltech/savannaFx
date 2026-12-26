@@ -71,17 +71,27 @@ export default function SignalsScreen() {
   }, []);
 
   const refreshAccess = useCallback(async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user) {
+    const deny = () => {
       setHasAccess(false);
+      setSignals([]);
+      setUpdateCountBySignalId({});
       setIsLoading(false);
-      return;
-    }
+      return false;
+    };
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return deny();
     try {
-      setHasAccess(await fetchPaidSignalAccess(supabase, session.user.id));
+      const paid = await fetchPaidSignalAccess(supabase, session.user.id);
+      setHasAccess(paid);
+      if (!paid) {
+        setSignals([]);
+        setUpdateCountBySignalId({});
+        setIsLoading(false);
+      }
+      return paid;
     } catch (error) {
       console.error('Error checking signal access:', error);
-      setHasAccess(false);
+      return deny();
     }
   }, []);
 
@@ -114,7 +124,8 @@ export default function SignalsScreen() {
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await fetchSignals(true);
+    const paid = await refreshAccess();
+    if (paid) await fetchSignals(true);
     setRefreshing(false);
   };
 
@@ -274,10 +285,16 @@ export default function SignalsScreen() {
         </TouchableOpacity>
       </View>
 
-      {hasAccess === false ? (
+      {hasAccess !== true ? (
+        hasAccess === false ? (
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
           <SignalPaywall onPaid={refreshAccess} />
         </ScrollView>
+        ) : (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={Colors.gold} />
+          </View>
+        )
       ) : (
       <ScrollView 
         style={styles.scrollView}

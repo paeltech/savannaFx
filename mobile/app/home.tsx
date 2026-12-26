@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Colors } from '../../shared/constants/colors';
@@ -16,7 +16,9 @@ import {
   TrendingDown,
   FolderOpen,
   Edit3,
-  Lightbulb
+  Lightbulb,
+  Lock,
+  ChevronRight
 } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
@@ -101,6 +103,9 @@ export default function HomeScreen() {
       }
     } catch (error) {
       console.error('Error fetching signal:', error);
+      setHasAccess(false);
+      setLatestSignal(null);
+      setLatestSignalUpdateCount(0);
     } finally {
       if (!isRefreshing) {
         setIsLoading(false);
@@ -111,8 +116,11 @@ export default function HomeScreen() {
   useEffect(() => {
     checkAuth();
     fetchLatestSignal();
+  }, []);
 
-    // Subscribe to real-time updates for signals and signal_updates
+  useEffect(() => {
+    if (hasAccess !== true) return;
+
     const signalsChannel = supabase
       .channel('signals-changes')
       .on(
@@ -130,7 +138,7 @@ export default function HomeScreen() {
     return () => {
       supabase.removeChannel(signalsChannel);
     };
-  }, []);
+  }, [hasAccess]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -200,12 +208,30 @@ export default function HomeScreen() {
         {/* Trading Signal Card */}
         {hasAccess === false ? (
           <TouchableOpacity
-            style={styles.signalCard}
+            style={styles.paywallCard}
             onPress={() => router.push('/signals')}
-            activeOpacity={0.85}
+            activeOpacity={0.88}
+            accessibilityRole="button"
+            accessibilityLabel="Pay for signals"
           >
-            <Text style={styles.signalPair}>Pay for signals</Text>
-            <Text style={[styles.welcomeText, { marginTop: 8 }]}>Unpaid. Choose a plan to receive a USSD prompt.</Text>
+            <View style={styles.paywallHeader}>
+              <View style={styles.paywallIcon}>
+                <Lock size={18} color={Colors.gold} strokeWidth={2.2} />
+              </View>
+              <View style={styles.paywallCopy}>
+                <Text style={styles.paywallEyebrow}>Signals locked</Text>
+                <Text style={styles.paywallTitle}>Pay for signals</Text>
+              </View>
+            </View>
+            <Text style={styles.paywallBody}>
+              {Platform.OS === 'android'
+                ? 'Unlock live entries, stop loss, and take profit with a daily, weekly, or monthly pass. Google Play handles the payment.'
+                : 'Unlock live entries, stop loss, and take profit with a daily, weekly, or monthly pass. Pay with mobile money.'}
+            </Text>
+            <View style={styles.paywallCta}>
+              <Text style={styles.paywallCtaText}>Choose a pass</Text>
+              <ChevronRight size={18} color="#111111" strokeWidth={2.4} />
+            </View>
           </TouchableOpacity>
         ) : isLoading ? (
           <View style={styles.signalCard}>
@@ -494,6 +520,66 @@ const styles = StyleSheet.create({
     marginBottom: 48,
     marginTop: 24,
     position: 'relative',
+  },
+  paywallCard: {
+    backgroundColor: '#1C1C1C',
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 48,
+    marginTop: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(244, 196, 100, 0.35)',
+  },
+  paywallHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  paywallIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: Colors.gold,
+    backgroundColor: 'rgba(244, 196, 100, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  paywallCopy: {
+    flex: 1,
+  },
+  paywallEyebrow: {
+    color: Colors.gold,
+    fontSize: 12,
+    fontFamily: 'Axiforma-Medium',
+    marginBottom: 2,
+  },
+  paywallTitle: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontFamily: 'Axiforma-Bold',
+  },
+  paywallBody: {
+    color: '#C8C8C8',
+    fontSize: 14,
+    lineHeight: 21,
+    fontFamily: 'Axiforma-Regular',
+    marginBottom: 18,
+  },
+  paywallCta: {
+    backgroundColor: Colors.gold,
+    borderRadius: 14,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  paywallCtaText: {
+    color: '#111111',
+    fontSize: 15,
+    fontFamily: 'Axiforma-Bold',
   },
   signalUpdateBadge: {
     flexDirection: 'row',

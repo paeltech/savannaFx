@@ -5,6 +5,7 @@ import { Colors } from '../../shared/constants/colors';
 import { ChevronLeft, Bell, CheckCircle2, AlertCircle, Info, TrendingUp, Calendar, Lightbulb } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
+import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
 
 interface Notification {
   id: string;
@@ -20,14 +21,23 @@ export default function NotificationsScreen() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [hasAccess, setHasAccess] = useState(false);
 
   const fetchNotifications = useCallback(async () => {
     setIsLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
     
     if (!session?.user) {
+      setHasAccess(false);
       setIsLoading(false);
       return;
+    }
+
+    try {
+      setHasAccess(await fetchPaidSignalAccess(supabase, session.user.id));
+    } catch (error) {
+      console.error('Error checking signal access:', error);
+      setHasAccess(false);
     }
 
     const { data, error } = await supabase
@@ -189,7 +199,9 @@ export default function NotificationsScreen() {
 
   const { todayNotifications, yesterdayNotifications, olderNotifications } = groupNotificationsByDate(notifications);
 
-  const renderNotification = (notification: Notification) => (
+  const renderNotification = (notification: Notification) => {
+    const lockedSignal = !hasAccess && notification.notification_type === 'signal';
+    return (
     <TouchableOpacity
       key={notification.id}
       style={[styles.notificationCard, !notification.read && styles.unreadCard]}
@@ -200,13 +212,18 @@ export default function NotificationsScreen() {
         {getNotificationIcon(notification.notification_type)}
       </View>
       <View style={styles.notificationContent}>
-        <Text style={styles.notificationTitle}>{notification.title}</Text>
-        <Text style={styles.notificationMessage}>{notification.message}</Text>
+        <Text style={styles.notificationTitle}>
+          {lockedSignal ? 'New trading signal' : notification.title}
+        </Text>
+        <Text style={styles.notificationMessage}>
+          {lockedSignal ? 'Pay to view this signal.' : notification.message}
+        </Text>
         <Text style={styles.notificationTime}>{formatDate(notification.created_at)}</Text>
       </View>
       {!notification.read && <View style={styles.unreadDot} />}
     </TouchableOpacity>
-  );
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>

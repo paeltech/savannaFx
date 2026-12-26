@@ -1,25 +1,37 @@
 import { createClient } from '@supabase/supabase-js';
 import type { AuthError } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../../shared/constants/supabase';
 import { isNetworkError } from './auth-errors';
 
-// Custom storage adapter for Expo SecureStore
-const ExpoSecureStoreAdapter = {
+// SecureStore is native-only. Expo web needs browser storage for the auth session.
+const AuthStorageAdapter = {
   getItem: async (key: string) => {
+    if (Platform.OS === 'web') {
+      return globalThis.localStorage?.getItem(key) ?? null;
+    }
     return await SecureStore.getItemAsync(key);
   },
   setItem: async (key: string, value: string) => {
+    if (Platform.OS === 'web') {
+      globalThis.localStorage?.setItem(key, value);
+      return;
+    }
     await SecureStore.setItemAsync(key, value);
   },
   removeItem: async (key: string) => {
+    if (Platform.OS === 'web') {
+      globalThis.localStorage?.removeItem(key);
+      return;
+    }
     await SecureStore.deleteItemAsync(key);
   },
 };
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    storage: ExpoSecureStoreAdapter,
+    storage: AuthStorageAdapter,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
