@@ -1,18 +1,18 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
-import DashboardLayout from "../components/dashboard/DashboardLayout.tsx";
-import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { BarChart3, TrendingUp, TrendingDown, RefreshCw, Users, CheckSquare, LineChart, Search, MessageSquare } from "lucide-react";
-import { showSuccess, showError } from "@/utils/toast";
-import { PageTransition, ScrollReveal, StaggerChildren, fadeInUp, HoverScale } from "@/lib/animations";
 import { motion } from "framer-motion";
+import { BarChart3, Check, Minus, RefreshCw, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { AnimatedBar, AnimatedNumber, Reveal } from "@/components/dashboard/motion";
+import { GridSkeleton, LoadError, SearchField, Tag, type Tone } from "@/components/dashboard/ui";
+import PageHeader from "@/components/common/PageHeader";
+import EmptyState from "@/components/common/EmptyState";
+import RiskNote from "@/components/common/RiskNote";
+import { Button } from "@/components/ui/button";
+import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
+import { showSuccess, showError } from "@/utils/toast";
+import { pluralize } from "@/utils/dashboard";
+import { pressable } from "@/lib/animations";
+import { cn } from "@/lib/utils";
 import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 
@@ -46,15 +46,15 @@ const CURRENCY_PAIRS: CurrencyPair[] = [
   "XAU/USD",
 ];
 
-const PAIR_QUESTIONS: Record<CurrencyPair, string> = {
-  "EUR/USD": "EUR/USD - What's your outlook? What's your bias on EUR/USD this coming week?",
-  "GBP/USD": "GBP/USD - What's your outlook? Where are we going from here?",
-  "USD/JPY": "USD/JPY - What's your sentiment? Where do you see this pair heading?",
-  "AUD/USD": "AUD/USD - What's your outlook? What's your bias on AUD/USD?",
-  "USD/CAD": "USD/CAD - What's your sentiment? Where are we going from here?",
-  "EUR/GBP": "EUR/GBP - What's your outlook? What's your bias on EUR/GBP?",
-  "XAU/USD": "What's your outlook? Gold just created an all time high. Where do we go from here?",
+const ORDER: SentimentType[] = ["bullish", "neutral", "bearish"];
+
+const OPTIONS: Record<SentimentType, { label: string; icon: LucideIcon; tone: Tone; bar: string; text: string; chosen: string }> = {
+  bullish: { label: "Bullish", icon: TrendingUp, tone: "gain", bar: "bg-gain", text: "text-gain", chosen: "border-gain bg-gain-muted" },
+  neutral: { label: "Neutral", icon: Minus, tone: "neutral", bar: "bg-foreground-subtle", text: "text-foreground-subtle", chosen: "border-foreground-secondary bg-surface-raised" },
+  bearish: { label: "Bearish", icon: TrendingDown, tone: "loss", bar: "bg-loss", text: "text-loss", chosen: "border-loss bg-loss-muted" },
 };
+
+const percent = (value: number) => `${Math.round(value)}%`;
 
 const Sentiment: React.FC = () => {
   const { session } = useSupabaseSession();
@@ -64,8 +64,7 @@ const Sentiment: React.FC = () => {
   const [tableError, setTableError] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterPair, setFilterPair] = useState<"all" | CurrencyPair>("all");
-  const [selectedPairForVote, setSelectedPairForVote] = useState<CurrencyPair | null>(null);
-  const [voteSentiment, setVoteSentiment] = useState<SentimentType | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Fetch all sentiment data
   const fetchAllSentimentData = async () => {
@@ -78,7 +77,7 @@ const Sentiment: React.FC = () => {
         if (error.message?.includes("relation") && error.message?.includes("does not exist")) {
           console.error("Table 'sentiment_votes' does not exist. Please run the SQL migration.");
           setTableError(true);
-          showError("Database table not found. Please run the SQL migration in Supabase.");
+          showError("Sentiment voting is unavailable right now. Please try again later.");
           return;
         }
         throw error;
@@ -109,7 +108,9 @@ const Sentiment: React.FC = () => {
       });
 
       setAllPairStats(stats);
+      setLoadFailed(false);
     } catch (error: any) {
+      setLoadFailed(true);
       console.error("Error fetching sentiment data:", error);
       showError("Failed to load sentiment data");
     }
@@ -155,7 +156,7 @@ const Sentiment: React.FC = () => {
           .eq("id", existingVote.id);
 
         if (error) throw error;
-        showSuccess("Vote updated!");
+        showSuccess("Vote updated");
       } else {
         const { error } = await supabase.from("sentiment_votes").insert({
           user_id: session.user.id,
@@ -164,17 +165,15 @@ const Sentiment: React.FC = () => {
         });
 
         if (error) throw error;
-        showSuccess("Vote submitted!");
+        showSuccess("Vote added");
       }
 
-      setSelectedPairForVote(null);
-      setVoteSentiment(null);
       await fetchAllSentimentData();
     } catch (error: any) {
       console.error("Error submitting vote:", error);
       if (error.message?.includes("relation") && error.message?.includes("does not exist")) {
         setTableError(true);
-        showError("Database table not found. Please run the SQL migration in Supabase.");
+        showError("Sentiment voting is unavailable right now. Please try again later.");
       } else {
         showError(error.message || "Failed to submit vote");
       }
@@ -203,359 +202,152 @@ const Sentiment: React.FC = () => {
 
   // Filter pairs
   const filteredPairs = allPairStats.filter((stats) => {
-    const matchesSearch = stats.pair.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = stats.pair.replace("/", "").toLowerCase().includes(searchQuery.trim().replace("/", "").toLowerCase());
     const matchesFilter = filterPair === "all" || stats.pair === filterPair;
     return matchesSearch && matchesFilter;
   });
 
+  const refresh = () => {
+    setIsPolling(true);
+    fetchAllSentimentData().finally(() => setIsPolling(false));
+  };
+
   return (
-    <PageTransition>
-      <DashboardLayout>
-        {/* Header */}
-        <ScrollReveal>
-          <SavannaCard className="mb-6">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between flex-wrap gap-4">
-                <div>
-                  <h1 className="text-xl md:text-2xl font-semibold text-foreground">Market Sentiment Voting</h1>
-                  <p className="text-muted-foreground text-sm mt-1">
-                    Vote on currency pair directions and see community sentiment
-                  </p>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setIsPolling(true);
-                    fetchAllSentimentData().finally(() => setIsPolling(false));
-                  }}
-                  disabled={isPolling}
-                  className="border-border-strong text-foreground"
-                >
-                  <RefreshCw className={`w-4 h-4 mr-2 ${isPolling ? "animate-spin" : ""}`} />
-                  Refresh
-                </Button>
+    <DashboardLayout>
+      <PageHeader
+        eyebrow="Markets"
+        title="Sentiment"
+        description="Share your outlook on each pair and see how other members read the market."
+        actions={
+          <Button variant="outline" size="sm" onClick={refresh} disabled={isPolling} className="border-border bg-card">
+            <RefreshCw aria-hidden="true" className={cn(isPolling && "animate-spin")} />
+            Refresh
+          </Button>
+        }
+      />
+
+      {tableError || (loadFailed && allPairStats.length === 0) ? (
+        <LoadError what="sentiment" onRetry={refresh} />
+      ) : allPairStats.length === 0 ? (
+        <GridSkeleton count={6} />
+      ) : (
+        <>
+          <dl className="mb-6 grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-card">
+            {[
+              { label: "Pairs with votes", value: activePolls },
+              { label: "Total votes", value: totalVotes },
+              { label: "Your votes", value: userVotes },
+            ].map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse justify-end gap-1 p-4 sm:px-6 sm:py-5">
+                <dt className="type-caption text-muted-foreground sm:text-sm">{stat.label}</dt>
+                <dd className="text-2xl font-bold sm:text-3xl">
+                  <AnimatedNumber value={stat.value} />
+                </dd>
               </div>
-            </CardContent>
-          </SavannaCard>
-        </ScrollReveal>
+            ))}
+          </dl>
 
-        {/* Table Error Message */}
-        {tableError && (
-          <ScrollReveal>
-            <SavannaCard className="mb-6 border-warning/50 bg-warning/10">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-warning/20 flex items-center justify-center shrink-0">
-                    <BarChart3 className="text-warning" size={20} />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-warning font-semibold mb-2">Database Table Not Found</h3>
-                    <p className="text-foreground-secondary text-sm mb-3">
-                      The <code className="bg-surface-raised px-2 py-1 rounded">sentiment_votes</code> table needs to be created in Supabase.
-                    </p>
-                    <div className="bg-card/60 rounded-lg p-4 mb-3">
-                      <p className="text-muted-foreground text-xs mb-2 font-semibold">Quick Setup:</p>
-                      <ol className="text-foreground-secondary text-xs space-y-1 list-decimal list-inside">
-                        <li>Go to Supabase Dashboard → SQL Editor</li>
-                        <li>Open <code className="bg-surface-raised px-1 rounded">supabase/migrations/create_sentiment_votes.sql</code></li>
-                        <li>Copy and run the SQL migration</li>
-                        <li>Refresh this page</li>
-                      </ol>
-                    </div>
-                    <a
-                      href="https://supabase.com/dashboard"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-warning hover:text-warning/80 text-sm underline"
-                    >
-                      Open Supabase Dashboard →
-                    </a>
-                  </div>
-                </div>
-              </CardContent>
-            </SavannaCard>
-          </ScrollReveal>
-        )}
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row">
+            <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search pairs" className="sm:w-64" />
+            <Select value={filterPair} onValueChange={(v) => setFilterPair(v as typeof filterPair)}>
+              <SelectTrigger aria-label="Filter by pair" className="border-border bg-card sm:w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All pairs</SelectItem>
+                {CURRENCY_PAIRS.map((pair) => (
+                  <SelectItem key={pair} value={pair}>
+                    {pair}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        {/* Summary Cards */}
-        {!tableError && (
-          <ScrollReveal>
-            <StaggerChildren className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <motion.div variants={fadeInUp}>
-                <HoverScale>
-                  <SavannaCard>
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-info/20 flex items-center justify-center">
-                          <CheckSquare className="text-info" size={20} />
-                        </div>
-                        <div>
-                          <div className="text-2xl font-bold text-foreground">{activePolls}</div>
-                          <div className="text-muted-foreground text-sm">Active Polls</div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </SavannaCard>
-                </HoverScale>
-              </motion.div>
-              <motion.div variants={fadeInUp}>
-                <HoverScale>
-                  <SavannaCard>
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-gain/20 flex items-center justify-center">
-                          <BarChart3 className="text-gain" size={20} />
-                        </div>
-                        <div>
-                          <div className="text-2xl font-bold text-foreground">{totalVotes}</div>
-                          <div className="text-muted-foreground text-sm">Total Votes</div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </SavannaCard>
-                </HoverScale>
-              </motion.div>
-              <motion.div variants={fadeInUp}>
-                <HoverScale>
-                  <SavannaCard>
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center">
-                          <LineChart className="text-primary" size={20} />
-                        </div>
-                        <div>
-                          <div className="text-2xl font-bold text-foreground">{userVotes}</div>
-                          <div className="text-muted-foreground text-sm">Your Votes</div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </SavannaCard>
-                </HoverScale>
-              </motion.div>
-            </StaggerChildren>
-          </ScrollReveal>
-        )}
-
-        {/* Search and Filters */}
-        {!tableError && (
-          <ScrollReveal>
-            <SavannaCard className="mb-6">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4 flex-wrap">
-                  <div className="relative flex-1 min-w-[200px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-subtle" />
-                    <Input
-                      placeholder="Search polls..."
-                      className="pl-9 bg-card/60 border-border text-foreground"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                  </div>
-                  <Select value={filterPair} onValueChange={(v) => setFilterPair(v as typeof filterPair)}>
-                    <SelectTrigger className="w-[150px] bg-card/60 border-border text-foreground">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Pairs</SelectItem>
-                      {CURRENCY_PAIRS.map((pair) => (
-                        <SelectItem key={pair} value={pair}>
-                          {pair}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardContent>
-            </SavannaCard>
-          </ScrollReveal>
-        )}
-
-        {/* Poll Cards Grid */}
-        {!tableError && (
-          <StaggerChildren className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPairs.map((stats) => {
-              const dominantSentiment = getDominantSentiment(stats);
-              const bullishPercent = getPercentage(stats.bullish, stats.total);
-              const bearishPercent = getPercentage(stats.bearish, stats.total);
-              const isOpen = stats.total > 0;
-              const isVoting = selectedPairForVote === stats.pair;
-
-              return (
-                <motion.div key={stats.pair} variants={fadeInUp}>
-                  <HoverScale>
-                    <SavannaCard className="h-full flex flex-col">
-                      <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between">
-                          <CardTitle className="text-foreground text-lg">{stats.pair}</CardTitle>
-                          <Badge
-                            variant={isOpen ? "default" : "secondary"}
-                            className={isOpen ? "bg-gain text-gain-foreground" : "bg-muted text-foreground-secondary"}
-                          >
-                            {isOpen ? "Open" : "Closed"}
-                          </Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="flex-1 flex flex-col">
-                        <p className="text-muted-foreground text-sm mb-4 flex-1">
-                          {PAIR_QUESTIONS[stats.pair]}
-                        </p>
-
-                        {/* Voting Section */}
-                        {isVoting ? (
-                          <div className="space-y-3 mb-4">
-                            <p className="text-foreground-secondary text-sm font-medium">Cast your vote:</p>
-                            <div className="grid grid-cols-3 gap-2">
-                              <Button
-                                size="sm"
-                                onClick={() => handleVote(stats.pair, "bullish")}
-                                disabled={isLoading}
-                                className={`h-10 text-xs ${
-                                  voteSentiment === "bullish" || stats.userVote === "bullish"
-                                    ? "bg-gain hover:bg-gain/90 text-gain-foreground"
-                                    : "bg-surface-raised hover:bg-muted text-foreground"
-                                }`}
-                              >
-                                <TrendingUp className="w-3 h-3 mr-1" />
-                                Bull
-                              </Button>
-                              <Button
-                                size="sm"
-                                onClick={() => handleVote(stats.pair, "neutral")}
-                                disabled={isLoading}
-                                className={`h-10 text-xs ${
-                                  voteSentiment === "neutral" || stats.userVote === "neutral"
-                                    ? "bg-warning hover:bg-warning/90 text-warning-foreground"
-                                    : "bg-surface-raised hover:bg-muted text-foreground"
-                                }`}
-                              >
-                                <BarChart3 className="w-3 h-3 mr-1" />
-                                Neutral
-                              </Button>
-                              <Button
-                                size="sm"
-                                onClick={() => handleVote(stats.pair, "bearish")}
-                                disabled={isLoading}
-                                className={`h-10 text-xs ${
-                                  voteSentiment === "bearish" || stats.userVote === "bearish"
-                                    ? "bg-loss hover:bg-loss/90 text-loss-foreground"
-                                    : "bg-surface-raised hover:bg-muted text-foreground"
-                                }`}
-                              >
-                                <TrendingDown className="w-3 h-3 mr-1" />
-                                Bear
-                              </Button>
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setSelectedPairForVote(null);
-                                setVoteSentiment(null);
-                              }}
-                              className="w-full border-border-strong text-foreground-secondary"
-                            >
-                              Cancel
-                            </Button>
-                          </div>
+          {filteredPairs.length === 0 ? (
+            <EmptyState
+              icon={BarChart3}
+              title="No pairs match"
+              description="Try another search or show all pairs."
+              action={
+                <Button variant="outline" onClick={() => { setSearchQuery(""); setFilterPair("all"); }}>
+                  Clear filters
+                </Button>
+              }
+            />
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {filteredPairs.map((stats, index) => {
+                const dominant = getDominantSentiment(stats);
+                const share = (key: SentimentType) => (stats.total ? (stats[key] / stats.total) * 100 : 0);
+                return (
+                  <Reveal key={stats.pair} index={index} className="h-full">
+                    <article className="flex h-full flex-col rounded-xl border border-border bg-card p-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <h2 className="type-h3">{stats.pair}</h2>
+                        {dominant ? (
+                          <Tag tone={OPTIONS[dominant].tone} icon={OPTIONS[dominant].icon}>Leaning {dominant}</Tag>
+                        ) : stats.total > 0 ? (
+                          <Tag>Split view</Tag>
                         ) : (
-                          <div className="space-y-3 mb-4">
-                            {stats.total > 0 ? (
-                              <>
-                                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                                  <span>{stats.total} votes</span>
-                                  <span>{isOpen ? "Poll Open" : "Poll Closed"}</span>
-                                </div>
-                                <div className="relative h-6 bg-surface-raised rounded-md overflow-hidden">
-                                  <div
-                                    className="absolute left-0 top-0 h-full bg-gain flex items-center justify-end pr-2"
-                                    style={{ width: `${bullishPercent}%` }}
-                                  >
-                                    {bullishPercent > 10 && (
-                                      <span className="text-gain-foreground text-xs font-semibold">{bullishPercent}%</span>
-                                    )}
-                                  </div>
-                                  <div
-                                    className="absolute right-0 top-0 h-full bg-loss flex items-center justify-start pl-2"
-                                    style={{ width: `${bearishPercent}%` }}
-                                  >
-                                    {bearishPercent > 10 && (
-                                      <span className="text-loss-foreground text-xs font-semibold">{bearishPercent}%</span>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="flex items-center justify-between text-xs">
-                                  <span className="text-gain">Bullish {bullishPercent}%</span>
-                                  <span className="text-loss">Bearish {bearishPercent}%</span>
-                                </div>
-                                {dominantSentiment && (
-                                  <Badge
-                                    className={`w-full justify-center ${
-                                      dominantSentiment === "bullish"
-                                        ? "bg-gain text-gain-foreground"
-                                        : dominantSentiment === "bearish"
-                                        ? "bg-loss text-loss-foreground"
-                                        : "bg-warning text-warning-foreground"
-                                    }`}
-                                  >
-                                    {dominantSentiment === "bullish" ? "📈 BULLISH" : dominantSentiment === "bearish" ? "📉 BEARISH" : "➡️ NEUTRAL"}
-                                  </Badge>
-                                )}
-                              </>
-                            ) : (
-                              <div className="text-center py-4 text-foreground-subtle text-sm">
-                                No votes yet. Be the first!
-                              </div>
-                            )}
-                          </div>
+                          <Tag>No votes yet</Tag>
                         )}
+                      </div>
+                      <p className="type-caption mt-1 tabular-nums text-muted-foreground">{pluralize(stats.total, "vote")}</p>
 
-                        {/* Action Buttons */}
-                        <div className="flex gap-2 mt-auto">
-                          {!isVoting && (
-                            <Button
-                              size="sm"
-                              onClick={() => {
-                                setSelectedPairForVote(stats.pair);
-                                setVoteSentiment(stats.userVote);
-                              }}
-                              className="flex-1 bg-primary hover:bg-primary-hover text-primary-foreground"
-                            >
-                              {stats.userVote ? "Change Vote" : "Vote Now"}
-                            </Button>
-                          )}
-                          {stats.total > 0 && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="border-border-strong text-foreground-secondary"
-                            >
-                              <MessageSquare className="w-4 h-4 mr-1" />
-                              Comments
-                            </Button>
-                          )}
-                        </div>
-                      </CardContent>
-                    </SavannaCard>
-                  </HoverScale>
-                </motion.div>
-              );
-            })}
-          </StaggerChildren>
-        )}
+                      <AnimatedBar
+                        className="mt-5 h-2.5 gap-0.5"
+                        segments={ORDER.filter((key) => stats[key] > 0).map((key) => ({ key, value: share(key), className: OPTIONS[key].bar }))}
+                      />
 
-        {!tableError && filteredPairs.length === 0 && (
-          <ScrollReveal>
-            <SavannaCard>
-              <CardContent className="p-12 text-center">
-                <BarChart3 className="w-12 h-12 mx-auto mb-3 text-foreground-subtle opacity-50" />
-                <p className="text-muted-foreground">No polls match your search criteria.</p>
-              </CardContent>
-            </SavannaCard>
-          </ScrollReveal>
-        )}
-      </DashboardLayout>
-    </PageTransition>
+                      <div role="group" aria-label={`Your outlook for ${stats.pair}`} className="mt-4 grid grid-cols-3 gap-2">
+                        {ORDER.map((key) => {
+                          const option = OPTIONS[key];
+                          const Icon = option.icon;
+                          const chosen = stats.userVote === key;
+                          return (
+                            <motion.button
+                              key={key}
+                              type="button"
+                              {...pressable}
+                              disabled={isLoading}
+                              aria-pressed={chosen}
+                              aria-label={`Vote ${key}, currently ${getPercentage(stats[key], stats.total)}%`}
+                              onClick={() => !chosen && handleVote(stats.pair, key)}
+                              className={cn(
+                                "flex flex-col items-center gap-1 rounded-lg border px-1 py-2.5 transition-colors disabled:opacity-60",
+                                chosen ? option.chosen : "border-border hover:border-border-strong hover:bg-surface-raised",
+                              )}
+                            >
+                              <AnimatedNumber
+                                value={getPercentage(stats[key], stats.total)}
+                                format={percent}
+                                className="text-lg font-bold leading-6"
+                              />
+                              <span className="type-caption flex items-center gap-1 text-foreground-secondary">
+                                {chosen ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <Icon aria-hidden="true" className={cn("h-3.5 w-3.5", option.text)} />}
+                                {option.label}
+                              </span>
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                      <p className="type-caption mt-3 text-foreground-subtle">
+                        {stats.userVote ? `You voted ${stats.userVote}. Select another option to change it.` : "Select an option to add your vote."}
+                      </p>
+                    </article>
+                  </Reveal>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      <RiskNote variant="inline" className="mt-8" title="Keep in mind">
+        Sentiment reflects members' opinions. It is one input among many and does not predict where price will go.
+      </RiskNote>
+    </DashboardLayout>
   );
 };
 
