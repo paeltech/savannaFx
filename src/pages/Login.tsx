@@ -5,11 +5,14 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showError, showSuccess } from "@/utils/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import AuthLayout, { AuthLoading } from "@/components/auth-layout/AuthLayout";
+import PasswordInput from "@/components/auth-layout/PasswordInput";
+import { usePendingDestination } from "@/components/auth-layout/use-pending-destination";
+import { authInput, authLabel, authLink, authSubmit } from "@/components/auth-layout/styles";
 import {
   Form,
   FormControl,
@@ -42,14 +45,16 @@ const Login: React.FC = () => {
     },
   });
 
+  const destination = usePendingDestination();
+
   // Redirect if already authenticated
   useEffect(() => {
     if (!loading && session) {
-      const redirectPath = sessionStorage.getItem("redirectAfterLogin") || "/dashboard";
+      const redirectPath = sessionStorage.getItem("redirectAfterLogin") || destination.current || "/dashboard";
       sessionStorage.removeItem("redirectAfterLogin");
       navigate(redirectPath, { replace: true });
     }
-  }, [session, loading, navigate]);
+  }, [session, loading, navigate, destination]);
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
@@ -67,7 +72,7 @@ const Login: React.FC = () => {
       form.reset();
       
       // Check if there's a redirect path stored
-      const redirectPath = sessionStorage.getItem("redirectAfterLogin");
+      const redirectPath = sessionStorage.getItem("redirectAfterLogin") || destination.current;
       if (redirectPath) {
         sessionStorage.removeItem("redirectAfterLogin");
         navigate(redirectPath, { replace: true });
@@ -80,17 +85,7 @@ const Login: React.FC = () => {
     }
   };
 
-  // Show loading state while checking auth
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-gold border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-rainy-grey">Loading...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <AuthLoading />;
 
   // Don't render if already authenticated (redirect will happen)
   if (session) {
@@ -98,124 +93,60 @@ const Login: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md">
-        {/* Back button */}
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-rainy-grey hover:text-gold transition-colors mb-6 min-h-[44px]"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          <span className="text-sm font-medium">Back to home</span>
-        </Link>
-
-        {/* Logo */}
-        <div className="mb-8 text-center">
-          <img 
-            src="/assets/logo.png" 
-            alt="SavannaFX logo" 
-            className="w-32 mx-auto rounded-lg mb-6" 
+    <AuthLayout
+      title="Log in"
+      description="Welcome back. Continue where you left off."
+      footer={
+        <>
+          New to SavannaFX?{" "}
+          <Link to="/signup" className={authLink}>
+            Get started
+          </Link>
+        </>
+      }
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={authLabel}>Email address</FormLabel>
+                <FormControl>
+                  <Input type="email" autoComplete="email" placeholder="Enter your email" className={authInput} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2 font-heading">
-            Sign in
-          </h1>
-          <p className="text-sm sm:text-base text-rainy-grey">
-            Sign in to your SavannaFX account
-          </p>
-        </div>
 
-        {/* Login Form */}
-        <div className="bg-nero border border-steel-wool rounded-lg p-6 sm:p-8">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-white">
-                      Email Address
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="Enter your email"
-                        className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-12 text-base"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={authLabel}>Password</FormLabel>
+                <FormControl>
+                  <PasswordInput autoComplete="current-password" placeholder="Enter your password" visible={showPassword} onToggle={() => setShowPassword(!showPassword)} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-white">
-                      Password
-                    </FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Input
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Enter your password"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold pr-12 h-12 text-base"
-                          {...field}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-rainy-grey hover:text-gold transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                          aria-label={showPassword ? "Hide password" : "Show password"}
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-5 w-5" />
-                          ) : (
-                            <Eye className="h-5 w-5" />
-                          )}
-                        </button>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className="flex items-center justify-end">
-                <Link
-                  to="/forgot-password"
-                  className="text-sm text-gold hover:underline transition-colors min-h-[32px] flex items-center"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full bg-gradient-to-r from-gold-dark to-gold text-cursed-black h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-gold/20 transition-all duration-300 text-base"
-              >
-                Sign in
-              </Button>
-            </form>
-          </Form>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-rainy-grey">
-              Don't have an account?{" "}
-              <Link
-                to="/"
-                className="text-gold hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
-              >
-                Get Started
-              </Link>
-            </p>
+          <div className="flex justify-end !mt-2">
+            <Link to="/forgot-password" className={`${authLink} text-sm`}>
+              Forgot password?
+            </Link>
           </div>
-        </div>
-      </div>
-    </div>
+
+          <Button type="submit" className={authSubmit} disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? "Logging in..." : "Log in"}
+          </Button>
+        </form>
+      </Form>
+    </AuthLayout>
   );
 };
 

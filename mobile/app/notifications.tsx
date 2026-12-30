@@ -1,82 +1,53 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
-import { ChevronLeft, Bell, CheckCircle2, AlertCircle, Info, TrendingUp, Calendar, Lightbulb } from 'lucide-react-native';
+import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { StyleSheet, View } from 'react-native';
+import { Bell, CalendarDays, ChartCandlestick, ChartLine, CheckCheck, CircleAlert, CircleCheck, Info, Lightbulb, Lock } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
-import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
+import { queryClient, useLive } from '../lib/cache';
+import { membershipQuery, notificationsLive, notificationsQuery, refreshNotifications, usePaidQuery, useUserId, type NotificationItem as Notification } from '../lib/queries';
+import { daysAgo, formatDate, timeAgo } from '../lib/format';
+import { Colors, withAlpha } from '../constants/Colors';
+import { Reveal } from '../components/motion';
+import { Button, Card, Column, EmptyState, IconTile, Intro, List, Row, Screen, SegmentedControl, SkeletonList, Space, Spacing, Text, toast, type IconType, type Tone } from '../components/ui';
 
-interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  notification_type: string;
-  read: boolean;
-  created_at: string;
-  metadata?: any;
-}
+type Filter = 'all' | 'unread';
+
+const LOOKS: Record<string, { icon: IconType; tone?: Tone }> = {
+  signal: { icon: ChartCandlestick },
+  event: { icon: CalendarDays },
+  announcement: { icon: ChartLine },
+  tip: { icon: Lightbulb },
+  success: { icon: CircleCheck, tone: 'gain' },
+  warning: { icon: CircleAlert, tone: 'warning' },
+};
+
+const when = (value: string) => (daysAgo(value) < 7 ? timeAgo(value) : formatDate(value, { month: 'short', day: 'numeric' }));
+
+const NO_NOTIFICATIONS: Notification[] = [];
 
 export default function NotificationsScreen() {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [hasAccess, setHasAccess] = useState(false);
-
-  const fetchNotifications = useCallback(async () => {
-    setIsLoading(true);
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (!session?.user) {
-      setHasAccess(false);
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      setHasAccess(await fetchPaidSignalAccess(supabase, session.user.id));
-    } catch (error) {
-      console.error('Error checking signal access:', error);
-      setHasAccess(false);
-    }
-
-    const { data, error } = await supabase
-      .from('notifications')
-      .select('*')
-      .eq('user_id', session.user.id)
-      .order('created_at', { ascending: false })
-      .limit(50);
-
-    if (error) {
-      console.error('Error fetching notifications:', error);
-      Alert.alert('Error', 'Failed to load notifications.');
-    } else {
-      setNotifications(data || []);
-    }
-    setIsLoading(false);
-  }, []);
+  const userId = useUserId();
+  const options = notificationsQuery(userId);
+  const list = useQuery(options);
+  const membership = usePaidQuery(membershipQuery(userId));
+  const notifications = list.data ?? NO_NOTIFICATIONS;
+  const hasAccess = membership.access === true;
+  // Wait for the access check so paid titles are neither shown early nor masked by mistake.
+  const isLoading = list.isLoading || (Boolean(userId) && membership.access === null);
+  const loadFailed = list.isError;
+  const [filter, setFilter] = useState<Filter>('all');
+  useLive(notificationsLive);
 
   useEffect(() => {
-    fetchNotifications();
+    if (list.errorUpdatedAt) toast('Notifications could not be loaded.', 'error');
+  }, [list.errorUpdatedAt]);
 
-    const channel = supabase
-      .channel('public:notifications-list')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, payload => {
-        console.log('Notification change received!', payload);
-        fetchNotifications();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [fetchNotifications]);
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await fetchNotifications();
-    setRefreshing(false);
-  }, [fetchNotifications]);
+  const fetchNotifications = () => (userId ? Promise.all([list.refetch(), membership.refresh()]) : undefined);
+  const setNotifications = (update: (prev: Notification[]) => Notification[]) => {
+    queryClient.setQueryData(options.queryKey, (prev) => prev && update(prev));
+    refreshNotifications();
+  };
 
   const markAsRead = async (notificationId: string) => {
     const { error } = await supabase
@@ -105,14 +76,14 @@ export default function NotificationsScreen() {
       setNotifications(prev =>
         prev.map(n => ({ ...n, read: true }))
       );
-      Alert.alert('Success', 'All notifications marked as read.');
+      toast('All notifications marked as read', 'success');
     } else {
-      Alert.alert('Error', 'Failed to mark all as read.');
+      toast('Notifications could not be marked as read. Try again.', 'error');
     }
   };
 
   const getActionRoute = (notification: Notification): string | null => {
-    const meta = notification.metadata ?? {};
+    const meta: NonNullable<Notification['metadata']> = notification.metadata ?? {};
     switch (notification.notification_type) {
       case 'signal':
         if (meta.signal_id) return `/signals/${meta.signal_id}`;
@@ -136,39 +107,6 @@ export default function NotificationsScreen() {
     if (route) {
       router.push(route);
     }
-  };
-
-  const getNotificationIcon = (type: string) => {
-    switch (type) {
-      case 'signal':
-        return <TrendingUp size={20} color={Colors.gold} strokeWidth={2} />;
-      case 'event':
-        return <Calendar size={20} color={Colors.gold} strokeWidth={2} />;
-      case 'tip':
-        return <Lightbulb size={20} color={Colors.gold} strokeWidth={2} />;
-      case 'success':
-        return <CheckCircle2 size={20} color="#22C55E" strokeWidth={2} />;
-      case 'warning':
-        return <AlertCircle size={20} color="#FFBF00" strokeWidth={2} />;
-      default:
-        return <Info size={20} color={Colors.gold} strokeWidth={2} />;
-    }
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInMs = now.getTime() - date.getTime();
-    const diffInMinutes = Math.floor(diffInMs / 60000);
-    const diffInHours = Math.floor(diffInMinutes / 60);
-    const diffInDays = Math.floor(diffInHours / 24);
-
-    if (diffInMinutes < 1) return 'Just now';
-    if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
-    if (diffInHours < 24) return `${diffInHours}h ago`;
-    if (diffInDays < 7) return `${diffInDays}d ago`;
-    
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
   const groupNotificationsByDate = (allNotifications: Notification[]) => {
@@ -197,216 +135,92 @@ export default function NotificationsScreen() {
     return { todayNotifications, yesterdayNotifications, olderNotifications };
   };
 
-  const { todayNotifications, yesterdayNotifications, olderNotifications } = groupNotificationsByDate(notifications);
+  const unread = notifications.filter((n) => !n.read);
+  const visible = filter === 'unread' ? unread : notifications;
+  const { todayNotifications, yesterdayNotifications, olderNotifications } = groupNotificationsByDate(visible);
+  const groups = [
+    { title: 'Today', items: todayNotifications },
+    { title: 'Yesterday', items: yesterdayNotifications },
+    { title: 'Earlier', items: olderNotifications },
+  ].filter((g) => g.items.length > 0);
+  const filters = [
+    { value: 'all', label: 'All' },
+    { value: 'unread', label: unread.length > 0 ? `Unread (${unread.length})` : 'Unread' },
+  ] as const;
+  let index = 0;
 
   const renderNotification = (notification: Notification) => {
     const lockedSignal = !hasAccess && notification.notification_type === 'signal';
+    const title = lockedSignal ? 'New trading signal' : notification.title;
+    const message = lockedSignal ? 'Pay to view this signal.' : notification.message;
+    const look = lockedSignal ? { icon: Lock } : LOOKS[notification.notification_type] ?? { icon: Info };
+    const time = when(notification.created_at);
     return (
-    <TouchableOpacity
-      key={notification.id}
-      style={[styles.notificationCard, !notification.read && styles.unreadCard]}
-      onPress={() => handleNotificationPress(notification)}
-      activeOpacity={0.8}
-    >
-      <View style={styles.notificationIcon}>
-        {getNotificationIcon(notification.notification_type)}
-      </View>
-      <View style={styles.notificationContent}>
-        <Text style={styles.notificationTitle}>
-          {lockedSignal ? 'New trading signal' : notification.title}
-        </Text>
-        <Text style={styles.notificationMessage}>
-          {lockedSignal ? 'Pay to view this signal.' : notification.message}
-        </Text>
-        <Text style={styles.notificationTime}>{formatDate(notification.created_at)}</Text>
-      </View>
-      {!notification.read && <View style={styles.unreadDot} />}
-    </TouchableOpacity>
+      <Reveal key={notification.id} index={index++}>
+        <Card
+          onPress={() => handleNotificationPress(notification)}
+          style={!notification.read && styles.unread}
+          accessibilityLabel={`${notification.read ? '' : 'Unread. '}${title}. ${message}. ${time}`}
+        >
+          <Row gap={Spacing.item} align="flex-start">
+            <IconTile icon={look.icon} tone={look.tone ?? (notification.read ? 'neutral' : 'brand')} />
+            <Column gap={Space.xxs} style={{ flex: 1 }}>
+              <Row gap={Spacing.related} align="flex-start">
+                <Text variant="h4" tone={notification.read ? 'secondary' : 'default'} style={{ flex: 1 }}>
+                  {title}
+                </Text>
+                {!notification.read && <View style={styles.dot} />}
+              </Row>
+              <Text variant="bodySmall" tone="muted">
+                {message}
+              </Text>
+              <Text variant="caption" tone="subtle" style={{ marginTop: Space.xs }}>
+                {time}
+              </Text>
+            </Column>
+          </Row>
+        </Card>
+      </Reveal>
     );
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Notifications</Text>
-        <TouchableOpacity style={styles.markAllButton} onPress={markAllAsRead}>
-          <Text style={styles.markAllText}>Mark all read</Text>
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={Colors.gold}
-            colors={[Colors.gold]}
-          />
-        }
-      >
-        {isLoading ? (
-          <ActivityIndicator size="large" color={Colors.gold} style={{ marginTop: 50 }} />
-        ) : notifications.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Bell size={64} color="#666666" strokeWidth={1.5} />
-            <Text style={styles.emptyStateTitle}>No notifications</Text>
-            <Text style={styles.emptyStateText}>You're all caught up! Check back later.</Text>
-          </View>
+    <Screen
+      header="large"
+      title="Notifications"
+      subtitle="Updates on signals, events and analysis."
+      headerRight={unread.length > 0 ? <Button label="Mark all as read" icon={CheckCheck} variant="ghost" size="sm" onPress={markAllAsRead} style={styles.markAll} /> : undefined}
+      onRefresh={fetchNotifications}
+    >
+      {isLoading ? (
+        <SkeletonList count={4} />
+      ) : notifications.length === 0 ? (
+        loadFailed ? (
+          <EmptyState tone="error" title="Notifications could not be loaded" description="Check your connection and try again." action={{ label: 'Try again', onPress: fetchNotifications }} />
         ) : (
-          <>
-            {todayNotifications.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionHeader}>TODAY</Text>
-                {todayNotifications.map(renderNotification)}
-              </View>
-            )}
-
-            {yesterdayNotifications.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionHeader}>YESTERDAY</Text>
-                {yesterdayNotifications.map(renderNotification)}
-              </View>
-            )}
-
-            {olderNotifications.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionHeader}>OLDER</Text>
-                {olderNotifications.map(renderNotification)}
-              </View>
-            )}
-          </>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+          <EmptyState icon={Bell} title="No notifications" description="Updates will appear here when there is something new." />
+        )
+      ) : (
+        <>
+          <Intro>
+            <SegmentedControl options={filters} value={filter} onChange={setFilter} />
+          </Intro>
+          {groups.length === 0 && (
+            <EmptyState compact icon={CheckCheck} title="You are all caught up" description="There are no unread notifications." action={{ label: 'Show all', onPress: () => setFilter('all') }} />
+          )}
+          {groups.map((group) => (
+            <List key={group.title} label={group.title}>
+              {group.items.map(renderNotification)}
+            </List>
+          ))}
+        </>
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-  },
-  markAllButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-  },
-  markAllText: {
-    color: Colors.gold,
-    fontSize: 14,
-    fontFamily: 'Axiforma-SemiBold',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  section: {
-    marginBottom: 24,
-  },
-  sectionHeader: {
-    color: Colors.gold,
-    fontSize: 12,
-    fontFamily: 'Axiforma-Bold',
-    letterSpacing: 1,
-    marginBottom: 12,
-  },
-  notificationCard: {
-    flexDirection: 'row',
-    backgroundColor: '#1A1A1A',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-    alignItems: 'flex-start',
-  },
-  unreadCard: {
-    backgroundColor: '#2A2A2A',
-    borderLeftWidth: 3,
-    borderLeftColor: Colors.gold,
-  },
-  notificationIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#2A2A2A',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  notificationContent: {
-    flex: 1,
-  },
-  notificationTitle: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
-    marginBottom: 4,
-  },
-  notificationMessage: {
-    color: '#A0A0A0',
-    fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    marginBottom: 6,
-    lineHeight: 20,
-  },
-  notificationTime: {
-    color: '#666666',
-    fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
-  },
-  unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.gold,
-    marginLeft: 8,
-    marginTop: 6,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 100,
-  },
-  emptyStateTitle: {
-    color: '#FFFFFF',
-    fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    marginTop: 20,
-    marginBottom: 8,
-  },
-  emptyStateText: {
-    color: '#A0A0A0',
-    fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    textAlign: 'center',
-  },
+  unread: { backgroundColor: Colors.surfaceRaised, borderColor: withAlpha(Colors.primary, 0.4) },
+  dot: { width: 8, height: 8, borderRadius: 4, marginTop: Space.sm, backgroundColor: Colors.primary },
+  markAll: { paddingHorizontal: Space.sm, marginRight: -Space.sm },
 });

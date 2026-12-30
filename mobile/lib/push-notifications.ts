@@ -1,7 +1,9 @@
+import { isRunningInExpoGo } from 'expo';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { Colors } from '../constants/Colors';
 
 const DEFAULT_CHANNEL_ID = 'default';
 
@@ -32,7 +34,7 @@ export async function setupAndroidChannel(): Promise<void> {
     name: 'Default',
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
-    lightColor: '#F4C464',
+    lightColor: Colors.primary,
   });
 }
 
@@ -43,6 +45,9 @@ export async function setupAndroidChannel(): Promise<void> {
 const LOG_PUSH = __DEV__;
 
 export async function registerForPushNotificationsAsync(): Promise<string | null> {
+  // Expo Go on Android has no remote push support and throws when asked for a token.
+  if (Platform.OS === 'android' && isRunningInExpoGo()) return null;
+
   await setupAndroidChannel();
 
   if (!Device.isDevice) {

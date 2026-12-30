@@ -4,18 +4,12 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Eye, EyeOff, X } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showError, showSuccess } from "@/utils/toast";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import PasswordInput from "@/components/auth-layout/PasswordInput";
+import { authInput, authLabel, authLink, authSubmit } from "@/components/auth-layout/styles";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -274,19 +268,25 @@ const countryCodes = [
   { code: "+263", country: "Zimbabwe", flag: "🇿🇼" },
 ];
 
+// Several countries share a dialing code, and Radix Select keys its options by
+// value. Each option gets its own id while the form keeps the plain code.
+const dialingOptions = countryCodes.map((country) => ({
+  ...country,
+  id: `${country.code}-${country.country}`,
+}));
+
 interface SignupFormProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onOpenChange?: (open: boolean) => void;
   onSwitchToLogin?: () => void;
 }
 
 const SignupForm: React.FC<SignupFormProps> = ({
-  open,
-  onOpenChange,
+  onOpenChange = () => {},
   onSwitchToLogin,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dialingId, setDialingId] = useState(dialingOptions[0].id);
   const navigate = useNavigate();
 
   const form = useForm<SignupFormValues>({
@@ -434,294 +434,232 @@ const SignupForm: React.FC<SignupFormProps> = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-nero border-steel-wool text-white p-0 sm:rounded-lg [&>button]:text-rainy-grey [&>button]:hover:text-gold mx-4 sm:mx-auto max-h-[90vh] overflow-y-auto">
-        <div className="p-5 sm:p-6 md:p-8">
-          <DialogHeader className="text-left mb-5 sm:mb-6">
-            <DialogTitle className="text-xl sm:text-2xl font-bold text-white mb-1 font-heading">
-              Get Started
-            </DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm text-rainy-grey">
-              Create your SavannaFX account
-            </DialogDescription>
-          </DialogHeader>
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <FormField
+              control={form.control}
+              name="firstName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={authLabel}>First name</FormLabel>
+                  <FormControl>
+                    <Input type="text" autoComplete="given-name" placeholder="First name" className={authInput} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lastName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={authLabel}>Last name</FormLabel>
+                  <FormControl>
+                    <Input type="text" autoComplete="family-name" placeholder="Last name" className={authInput} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-5">
-              <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                <FormField
-                  control={form.control}
-                  name="firstName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs sm:text-sm font-medium text-white">
-                        First Name
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="First name"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-11 sm:h-12 text-sm sm:text-base"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="lastName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs sm:text-sm font-medium text-white">
-                        Last Name
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Last name"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-11 sm:h-12 text-sm sm:text-base"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={authLabel}>Email address</FormLabel>
+                <FormControl>
+                  <Input type="email" autoComplete="email" placeholder="Enter your email" className={authInput} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
+          <div className="space-y-2">
+            <Label htmlFor="signup-phone" className={authLabel}>
+              WhatsApp number <span className="text-muted-foreground">(optional)</span>
+            </Label>
+            <div className="flex gap-2">
               <FormField
                 control={form.control}
-                name="email"
+                name="countryCode"
+                render={({ field }) => {
+                  const selected =
+                    dialingOptions.find((o) => o.id === dialingId && o.code === field.value) ??
+                    dialingOptions.find((o) => o.code === field.value);
+                  return (
+                    <FormItem>
+                      <Select
+                        value={selected?.id ?? ""}
+                        onValueChange={(id) => {
+                          const option = dialingOptions.find((o) => o.id === id);
+                          if (!option) return;
+                          setDialingId(option.id);
+                          field.onChange(option.code);
+                        }}
+                      >
+                        <FormControl>
+                          <SelectTrigger
+                            aria-label="Country code"
+                            className="h-12 w-[116px] rounded-[10px] border-input bg-card px-3 text-base text-foreground focus:ring-1 focus:ring-primary focus:ring-offset-0 sm:w-[132px]"
+                          >
+                            <SelectValue placeholder="Code" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="border-border bg-card">
+                          {dialingOptions.map((country) => (
+                            <SelectItem
+                              key={country.id}
+                              value={country.id}
+                              className="cursor-pointer text-foreground"
+                            >
+                              <span className="flex items-center gap-2">
+                                <span>{country.flag}</span>
+                                <span>{country.code}</span>
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
+              />
+              <FormField
+                control={form.control}
+                name="phoneNumber"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs sm:text-sm font-medium text-white">
-                      Email Address
-                    </FormLabel>
+                  <FormItem className="flex-1">
                     <FormControl>
                       <Input
-                        type="email"
-                        placeholder="Enter your email"
-                        className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-11 sm:h-12 text-sm sm:text-base"
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        placeholder="Phone number"
+                        className={authInput}
                         {...field}
+                        id="signup-phone"
+                        aria-describedby="signup-phone-help"
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm font-medium text-white">
-                  WhatsApp Number{" "}
-                  <span className="text-rainy-grey font-normal">(optional)</span>
-                </Label>
-                <div className="flex gap-2">
-                  <FormField
-                    control={form.control}
-                    name="countryCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Select
-                            value={field.value}
-                            onValueChange={field.onChange}
-                          >
-                            <SelectTrigger className="w-[120px] sm:w-[140px] bg-black border-steel-wool text-white focus:ring-gold focus:border-gold h-11 sm:h-12 text-sm sm:text-base">
-                              <SelectValue placeholder="Code" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-nero border-steel-wool">
-                              {countryCodes.map((country) => (
-                                <SelectItem
-                                  key={country.code}
-                                  value={country.code}
-                                  className="text-white hover:bg-black hover:text-gold focus:bg-black focus:text-gold cursor-pointer"
-                                >
-                                  <span className="flex items-center gap-2">
-                                    <span>{country.flag}</span>
-                                    <span>{country.code}</span>
-                                  </span>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="phoneNumber"
-                    render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormControl>
-                          <Input
-                            placeholder="Enter phone number only"
-                            className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-11 sm:h-12 text-sm sm:text-base"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <p className="text-xs text-rainy-grey mt-1 leading-relaxed">
-                  Optional — add your number for WhatsApp updates. Select your
-                  country code, then enter digits only without the country code
-                  or leading zeros (max 15 digits).
-                </p>
-              </div>
-
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs sm:text-sm font-medium text-white">
-                      Password
-                    </FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Input
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Create a password"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold pr-12 h-11 sm:h-12 text-sm sm:text-base"
-                          {...field}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-rainy-grey hover:text-gold transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                          aria-label={showPassword ? "Hide password" : "Show password"}
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-5 w-5" />
-                          ) : (
-                            <Eye className="h-5 w-5" />
-                          )}
-                        </button>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="verifyPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs sm:text-sm font-medium text-white">
-                      Verify Password
-                    </FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Input
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Confirm your password"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold pr-12 h-11 sm:h-12 text-sm sm:text-base"
-                          {...field}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-rainy-grey hover:text-gold transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                          aria-label={showPassword ? "Hide password" : "Show password"}
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-5 w-5" />
-                          ) : (
-                            <Eye className="h-5 w-5" />
-                          )}
-                        </button>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="agreeToTerms"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        className="mt-1 border-steel-wool data-[state=checked]:bg-gold data-[state=checked]:border-gold"
-                      />
-                    </FormControl>
-                    <div className="space-y-1 leading-none">
-                      <FormLabel className="text-xs sm:text-sm text-rainy-grey font-normal cursor-pointer">
-                        I agree to the{" "}
-                        <a
-                          href="/terms"
-                          className="text-gold hover:underline transition-colors"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Terms & Conditions
-                        </a>
-                        ,{" "}
-                        <a
-                          href="/privacy"
-                          className="text-gold hover:underline transition-colors"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Privacy Policy
-                        </a>{" "}
-                        and{" "}
-                        <a
-                          href="/email-policy"
-                          className="text-gold hover:underline transition-colors"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Email Policy
-                        </a>{" "}
-                        including opting in to receive marketing & campaign
-                        emails.
-                      </FormLabel>
-                      <FormMessage />
-                    </div>
-                  </FormItem>
-                )}
-              />
-
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-gradient-to-r from-gold-dark to-gold text-cursed-black h-12 sm:h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-gold/20 transition-all duration-300 text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isSubmitting ? "Creating Account..." : "Create Account"}
-              </Button>
-            </form>
-          </Form>
-
-          <div className="mt-5 sm:mt-6 text-center">
-            <p className="text-xs sm:text-sm text-rainy-grey">
-              Already have an account?{" "}
-              <button
-                onClick={() => {
-                  onOpenChange(false);
-                  onSwitchToLogin?.();
-                }}
-                className="text-gold hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
-              >
-                Sign in
-              </button>
+            </div>
+            <p id="signup-phone-help" className="text-[13px] leading-relaxed text-muted-foreground">
+              Add your number for WhatsApp updates. Choose your country code, then enter digits only, without the
+              country code or leading zeros.
             </p>
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={authLabel}>Password</FormLabel>
+                <FormControl>
+                  <PasswordInput autoComplete="new-password" placeholder="Create a password" visible={showPassword} onToggle={() => setShowPassword(!showPassword)} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <p className="!mt-2 text-[13px] text-muted-foreground">
+            At least 8 characters with an uppercase letter, a lowercase letter and a number.
+          </p>
+
+          <FormField
+            control={form.control}
+            name="verifyPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={authLabel}>Confirm password</FormLabel>
+                <FormControl>
+                  <PasswordInput autoComplete="new-password" placeholder="Confirm your password" visible={showPassword} onToggle={() => setShowPassword(!showPassword)} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="agreeToTerms"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 py-1">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    className="mt-0.5 h-5 w-5 border-input data-[state=checked]:border-primary data-[state=checked]:bg-primary"
+                  />
+                </FormControl>
+                <div className="space-y-1">
+                  <FormLabel className="cursor-pointer text-sm font-normal leading-relaxed text-foreground-secondary">
+                    I agree to the{" "}
+                    <a
+                      href="/terms"
+                      className="text-primary underline underline-offset-4"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Terms & Conditions
+                    </a>
+                    ,{" "}
+                    <a
+                      href="/privacy"
+                      className="text-primary underline underline-offset-4"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Privacy Policy
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href="/email-policy"
+                      className="text-primary underline underline-offset-4"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Email Policy
+                    </a>{" "}
+                    including opting in to receive marketing & campaign
+                    emails.
+                  </FormLabel>
+                  <FormMessage />
+                </div>
+              </FormItem>
+            )}
+          />
+
+          <Button type="submit" disabled={isSubmitting} className={`${authSubmit} disabled:cursor-not-allowed disabled:opacity-50`}>
+            {isSubmitting ? "Creating account..." : "Create account"}
+          </Button>
+        </form>
+      </Form>
+
+      <p className="mt-6 text-[15px] text-foreground-secondary">
+        Already a member?{" "}
+        <button
+          type="button"
+          onClick={() => {
+            onOpenChange(false);
+            onSwitchToLogin?.();
+          }}
+          className={authLink}
+        >
+          Log in
+        </button>
+      </p>
+    </>
   );
 };
 
 export default SignupForm;
-

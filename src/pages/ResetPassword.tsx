@@ -5,11 +5,12 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Eye, EyeOff } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showError, showSuccess } from "@/utils/toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import AuthLayout, { AuthLoading } from "@/components/auth-layout/AuthLayout";
+import PasswordInput from "@/components/auth-layout/PasswordInput";
+import { authLabel, authLink, authSubmit } from "@/components/auth-layout/styles";
 import {
   Form,
   FormControl,
@@ -18,8 +19,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import SiteHeader from "@/components/SiteHeader";
-import PageFooter from "@/components/PageFooter";
 
 const resetPasswordSchema = z
   .object({
@@ -129,162 +128,70 @@ const ResetPassword: React.FC = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-white text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gold mx-auto mb-4"></div>
-          <p className="text-rainy-grey">Validating reset link...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <AuthLoading label="Validating reset link..." />;
 
   if (!isValidToken) {
     return (
-      <div className="min-h-screen bg-black">
-        <SiteHeader 
-          onOpenMenu={() => {}}
-          onOpenSignup={() => navigate("/")}
-          onOpenLogin={() => navigate("/")}
-        />
-        <main className="pt-14 sm:pt-16 min-h-[calc(100vh-56px)] flex items-center justify-center">
-          <div className="text-center px-4">
-            <h1 className="text-2xl sm:text-3xl font-bold text-white mb-4 font-heading">
-              Invalid Reset Link
-            </h1>
-            <p className="text-rainy-grey mb-6">
-              The password reset link is invalid or has expired. Please request a new one.
-            </p>
-            <Button
-              onClick={() => navigate("/")}
-              className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20"
-            >
-              Go to Home
-            </Button>
-          </div>
-        </main>
-        <PageFooter />
-      </div>
+      <AuthLayout
+        title="Invalid reset link"
+        description="The password reset link is invalid or has expired. Please request a new one."
+      >
+        <Button onClick={() => navigate("/")} className={authSubmit}>
+          Go to home
+        </Button>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-black">
-      <SiteHeader 
-        onOpenMenu={() => {}}
-        onOpenSignup={() => navigate("/")}
-        onOpenLogin={() => navigate("/")}
-      />
-      <main className="pt-14 sm:pt-16 min-h-[calc(100vh-56px)] flex items-center justify-center px-4">
-        <div className="w-full max-w-md">
-          <div className="bg-nero border border-steel-wool rounded-lg p-5 sm:p-6 md:p-8">
-            <div className="mb-5 sm:mb-6">
-              <h1 className="text-xl sm:text-2xl font-bold text-white mb-1 font-heading">
-                Reset Your Password
-              </h1>
-              <p className="text-xs sm:text-sm text-rainy-grey">
-                Enter your new password below
-              </p>
-            </div>
+    <AuthLayout
+      title="Reset your password"
+      description="Use at least 8 characters with an uppercase letter, a lowercase letter and a number."
+      footer={
+        <>
+          Remember your password?{" "}
+          <button type="button" onClick={() => navigate("/login")} className={authLink}>
+            Log in
+          </button>
+        </>
+      }
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={authLabel}>New password</FormLabel>
+                <FormControl>
+                  <PasswordInput autoComplete="new-password" placeholder="Enter your new password" visible={showPassword} onToggle={() => setShowPassword(!showPassword)} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-5">
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs sm:text-sm font-medium text-white">
-                        New Password
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input
-                            type={showPassword ? "text" : "password"}
-                            placeholder="Enter your new password"
-                            className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold pr-12 h-11 sm:h-12 text-sm sm:text-base"
-                            {...field}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-rainy-grey hover:text-gold transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                            aria-label={showPassword ? "Hide password" : "Show password"}
-                          >
-                            {showPassword ? (
-                              <EyeOff className="h-5 w-5" />
-                            ) : (
-                              <Eye className="h-5 w-5" />
-                            )}
-                          </button>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={authLabel}>Confirm password</FormLabel>
+                <FormControl>
+                  <PasswordInput autoComplete="new-password" placeholder="Confirm your new password" visible={showConfirmPassword} onToggle={() => setShowConfirmPassword(!showConfirmPassword)} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-                <FormField
-                  control={form.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs sm:text-sm font-medium text-white">
-                        Confirm Password
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input
-                            type={showConfirmPassword ? "text" : "password"}
-                            placeholder="Confirm your new password"
-                            className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold pr-12 h-11 sm:h-12 text-sm sm:text-base"
-                            {...field}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-rainy-grey hover:text-gold transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-                            aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                          >
-                            {showConfirmPassword ? (
-                              <EyeOff className="h-5 w-5" />
-                            ) : (
-                              <Eye className="h-5 w-5" />
-                            )}
-                          </button>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button
-                  type="submit"
-                  className="w-full bg-gradient-to-r from-gold-dark to-gold text-cursed-black h-12 sm:h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-gold/20 transition-all duration-300 text-sm sm:text-base"
-                >
-                  Reset Password
-                </Button>
-              </form>
-            </Form>
-
-            <div className="mt-5 sm:mt-6 text-center">
-              <p className="text-xs sm:text-sm text-rainy-grey">
-                Remember your password?{" "}
-                <button
-                  onClick={() => navigate("/")}
-                  className="text-gold hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
-                >
-                  Sign in
-                </button>
-              </p>
-            </div>
-          </div>
-        </div>
-      </main>
-      <PageFooter />
-    </div>
+          <Button type="submit" className={authSubmit} disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? "Saving..." : "Reset password"}
+          </Button>
+        </form>
+      </Form>
+    </AuthLayout>
   );
 };
 

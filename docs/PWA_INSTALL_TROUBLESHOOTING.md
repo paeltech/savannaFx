@@ -184,12 +184,12 @@ Open Chrome DevTools on your Android device:
 Once installed successfully:
 
 ### Android Home Screen
-- ✅ SavannaFX icon (your gold logo)
+- ✅ SavannaFX icon (copper shield)
 - ✅ App name: "SavannaFX"
 - ✅ Looks like native app
 
 ### When Opening App
-- ✅ Splash screen (gold theme)
+- ✅ Splash screen (Obsidian background)
 - ✅ Full-screen (no browser chrome)
 - ✅ Appears in app switcher
 - ✅ Can pin to taskbar
@@ -224,7 +224,7 @@ netlify deploy --prod --dir=dist
 1. Check home screen → SavannaFX icon should appear
 2. Tap icon → App opens full-screen
 3. Test offline: Turn off wifi → App should still load
-4. Test shortcuts: Long-press icon → See Signals/Dashboard
+4. Test shortcuts: Long-press icon → See Dashboard/Courses/Signals
 
 ## 🐛 Still Not Working?
 
@@ -258,7 +258,7 @@ Run this to verify your PWA setup:
 npm run build
 
 # Check generated files
-ls -lh dist/manifest.webmanifest dist/sw.js dist/pwa-*.png
+ls -lh dist/manifest.webmanifest dist/sw.js dist/brand/*.png
 
 # Preview
 npm run preview

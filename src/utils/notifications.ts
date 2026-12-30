@@ -1,5 +1,6 @@
 import supabase from "@/integrations/supabase/client";
-import { TrendingUp, Calendar, Megaphone, Settings, Lightbulb } from "lucide-react";
+import { Signal, CalendarDays, Megaphone, Settings, Lightbulb } from "lucide-react";
+import { analysisHref, eventHref, formatDate, signalHref, tipHref } from "./dashboard";
 
 export type NotificationType = 'signal' | 'event' | 'announcement' | 'system' | 'tip';
 
@@ -68,9 +69,9 @@ export async function createNotificationForUsers(
 export function getNotificationIcon(type: NotificationType) {
   switch (type) {
     case 'signal':
-      return TrendingUp;
+      return Signal;
     case 'event':
-      return Calendar;
+      return CalendarDays;
     case 'announcement':
       return Megaphone;
     case 'system':
@@ -83,23 +84,10 @@ export function getNotificationIcon(type: NotificationType) {
 }
 
 /**
- * Get notification type color
+ * Get notification type color. The icon identifies the type, so only signals take the accent.
  */
 export function getNotificationColor(type: NotificationType): string {
-  switch (type) {
-    case 'signal':
-      return 'text-gold';
-    case 'event':
-      return 'text-blue-400';
-    case 'announcement':
-      return 'text-purple-400';
-    case 'system':
-      return 'text-gray-400';
-    case 'tip':
-      return 'text-amber-400';
-    default:
-      return 'text-gray-400';
-  }
+  return type === 'signal' ? 'text-primary' : 'text-foreground-secondary';
 }
 
 /**
@@ -145,11 +133,13 @@ export function formatSignalNotification(signal: {
   trading_pair: string;
   signal_type: string;
   entry_price: string;
+  order_type?: string | null;
 }) {
-  const emoji = signal.signal_type === 'buy' ? '📈' : '📉';
+  const direction = signal.signal_type === 'buy' ? 'Buy' : 'Sell';
+  const order = signal.order_type === 'limit' || signal.order_type === 'stop' ? `${direction} ${signal.order_type}` : `${direction} entry`;
   return {
-    title: `${emoji} New Signal: ${signal.trading_pair}`,
-    message: `${signal.title} - Entry at ${signal.entry_price}`,
+    title: `New signal: ${signal.trading_pair}`,
+    message: `${signal.title}. ${order} at ${signal.entry_price}.`,
   };
 }
 
@@ -162,7 +152,56 @@ export function formatEventNotification(event: {
   start_date: string;
 }) {
   return {
-    title: `📅 New Event: ${event.title}`,
-    message: `${event.event_type} starting ${new Date(event.start_date).toLocaleDateString()}`,
+    title: `New event: ${event.title}`,
+    message: `${event.event_type} event starting ${formatDate(event.start_date)}.`,
   };
+}
+
+const mobileSections = new Map([
+  ["signals", "/dashboard/signals"],
+  ["events", "/dashboard/events"],
+  ["analysis", "/dashboard/trade-analysis"],
+  ["tips", "/dashboard/tips"],
+]);
+
+/** Maps a stored link, including mobile-style paths, onto a web route. */
+function resolveActionUrl(url: string | null | undefined) {
+  const value = url?.trim();
+  if (!value) return null;
+  let path = value;
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      if (parsed.origin !== window.location.origin) return null;
+      path = `${parsed.pathname}${parsed.search}`;
+    } catch {
+      return null;
+    }
+  }
+  if (!path.startsWith("/") || path.startsWith("//")) return null;
+  const match = path.match(/^\/([a-z-]+)(.*)$/);
+  const section = match && mobileSections.get(match[1]);
+  if (!section) return path;
+  return match[1] === "tips" ? section : `${section}${match[2]}`;
+}
+
+/**
+ * Where a notification leads. Database triggers store only metadata, and
+ * admin-created signal notifications link to the list, so metadata wins.
+ */
+export function getNotificationHref(notification: Pick<NotificationData, "notification_type" | "action_url" | "metadata">) {
+  const meta = notification.metadata && typeof notification.metadata === "object" ? notification.metadata : {};
+  const id = (key: string) => (typeof meta[key] === "string" && meta[key] ? (meta[key] as string) : null);
+
+  if (id("analysis_id")) return analysisHref(id("analysis_id"));
+  if (id("signal_id")) return signalHref(id("signal_id"));
+  if (id("event_id")) return eventHref(id("event_id"));
+  if (id("tip_id")) return tipHref(id("tip_id"));
+
+  const stored = resolveActionUrl(notification.action_url);
+  if (stored) return stored;
+  if (notification.notification_type === "signal") return "/dashboard/signals";
+  if (notification.notification_type === "event") return "/dashboard/events";
+  if (notification.notification_type === "tip") return tipHref();
+  return null;
 }

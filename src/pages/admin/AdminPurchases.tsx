@@ -1,33 +1,16 @@
-"use client";
-
 import React, { useState } from "react";
-import DashboardLayout from "../../components/dashboard/DashboardLayout.tsx";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { ShoppingCart, Search, Filter, DollarSign } from "lucide-react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
+import { ShoppingCart } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
-import { format } from "date-fns";
-import { PageTransition } from "@/lib/animations";
+import { SearchField, Tag } from "@/components/dashboard/ui";
+import { AdminPage, AdminSelect, CellStack, DataTable, FilterTabs, InlineLink, ListState, RowLink, StatStrip, StatusTag, Toolbar } from "@/components/admin/ui";
+import { adminLinks, formatUsd, shortId, statusMeta, toOptions, withAll } from "@/utils/admin";
+import { formatDate, formatPair } from "@/utils/dashboard";
+
+const statusOptions = toOptions(["pending", "completed", "failed", "refunded"]);
 
 interface Purchase {
   id: string;
@@ -46,12 +29,8 @@ interface Purchase {
   };
 }
 
-const AdminPurchases: React.FC = () => {
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const queryClient = useQueryClient();
-
-  const { data: purchases, isLoading } = useQuery<Purchase[]>({
+const adminPurchasesQuery = (statusFilter: string) =>
+  queryOptions<Purchase[]>({
     queryKey: ["admin-purchases", statusFilter],
     queryFn: async () => {
       let query = supabase
@@ -74,6 +53,19 @@ const AdminPurchases: React.FC = () => {
       return (data || []) as Purchase[];
     },
   });
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminPurchasesQuery("all"));
+};
+
+const AdminPurchases: React.FC = () => {
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [params] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(() => params.get("q") ?? "");
+  const queryClient = useQueryClient();
+
+  const { data: purchases, isLoading, isError, refetch } = useQuery(adminPurchasesQuery(statusFilter));
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({
@@ -103,26 +95,14 @@ const AdminPurchases: React.FC = () => {
     if (!searchQuery) return true;
     const query = searchQuery.toLowerCase();
     return (
-      purchase.trade_analysis.trading_pair.toLowerCase().includes(query) ||
-      purchase.trade_analysis.title.toLowerCase().includes(query) ||
+      purchase.trade_analysis?.trading_pair.toLowerCase().includes(query) ||
+      purchase.trade_analysis?.title.toLowerCase().includes(query) ||
+      purchase.trade_analysis_id.toLowerCase() === query ||
+      purchase.id.toLowerCase() === query ||
       purchase.payment_reference?.toLowerCase().includes(query) ||
       purchase.user_id.toLowerCase().includes(query)
     );
   });
-
-  const getStatusBadge = (status: Purchase["payment_status"]) => {
-    const variants: Record<
-      Purchase["payment_status"],
-      { label: string; className: string }
-    > = {
-      pending: { label: "Pending", className: "bg-yellow-600 text-white" },
-      completed: { label: "Completed", className: "bg-green-600 text-white" },
-      failed: { label: "Failed", className: "bg-red-600 text-white" },
-      refunded: { label: "Refunded", className: "bg-gray-600 text-white" },
-    };
-    const variant = variants[status];
-    return <Badge className={variant.className}>{variant.label}</Badge>;
-  };
 
   const totalRevenue = purchases
     ?.filter((p) => p.payment_status === "completed")
@@ -131,164 +111,89 @@ const AdminPurchases: React.FC = () => {
   const totalPurchases = purchases?.length || 0;
   const completedPurchases = purchases?.filter((p) => p.payment_status === "completed").length || 0;
 
+  const rows = filteredPurchases ?? [];
+  const filtered = statusFilter !== "all";
+
   return (
-    <PageTransition>
-      <DashboardLayout>
-        <SavannaCard className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <ShoppingCart className="text-gold" size={24} />
-              <div>
-                <h1 className="text-2xl font-semibold text-white">Purchase Management</h1>
-                <p className="text-rainy-grey text-sm mt-1">
-                  View and manage all trade analysis purchases
-                </p>
-              </div>
-            </div>
+    <AdminPage title="Purchases" description="Trade analyses bought by members, and the state of each payment.">
+      <Toolbar>
+        <FilterTabs label="Filter by status" options={withAll(statusOptions)} value={statusFilter} onChange={setStatusFilter} />
+        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search pair, title or reference" className="md:ml-auto md:w-72" />
+      </Toolbar>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <SavannaCard>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-rainy-grey text-sm mb-1">Total Revenue</p>
-                      <p className="text-2xl font-semibold text-white">${totalRevenue.toFixed(2)}</p>
-                    </div>
-                    <DollarSign className="text-gold" size={32} />
-                  </div>
-                </CardContent>
-              </SavannaCard>
-              <SavannaCard>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-rainy-grey text-sm mb-1">Total Purchases</p>
-                      <p className="text-2xl font-semibold text-white">{totalPurchases}</p>
-                    </div>
-                    <ShoppingCart className="text-gold" size={32} />
-                  </div>
-                </CardContent>
-              </SavannaCard>
-              <SavannaCard>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-rainy-grey text-sm mb-1">Completed</p>
-                      <p className="text-2xl font-semibold text-white">{completedPurchases}</p>
-                    </div>
-                    <DollarSign className="text-green-500" size={32} />
-                  </div>
-                </CardContent>
-              </SavannaCard>
-            </div>
+      <StatStrip
+        loading={isLoading}
+        stats={[
+          { label: "Revenue", value: totalRevenue, format: formatUsd, detail: "Completed purchases" },
+          { label: "Purchases", value: totalPurchases, detail: filtered ? `${statusMeta(statusFilter).label} only` : "All statuses" },
+          { label: "Completed", value: completedPurchases, detail: totalPurchases ? `of ${totalPurchases} listed` : "None yet" },
+        ]}
+      />
 
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-rainy-grey" size={18} />
-                <Input
-                  placeholder="Search by pair, title, reference..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
-                />
-              </div>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-nero border-steel-wool text-white">
-                  <Filter className="mr-2 h-4 w-4" />
-                  <SelectValue placeholder="Filter by status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="failed">Failed</SelectItem>
-                  <SelectItem value="refunded">Refunded</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </SavannaCard>
-
-        <SavannaCard>
-          <CardContent className="p-0">
-            {isLoading ? (
-              <div className="p-8 text-center text-rainy-grey">Loading...</div>
-            ) : filteredPurchases?.length === 0 ? (
-              <div className="p-8 text-center text-rainy-grey">No purchases found</div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-steel-wool hover:bg-nero/50">
-                      <TableHead className="text-white">Trading Pair</TableHead>
-                      <TableHead className="text-white">Title</TableHead>
-                      <TableHead className="text-white">User ID</TableHead>
-                      <TableHead className="text-white">Amount</TableHead>
-                      <TableHead className="text-white">Status</TableHead>
-                      <TableHead className="text-white">Payment Method</TableHead>
-                      <TableHead className="text-white">Reference</TableHead>
-                      <TableHead className="text-white">Date</TableHead>
-                      <TableHead className="text-white">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredPurchases?.map((purchase) => (
-                      <TableRow key={purchase.id} className="border-steel-wool hover:bg-nero/50">
-                        <TableCell className="text-white font-medium">
-                          {purchase.trade_analysis.trading_pair}
-                        </TableCell>
-                        <TableCell className="text-white">
-                          {purchase.trade_analysis.title}
-                        </TableCell>
-                        <TableCell className="text-rainy-grey font-mono text-xs">
-                          {purchase.user_id.substring(0, 8)}...
-                        </TableCell>
-                        <TableCell className="text-white font-medium">
-                          ${purchase.amount_paid.toFixed(2)}
-                        </TableCell>
-                        <TableCell>{getStatusBadge(purchase.payment_status)}</TableCell>
-                        <TableCell className="text-rainy-grey">
-                          {purchase.payment_method || "N/A"}
-                        </TableCell>
-                        <TableCell className="text-rainy-grey font-mono text-xs">
-                          {purchase.payment_reference || "N/A"}
-                        </TableCell>
-                        <TableCell className="text-rainy-grey">
-                          {format(new Date(purchase.purchased_at), "MMM dd, yyyy")}
-                        </TableCell>
-                        <TableCell>
-                          {purchase.payment_status !== "completed" && (
-                            <Select
-                              value={purchase.payment_status}
-                              onValueChange={(value) =>
-                                updateStatusMutation.mutate({
-                                  id: purchase.id,
-                                  status: value as Purchase["payment_status"],
-                                })
-                              }
-                            >
-                              <SelectTrigger className="w-[140px] bg-nero border-steel-wool text-white text-xs h-8">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="pending">Pending</SelectItem>
-                                <SelectItem value="completed">Completed</SelectItem>
-                                <SelectItem value="failed">Failed</SelectItem>
-                                <SelectItem value="refunded">Refunded</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </SavannaCard>
-      </DashboardLayout>
-    </PageTransition>
+      <ListState
+        what="purchases"
+        loading={isLoading}
+        failed={isError}
+        onRetry={() => refetch()}
+        count={rows.length}
+        onClear={searchQuery || filtered ? () => { setSearchQuery(""); setStatusFilter("all"); } : undefined}
+        empty={{ icon: ShoppingCart, title: "No purchases yet", description: "When a member buys a trade analysis, the purchase and its payment status will appear here." }}
+      >
+        <DataTable
+          label="Purchases"
+          rows={rows}
+          rowKey={(purchase) => purchase.id}
+          onOpen={(purchase) => (purchase.trade_analysis ? adminLinks.analysis(purchase.trade_analysis_id) : adminLinks.user(purchase.user_id))}
+          columns={[
+            {
+              header: "Analysis",
+              narrow: "title",
+              className: "max-w-[340px]",
+              cell: (purchase) => (
+                purchase.trade_analysis ? (
+                  <RowLink to={adminLinks.analysis(purchase.trade_analysis_id)}>
+                    <div className="flex items-center gap-3">
+                      <Tag className="w-[72px] justify-center">{formatPair(purchase.trade_analysis.trading_pair)}</Tag>
+                      <CellStack primary={purchase.trade_analysis.title} secondary={`Analysis for ${formatDate(purchase.trade_analysis.analysis_date)}`} />
+                    </div>
+                  </RowLink>
+                ) : (
+                  <CellStack primary="Analysis unavailable" />
+                )
+              ),
+            },
+            { header: "Buyer", cell: (purchase) => <InlineLink to={adminLinks.user(purchase.user_id)} title="View buyer" className="font-mono text-xs">{shortId(purchase.user_id)}</InlineLink> },
+            {
+              header: "Payment",
+              className: "max-w-[180px]",
+              cell: (purchase) =>
+                purchase.payment_method || purchase.payment_reference ? (
+                  <CellStack primary={purchase.payment_method || "—"} secondary={purchase.payment_reference} />
+                ) : (
+                  <span className="text-foreground-subtle">—</span>
+                ),
+            },
+            { header: "Date", className: "whitespace-nowrap", cell: (purchase) => formatDate(purchase.purchased_at) },
+            { header: "Amount", align: "right", className: "text-foreground", cell: (purchase) => formatUsd(purchase.amount_paid) },
+            {
+              header: "Status",
+              narrow: "wide",
+              cell: (purchase) =>
+                purchase.payment_status === "completed" ? (
+                  <StatusTag status="completed" />
+                ) : (
+                  <AdminSelect
+                    label={`Status of ${purchase.trade_analysis?.title ?? "purchase"}`}
+                    options={statusOptions}
+                    value={purchase.payment_status}
+                    onChange={(value) => updateStatusMutation.mutate({ id: purchase.id, status: value as Purchase["payment_status"] })}
+                  />
+                ),
+            },
+          ]}
+        />
+      </ListState>
+    </AdminPage>
   );
 };
 

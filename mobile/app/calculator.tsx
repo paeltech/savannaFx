@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
-import { ChevronLeft, Bell, Calculator as CalculatorIcon, TrendingUp, DollarSign, AlertTriangle, Info } from 'lucide-react-native';
-import { router } from 'expo-router';
-import { Picker } from '@react-native-picker/picker';
-import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { StyleSheet, View } from 'react-native';
+import { Calculator as CalculatorIcon } from 'lucide-react-native';
+import { Colors } from '../constants/Colors';
+import { Fonts, Typography } from '../constants/Typography';
+import { CALCULATOR_NOTE, OFFERINGS } from '../content/brand';
+import NotificationBell from '../components/app/NotificationBell';
+import { AnimatedNumber, Reveal } from '../components/motion';
+import { Card, Chip, Column, Divider, EmptyState, Input, Intro, KeyValue, RiskNote, Row, Screen, Section, Select, Spacing, Text } from '../components/ui';
 
 const currencyPairs = [
   { value: 'EUR/USD', label: 'EUR/USD' },
@@ -16,12 +17,29 @@ const currencyPairs = [
   { value: 'XAU/USD', label: 'XAU/USD (Gold)' },
 ];
 
+const RISK_PRESETS = ['0.5', '1', '2', '3'];
+
+const formatNumber = (num: number, decimals: number = 2) =>
+  num.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+const formatMoney = (num: number) => `$${formatNumber(num)}`;
+const formatStandard = (num: number) => formatNumber(num, 3);
+const formatMini = (num: number) => formatNumber(num, 2);
+const formatMicro = (num: number) => formatNumber(num, 1);
+const formatUnits = (num: number) => formatNumber(num, 0);
+
+/** Flags a typed value the calculation cannot use. Empty fields are left to the empty state. */
+const fieldError = (value: string) => (value.trim() !== '' && !((parseFloat(value) || 0) > 0) ? 'Must be above 0.' : null);
+
+function ResultRow({ label, value, format }: { label: string; value: number; format: (num: number) => string }) {
+  return <KeyValue label={label} value={<AnimatedNumber value={value} format={format} style={styles.rowValue} />} />;
+}
+
 export default function CalculatorScreen() {
   const [accountBalance, setAccountBalance] = useState('10000');
   const [riskPercentage, setRiskPercentage] = useState('2');
   const [stopLossPips, setStopLossPips] = useState('50');
   const [currencyPair, setCurrencyPair] = useState('EUR/USD');
-  const { unreadCount } = useUnreadNotificationsCount();
 
   const calculation = useMemo(() => {
     const balance = parseFloat(accountBalance) || 0;
@@ -41,6 +59,7 @@ export default function CalculatorScreen() {
 
     return {
       riskAmount,
+      pipValue: standardLots * pipValuePerStandardLot,
       standardLots,
       miniLots,
       microLots,
@@ -48,357 +67,109 @@ export default function CalculatorScreen() {
     };
   }, [accountBalance, riskPercentage, stopLossPips]);
 
-  const formatNumber = (num: number, decimals: number = 2) => {
-    return num.toFixed(decimals);
-  };
-
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Calculator</Text>
-          <TouchableOpacity 
-            style={styles.notificationIcon}
-            onPress={() => router.push('/notifications')}
-          >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
-            {unreadCount > 0 && (
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
+    <Screen title="Risk calculator" headerRight={<NotificationBell />} keyboard>
+      <Intro>
+        <Column gap={Spacing.tight}>
+          <Text variant="h2">{OFFERINGS.tools.title}</Text>
+          <Text tone="muted">{OFFERINGS.tools.text}</Text>
+        </Column>
+      </Intro>
 
-        {/* Info Card */}
-        <View style={styles.infoCard}>
-          <Info size={20} color={Colors.gold} strokeWidth={2} />
-          <Text style={styles.infoText}>
-            Calculate your optimal lot size based on your account balance and risk tolerance
-          </Text>
-        </View>
+      <Reveal style={styles.form}>
+        <Select label="Trading instrument" value={currencyPair} options={currencyPairs} onChange={setCurrencyPair} />
 
-        {/* Input Section */}
-        <View style={styles.inputSection}>
-          <Text style={styles.sectionTitle}>Trading Parameters</Text>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Account Balance ($)</Text>
-            <TextInput
-              style={styles.input}
+        <Column gap={Spacing.item}>
+          <Row gap={Spacing.item} align="flex-start">
+            <Input
+              label="Account balance"
               value={accountBalance}
               onChangeText={setAccountBalance}
-              keyboardType="numeric"
+              keyboardType="decimal-pad"
               placeholder="10000"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
+              right="USD"
+              tabular
+              error={fieldError(accountBalance)}
+              style={styles.half}
             />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Risk Percentage (%)</Text>
-            <TextInput
-              style={styles.input}
+            <Input
+              label="Planned risk"
               value={riskPercentage}
               onChangeText={setRiskPercentage}
-              keyboardType="numeric"
+              keyboardType="decimal-pad"
               placeholder="2"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
+              right="%"
+              tabular
+              error={fieldError(riskPercentage)}
+              style={styles.half}
             />
-          </View>
+          </Row>
+          <Row>
+            {RISK_PRESETS.map((preset) => (
+              <Chip
+                key={preset}
+                label={`${preset}%`}
+                selected={parseFloat(riskPercentage) === parseFloat(preset)}
+                onPress={() => setRiskPercentage(preset)}
+                style={styles.preset}
+              />
+            ))}
+          </Row>
+        </Column>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Stop Loss (Pips)</Text>
-            <TextInput
-              style={styles.input}
-              value={stopLossPips}
-              onChangeText={setStopLossPips}
-              keyboardType="numeric"
-              placeholder="50"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
-            />
-          </View>
+        <Input
+          label="Stop-loss distance"
+          value={stopLossPips}
+          onChangeText={setStopLossPips}
+          keyboardType="decimal-pad"
+          placeholder="50"
+          right="pips"
+          tabular
+          error={fieldError(stopLossPips)}
+        />
+      </Reveal>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Currency Pair</Text>
-            <View style={styles.pickerContainer}>
-              <Picker
-                selectedValue={currencyPair}
-                onValueChange={(itemValue) => setCurrencyPair(itemValue)}
-                style={styles.picker}
-                dropdownIconColor={Colors.gold}
-              >
-                {currencyPairs.map((pair) => (
-                  <Picker.Item key={pair.value} label={pair.label} value={pair.value} />
-                ))}
-              </Picker>
-            </View>
-          </View>
-        </View>
-
-        {/* Results Section */}
-        {calculation != null ? (
-          <View style={styles.resultsSection}>
-            <Text style={styles.sectionTitle}>Calculation Results</Text>
-
-            <View style={styles.resultCard}>
-              <View style={styles.resultRow}>
-                <DollarSign size={20} color={Colors.gold} strokeWidth={2} />
-                <View style={styles.resultTextContainer}>
-                  <Text style={styles.resultLabel}>Risk Amount</Text>
-                  <Text style={styles.resultValue}>${formatNumber(calculation.riskAmount)}</Text>
-                </View>
+      <Reveal index={1}>
+        <Section title="Estimate">
+          {calculation != null ? (
+            <Card gap={Spacing.item}>
+              <View>
+                <Text variant="bodySmall" tone="muted">
+                  Estimated position size
+                </Text>
+                <Row align="baseline">
+                  <AnimatedNumber value={calculation.standardLots} format={formatStandard} style={styles.headline} />
+                  <Text tone="muted">lots</Text>
+                </Row>
               </View>
-            </View>
-
-            <View style={styles.resultCard}>
-              <View style={styles.resultRow}>
-                <TrendingUp size={20} color={Colors.gold} strokeWidth={2} />
-                <View style={styles.resultTextContainer}>
-                  <Text style={styles.resultLabel}>Standard Lots</Text>
-                  <Text style={styles.resultValue}>{formatNumber(calculation.standardLots, 3)}</Text>
-                </View>
+              <Divider />
+              <View>
+                <ResultRow label="Estimated amount at risk" value={calculation.riskAmount} format={formatMoney} />
+                <ResultRow label="Value per pip" value={calculation.pipValue} format={formatMoney} />
+                <ResultRow label="Mini lots" value={calculation.miniLots} format={formatMini} />
+                <ResultRow label="Micro lots" value={calculation.microLots} format={formatMicro} />
+                <ResultRow label="Units" value={calculation.positionValue} format={formatUnits} />
               </View>
-            </View>
+            </Card>
+          ) : (
+            <EmptyState compact icon={CalculatorIcon} title="Enter your trade details" description="Enter a number above zero in each field." />
+          )}
+        </Section>
+      </Reveal>
 
-            <View style={styles.resultCard}>
-              <View style={styles.resultRow}>
-                <CalculatorIcon size={20} color={Colors.gold} strokeWidth={2} />
-                <View style={styles.resultTextContainer}>
-                  <Text style={styles.resultLabel}>Mini Lots</Text>
-                  <Text style={styles.resultValue}>{formatNumber(calculation.miniLots, 2)}</Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.resultCard}>
-              <View style={styles.resultRow}>
-                <CalculatorIcon size={20} color={Colors.gold} strokeWidth={2} />
-                <View style={styles.resultTextContainer}>
-                  <Text style={styles.resultLabel}>Micro Lots</Text>
-                  <Text style={styles.resultValue}>{formatNumber(calculation.microLots, 1)}</Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={[styles.resultCard, styles.highlightCard]}>
-              <View style={styles.resultRow}>
-                <DollarSign size={20} color={'#000000'} strokeWidth={2} />
-                <View style={styles.resultTextContainer}>
-                  <Text style={[styles.resultLabel, { color: '#000000' }]}>Position Value</Text>
-                  <Text style={[styles.resultValue, { color: '#000000' }]}>
-                    ${formatNumber(calculation.positionValue, 0)}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.warningCard}>
-              <AlertTriangle size={18} color="#FF4444" strokeWidth={2} />
-              <Text style={styles.warningText}>
-                Always use proper risk management. Never risk more than you can afford to lose.
-              </Text>
-            </View>
-          </View>
-        ) : (
-          <View style={styles.emptyState}>
-            <CalculatorIcon size={48} color={Colors.rainyGrey} />
-            <Text style={styles.emptyStateText}>Enter parameters to calculate</Text>
-          </View>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+      <Reveal index={2}>
+        <RiskNote title="About this estimate">
+          {`${CALCULATOR_NOTE} It assumes $10 per pip per standard lot for every instrument, and 100,000 units per standard lot. Actual values differ by instrument and broker, especially for gold.`}
+        </RiskNote>
+      </Reveal>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: Colors.gold,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#2A2A2A',
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-  },
-  notificationIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: Colors.gold,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#2A2A2A',
-    position: 'relative',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#EF4444',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-  },
-  notificationBadgeText: {
-    color: 'white',
-    fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
-    lineHeight: 12,
-  },
-  infoCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: Colors.gold,
-  },
-  infoText: {
-    flex: 1,
-    fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
-    marginLeft: 12,
-    lineHeight: 20,
-  },
-  inputSection: {
-    marginBottom: 32,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-    marginBottom: 16,
-  },
-  inputGroup: {
-    marginBottom: 16,
-  },
-  inputLabel: {
-    fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
-    color: '#A0A0A0',
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: '#2A2A2A',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#3A3A3A',
-  },
-  pickerContainer: {
-    backgroundColor: '#2A2A2A',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#3A3A3A',
-    overflow: 'hidden',
-  },
-  picker: {
-    color: '#FFFFFF',
-    backgroundColor: '#2A2A2A',
-  },
-  resultsSection: {
-    marginTop: 8,
-  },
-  resultCard: {
-    backgroundColor: '#2A2A2A',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-  },
-  highlightCard: {
-    backgroundColor: Colors.gold,
-  },
-  resultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  resultTextContainer: {
-    flex: 1,
-    marginLeft: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  resultLabel: {
-    fontSize: 15,
-    fontFamily: 'Axiforma-Medium',
-    color: '#A0A0A0',
-  },
-  resultValue: {
-    fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-  },
-  warningCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 68, 68, 0.1)',
-    borderRadius: 12,
-    padding: 16,
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: '#FF4444',
-  },
-  warningText: {
-    flex: 1,
-    fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#FF4444',
-    marginLeft: 12,
-    lineHeight: 18,
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 60,
-  },
-  emptyStateText: {
-    fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
-    marginTop: 16,
-  },
+  form: { gap: Spacing.field },
+  half: { flex: 1 },
+  preset: { flex: 1, paddingHorizontal: Spacing.related },
+  headline: { ...Typography.numericLarge, color: Colors.foreground },
+  rowValue: { ...Typography.bodySmall, fontFamily: Fonts.bold, color: Colors.foreground, flex: 1, textAlign: 'right' },
 });

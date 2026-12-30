@@ -12,3 +12,8 @@ export function isMemberView(): boolean {
 }
 
 export const MEMBER_APP_HREF = "/dashboard?view=member";
+
+/** Keeps this tab in the member app, as `?view=member` does. */
+export function enterMemberView() {
+  sessionStorage.setItem(MEMBER_VIEW_KEY, "1");
+}

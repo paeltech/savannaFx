@@ -1,51 +1,31 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import supabase from "@/integrations/supabase/client";
 
+/** One shared role lookup per user, reused across pages. */
+export const adminQuery = (userId: string | undefined) =>
+  queryOptions({
+    queryKey: ["is-admin", userId],
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
+      if (error) {
+        console.error("Error checking admin status:", error);
+        console.error("User ID:", userId);
+        // Thrown so a failed lookup is not remembered.
+        throw error;
+      }
+      return data?.role === "admin";
+    },
+  });
+
 export const useAdmin = () => {
   const { session, loading: sessionLoading } = useSupabaseSession();
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
-  const [loading, setLoading] = useState(true);
+  const userId = session?.user?.id;
+  const { data, isPending } = useQuery({ ...adminQuery(userId), enabled: !!userId });
 
-  useEffect(() => {
-    const checkAdminStatus = async () => {
-      if (sessionLoading) return;
-
-      if (!session) {
-        setIsAdmin(false);
-        setLoading(false);
-        return;
-      }
-
-      try {
-        // First, try to get the user's role
-        const { data, error } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", session.user.id)
-          .maybeSingle();
-
-        if (error) {
-          console.error("Error checking admin status:", error);
-          console.error("User ID:", session.user.id);
-          setIsAdmin(false);
-        } else {
-          // Check if user has admin role
-          const hasAdminRole = data?.role === "admin";
-          setIsAdmin(hasAdminRole);
-        }
-      } catch (error) {
-        console.error("Error checking admin status:", error);
-        setIsAdmin(false);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkAdminStatus();
-  }, [session, sessionLoading]);
-
-  return { isAdmin, loading: loading || sessionLoading };
+  return { isAdmin: data ?? false, loading: sessionLoading || (!!userId && isPending) };
 };

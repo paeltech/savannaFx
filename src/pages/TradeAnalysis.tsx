@@ -1,20 +1,28 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
-import DashboardLayout from "../components/dashboard/DashboardLayout.tsx";
-import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { format, isValid, parseISO } from "date-fns";
+import { BookOpen, CalendarIcon, CheckCircle2, LineChart, Loader2, Lock, X } from "lucide-react";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { offering } from "@/components/landing/content";
+import AnalysisDetail from "@/components/dashboard/AnalysisDetail";
+import AnalysisPage, { AnalysisTags } from "@/components/dashboard/AnalysisPage";
+import { DetailState } from "@/components/dashboard/detail";
+import SlidingTabs from "@/components/dashboard/SlidingTabs";
+import { Reveal } from "@/components/dashboard/motion";
+import { ArrowLink, ListSkeleton, LoadError, RiskTag, Tag } from "@/components/dashboard/ui";
+import PageHeader from "@/components/common/PageHeader";
+import EmptyState from "@/components/common/EmptyState";
+import RiskNote from "@/components/common/RiskNote";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { format } from "date-fns";
-import { CalendarIcon, LineChart, TrendingUp, TrendingDown, DollarSign, Clock, CheckCircle2, Lock, FileText, AlertCircle } from "lucide-react";
 import { showSuccess, showError } from "@/utils/toast";
-import { PageTransition, ScrollReveal, StaggerChildren, fadeInUp, HoverScale } from "@/lib/animations";
-import { motion } from "framer-motion";
+import { analysisHref, analysisTitle, formatDate, formatPair, stretchedLink } from "@/utils/dashboard";
+import { useAdmin } from "@/hooks/use-admin";
+import { purchasesQuery, useAnalysis, useLatestAnalyses, type AnalysisPreview } from "@/hooks/use-member-data";
+import { queryClient } from "@/lib/query-client";
 import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { cn } from "@/lib/utils";
@@ -47,6 +55,8 @@ interface Purchase {
   trade_analysis: TradeAnalysis;
 }
 
+const { hero } = offering("analysis");
+
 const TRADING_PAIRS: { value: TradingPair; label: string }[] = [
   { value: "XAUUSD", label: "XAU/USD (Gold)" },
   { value: "EURUSD", label: "EUR/USD" },
@@ -60,21 +70,35 @@ const TRADING_PAIRS: { value: TradingPair; label: string }[] = [
   { value: "BTCUSD", label: "BTC/USD" },
 ];
 
-const DEFAULT_DAILY_FEE = 25.00;
+const PAGE_SIZE = 6;
+const BACK = { to: "/dashboard/trade-analysis", label: "All analysis" };
 
 const TradeAnalysis: React.FC = () => {
   const { session } = useSupabaseSession();
-  const [selectedPair, setSelectedPair] = useState<TradingPair | "">("");
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [params] = useSearchParams();
+  const { analysisId } = useParams<{ analysisId: string }>();
+  const { isAdmin, loading: adminLoading } = useAdmin();
+  const detail = useAnalysis(analysisId);
+  const linkedPair = params.get("pair") ?? "";
+  const linkedDate = parseISO(params.get("date") ?? "");
+  const [dateOpen, setDateOpen] = useState(false);
+  const [selectedPair, setSelectedPair] = useState<string>(linkedPair);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(isValid(linkedDate) ? linkedDate : undefined);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const latest = useLatestAnalyses(limit, selectedPair || undefined);
+  const purchasesSource = purchasesQuery(session?.user?.id);
+  const [cachedPurchases] = useState(() => queryClient.getQueryData(purchasesSource.queryKey) as Purchase[] | undefined);
+  const [purchasesLoaded, setPurchasesLoaded] = useState(!!cachedPurchases);
+  const [purchasesFailed, setPurchasesFailed] = useState(false);
   const [availableAnalyses, setAvailableAnalyses] = useState<TradeAnalysis[]>([]);
-  const [purchasedAnalyses, setPurchasedAnalyses] = useState<Purchase[]>([]);
+  const [purchasedAnalyses, setPurchasedAnalyses] = useState<Purchase[]>(cachedPurchases ?? []);
   const [isLoading, setIsLoading] = useState(false);
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [activeTab, setActiveTab] = useState<"purchase" | "my-analyses">("purchase");
   const [selectedAnalysis, setSelectedAnalysis] = useState<TradeAnalysis | null>(null);
 
   // Fetch available analyses
-  const fetchAvailableAnalyses = async (pair?: TradingPair, date?: Date) => {
+  const fetchAvailableAnalyses = async (pair?: string, date?: Date) => {
     if (!pair || !date) return;
 
     setIsLoading(true);
@@ -89,7 +113,7 @@ const TradeAnalysis: React.FC = () => {
 
       if (error) {
         if (error.message?.includes("relation") && error.message?.includes("does not exist")) {
-          showError("Database table not found. Please run the SQL migration in Supabase.");
+          showError("Analysis is unavailable right now. Please try again later.");
           return;
         }
         throw error;
@@ -105,24 +129,23 @@ const TradeAnalysis: React.FC = () => {
   };
 
   // Fetch user's purchased analyses
-  const fetchPurchasedAnalyses = async () => {
+  const fetchPurchasedAnalyses = async (force = true) => {
     if (!session?.user?.id) return;
 
-    setIsLoading(true);
+    if (force || !cachedPurchases) setIsLoading(true);
+    setPurchasesFailed(false);
     try {
-      const { data, error } = await supabase
-        .from("trade_analysis_purchases")
-        .select(`
-          *,
-          trade_analysis:trade_analyses(*)
-        `)
-        .eq("user_id", session.user.id)
-        .eq("payment_status", "completed")
-        .order("purchased_at", { ascending: false });
+      let data: Purchase[] | null = null;
+      let error: { message?: string } | null = null;
+      try {
+        data = await queryClient.fetchQuery(force ? { ...purchasesSource, staleTime: 0 } : purchasesSource);
+      } catch (e) {
+        error = e as { message?: string };
+      }
 
       if (error) {
         if (error.message?.includes("relation") && error.message?.includes("does not exist")) {
-          showError("Database table not found. Please run the SQL migration in Supabase.");
+          showError("Analysis is unavailable right now. Please try again later.");
           return;
         }
         throw error;
@@ -137,8 +160,10 @@ const TradeAnalysis: React.FC = () => {
     } catch (error: any) {
       console.error("Error fetching purchased analyses:", error);
       showError(error.message || "Failed to load purchased analyses");
+      setPurchasesFailed(true);
     } finally {
       setIsLoading(false);
+      setPurchasesLoaded(true);
     }
   };
 
@@ -169,18 +194,19 @@ const TradeAnalysis: React.FC = () => {
   };
 
   // Handle purchase
-  const handlePurchase = async (analysis: TradeAnalysis) => {
+  const handlePurchase = async (analysis: TradeAnalysis, checked?: Promise<boolean>) => {
     if (!session?.user?.id) {
       showError("Please sign in to purchase analyses");
       return;
     }
 
     // Check if already purchased
-    const alreadyPurchased = await checkPurchaseStatus(analysis.id);
+    const alreadyPurchased = await (checked ?? checkPurchaseStatus(analysis.id));
     if (alreadyPurchased) {
       showError("You have already purchased this analysis");
       setSelectedAnalysis(analysis);
       setActiveTab("my-analyses");
+      fetchPurchasedAnalyses();
       return;
     }
 
@@ -215,7 +241,7 @@ const TradeAnalysis: React.FC = () => {
 
       if (updateError) throw updateError;
 
-      showSuccess("Analysis purchased successfully!");
+      showSuccess("Analysis purchased");
       await fetchPurchasedAnalyses();
       setSelectedAnalysis(analysis);
       setActiveTab("my-analyses");
@@ -237,338 +263,303 @@ const TradeAnalysis: React.FC = () => {
   // Fetch purchased analyses on mount and when session changes
   useEffect(() => {
     if (session?.user?.id) {
-      fetchPurchasedAnalyses();
+      fetchPurchasedAnalyses(false);
     }
   }, [session?.user?.id]);
 
-  const getRiskBadgeColor = (risk: string | null) => {
-    switch (risk) {
-      case "low":
-        return "bg-green-600 text-white";
-      case "medium":
-        return "bg-yellow-600 text-white";
-      case "high":
-        return "bg-red-600 text-white";
-      default:
-        return "bg-slate-700 text-slate-300";
-    }
+  // A purchase made on the detail page should not change the tab behind it.
+  useEffect(() => {
+    if (!analysisId) setActiveTab("purchase");
+  }, [analysisId]);
+
+  const purchasedIds = new Set(purchasedAnalyses.map((purchase) => purchase.trade_analysis_id));
+  const library = purchasedAnalyses.filter((purchase) => purchase.trade_analysis);
+  const reading = library.find((purchase) => purchase.trade_analysis.id === selectedAnalysis?.id) ?? library[0];
+  const isFiltered = !!(selectedPair && selectedDate);
+  const pairOptions: { value: string; label: string }[] = [...TRADING_PAIRS];
+  for (const value of [selectedPair, ...(latest.data ?? []).map((item) => item.trading_pair)]) {
+    if (value && !pairOptions.some((pair) => pair.value === value)) pairOptions.push({ value, label: formatPair(value) });
+  }
+  const pairLabel = pairOptions.find((p) => p.value === selectedPair)?.label;
+  const previews = latest.data ?? [];
+
+  const clearFilters = () => {
+    setSelectedPair("");
+    setSelectedDate(undefined);
+    setAvailableAnalyses([]);
+    setLimit(PAGE_SIZE);
   };
 
-  return (
-    <PageTransition>
-      <DashboardLayout>
-        {/* Header */}
-        <ScrollReveal>
-          <SavannaCard className="mb-6">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between flex-wrap gap-4">
-                <div className="flex items-center gap-3">
-                  <motion.div
-                    whileHover={{ rotate: 360 }}
-                    transition={{ duration: 0.5 }}
-                    className="w-9 h-9 rounded-md bg-gold/20 flex items-center justify-center"
-                  >
-                    <LineChart className="text-gold" size={18} />
-                  </motion.div>
-                  <div>
-                    <h1 className="text-xl md:text-2xl font-semibold text-white">Trade Analysis</h1>
-                    <p className="text-slate-400 text-sm mt-1">
-                      Get daily in-depth analysis for your favorite trading pairs
-                    </p>
-                  </div>
-                </div>
-                <Badge className="bg-gold text-cursed-black px-3 py-1">
-                  ${DEFAULT_DAILY_FEE.toFixed(2)} / day
-                </Badge>
-              </div>
-            </CardContent>
-          </SavannaCard>
-        </ScrollReveal>
-
-        {/* Tabs */}
-        <div className="flex gap-4 mb-6">
-          <Button
-            variant={activeTab === "purchase" ? "default" : "outline"}
-            onClick={() => setActiveTab("purchase")}
-            className={activeTab === "purchase" ? "bg-gold text-cursed-black hover:bg-gold/90" : "border-slate-700 text-slate-300"}
-          >
-            Purchase Analysis
-          </Button>
-          <Button
-            variant={activeTab === "my-analyses" ? "default" : "outline"}
-            onClick={() => setActiveTab("my-analyses")}
-            className={activeTab === "my-analyses" ? "bg-gold text-cursed-black hover:bg-gold/90" : "border-slate-700 text-slate-300"}
-          >
-            My Analyses
-          </Button>
-        </div>
-
-        {/* Purchase Tab */}
-        {activeTab === "purchase" && (
-          <>
-            {/* Selection Form */}
-            <ScrollReveal>
-              <SavannaCard className="mb-6">
-                <CardContent className="p-6">
-                  <h2 className="text-white font-semibold mb-4">Select Trading Pair & Date</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-slate-300 text-sm mb-2 block">Trading Pair</label>
-                      <Select value={selectedPair} onValueChange={(v) => setSelectedPair(v as TradingPair)}>
-                        <SelectTrigger className="bg-slate-900/60 border-slate-800 text-slate-200">
-                          <SelectValue placeholder="Select a trading pair" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {TRADING_PAIRS.map((pair) => (
-                            <SelectItem key={pair.value} value={pair.value}>
-                              {pair.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <label className="text-slate-300 text-sm mb-2 block">Analysis Date</label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className={cn(
-                              "w-full justify-start text-left font-normal bg-slate-900/60 border-slate-800 text-slate-200",
-                              !selectedDate && "text-muted-foreground"
-                            )}
-                          >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-800" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={selectedDate}
-                            onSelect={setSelectedDate}
-                            disabled={(date) => date > new Date()}
-                            initialFocus
-                            className="bg-slate-900"
-                          />
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                  </div>
-                </CardContent>
-              </SavannaCard>
-            </ScrollReveal>
-
-            {/* Available Analyses */}
-            {selectedPair && selectedDate && (
-              <ScrollReveal>
-                <SavannaCard>
-                  <CardContent className="p-6">
-                    <h2 className="text-white font-semibold mb-4">
-                      Available Analysis for {TRADING_PAIRS.find((p) => p.value === selectedPair)?.label} - {format(selectedDate, "MMM dd, yyyy")}
-                    </h2>
-                    {isLoading ? (
-                      <div className="text-center py-8 text-slate-400">Loading...</div>
-                    ) : availableAnalyses.length === 0 ? (
-                      <div className="text-center py-8">
-                        <AlertCircle className="w-12 h-12 mx-auto mb-3 text-slate-500 opacity-50" />
-                        <p className="text-slate-400 mb-2">No analysis available for this date</p>
-                        <p className="text-slate-500 text-sm">Analyses are typically published daily. Check back later or try a different date.</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        {availableAnalyses.map((analysis) => (
-                          <motion.div key={analysis.id} variants={fadeInUp}>
-                            <HoverScale>
-                              <SavannaCard className="border-slate-800">
-                                <CardContent className="p-6">
-                                  <div className="flex items-start justify-between gap-4">
-                                    <div className="flex-1">
-                                      <div className="flex items-center gap-3 mb-2">
-                                        <h3 className="text-white font-semibold text-lg">{analysis.title || `${analysis.trading_pair} Analysis`}</h3>
-                                        {analysis.risk_level && (
-                                          <Badge className={getRiskBadgeColor(analysis.risk_level)}>
-                                            {analysis.risk_level.toUpperCase()} RISK
-                                          </Badge>
-                                        )}
-                                      </div>
-                                      {analysis.summary && (
-                                        <p className="text-slate-400 text-sm mb-3">{analysis.summary}</p>
-                                      )}
-                                      <div className="flex items-center gap-4 text-sm text-slate-500">
-                                        <div className="flex items-center gap-1">
-                                          <Clock size={14} />
-                                          <span>{format(new Date(analysis.analysis_date), "MMM dd, yyyy")}</span>
-                                        </div>
-                                        <div className="flex items-center gap-1">
-                                          <DollarSign size={14} />
-                                          <span>${analysis.price.toFixed(2)}</span>
-                                        </div>
-                                        {analysis.chart_image_url && (
-                                          <div className="flex items-center gap-1 text-green-500">
-                                            <LineChart size={14} />
-                                            <span>Chart included</span>
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-                                    <Button
-                                      onClick={() => handlePurchase(analysis)}
-                                      disabled={isPurchasing}
-                                      className="bg-gold text-cursed-black hover:bg-gold/90"
-                                    >
-                                      {isPurchasing ? "Processing..." : `Purchase $${analysis.price.toFixed(2)}`}
-                                    </Button>
-                                  </div>
-                                </CardContent>
-                              </SavannaCard>
-                            </HoverScale>
-                          </motion.div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </SavannaCard>
-              </ScrollReveal>
-            )}
-          </>
-        )}
-
-        {/* My Analyses Tab */}
-        {activeTab === "my-analyses" && (
-          <ScrollReveal>
-            <SavannaCard>
-              <CardContent className="p-6">
-                <h2 className="text-white font-semibold mb-4">Your Purchased Analyses</h2>
-                {isLoading ? (
-                  <div className="text-center py-8 text-slate-400">Loading...</div>
-                ) : purchasedAnalyses.length === 0 ? (
-                  <div className="text-center py-12">
-                    <FileText className="w-12 h-12 mx-auto mb-3 text-slate-500 opacity-50" />
-                    <p className="text-slate-400 mb-2">No purchased analyses yet</p>
-                    <p className="text-slate-500 text-sm">Purchase an analysis to view it here</p>
-                  </div>
+  const renderOffer = (analysis: AnalysisPreview, onPurchase: () => void, index: number) => {
+    const owned = purchasedIds.has(analysis.id);
+    const href = analysisHref(analysis.id);
+    return (
+      <Reveal key={analysis.id} index={index}>
+        <article className="group relative flex flex-col gap-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-border-strong sm:flex-row sm:items-center sm:gap-6">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Tag tone="brand">{formatPair(analysis.trading_pair)}</Tag>
+              <RiskTag level={analysis.risk_level} />
+              <span className="type-caption ml-1 text-muted-foreground">{formatDate(analysis.analysis_date)}</span>
+            </div>
+            <h3 className="type-h4 mt-3 break-words transition-colors group-hover:text-primary">
+              <Link to={href} className={stretchedLink}>{analysisTitle(analysis)}</Link>
+            </h3>
+            {analysis.summary && <p className="type-body-small mt-1 max-w-2xl break-words text-muted-foreground">{analysis.summary}</p>}
+          </div>
+          <div className="pointer-events-none relative flex shrink-0 items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-2 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+            {owned || isAdmin ? (
+              <>
+                {owned ? (
+                  <Tag tone="gain" icon={CheckCircle2}>Purchased</Tag>
                 ) : (
-                  <div className="space-y-4">
-                    {purchasedAnalyses.map((purchase) => {
-                      const analysis = purchase.trade_analysis;
-                      return (
-                        <motion.div key={purchase.id} variants={fadeInUp}>
-                          <HoverScale>
-                            <SavannaCard className="border-slate-800">
-                              <CardContent className="p-6">
-                                <div className="flex items-start justify-between gap-4 mb-4">
-                                  <div className="flex-1">
-                                    <div className="flex items-center gap-3 mb-2">
-                                      <h3 className="text-white font-semibold text-lg">{analysis.title || `${analysis.trading_pair} Analysis`}</h3>
-                                      {analysis.risk_level && (
-                                        <Badge className={getRiskBadgeColor(analysis.risk_level)}>
-                                          {analysis.risk_level.toUpperCase()} RISK
-                                        </Badge>
-                                      )}
-                                      <Badge className="bg-green-600 text-white">
-                                        <CheckCircle2 size={12} className="mr-1" />
-                                        Purchased
-                                      </Badge>
-                                    </div>
-                                    <div className="flex items-center gap-4 text-sm text-slate-500 mb-3">
-                                      <div className="flex items-center gap-1">
-                                        <Clock size={14} />
-                                        <span>{format(new Date(analysis.analysis_date), "MMM dd, yyyy")}</span>
-                                      </div>
-                                      <div className="flex items-center gap-1">
-                                        <DollarSign size={14} />
-                                        <span>Paid ${purchase.amount_paid.toFixed(2)}</span>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <Button
-                                    variant="outline"
-                                    onClick={() => setSelectedAnalysis(selectedAnalysis?.id === analysis.id ? null : analysis)}
-                                    className="border-slate-700 text-slate-300"
-                                  >
-                                    {selectedAnalysis?.id === analysis.id ? "Hide Analysis" : "View Analysis"}
-                                  </Button>
-                                </div>
-
-                                {/* Analysis Content */}
-                                {selectedAnalysis?.id === analysis.id && (
-                                  <div className="mt-4 pt-4 border-t border-slate-800 space-y-4">
-                                  {analysis.chart_image_url && (
-                                    <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Chart</h4>
-                                      <div className="bg-slate-900/60 p-4 rounded-lg">
-                                        <img
-                                          src={analysis.chart_image_url}
-                                          alt={`${analysis.trading_pair} chart`}
-                                          className="w-full h-auto rounded-lg"
-                                          onError={(e) => {
-                                            (e.target as HTMLImageElement).style.display = 'none';
-                                          }}
-                                        />
-                                      </div>
-                                    </div>
-                                  )}
-                                  {analysis.summary && (
-                                    <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Summary</h4>
-                                      <p className="text-slate-300">{analysis.summary}</p>
-                                    </div>
-                                  )}
-                                  <div className="mb-4">
-                                    <h4 className="text-white font-medium mb-2">Full Analysis</h4>
-                                    <div className="text-slate-300 whitespace-pre-wrap bg-slate-900/60 p-4 rounded-lg">
-                                      {analysis.content}
-                                    </div>
-                                  </div>
-                                  {analysis.entry_levels && (
-                                    <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Entry Levels</h4>
-                                      <div className="text-slate-300 bg-slate-900/60 p-4 rounded-lg">
-                                        <pre className="whitespace-pre-wrap">{JSON.stringify(analysis.entry_levels, null, 2)}</pre>
-                                      </div>
-                                    </div>
-                                  )}
-                                  {analysis.exit_levels && (
-                                    <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Exit Levels</h4>
-                                      <div className="text-slate-300 bg-slate-900/60 p-4 rounded-lg">
-                                        <pre className="whitespace-pre-wrap">{JSON.stringify(analysis.exit_levels, null, 2)}</pre>
-                                      </div>
-                                    </div>
-                                  )}
-                                  {analysis.technical_analysis && (
-                                    <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Technical Analysis</h4>
-                                      <div className="text-slate-300 bg-slate-900/60 p-4 rounded-lg">
-                                        <pre className="whitespace-pre-wrap">{JSON.stringify(analysis.technical_analysis, null, 2)}</pre>
-                                      </div>
-                                    </div>
-                                  )}
-                                  {analysis.fundamental_analysis && (
-                                    <div>
-                                      <h4 className="text-white font-medium mb-2">Fundamental Analysis</h4>
-                                      <div className="text-slate-300 bg-slate-900/60 p-4 rounded-lg">
-                                        <pre className="whitespace-pre-wrap">{JSON.stringify(analysis.fundamental_analysis, null, 2)}</pre>
-                                      </div>
-                                    </div>
-                                  )}
-                                  </div>
-                                )}
-                              </CardContent>
-                            </SavannaCard>
-                          </HoverScale>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
+                  <span className="type-body-small tabular-nums text-muted-foreground">${Number(analysis.price).toFixed(2)}</span>
                 )}
-              </CardContent>
-            </SavannaCard>
-          </ScrollReveal>
-        )}
+                <Button asChild variant="outline">
+                  <Link to={href} aria-label={`Read analysis: ${analysisTitle(analysis)}`}>Read analysis</Link>
+                </Button>
+              </>
+            ) : (
+              <>
+                <span className="text-lg font-bold tabular-nums">${Number(analysis.price).toFixed(2)}</span>
+                <Button onClick={onPurchase} disabled={isPurchasing || adminLoading} className="font-bold">
+                  {isPurchasing ? <Loader2 aria-hidden="true" className="animate-spin" /> : <Lock aria-hidden="true" />}
+                  {isPurchasing ? "Processing…" : "Purchase"}
+                </Button>
+              </>
+            )}
+          </div>
+        </article>
+      </Reveal>
+    );
+  };
+
+  // The purchase flow needs the full record, so load it with the same lookup used by the filters.
+  const purchaseFromPreview = async (preview: AnalysisPreview) => {
+    const checked = checkPurchaseStatus(preview.id);
+    const { data, error } = await supabase.from("trade_analyses").select("*").eq("id", preview.id).single();
+    if (error || !data) {
+      showError("We couldn't open this analysis. Please try again.");
+      return;
+    }
+    await handlePurchase(data as TradeAnalysis, checked);
+  };
+
+  if (analysisId) {
+    const purchase = purchasedAnalyses.find((item) => item.trade_analysis_id === analysisId);
+    const checkingAccess = !isAdmin && (adminLoading || !purchasesLoaded);
+    // Without the purchase list, a buyer would be asked to pay again.
+    const accessFailed = !isAdmin && purchasesFailed;
+    return (
+      <DashboardLayout>
+        <PageHeader back={BACK} title={detail.data ? analysisTitle(detail.data) : "Trade analysis"}>
+          {detail.data && <AnalysisTags analysis={detail.data} />}
+        </PageHeader>
+        <DetailState
+          what="analysis"
+          icon={LineChart}
+          back={BACK}
+          loading={detail.isLoading || checkingAccess}
+          failed={detail.isError || accessFailed}
+          onRetry={() => (accessFailed ? fetchPurchasedAnalyses() : detail.refetch())}
+          record={checkingAccess || accessFailed ? null : detail.data}
+        >
+          {(analysis) => (
+            <AnalysisPage
+              analysis={analysis}
+              purchase={purchase}
+              isAdmin={isAdmin}
+              purchasing={isPurchasing}
+              onPurchase={() => handlePurchase(analysis as TradeAnalysis)}
+            />
+          )}
+        </DetailState>
+        <RiskNote variant="inline" className="mt-8" />
       </DashboardLayout>
-    </PageTransition>
+    );
+  }
+
+  return (
+    <DashboardLayout>
+      <PageHeader
+        eyebrow="Trade analysis"
+        title={hero.title}
+        description={hero.text}
+      >
+        <SlidingTabs
+          label="Analysis views"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[
+            { value: "purchase", label: "Browse" },
+            { value: "my-analyses", label: "My analyses", count: library.length },
+          ]}
+        />
+      </PageHeader>
+
+      {activeTab === "purchase" && (
+        <div role="tabpanel" aria-label="Browse">
+          <div className="mb-6 flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-end">
+            <div className="flex-1 space-y-1.5 sm:max-w-xs">
+              <Label htmlFor="analysis-pair" className="type-caption text-muted-foreground">Trading pair</Label>
+              <Select value={selectedPair} onValueChange={(v) => { setSelectedPair(v); setLimit(PAGE_SIZE); }}>
+                <SelectTrigger id="analysis-pair">
+                  <SelectValue placeholder="All pairs" />
+                </SelectTrigger>
+                <SelectContent>
+                  {pairOptions.map((pair) => (
+                    <SelectItem key={pair.value} value={pair.value}>
+                      {pair.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex-1 space-y-1.5 sm:max-w-xs">
+              <Label htmlFor="analysis-date" className="type-caption text-muted-foreground">Date</Label>
+              <Popover open={dateOpen} onOpenChange={setDateOpen}>
+                <PopoverTrigger asChild>
+                  <Button id="analysis-date" variant="outline" disabled={!selectedPair} className="w-full justify-start px-3 font-normal">
+                    <CalendarIcon aria-hidden="true" className="text-muted-foreground" />
+                    {selectedDate ? format(selectedDate, "d MMMM yyyy") : "Any date"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    defaultMonth={selectedDate}
+                    onSelect={(date) => {
+                      setSelectedDate(date);
+                      setDateOpen(false);
+                    }}
+                    disabled={(date) => date > new Date()}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            {selectedPair ? (
+              <Button variant="ghost" onClick={clearFilters} className="self-start text-muted-foreground sm:self-auto">
+                <X aria-hidden="true" />
+                Clear
+              </Button>
+            ) : (
+              <p className="type-caption pb-3 text-foreground-subtle">Choose a pair to filter by date.</p>
+            )}
+          </div>
+
+          {isFiltered ? (
+            <section>
+              <h2 className="type-h4 mb-4">{pairLabel} on {format(selectedDate, "d MMM yyyy")}</h2>
+              {isLoading ? (
+                <ListSkeleton rows={1} />
+              ) : availableAnalyses.length === 0 ? (
+                <EmptyState
+                  icon={LineChart}
+                  title="No analysis for this date"
+                  description="Try another date or pair, or go back to the latest analysis."
+                  action={<Button variant="outline" onClick={clearFilters}>Show latest analysis</Button>}
+                />
+              ) : (
+                <div className="space-y-3">
+                  {availableAnalyses.map((analysis, index) => renderOffer(analysis, () => handlePurchase(analysis), index))}
+                </div>
+              )}
+            </section>
+          ) : (
+            <section>
+              <h2 className="type-h4 mb-4">{selectedPair ? `${pairLabel} analysis` : "Latest analysis"}</h2>
+              {latest.isLoading ? (
+                <ListSkeleton />
+              ) : latest.isError ? (
+                <LoadError what="analysis" onRetry={() => latest.refetch()} />
+              ) : !previews.length ? (
+                selectedPair ? (
+                  <EmptyState
+                    icon={LineChart}
+                    title={`No analysis for ${pairLabel} yet`}
+                    description="Try another pair or go back to the latest analysis."
+                    action={<Button variant="outline" onClick={clearFilters}>Show latest analysis</Button>}
+                  />
+                ) : (
+                  <EmptyState icon={LineChart} title="No analysis yet" description="New analysis will appear here when it is published." />
+                )
+              ) : (
+                <>
+                  <div className="space-y-3">
+                    {previews.map((preview, index) => renderOffer(preview, () => purchaseFromPreview(preview), index))}
+                  </div>
+                  {(previews.length >= limit || latest.isPlaceholderData) && (
+                    <div className="mt-6 text-center">
+                      <Button variant="outline" disabled={latest.isFetching} onClick={() => setLimit((current) => current + PAGE_SIZE)}>
+                        {latest.isFetching ? "Loading…" : "Show more"}
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+        </div>
+      )}
+
+      {activeTab === "my-analyses" && (
+        <div role="tabpanel" aria-label="My analyses">
+          {isLoading && library.length === 0 ? (
+            <ListSkeleton />
+          ) : !reading ? (
+            <EmptyState
+              icon={BookOpen}
+              title="No purchased analyses yet"
+              description="Analyses you purchase are kept here so you can return to them."
+              action={<Button onClick={() => setActiveTab("purchase")}>Browse analysis</Button>}
+            />
+          ) : (
+            <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+              <ul aria-label="Purchased analyses" className="flex gap-2 overflow-x-auto pb-1 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible">
+                {library.map((purchase) => {
+                  const analysis = purchase.trade_analysis;
+                  const active = purchase.id === reading.id;
+                  return (
+                    <li key={purchase.id} className="w-64 shrink-0 lg:w-auto">
+                      <button
+                        type="button"
+                        aria-current={active ? "true" : undefined}
+                        onClick={() => setSelectedAnalysis(analysis)}
+                        className={cn(
+                          "h-full w-full rounded-lg border p-4 text-left transition-colors",
+                          active ? "border-primary bg-primary-muted" : "border-border bg-card hover:border-border-strong",
+                        )}
+                      >
+                        <span className="type-caption flex justify-between gap-2 text-muted-foreground">
+                          <span className="font-bold text-primary">{formatPair(analysis.trading_pair)}</span>
+                          {formatDate(analysis.analysis_date, "d MMM")}
+                        </span>
+                        <span className="type-label mt-2 line-clamp-2">{analysisTitle(analysis)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="min-w-0 rounded-xl border border-border bg-card">
+                <Reveal key={reading.id}>
+                  <AnalysisDetail analysis={reading.trade_analysis} />
+                </Reveal>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 sm:px-7">
+                  <p className="type-caption tabular-nums text-foreground-subtle">
+                    Purchased {formatDate(reading.purchased_at)} for ${Number(reading.amount_paid).toFixed(2)}
+                  </p>
+                  <ArrowLink to={analysisHref(reading.trade_analysis.id)}>Open full page</ArrowLink>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <RiskNote variant="inline" className="mt-8" />
+    </DashboardLayout>
   );
 };
 

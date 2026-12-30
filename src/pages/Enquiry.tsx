@@ -1,29 +1,18 @@
-"use client";
-
-import React from "react";
-import DashboardLayout from "../components/dashboard/DashboardLayout.tsx";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
+import React, { useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { IconTile } from "@/components/dashboard/ui";
+import PageHeader from "@/components/common/PageHeader";
+import RiskNote from "@/components/common/RiskNote";
+import { FieldRow, FormActions, SelectField, TextAreaField, TextField } from "@/components/forms/fields";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { showError, showSuccess } from "@/utils/toast";
-import { Form, FormField, FormItem, FormLabel, FormMessage, FormControl } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { PageTransition, ScrollReveal, fadeInUp } from "@/lib/animations";
-import { motion } from "framer-motion";
-import { MessageSquare, Send, Mail, Phone, Clock } from "lucide-react";
+import { Form } from "@/components/ui/form";
+import { Mail, Phone, Clock } from "lucide-react";
 
 const enquirySchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -37,30 +26,41 @@ const enquirySchema = z.object({
 type EnquiryFormValues = z.infer<typeof enquirySchema>;
 
 const enquiryTypes = [
-  { value: "general", label: "General Inquiry" },
-  { value: "trading", label: "Trading Support" },
-  { value: "signals", label: "Signal Subscription" },
-  { value: "course", label: "Course Information" },
-  { value: "mentorship", label: "Mentorship Program" },
-  { value: "technical", label: "Technical Support" },
-  { value: "billing", label: "Billing & Payments" },
-  { value: "partnership", label: "Partnership Opportunities" },
+  { value: "general", label: "General enquiry" },
+  { value: "trading", label: "Trading support" },
+  { value: "signals", label: "Signal subscription" },
+  { value: "course", label: "Course information" },
+  { value: "mentorship", label: "Mentorship program" },
+  { value: "technical", label: "Technical support" },
+  { value: "billing", label: "Billing and payments" },
+  { value: "partnership", label: "Partnerships" },
   { value: "other", label: "Other" },
 ];
 
+const emptyValues: EnquiryFormValues = { name: "", email: "", phone: "", enquiryType: "", subject: "", message: "" };
+
+const SUPPORT_EMAIL = "info@savannafx.co";
+
 const Enquiry: React.FC = () => {
   const { session } = useSupabaseSession();
+  const [searchParams] = useSearchParams();
+  const subjectParam = (searchParams.get("subject") ?? "").trim().slice(0, 200);
+  const typeParam = searchParams.get("type") ?? "";
+  const prefillType = enquiryTypes.some((type) => type.value === typeParam) ? typeParam : "";
+
   const form = useForm<EnquiryFormValues>({
     resolver: zodResolver(enquirySchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      phone: "",
-      enquiryType: "",
-      subject: "",
-      message: "",
-    },
+    defaultValues: { ...emptyValues, subject: subjectParam, enquiryType: prefillType },
   });
+
+  // Applies a new prefill when the query changes while the page is open.
+  const { setValue } = form;
+  useEffect(() => {
+    if (subjectParam) setValue("subject", subjectParam);
+    if (prefillType) setValue("enquiryType", prefillType);
+  }, [subjectParam, prefillType, setValue]);
+
+  const clearForm = () => form.reset(emptyValues);
 
   const onSubmit = async (values: EnquiryFormValues) => {
     try {
@@ -83,240 +83,76 @@ const Enquiry: React.FC = () => {
         throw error;
       }
 
-      showSuccess("Your enquiry has been submitted successfully! We'll get back to you soon.");
-      form.reset();
+      showSuccess("Enquiry sent. We'll reply by email.");
+      clearForm();
     } catch (error) {
       console.error("Enquiry submission error:", error);
     }
   };
 
+  const contact = [
+    {
+      icon: Mail,
+      label: "Email",
+      value: (
+        <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary underline-offset-4 hover:underline">
+          {SUPPORT_EMAIL}
+        </a>
+      ),
+    },
+    { icon: Phone, label: "Phone", value: "Available on request" },
+    { icon: Clock, label: "Response time", value: "Within 24 hours" },
+  ];
+
   return (
-    <PageTransition>
-      <DashboardLayout>
-        <div className="space-y-6">
-          {/* Header */}
-          <ScrollReveal>
-            <SavannaCard>
-              <CardContent className="p-6">
-                <motion.div
-                  initial="hidden"
-                  animate="visible"
-                  variants={fadeInUp}
-                  className="flex items-center gap-4"
-                >
-                  <div className="w-12 h-12 rounded-lg bg-nero flex items-center justify-center">
-                    <MessageSquare className="text-gold" size={24} />
-                  </div>
-                  <div>
-                    <h1 className="text-2xl md:text-3xl font-semibold text-white">Live Enquiry</h1>
-                    <p className="text-rainy-grey mt-1">
-                      Have a question? We're here to help. Send us your enquiry and we'll respond promptly.
-                    </p>
-                  </div>
-                </motion.div>
-              </CardContent>
-            </SavannaCard>
-          </ScrollReveal>
+    <DashboardLayout>
+      <PageHeader
+        eyebrow="Community"
+        title="Support"
+        description="Send us a question about your account, a course, mentorship or anything else on SavannaFX."
+      />
 
-          {/* Contact Info Cards */}
-          <div className="grid md:grid-cols-3 gap-4">
-            <SavannaCard>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-nero flex items-center justify-center">
-                    <Mail className="text-gold" size={18} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <section className="rounded-xl border border-border bg-card p-5 sm:p-7">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+              <FieldRow>
+                <TextField name="name" label="Full name" autoComplete="name" />
+                <TextField name="email" label="Email address" type="email" autoComplete="email" placeholder="you@example.com" />
+              </FieldRow>
+              <FieldRow>
+                <SelectField name="enquiryType" label="Topic" placeholder="Choose a topic" options={enquiryTypes} />
+                <TextField name="phone" label="Phone number" optional type="tel" autoComplete="tel" />
+              </FieldRow>
+              <TextField name="subject" label="Subject" placeholder="A short summary" />
+              <TextAreaField name="message" label="Message" placeholder="Tell us what you need help with." />
+              <FormActions submitLabel="Send enquiry" onClear={clearForm} />
+            </form>
+          </Form>
+        </section>
+
+        <aside className="space-y-4">
+          <div className="rounded-xl border border-border bg-card p-5">
+            <h2 className="type-h4 mb-5">Contact details</h2>
+            <ul className="space-y-5">
+              {contact.map((item) => (
+                <li key={item.label} className="flex items-center gap-3">
+                  <IconTile icon={item.icon} />
+                  <div className="min-w-0">
+                    <p className="type-caption text-muted-foreground">{item.label}</p>
+                    <p className="type-body-small mt-0.5">{item.value}</p>
                   </div>
-                  <div>
-                    <div className="text-white font-medium text-sm">Email</div>
-                    <div className="text-rainy-grey text-xs">info@savannafx.co</div>
-                  </div>
-                </div>
-              </CardContent>
-            </SavannaCard>
-            <SavannaCard>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-nero flex items-center justify-center">
-                    <Phone className="text-gold" size={18} />
-                  </div>
-                  <div>
-                    <div className="text-white font-medium text-sm">Phone</div>
-                    <div className="text-rainy-grey text-xs">Available on request</div>
-                  </div>
-                </div>
-              </CardContent>
-            </SavannaCard>
-            <SavannaCard>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-nero flex items-center justify-center">
-                    <Clock className="text-gold" size={18} />
-                  </div>
-                  <div>
-                    <div className="text-white font-medium text-sm">Response Time</div>
-                    <div className="text-rainy-grey text-xs">Within 24 hours</div>
-                  </div>
-                </div>
-              </CardContent>
-            </SavannaCard>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          {/* Enquiry Form */}
-          <ScrollReveal>
-            <SavannaCard>
-              <CardContent className="p-6">
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                    <div className="grid md:grid-cols-2 gap-5">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">Full Name</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="Enter your full name"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">Email Address</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="email"
-                                placeholder="your.email@example.com"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-5">
-                      <FormField
-                        control={form.control}
-                        name="phone"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">Phone Number (Optional)</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="tel"
-                                placeholder="+1234567890"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="enquiryType"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-white">Enquiry Type</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="bg-nero border-steel-wool text-white focus:ring-gold">
-                                  <SelectValue placeholder="Select enquiry type" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {enquiryTypes.map((type) => (
-                                  <SelectItem
-                                    key={type.value}
-                                    value={type.value}
-                                    className="text-white focus:bg-nero"
-                                  >
-                                    {type.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <FormField
-                      control={form.control}
-                      name="subject"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-white">Subject</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="Brief description of your enquiry"
-                              className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="message"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-white">Message</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Please provide details about your enquiry..."
-                              className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold min-h-[150px] resize-none"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <div className="flex justify-end gap-3 pt-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => form.reset()}
-                        className="border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40"
-                      >
-                        Clear Form
-                      </Button>
-                      <Button
-                        type="submit"
-                        className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold"
-                      >
-                        <Send className="mr-2 h-4 w-4" />
-                        Submit Enquiry
-                      </Button>
-                    </div>
-                  </form>
-                </Form>
-              </CardContent>
-            </SavannaCard>
-          </ScrollReveal>
-        </div>
-      </DashboardLayout>
-    </PageTransition>
+          <RiskNote tone="info" title="Keep your account safe">
+            Never include passwords, PINs or one-time codes in a message.
+          </RiskNote>
+        </aside>
+      </div>
+    </DashboardLayout>
   );
 };
 
 export default Enquiry;
-

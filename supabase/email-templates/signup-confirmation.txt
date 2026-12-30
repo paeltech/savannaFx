@@ -1,23 +1,26 @@
-Welcome to SavannaFX! 🎉
+SAVANNAFX
 
-Hi there,
+Confirm your email to start learning.
 
-Thank you for joining SavannaFX! We're excited to have you on board and help you on your trading journey.
+Thank you for joining SavannaFX. Confirm that this is your email address and your account will be ready.
 
-To get started, please verify your email address by clicking the link below. This helps us keep your account secure.
-
-Verify your email address:
+Confirm your email address:
 {{ .ConfirmationURL }}
 
-💡 What's Next?
-Once verified, you'll have full access to our trading resources, signals, courses, and mentorship programs designed to help you thrive in the markets.
+Where you can begin
 
-This verification link will expire in 24 hours. If you didn't create an account, you can safely ignore this email.
+- Courses: Structured lessons, from the basics of forex onward.
+- Analysis and signals: Market reads and trade ideas to study alongside your own plan.
+- Mentorship and events: One-on-one coaching and sessions with other traders.
 
-Need help? Contact us at info@savannafx.co
+This link expires and works only once. If you did not create a SavannaFX account, you can ignore this email.
+
+Need help? Write to info@savannafx.co.
 
 ---
-© 2024 SavannaFX. All rights reserved.
-Empowering traders to survive and thrive in the markets.
+Knowledge changes everything.
 
-You received this email because you signed up for a SavannaFX account.
+Trading in financial markets involves substantial risk of loss and is not suitable for all investors. Past performance is not indicative of future results.
+
+You received this email because this address was used to sign up for SavannaFX.
+© SavannaFX. All rights reserved.

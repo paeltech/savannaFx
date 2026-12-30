@@ -1,59 +1,24 @@
-"use client";
-
 import React, { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import DashboardLayout from "../components/dashboard/DashboardLayout.tsx";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { eventQuery, type MemberEventDetail } from "@/hooks/use-member-data";
+import { format } from "date-fns";
+import { Calendar, CalendarX, CheckCircle2, Clock, Loader2, MapPin, Star, Users } from "lucide-react";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { AnimatedBar } from "@/components/dashboard/motion";
+import { ArrowLink, IconTile, LoadError, PatternCover, Tag } from "@/components/dashboard/ui";
+import PageHeader from "@/components/common/PageHeader";
+import EmptyState from "@/components/common/EmptyState";
+import RiskNote from "@/components/common/RiskNote";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
-import { format } from "date-fns";
-import { PageTransition, ScrollReveal } from "@/lib/animations";
-import {
-  Calendar,
-  Clock,
-  MapPin,
-  Users,
-  DollarSign,
-  ArrowLeft,
-  CheckCircle2,
-  XCircle,
-  Loader2,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useAdmin } from "@/hooks/use-admin";
+import { adminLinks } from "@/utils/admin";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 
-interface Event {
-  id: string;
-  title: string;
-  organizer: string;
-  description: string;
-  category: string;
-  type: "Physical" | "Virtual" | "Hybrid";
-  price_type: "Free" | "Paid";
-  price: number;
-  location: string | null;
-  capacity: number;
-  cover_image_url: string | null;
-  start_date: string | null;
-  end_date: string | null;
-  registration_start_date: string | null;
-  registration_end_date: string | null;
-  status: string;
-  is_featured: boolean;
-  created_at: string;
-  updated_at: string;
-  registration_count?: number;
-  user_registration?: {
-    id: string;
-    registration_status: string;
-    payment_status: string | null;
-  } | null;
-}
+type Event = MemberEventDetail;
 
 const EventDetails: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
@@ -62,50 +27,8 @@ const EventDetails: React.FC = () => {
   const queryClient = useQueryClient();
   const [isRegistering, setIsRegistering] = useState(false);
 
-  const { data: event, isLoading } = useQuery<Event>({
-    queryKey: ["event", eventId],
-    queryFn: async () => {
-      if (!eventId) throw new Error("Event ID is required");
-
-      // Fetch event details
-      const { data: eventData, error: eventError } = await supabase
-        .from("events")
-        .select("*")
-        .eq("id", eventId)
-        .eq("status", "published")
-        .single();
-
-      if (eventError) throw eventError;
-      if (!eventData) throw new Error("Event not found");
-
-      // Get registration count
-      const { count } = await supabase
-        .from("event_registrations")
-        .select("*", { count: "exact", head: true })
-        .eq("event_id", eventId)
-        .in("registration_status", ["pending", "confirmed"]);
-
-      // Get user's registration if logged in
-      let userRegistration = null;
-      if (session?.user?.id) {
-        const { data: regData } = await supabase
-          .from("event_registrations")
-          .select("id, registration_status, payment_status")
-          .eq("event_id", eventId)
-          .eq("user_id", session.user.id)
-          .maybeSingle();
-
-        userRegistration = regData;
-      }
-
-      return {
-        ...eventData,
-        registration_count: count || 0,
-        user_registration: userRegistration,
-      };
-    },
-    enabled: !!eventId,
-  });
+  const { isAdmin } = useAdmin();
+  const { data: event, isLoading, error, refetch } = useQuery({ ...eventQuery(eventId, session?.user?.id), enabled: !!eventId });
 
   const registrationMutation = useMutation({
     mutationFn: async () => {
@@ -144,7 +67,7 @@ const EventDetails: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["event", eventId] });
       queryClient.invalidateQueries({ queryKey: ["events"] });
-      showSuccess("Successfully registered for this event!");
+      showSuccess("You're registered for this event.");
     },
     onError: (error: any) => {
       showError(error.message || "Failed to register for event");
@@ -168,39 +91,43 @@ const EventDetails: React.FC = () => {
 
   if (isLoading) {
     return (
-      <PageTransition>
-        <DashboardLayout>
-          <SavannaCard>
-            <CardContent className="p-8 text-center">
-              <Loader2 className="h-8 w-8 animate-spin text-gold mx-auto mb-4" />
-              <p className="text-rainy-grey">Loading event details...</p>
-            </CardContent>
-          </SavannaCard>
-        </DashboardLayout>
-      </PageTransition>
+      <DashboardLayout>
+        <div role="status" aria-label="Loading event" className="space-y-4">
+          <Skeleton className="h-10 w-2/3 bg-card" />
+          <Skeleton className="h-72 w-full rounded-xl bg-card" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  const manage = isAdmin && eventId && <ArrowLink to={adminLinks.event(eventId)}>Manage in admin</ArrowLink>;
+
+  if (!event && error) {
+    return (
+      <DashboardLayout>
+        <PageHeader back={{ to: "/dashboard/events", label: "All events" }} title="Event" />
+        <LoadError what="this event" onRetry={() => refetch()} />
+      </DashboardLayout>
     );
   }
 
   if (!event) {
     return (
-      <PageTransition>
-        <DashboardLayout>
-          <SavannaCard>
-            <CardContent className="p-8 text-center">
-              <XCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-white mb-2">Event Not Found</h2>
-              <p className="text-rainy-grey mb-4">The event you're looking for doesn't exist or is no longer available.</p>
-              <Button
-                onClick={() => navigate("/dashboard/events")}
-                className="bg-gold text-cursed-black hover:bg-gold-dark"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Events
+      <DashboardLayout>
+        <EmptyState
+          icon={CalendarX}
+          title="Event not found"
+          description="This event doesn't exist or is no longer available."
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <Button asChild>
+                <Link to="/dashboard/events">Back to events</Link>
               </Button>
-            </CardContent>
-          </SavannaCard>
-        </DashboardLayout>
-      </PageTransition>
+              {manage}
+            </div>
+          }
+        />
+      </DashboardLayout>
     );
   }
 
@@ -214,239 +141,115 @@ const EventDetails: React.FC = () => {
     (!event.registration_start_date || new Date(event.registration_start_date) <= now) &&
     (!event.registration_end_date || new Date(event.registration_end_date) >= now);
 
+  const price = event.price_type === "Free" ? "Free" : `$${Number(event.price ?? 0).toFixed(2)}`;
+  const details = [
+    event.start_date && { icon: Calendar, label: "Starts", value: format(new Date(event.start_date), "EEEE d MMMM yyyy, HH:mm") },
+    event.end_date && { icon: Clock, label: "Ends", value: format(new Date(event.end_date), "EEEE d MMMM yyyy, HH:mm") },
+    event.location && { icon: MapPin, label: "Location", value: event.location },
+    { icon: Users, label: "Capacity", value: `${event.capacity} attendees` },
+  ].filter(Boolean) as { icon: typeof Calendar; label: string; value: string }[];
+
   return (
-    <PageTransition>
-      <DashboardLayout>
-        {/* Back Button */}
-        <ScrollReveal>
-          <Button
-            variant="ghost"
-            onClick={() => navigate("/dashboard/events")}
-            className="mb-4 text-rainy-grey hover:text-white"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Events
-          </Button>
-        </ScrollReveal>
-
-        {/* Cover Image */}
-        {event.cover_image_url && (
-          <ScrollReveal>
-            <div className="mb-6 rounded-lg overflow-hidden">
-              <img
-                src={event.cover_image_url}
-                alt={event.title}
-                className="w-full h-64 md:h-96 object-cover"
-              />
-            </div>
-          </ScrollReveal>
-        )}
-
-        {/* Event Header */}
-        <ScrollReveal>
-          <SavannaCard className="mb-6">
-            <CardContent className="p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    {event.is_featured && (
-                      <Badge className="bg-gold text-cursed-black">Featured</Badge>
-                    )}
-                    <Badge variant="secondary" className="bg-nero text-white">
-                      {event.category}
-                    </Badge>
-                    <Badge className="bg-gold text-cursed-black">{event.type}</Badge>
-                    <Badge className="bg-gold text-cursed-black">{event.price_type}</Badge>
-                  </div>
-                  <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">{event.title}</h1>
-                  <p className="text-rainy-grey">By {event.organizer}</p>
-                </div>
-              </div>
-            </CardContent>
-          </SavannaCard>
-        </ScrollReveal>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Description */}
-            <ScrollReveal>
-              <SavannaCard>
-                <CardContent className="p-6">
-                  <h2 className="text-xl font-semibold text-white mb-4">About This Event</h2>
-                  <p className="text-rainy-grey whitespace-pre-line leading-relaxed">
-                    {event.description}
-                  </p>
-                </CardContent>
-              </SavannaCard>
-            </ScrollReveal>
-
-            {/* Event Details */}
-            <ScrollReveal>
-              <SavannaCard>
-                <CardContent className="p-6">
-                  <h2 className="text-xl font-semibold text-white mb-4">Event Details</h2>
-                  <div className="space-y-4">
-                    {event.start_date && (
-                      <div className="flex items-start gap-3">
-                        <Calendar className="h-5 w-5 text-gold mt-0.5 flex-shrink-0" />
-                        <div>
-                          <p className="text-white font-medium">Start Date</p>
-                          <p className="text-rainy-grey">
-                            {format(new Date(event.start_date), "EEEE, MMMM dd, yyyy 'at' h:mm a")}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                    {event.end_date && (
-                      <div className="flex items-start gap-3">
-                        <Clock className="h-5 w-5 text-gold mt-0.5 flex-shrink-0" />
-                        <div>
-                          <p className="text-white font-medium">End Date</p>
-                          <p className="text-rainy-grey">
-                            {format(new Date(event.end_date), "EEEE, MMMM dd, yyyy 'at' h:mm a")}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                    {event.location && (
-                      <div className="flex items-start gap-3">
-                        <MapPin className="h-5 w-5 text-gold mt-0.5 flex-shrink-0" />
-                        <div>
-                          <p className="text-white font-medium">Location</p>
-                          <p className="text-rainy-grey">{event.location}</p>
-                        </div>
-                      </div>
-                    )}
-                    {event.price_type === "Paid" && (
-                      <div className="flex items-start gap-3">
-                        <DollarSign className="h-5 w-5 text-gold mt-0.5 flex-shrink-0" />
-                        <div>
-                          <p className="text-white font-medium">Price</p>
-                          <p className="text-rainy-grey">${event.price.toFixed(2)}</p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </SavannaCard>
-            </ScrollReveal>
-          </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Registration Card */}
-            <ScrollReveal>
-              <SavannaCard>
-                <CardContent className="p-6">
-                  <div className="space-y-4">
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg font-semibold text-white">Registration</h3>
-                        {isRegistered && (
-                          <Badge className="bg-green-600 text-white">
-                            <CheckCircle2 className="mr-1 h-3 w-3" />
-                            Registered
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 text-rainy-grey text-sm mb-4">
-                        <Users className="h-4 w-4" />
-                        <span>
-                          {event.registration_count || 0} / {event.capacity} registered
-                        </span>
-                      </div>
-                      <Progress
-                        value={progressValue}
-                        className={cn("h-2 rounded-md", isFull ? "[&>div]:bg-red-500" : "[&>div]:bg-gold")}
-                      />
-                      <p className={cn("text-xs mt-2", isFull ? "text-red-400" : "text-rainy-grey")}>
-                        {isFull ? "Fully booked" : `${event.capacity - (event.registration_count || 0)} spots remaining`}
-                      </p>
-                    </div>
-
-                    {!registrationOpen && (
-                      <div className="p-3 bg-nero rounded-lg border border-steel-wool">
-                        <p className="text-sm text-rainy-grey">
-                          {event.registration_start_date && new Date(event.registration_start_date) > now
-                            ? `Registration opens ${format(new Date(event.registration_start_date), "MMM dd, yyyy")}`
-                            : "Registration has closed"}
-                        </p>
-                      </div>
-                    )}
-
-                    {canRegister && registrationOpen && (
-                      <Button
-                        onClick={handleRegister}
-                        disabled={isRegistering || registrationMutation.isPending}
-                        className="w-full bg-gold text-cursed-black hover:bg-gold-dark font-semibold"
-                      >
-                        {isRegistering || registrationMutation.isPending ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Registering...
-                          </>
-                        ) : (
-                          "Register for Event"
-                        )}
-                      </Button>
-                    )}
-
-                    {isRegistered && (
-                      <div className="p-3 bg-green-900/20 rounded-lg border border-green-700/30">
-                        <p className="text-sm text-green-400">
-                          You're registered! We'll send you updates about this event.
-                        </p>
-                        {event.user_registration?.payment_status === "pending" && event.price_type === "Paid" && (
-                          <p className="text-xs text-yellow-400 mt-2">
-                            Payment pending. Complete payment to confirm your registration.
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    {isFull && !isRegistered && (
-                      <div className="p-3 bg-red-900/20 rounded-lg border border-red-700/30">
-                        <p className="text-sm text-red-400">This event is fully booked.</p>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </SavannaCard>
-            </ScrollReveal>
-
-            {/* Quick Info */}
-            <ScrollReveal>
-              <SavannaCard>
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold text-white mb-4">Quick Info</h3>
-                  <div className="space-y-3 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-rainy-grey">Category</span>
-                      <span className="text-white">{event.category}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-rainy-grey">Type</span>
-                      <span className="text-white">{event.type}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-rainy-grey">Pricing</span>
-                      <span className="text-white">
-                        {event.price_type === "Free" ? "Free" : `$${event.price.toFixed(2)}`}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-rainy-grey">Capacity</span>
-                      <span className="text-white">{event.capacity} attendees</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </SavannaCard>
-            </ScrollReveal>
-          </div>
+    <DashboardLayout>
+      <PageHeader
+        back={{ to: "/dashboard/events", label: "All events" }}
+        title={event.title}
+        description={`Hosted by ${event.organizer}`}
+        actions={manage || undefined}
+      >
+        <div className="flex flex-wrap gap-2">
+          {event.is_featured && <Tag tone="brand" icon={Star}>Featured</Tag>}
+          <Tag>{event.category}</Tag>
+          <Tag>{event.type}</Tag>
+          <Tag>{event.price_type}</Tag>
         </div>
-      </DashboardLayout>
-    </PageTransition>
+      </PageHeader>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-6">
+          {event.cover_image_url ? (
+            <img src={event.cover_image_url} alt={event.title} decoding="async" className="h-56 w-full rounded-xl object-cover md:h-80" />
+          ) : (
+            <PatternCover className="h-32 rounded-xl md:h-44" />
+          )}
+          <section className="rounded-xl border border-border bg-card p-5 sm:p-7">
+            <h2 className="type-h3 mb-3">About this event</h2>
+            <p className="max-w-prose whitespace-pre-line leading-7 text-foreground-secondary">{event.description}</p>
+            <dl className="mt-7 grid gap-5 border-t border-border pt-6 sm:grid-cols-2">
+              {details.map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex gap-3">
+                  <IconTile icon={Icon} />
+                  <div>
+                    <dt className="type-caption text-muted-foreground">{label}</dt>
+                    <dd className="type-body-small mt-0.5">{value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
+
+        <aside className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-24">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="type-h4">Registration</h2>
+            {isRegistered && <Tag tone="gain" icon={CheckCircle2}>Registered</Tag>}
+          </div>
+          <p className="type-numeric-large">{price}</p>
+          <div>
+            <div className="type-body-small mb-2 flex justify-between gap-2 tabular-nums text-muted-foreground">
+              <span>{event.registration_count || 0} of {event.capacity} registered</span>
+              <span className={isFull ? "text-warning" : undefined}>
+                {isFull ? "Fully booked" : `${event.capacity - (event.registration_count || 0)} left`}
+              </span>
+            </div>
+            <AnimatedBar segments={[{ key: "seats", value: progressValue, className: isFull ? "bg-warning" : "bg-primary" }]} />
+          </div>
+
+          {!registrationOpen && (
+            <p className="type-body-small rounded-md bg-surface-raised p-3 text-foreground-secondary">
+              {event.registration_start_date && new Date(event.registration_start_date) > now
+                ? `Registration opens ${format(new Date(event.registration_start_date), "d MMM yyyy")}`
+                : "Registration has closed"}
+            </p>
+          )}
+
+          {canRegister && registrationOpen && (
+            <Button
+              size="lg"
+              onClick={handleRegister}
+              disabled={isRegistering || registrationMutation.isPending}
+              className="w-full font-bold"
+            >
+              {isRegistering || registrationMutation.isPending ? (
+                <>
+                  <Loader2 aria-hidden="true" className="animate-spin" />
+                  Registering…
+                </>
+              ) : (
+                "Register for event"
+              )}
+            </Button>
+          )}
+
+          {isRegistered && (
+            <div className="space-y-2">
+              <p className="type-body-small rounded-md bg-gain-muted p-3 text-gain">
+                You're registered. We'll send you updates about this event.
+              </p>
+              {event.user_registration?.payment_status === "pending" && event.price_type === "Paid" && (
+                <RiskNote tone="warning" title="Payment pending">
+                  Complete payment to confirm your registration.
+                </RiskNote>
+              )}
+            </div>
+          )}
+
+          {isFull && !isRegistered && (
+            <p className="type-body-small rounded-md bg-warning-muted p-3 text-warning">This event is fully booked.</p>
+          )}
+        </aside>
+      </div>
+    </DashboardLayout>
   );
 };
 

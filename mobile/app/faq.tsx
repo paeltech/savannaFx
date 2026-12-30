@@ -1,316 +1,152 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
-import { ChevronLeft, HelpCircle, ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Platform } from 'react-native';
 import { router } from 'expo-router';
+import { BRAND } from '../content/brand';
+import { Reveal } from '../components/motion';
+import { Accordion, Button, Card, ChipGroup, Intro, ListGroup, Screen, Section, Spacing, Text } from '../components/ui';
 
-interface FAQItem {
-  question: string;
-  answer: string;
-  category: string;
-}
+const PAYMENT =
+  Platform.OS === 'android'
+    ? 'You pay once through Google Play, and access does not renew automatically.'
+    : 'You pay with mobile money for the pass you choose.';
+
+const FAQS: { category: string; items: { question: string; answer: string }[] }[] = [
+  {
+    category: 'Getting started',
+    items: [
+      {
+        question: 'What is SavannaFX?',
+        answer: 'SavannaFX is a trader development platform that brings together forex education, market analysis, signals, risk tools, mentorship and learning experiences. It helps you build skills and make more informed trading decisions. Content is for education only and is not financial advice.',
+      },
+      {
+        question: "Is SavannaFX suitable if I've never traded?",
+        answer: "Yes. You can start by learning what forex is, how it works and what the risks are. You don't have to start by placing a trade.",
+      },
+      {
+        question: 'What does SavannaFX offer experienced traders?',
+        answer: 'Market analysis, potential trade ideas, tools for understanding risk, mentorship and community learning. These offerings are designed to support your own trading approach rather than replace your judgement.',
+      },
+      {
+        question: 'How do I get started?',
+        answer: 'Choose the offering that matches your needs and level of experience. You can explore courses, analysis, signals, tools, mentorship or events.',
+      },
+      {
+        question: 'How do I sign up?',
+        answer: `Tap "${BRAND.cta}" on the welcome screen and fill in your full name, email and password. A phone number for WhatsApp updates is optional. We will send you an email to confirm your account.`,
+      },
+      {
+        question: 'Is the app free to use?',
+        answer: 'Creating an account is free, and you can use market analysis, short lessons and the tools in the app at no charge. Trading signals require a paid pass.',
+      },
+      {
+        question: 'Can SavannaFX guarantee trading profits?',
+        answer: 'No. Trading involves risk, including loss of capital. No course, signal, strategy, mentor or automated tool can guarantee a profitable outcome.',
+      },
+      {
+        question: 'Can my brokerage work with SavannaFX?',
+        answer: 'We welcome conversations with brokers interested in reaching and supporting traders in Tanzania and East Africa. Open About SavannaFX in Profile and tap "Discuss a partnership" to explore a collaboration.',
+      },
+    ],
+  },
+  {
+    category: 'Signals',
+    items: [
+      {
+        question: 'What is a trading signal?',
+        answer: 'A signal highlights a potential trading setup based on a particular analysis or strategy. It is not a guarantee that the market will move in the expected direction.',
+      },
+      {
+        question: 'Do I need to pay for signals or analysis in the app?',
+        answer: `Signals require a paid daily, weekly or monthly pass. Open the Signals tab to see current prices. ${PAYMENT} The app does not charge for analysis, course content or event listings.`,
+      },
+      {
+        question: 'How reliable are your trading signals?',
+        answer: 'No signal is certain, and some trades will lose money. Each signal includes an entry, a stop-loss and take-profit levels so you can judge the risk before you act. Past performance does not guarantee future results.',
+      },
+      {
+        question: 'How often do you send signals?',
+        answer: 'It depends on market conditions. Turn on notifications to hear when one is published.',
+      },
+      {
+        question: 'What currency pairs do you cover?',
+        answer: 'We cover major pairs (EUR/USD, GBP/USD, USD/JPY), minor pairs, and some exotic pairs. Our focus is on the most liquid and tradeable pairs.',
+      },
+    ],
+  },
+  {
+    category: 'Learning',
+    items: [
+      {
+        question: 'What can I learn with SavannaFX?',
+        answer: 'Explore forex fundamentals, market behaviour, trading strategies and risk management, from the basics onwards. To join a course, open it in Courses and send an enquiry. Workshops and webinars are listed in Events.',
+      },
+      {
+        question: 'Can I get one-on-one mentorship?',
+        answer: 'You can send an enquiry from the Mentorship and One-on-one mentorship screens. Our team will follow up when places are available. There is no payment step for mentorship in the app.',
+      },
+    ],
+  },
+  {
+    category: 'Account',
+    items: [
+      {
+        question: 'How do I choose what updates I get?',
+        answer: 'Open Profile, then Notification preferences. There you can turn email and push notifications on or off for signals, analysis, events, courses, tips and marketing messages.',
+      },
+      {
+        question: 'How do I get help with my account?',
+        answer: 'Use Help and enquiries in the app, or email info@savannafx.co. We typically respond within 24 hours.',
+      },
+      {
+        question: 'How do I contact support?',
+        answer: 'Use Help and enquiries in the app, email info@savannafx.co or call +255 716 885 996. We are based in Dar es Salaam, Tanzania. Website: www.savannafx.co. We typically respond within 24 hours.',
+      },
+      {
+        question: 'Is my data secure?',
+        answer: 'Yes, we use bank-level encryption (SSL/TLS) to protect your data in transit and at rest. We do not sell your personal information. The privacy policy explains how we protect your data and when we may share it.',
+      },
+      {
+        question: 'Can I use SavannaFX on multiple devices?',
+        answer: 'Yes, you can access your account from multiple devices. Your data syncs automatically across all devices.',
+      },
+      {
+        question: 'What if I forget my password?',
+        answer: 'Tap "Forgot password?" on the login screen. We will email you instructions to reset it.',
+      },
+    ],
+  },
+];
+
+const FILTERS = [{ value: 'all', label: 'All' }, ...FAQS.map((g) => ({ value: g.category, label: g.category }))];
 
 export default function FAQScreen() {
-  const [expandedItems, setExpandedItems] = useState<number[]>([]);
-
-  const faqs: FAQItem[] = [
-    {
-      category: 'Getting Started',
-      question: 'What is SavannaFX?',
-      answer: 'SavannaFX is a forex trading platform that provides trading signals, market analysis, educational resources, and mentorship information to help traders learn and stay informed. Content is for education only, not financial advice.',
-    },
-    {
-      category: 'Getting Started',
-      question: 'How do I sign up?',
-      answer: 'Download the SavannaFX app, tap "Sign Up" on the login screen, and fill in your details including full name, email, password, and optionally a phone number for WhatsApp updates. You\'ll receive a confirmation email to verify your account.',
-    },
-    {
-      category: 'Getting Started',
-      question: 'Is the app free to use?',
-      answer: 'Yes. The SavannaFX mobile app and the education, signals, and analysis content we offer through it are provided at no charge. You can choose what to receive in Profile → Notification Preferences.',
-    },
-    {
-      category: 'Trading Signals',
-      question: 'How accurate are your trading signals?',
-      answer: 'Our signals maintain an average accuracy rate of 85%. However, forex trading involves risk, and past performance doesn\'t guarantee future results. Always use proper risk management.',
-    },
-    {
-      category: 'Trading Signals',
-      question: 'How often do you send signals?',
-      answer: 'We typically send 3-7 high-quality signals per day, depending on market conditions. Quality over quantity is our priority. All signals include entry, stop loss, and take profit levels.',
-    },
-    {
-      category: 'Trading Signals',
-      question: 'What currency pairs do you cover?',
-      answer: 'We cover major pairs (EUR/USD, GBP/USD, USD/JPY), minor pairs, and some exotic pairs. Our focus is on the most liquid and tradeable pairs.',
-    },
-    {
-      category: 'Account & notifications',
-      question: 'How do I choose what updates I get?',
-      answer: 'Open Profile → Notification Preferences. You can turn email and push notifications on or off for signals, analyses, events, courses, tips, and marketing messages.',
-    },
-    {
-      category: 'Account & notifications',
-      question: 'Do I need to pay for signals or analysis in the app?',
-      answer: 'No. The mobile app does not charge for access to our signals, trade analyses, academy content, or event listings. Use Notification Preferences to opt in to the types of updates you want.',
-    },
-    {
-      category: 'Account & notifications',
-      question: 'How do I get help with my account?',
-      answer: 'Use the Help & Enquiry screen in the app, or email info@savannafx.co. We typically respond within 24 hours.',
-    },
-    {
-      category: 'Education & Support',
-      question: 'Do you offer educational resources?',
-      answer: 'Yes! We offer a comprehensive academy with courses on forex basics, technical analysis, risk management, and advanced trading strategies. We also host regular webinars and workshops.',
-    },
-    {
-      category: 'Education & Support',
-      question: 'Can I get one-on-one mentorship?',
-      answer: 'You can express interest from the Mentorship and One-on-One screens in the app. Our team will follow up when coaching spots are available. There is no payment step in the mobile app.',
-    },
-    {
-      category: 'Education & Support',
-      question: 'How do I contact customer support?',
-      answer: 'You can reach us via the Help & Enquiry page in the app, email us at info@savannafx.co, or call us at +255716885996. We are based in Dar es salaam, Tanzania. Website: www.savannafx.co. We typically respond within 24 hours.',
-    },
-    {
-      category: 'Technical',
-      question: 'Is my data secure?',
-      answer: 'Yes, we use bank-level encryption (SSL/TLS) to protect your data in transit and at rest. We never share your personal information with third parties without your consent.',
-    },
-    {
-      category: 'Technical',
-      question: 'Can I use SavannaFX on multiple devices?',
-      answer: 'Yes, you can access your account from multiple devices. Your data syncs automatically across all devices.',
-    },
-    {
-      category: 'Technical',
-      question: 'What if I forget my password?',
-      answer: 'Click "Forgot Password" on the login screen. You\'ll receive an email with instructions to reset your password securely.',
-    },
-  ];
-
-  // Group FAQs by category
-  const groupedFaqs = faqs.reduce((acc, faq, index) => {
-    if (!acc[faq.category]) {
-      acc[faq.category] = [];
-    }
-    acc[faq.category].push({ ...faq, index });
-    return acc;
-  }, {} as Record<string, Array<FAQItem & { index: number }>>);
-
-  const toggleItem = (index: number) => {
-    setExpandedItems(prev =>
-      prev.includes(index)
-        ? prev.filter(i => i !== index)
-        : [...prev, index]
-    );
-  };
+  const [filter, setFilter] = useState('all');
+  const [open, setOpen] = useState<string | null>(null);
+  const groups = filter === 'all' ? FAQS : FAQS.filter((g) => g.category === filter);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>FAQ</Text>
-        <View style={styles.headerPlaceholder} />
-      </View>
-
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.introSection}>
-          <HelpCircle size={48} color={Colors.gold} strokeWidth={1.5} />
-          <Text style={styles.introTitle}>Frequently Asked Questions</Text>
-          <Text style={styles.introText}>
-            Find answers to common questions about SavannaFX. Can't find what you're looking for? Contact our support team.
-          </Text>
-        </View>
-
-        {Object.entries(groupedFaqs).map(([category, items]) => (
-          <View key={category} style={styles.categorySection}>
-            <Text style={styles.categoryTitle}>{category}</Text>
-            
-            {items.map((item) => (
-              <View key={item.index} style={styles.faqCard}>
-                <TouchableOpacity
-                  style={styles.faqHeader}
-                  onPress={() => toggleItem(item.index)}
-                  activeOpacity={0.7}
-                >
-                  <Text style={styles.question}>{item.question}</Text>
-                  {expandedItems.includes(item.index) ? (
-                    <ChevronUp size={20} color={Colors.gold} strokeWidth={2} />
-                  ) : (
-                    <ChevronDown size={20} color={Colors.gold} strokeWidth={2} />
-                  )}
-                </TouchableOpacity>
-                
-                {expandedItems.includes(item.index) && (
-                  <View style={styles.answerContainer}>
-                    <Text style={styles.answer}>{item.answer}</Text>
-                  </View>
-                )}
-              </View>
-            ))}
-          </View>
-        ))}
-
-        {/* Contact Support Card */}
-        <View style={styles.supportCard}>
-          <Text style={styles.supportTitle}>Still have questions?</Text>
-          <Text style={styles.supportText}>
-            Our support team is here to help you 24/7.
-          </Text>
-          <TouchableOpacity
-            style={styles.supportButton}
-            onPress={() => router.push('/help')}
-          >
-            <Text style={styles.supportButtonText}>Contact Support</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    <Screen header="large" title="Before you begin." subtitle="Answers to common questions about SavannaFX." back="/profile">
+      <Intro>
+        <ChipGroup options={FILTERS} value={filter} onChange={setFilter} />
+      </Intro>
+      {groups.map((group, i) => (
+        <Reveal key={group.category} index={i}>
+          <Section title={group.category}>
+            <ListGroup>
+              {group.items.map((item) => (
+                <Accordion key={item.question} plain title={item.question} open={open === item.question} onToggle={() => setOpen(open === item.question ? null : item.question)}>
+                  {item.answer}
+                </Accordion>
+              ))}
+            </ListGroup>
+          </Section>
+        </Reveal>
+      ))}
+      <Card variant="light" gap={Spacing.item}>
+        <Text variant="h3">Another question?</Text>
+        <Text tone="secondary">Send us an enquiry from your account, or email info@savannafx.co.</Text>
+        <Button label="Send us an enquiry" onPress={() => router.push('/help')} style={{ alignSelf: 'flex-start' }} />
+      </Card>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-  },
-  headerPlaceholder: {
-    width: 40,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 20,
-    paddingBottom: 40,
-  },
-  introSection: {
-    alignItems: 'center',
-    marginBottom: 32,
-    paddingTop: 10,
-  },
-  introTitle: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    marginTop: 16,
-    marginBottom: 12,
-  },
-  introText: {
-    color: '#A0A0A0',
-    fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    textAlign: 'center',
-    lineHeight: 22,
-    paddingHorizontal: 20,
-  },
-  categorySection: {
-    marginBottom: 24,
-  },
-  categoryTitle: {
-    color: Colors.gold,
-    fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-    letterSpacing: 0.5,
-    marginBottom: 12,
-    textTransform: 'uppercase',
-  },
-  faqCard: {
-    backgroundColor: '#1A1A1A',
-    borderRadius: 12,
-    marginBottom: 12,
-    overflow: 'hidden',
-  },
-  faqHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 16,
-  },
-  question: {
-    flex: 1,
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontFamily: 'Axiforma-SemiBold',
-    marginRight: 12,
-    lineHeight: 22,
-  },
-  answerContainer: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    paddingTop: 0,
-    borderTopWidth: 1,
-    borderTopColor: '#2A2A2A',
-  },
-  answer: {
-    color: '#A0A0A0',
-    fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    lineHeight: 22,
-    marginTop: 12,
-  },
-  supportCard: {
-    backgroundColor: '#1A1A1A',
-    borderRadius: 16,
-    padding: 24,
-    alignItems: 'center',
-    marginTop: 20,
-    borderWidth: 1,
-    borderColor: Colors.gold,
-  },
-  supportTitle: {
-    color: '#FFFFFF',
-    fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    marginBottom: 8,
-  },
-  supportText: {
-    color: '#A0A0A0',
-    fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  supportButton: {
-    backgroundColor: Colors.gold,
-    paddingVertical: 12,
-    paddingHorizontal: 32,
-    borderRadius: 10,
-  },
-  supportButtonText: {
-    color: '#000000',
-    fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-  },
-});

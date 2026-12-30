@@ -1,56 +1,68 @@
-import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
-import { ChevronLeft, Bell, MessageSquare, Send, Mail, Phone } from 'lucide-react-native';
-import { router } from 'expo-router';
-import { Picker } from '@react-native-picker/picker';
+import React, { useEffect, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { CircleHelp, Mail, Phone, Send, UserRound } from 'lucide-react-native';
 import { supabase } from '../lib/supabase';
-import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import ContactList from '../components/app/ContactList';
+import NotificationBell from '../components/app/NotificationBell';
+import { DrawnCheck, Reveal } from '../components/motion';
+import { Button, Card, Column, goBack, Input, List, ListGroup, ListItem, Screen, Section, Select, Spacing, Text, toast } from '../components/ui';
 
 const enquiryTypes = [
-  { value: '', label: 'Select enquiry type...' },
-  { value: 'general', label: 'General Inquiry' },
-  { value: 'trading', label: 'Trading Support' },
+  { value: 'general', label: 'General enquiry' },
+  { value: 'trading', label: 'Trading support' },
   { value: 'signals', label: 'Trading signals' },
-  { value: 'course', label: 'Course Information' },
-  { value: 'mentorship', label: 'Mentorship Program' },
-  { value: 'technical', label: 'Technical Support' },
-  { value: 'billing', label: 'Account & access' },
-  { value: 'partnership', label: 'Partnership Opportunities' },
+  { value: 'course', label: 'Course information' },
+  { value: 'mentorship', label: 'Mentorship programme' },
+  { value: 'technical', label: 'Technical support' },
+  { value: 'billing', label: 'Account and access' },
+  { value: 'partnership', label: 'Partnership opportunities' },
   { value: 'other', label: 'Other' },
 ];
 
+type Field = 'name' | 'email' | 'enquiryType' | 'subject' | 'message';
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? '';
+
 export default function HelpScreen() {
+  const params = useLocalSearchParams<{ subject?: string; type?: string }>();
+  const prefillSubject = first(params.subject);
+  const prefillType = enquiryTypes.some((t) => t.value === first(params.type)) ? first(params.type) : '';
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [enquiryType, setEnquiryType] = useState('');
-  const [subject, setSubject] = useState('');
+  const [enquiryType, setEnquiryType] = useState(prefillType);
+  const [subject, setSubject] = useState(prefillSubject);
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { unreadCount } = useUnreadNotificationsCount();
+  const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session?.user) return;
+      const meta = session.user.user_metadata ?? {};
+      setName((v) => v || meta.full_name || '');
+      setEmail((v) => v || session.user.email || '');
+    });
+  }, []);
+
+  const edit = (field: Field, set: (value: string) => void) => (value: string) => {
+    set(value);
+    if (errors[field]) setErrors((e) => ({ ...e, [field]: undefined }));
+  };
 
   const handleSubmit = async () => {
-    // Validation
-    if (!name || name.length < 2) {
-      Alert.alert('Validation Error', 'Name must be at least 2 characters');
-      return;
-    }
-    if (!email || !email.includes('@')) {
-      Alert.alert('Validation Error', 'Please enter a valid email address');
-      return;
-    }
-    if (!enquiryType) {
-      Alert.alert('Validation Error', 'Please select an enquiry type');
-      return;
-    }
-    if (!subject || subject.length < 5) {
-      Alert.alert('Validation Error', 'Subject must be at least 5 characters');
-      return;
-    }
-    if (!message || message.length < 10) {
-      Alert.alert('Validation Error', 'Message must be at least 10 characters');
+    const found: Partial<Record<Field, string>> = {};
+    if (!name || name.length < 2) found.name = 'Name must be at least 2 characters';
+    if (!email || !email.includes('@')) found.email = 'Enter a valid email address';
+    if (!enquiryType) found.enquiryType = 'Select an enquiry type';
+    if (!subject || subject.length < 5) found.subject = 'Subject must be at least 5 characters';
+    if (!message || message.length < 10) found.message = 'Message must be at least 10 characters';
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setAttempt((n) => n + 1);
+      toast('Check the highlighted fields and try again.', 'error');
       return;
     }
 
@@ -75,367 +87,81 @@ export default function HelpScreen() {
 
       if (error) {
         console.error('Error submitting enquiry:', error);
-        Alert.alert('Error', 'Failed to submit enquiry. Please try again.');
+        toast('Your enquiry could not be sent. Please try again.', 'error');
       } else {
-        Alert.alert(
-          'Success',
-          "Your enquiry has been submitted successfully! We'll get back to you soon.",
-          [
-            {
-              text: 'OK',
-              onPress: () => {
-                // Clear form
-                setName('');
-                setEmail('');
-                setPhone('');
-                setEnquiryType('');
-                setSubject('');
-                setMessage('');
-              },
-            },
-          ]
-        );
+        setName('');
+        setEmail('');
+        setPhone('');
+        setEnquiryType('');
+        setSubject('');
+        setMessage('');
+        setSent(true);
       }
     } catch (error) {
       console.error('Enquiry submission error:', error);
-      Alert.alert('Error', 'An unexpected error occurred. Please try again.');
+      toast('Something went wrong. Please try again.', 'error');
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  if (sent) {
+    return (
+      <Screen title="Help and enquiries" key="sent" back="/profile">
+        <List>
+          <Reveal>
+            <Card padding={Spacing.panel} gap={Spacing.field} style={{ alignItems: 'center' }}>
+              <DrawnCheck />
+              <Text variant="h2" align="center">
+                Enquiry sent
+              </Text>
+              <Text tone="muted" align="center">
+                Thank you. Our team will get back to you.
+              </Text>
+            </Card>
+          </Reveal>
+          <Column>
+            <Button label="Done" size="lg" onPress={() => goBack('/profile')} />
+            <Button label="Send another enquiry" variant="ghost" onPress={() => setSent(false)} />
+          </Column>
+        </List>
+      </Screen>
+    );
+  }
+
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Help & Support</Text>
-          <TouchableOpacity 
-            style={styles.notificationIcon}
-            onPress={() => router.push('/notifications')}
-          >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
-            {unreadCount > 0 && (
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        {/* Hero Section */}
-        <View style={styles.heroCard}>
-          <MessageSquare size={32} color={Colors.gold} strokeWidth={2} />
-          <Text style={styles.heroTitle}>How Can We Help?</Text>
-          <Text style={styles.heroDescription}>
-            Send us your enquiry and our team will get back to you as soon as possible
-          </Text>
-        </View>
-
-        {/* Contact Info */}
-        <View style={styles.contactSection}>
-          <Text style={styles.sectionTitle}>Get In Touch</Text>
-          <View style={styles.contactCard}>
-            <View style={styles.contactRow}>
-              <Mail size={18} color={Colors.gold} strokeWidth={2} />
-              <Text style={styles.contactText}>info@savannafx.co</Text>
-            </View>
-            <View style={styles.contactRow}>
-              <Phone size={18} color={Colors.gold} strokeWidth={2} />
-              <Text style={styles.contactText}>+255716885996</Text>
-            </View>
-            <View style={styles.contactRow}>
-              <Text style={styles.contactText}>Dar es salaam, Tanzania</Text>
-            </View>
-            <View style={styles.contactRow}>
-              <Text style={styles.contactText}>www.savannafx.co</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Enquiry Form */}
-        <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Send Enquiry</Text>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Name *</Text>
-            <TextInput
-              style={styles.input}
-              value={name}
-              onChangeText={setName}
-              placeholder="Your full name"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Email *</Text>
-            <TextInput
-              style={styles.input}
-              value={email}
-              onChangeText={setEmail}
-              placeholder="your@email.com"
-              placeholderTextColor="#A0A0A0"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              selectionColor={Colors.gold}
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Phone (Optional)</Text>
-            <TextInput
-              style={styles.input}
-              value={phone}
-              onChangeText={setPhone}
-              placeholder="+255716885996"
-              placeholderTextColor="#A0A0A0"
-              keyboardType="phone-pad"
-              selectionColor={Colors.gold}
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Enquiry Type *</Text>
-            <View style={styles.pickerContainer}>
-              <Picker
-                selectedValue={enquiryType}
-                onValueChange={(itemValue) => setEnquiryType(itemValue)}
-                style={styles.picker}
-                dropdownIconColor={Colors.gold}
-              >
-                {enquiryTypes.map((type) => (
-                  <Picker.Item key={type.value} label={type.label} value={type.value} />
-                ))}
-              </Picker>
-            </View>
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Subject *</Text>
-            <TextInput
-              style={styles.input}
-              value={subject}
-              onChangeText={setSubject}
-              placeholder="Brief subject of your enquiry"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Message *</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              value={message}
-              onChangeText={setMessage}
-              placeholder="Describe your enquiry in detail..."
-              placeholderTextColor="#A0A0A0"
-              multiline
-              numberOfLines={6}
-              textAlignVertical="top"
-              selectionColor={Colors.gold}
-            />
-          </View>
-
-          <TouchableOpacity 
-            style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}
-            onPress={handleSubmit}
-            disabled={isSubmitting}
-          >
-            <Send size={18} color="#FFFFFF" strokeWidth={2} />
-            <Text style={styles.submitButtonText}>
-              {isSubmitting ? 'Submitting...' : 'Submit Enquiry'}
+    <Screen
+      key="form"
+      back="/profile"
+      header="large"
+      title={prefillSubject ? 'Send an enquiry' : 'How can we help?'}
+      subtitle="Send us a message and our team will get back to you."
+      headerRight={<NotificationBell />}
+      keyboard
+    >
+      <Reveal>
+        <Column gap={Spacing.field}>
+          <Select label="Enquiry type" placeholder="Select a type" value={enquiryType} options={enquiryTypes} onChange={edit('enquiryType', setEnquiryType)} error={errors.enquiryType} errorKey={attempt} />
+          <Input label="Subject" value={subject} onChangeText={edit('subject', setSubject)} placeholder="A brief summary" error={errors.subject} errorKey={attempt} />
+          <Input label="Message" value={message} onChangeText={edit('message', setMessage)} placeholder="Tell us what you need" multiline numberOfLines={6} error={errors.message} errorKey={attempt} />
+          <Input label="Name" icon={UserRound} value={name} onChangeText={edit('name', setName)} placeholder="Your full name" autoComplete="name" error={errors.name} errorKey={attempt} />
+          <Input label="Email" icon={Mail} value={email} onChangeText={edit('email', setEmail)} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={errors.email} errorKey={attempt} />
+          <Input label="Phone (optional)" icon={Phone} value={phone} onChangeText={setPhone} placeholder="+255 700 000 000" keyboardType="phone-pad" autoComplete="tel" />
+          <Column gap={Spacing.item}>
+            <Button label="Send enquiry" icon={Send} size="lg" loading={isSubmitting} onPress={handleSubmit} />
+            <Text variant="caption" tone="subtle" align="center">
+              We typically respond within 24 hours.
             </Text>
-          </TouchableOpacity>
+          </Column>
+        </Column>
+      </Reveal>
 
-          <Text style={styles.formNote}>
-            * Required fields. We typically respond within 24 hours.
-          </Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      <Section title="Other ways to reach us">
+        <ContactList />
+        <ListGroup>
+          <ListItem icon={CircleHelp} title="FAQ" subtitle="Answers to common questions" onPress={() => router.push('/faq')} />
+        </ListGroup>
+      </Section>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: Colors.gold,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#2A2A2A',
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-  },
-  notificationIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: Colors.gold,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#2A2A2A',
-    position: 'relative',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#EF4444',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-  },
-  notificationBadgeText: {
-    color: 'white',
-    fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
-    lineHeight: 12,
-  },
-  heroCard: {
-    backgroundColor: '#2A2A2A',
-    borderRadius: 20,
-    padding: 24,
-    alignItems: 'center',
-    marginBottom: 32,
-    borderWidth: 2,
-    borderColor: Colors.gold,
-  },
-  heroTitle: {
-    fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  heroDescription: {
-    fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
-    textAlign: 'center',
-    lineHeight: 22,
-  },
-  contactSection: {
-    marginBottom: 32,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-    marginBottom: 16,
-  },
-  contactCard: {
-    backgroundColor: '#2A2A2A',
-    borderRadius: 16,
-    padding: 20,
-  },
-  contactRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  contactText: {
-    fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
-    marginLeft: 12,
-  },
-  formSection: {
-    marginBottom: 16,
-  },
-  inputGroup: {
-    marginBottom: 16,
-  },
-  inputLabel: {
-    fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
-    color: '#A0A0A0',
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: '#2A2A2A',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#3A3A3A',
-  },
-  textArea: {
-    minHeight: 120,
-    paddingTop: 14,
-  },
-  pickerContainer: {
-    backgroundColor: '#2A2A2A',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#3A3A3A',
-    overflow: 'hidden',
-  },
-  picker: {
-    color: '#FFFFFF',
-    backgroundColor: '#2A2A2A',
-  },
-  submitButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.gold,
-    borderRadius: 12,
-    paddingVertical: 14,
-    marginTop: 8,
-  },
-  submitButtonDisabled: {
-    opacity: 0.6,
-  },
-  submitButtonText: {
-    fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-    marginLeft: 8,
-  },
-  formNote: {
-    fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
-    textAlign: 'center',
-    marginTop: 16,
-  },
-});

@@ -1,128 +1,75 @@
-# SavannaFX Email Templates
+# SavannaFX email templates
 
-This directory contains email templates for SavannaFX authentication and transactional emails.
+Email templates for SavannaFX authentication. Supabase does not read these files from the repository, so each change has to be pasted into the Supabase dashboard.
 
 ## Templates
 
-### Signup Confirmation Email
+### Signup confirmation
 
-**Files:**
-- `signup-confirmation.html` - HTML version with full styling
-- `signup-confirmation.txt` - Plain text fallback version
+Sent when someone creates a SavannaFX account, to confirm their email address.
 
-**Purpose:** Sent to users when they sign up for a SavannaFX account to verify their email address.
+- `signup-confirmation.html`: styled HTML version.
+- `signup-confirmation.txt`: plain text version.
 
-## Design Features
+## Setup in Supabase
 
-The email templates use the SavannaFX brand color scheme:
+1. Deploy the website first. The logo is loaded from `{{ .SiteURL }}/brand/savannafx-email-logo-v2.png`, which is served from `public/brand/`.
+2. In the Supabase dashboard, open **Authentication → URL Configuration** and check that **Site URL** is `https://savannafx.co`.
+3. Open **Authentication → Emails → Confirm sign up**.
+4. Set the subject, for example `Confirm your email for SavannaFX`.
+5. Paste the contents of `signup-confirmation.html` into the message body and save.
+6. Sign up with a test address and check the result in Gmail, Outlook and Apple Mail.
 
-- **Primary Gold:** `#F4C464` - Used for accents, buttons, and highlights
-- **Gold Light:** `#F5D085` - Used in gradients
-- **Gold Dark:** `#D4A854` - Used in gradients
-- **Background:** `#000000` (Black) - Main background
-- **Card Background:** `#262625` (Nero) - Content container
-- **Text Primary:** `#FFFFFF` (White) - Main text
-- **Text Secondary:** `#A4A4A4` (Rainy Grey) - Secondary text
-- **Text Muted:** `#777674` (Steel Wool) - Muted text and borders
+Supabase sends the HTML body only. Use `signup-confirmation.txt` if an SMTP provider or send-email hook asks for a plain text part.
 
-**Typography:**
-- Font Family: Plus Jakarta Sans (with fallbacks)
-- Headings: 800 weight, -0.03em letter spacing
-- Body: 500 weight, 1.75 line height
+### Template variables
 
-## Supabase Integration
+Supabase fills these in when it sends the email. Keep the braces and spacing exactly as written.
 
-### Setting Up Custom Email Templates in Supabase
+| Variable | Used here | Meaning |
+|---|---|---|
+| `{{ .ConfirmationURL }}` | Yes | The confirmation link |
+| `{{ .SiteURL }}` | Yes | The Site URL set in Supabase |
+| `{{ .Email }}` | No | The recipient's address |
+| `{{ .Token }}` | No | Six-digit one-time code |
+| `{{ .TokenHash }}` | No | Hashed token for custom links |
+| `{{ .RedirectTo }}` | No | Redirect URL passed at signup |
 
-1. **Navigate to Supabase Dashboard:**
-   - Go to your Supabase project dashboard
-   - Navigate to **Authentication** → **Email Templates**
+The copy gives no fixed expiry time because that depends on the email OTP expiry setting in Supabase (one hour by default).
 
-2. **Configure Signup Confirmation Email:**
-   - Select **Confirm signup** template
-   - Copy the contents of `signup-confirmation.html` into the HTML editor
-   - Copy the contents of `signup-confirmation.txt` into the Plain text editor
+## Design
 
-3. **Template Variables:**
-   Supabase provides these variables that are automatically replaced:
-   - `{{ .ConfirmationURL }}` - The email verification link
-   - `{{ .SiteURL }}` - Your site's base URL
-   - `{{ .Email }}` - User's email address
-   - `{{ .Token }}` - Verification token (usually used in URL)
-   - `{{ .TokenHash }}` - Hashed token
-   - `{{ .RedirectTo }}` - Redirect URL after confirmation
-   
-   **Note:** The year in the footer is set to 2024. Update it annually or use a dynamic solution if needed.
+Colors come from `shared/constants/colors.ts` and the voice from `shared/brand/guidelines.md`.
 
-4. **Customization:**
-   - Update the logo URL if needed (currently references `/assets/logo.png`)
-   - Modify colors, text, or layout as needed
-   - Ensure all links point to your production domain
+| Color | Hex | Use |
+|---|---|---|
+| Obsidian | `#161616` | Page background, button text |
+| Card | `#1F1F1F` | "Where you can begin" panel |
+| Charcoal | `#373737` | Dividers |
+| Warm Copper | `#C49F8C` | Button, label, links |
+| Soft White | `#EFEFEF` | Headings |
+| Secondary text | `#CFCFCF`, `#A8A8A8`, `#949494` | Body, supporting text, footer |
 
-### Testing
+Type is Outfit in clients that load web fonts, such as Apple Mail. Gmail and Outlook fall back to Helvetica or Arial.
 
-1. **Local Testing:**
-   - Use Supabase's email testing feature in the dashboard
-   - Send a test email to verify rendering
+## Logo
 
-2. **Production Testing:**
-   - Create a test account
-   - Verify the email renders correctly across email clients:
-     - Gmail (Web, iOS, Android)
-     - Outlook (Web, Desktop)
-     - Apple Mail
-     - Yahoo Mail
+`public/brand/savannafx-email-logo-v2.png` is generated by `mobile/scripts/generate-icons.js`.
 
-### Email Client Compatibility
+- It is a PNG at three times its 208 × 68 display size. Gmail and Outlook do not show SVG or embedded base64 images.
+- The Obsidian background and clear space are part of the image, so the logo stays legible when a client recolors the page.
+- The `alt` text is styled to read as the brand name when images are blocked.
 
-The template is designed to work across major email clients:
-- ✅ Gmail (Web, Mobile)
-- ✅ Outlook (Web, Desktop)
-- ✅ Apple Mail
-- ✅ Yahoo Mail
-- ✅ Thunderbird
-- ✅ Mobile email clients
+If the logo changes, bump `WEB_VERSION` in the generator and update the `src`. Keep the old file online for a while so emails already sent still show it. If you change its size, update the `width` and `height` attributes too.
 
-**Note:** Some email clients (especially Outlook) have limited CSS support. The template uses table-based layouts and inline styles for maximum compatibility.
+## Compatibility
 
-## Customization Guide
-
-### Changing Colors
-
-To update colors, search and replace in the HTML file:
-- `#F4C464` - Primary gold
-- `#D4A854` - Dark gold
-- `#F5D085` - Light gold
-- `#000000` - Black background
-- `#262625` - Card background (Nero)
-- `#A4A4A4` - Secondary text (Rainy Grey)
-- `#777674` - Borders and muted text (Steel Wool)
-
-### Updating Logo
-
-Replace the logo URL in the header section:
-```html
-<img src="{{ .SiteURL }}/assets/logo.png" alt="SavannaFX Logo" ... />
-```
-
-### Modifying Content
-
-- Update welcome message in the main content section
-- Adjust CTA button text
-- Modify footer information
-- Add or remove sections as needed
-
-## Best Practices
-
-1. **Keep it Simple:** Email clients have limited CSS support
-2. **Use Inline Styles:** Required for maximum compatibility
-3. **Test Thoroughly:** Always test across multiple email clients
-4. **Mobile First:** Ensure the template looks good on mobile devices
-5. **Alt Text:** Always include alt text for images
-6. **Plain Text Fallback:** Always provide a plain text version
+- Layout uses tables and inline styles, with a fixed-width wrapper for Outlook on Windows.
+- Backgrounds are set with both `bgcolor` and `background-color`.
+- The `<style>` block only adjusts spacing on phones. Clients that drop it still get a usable layout.
+- Keep the file well under 100 KB, where Gmail starts clipping messages.
 
 ## Support
 
-For issues or questions about email templates:
 - Contact: info@savannafx.co
-- Check Supabase documentation: https://supabase.com/docs/guides/auth/auth-email-templates
+- Supabase documentation: https://supabase.com/docs/guides/auth/auth-email-templates

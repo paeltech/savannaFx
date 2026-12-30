@@ -1,42 +1,33 @@
-"use client";
-
 import React, { useState } from "react";
-import DashboardLayout from "../../components/dashboard/DashboardLayout.tsx";
-import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { MessageSquare, Search, Filter, Eye, CheckCircle2, XCircle, Clock } from "lucide-react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
+import { CheckCircle2, Eye, MessageSquare, XCircle } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
-import { format } from "date-fns";
-import { PageTransition } from "@/lib/animations";
+import { Button } from "@/components/ui/button";
+import { SearchField, Tag } from "@/components/dashboard/ui";
+import {
+  AdminDialog,
+  AdminPage,
+  AdminSelect,
+  CellStack,
+  DataTable,
+  DetailList,
+  FilterTabs,
+  Initials,
+  ListState,
+  MessageBody,
+  RowAction,
+  RowLink,
+  StatusTag,
+  Toolbar,
+} from "@/components/admin/ui";
+import { UserLink } from "@/components/admin/details";
+import { useLinkedRecord } from "@/hooks/use-linked-record";
+import { toOptions, withAll } from "@/utils/admin";
+import { formatDate } from "@/utils/dashboard";
+
+const statusOptions = toOptions(["pending", "in_progress", "resolved", "closed"]);
 
 interface Enquiry {
   id: string;
@@ -52,14 +43,8 @@ interface Enquiry {
   updated_at: string;
 }
 
-const AdminEnquiries: React.FC = () => {
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const queryClient = useQueryClient();
-
-  const { data: enquiries, isLoading } = useQuery<Enquiry[]>({
+const adminEnquiriesQuery = (statusFilter: string) =>
+  queryOptions<Enquiry[]>({
     queryKey: ["admin-enquiries", statusFilter],
     queryFn: async () => {
       let query = supabase.from("enquiries").select("*").order("created_at", { ascending: false });
@@ -74,6 +59,20 @@ const AdminEnquiries: React.FC = () => {
       return data || [];
     },
   });
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminEnquiriesQuery("all"));
+};
+
+const AdminEnquiries: React.FC = () => {
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: enquiries, isLoading, isError, refetch } = useQuery(adminEnquiriesQuery(statusFilter));
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: Enquiry["status"] }) => {
@@ -104,17 +103,6 @@ const AdminEnquiries: React.FC = () => {
     );
   });
 
-  const getStatusBadge = (status: Enquiry["status"]) => {
-    const variants: Record<Enquiry["status"], { label: string; className: string }> = {
-      pending: { label: "Pending", className: "bg-yellow-600 text-white" },
-      in_progress: { label: "In Progress", className: "bg-blue-600 text-white" },
-      resolved: { label: "Resolved", className: "bg-green-600 text-white" },
-      closed: { label: "Closed", className: "bg-gray-600 text-white" },
-    };
-    const variant = variants[status];
-    return <Badge className={variant.className}>{variant.label}</Badge>;
-  };
-
   const getTypeLabel = (type: string) => {
     const types: Record<string, string> = {
       general: "General",
@@ -130,219 +118,116 @@ const AdminEnquiries: React.FC = () => {
     return types[type] || type;
   };
 
-  return (
-    <PageTransition>
-      <DashboardLayout>
-        <SavannaCard className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <MessageSquare className="text-gold" size={24} />
-              <div>
-                <h1 className="text-2xl font-semibold text-white">Manage Enquiries</h1>
-                <p className="text-rainy-grey text-sm mt-1">
-                  View and manage all user enquiries and support requests
-                </p>
-              </div>
-            </div>
+  const setStatus = (id: string, status: Enquiry["status"]) =>
+    updateStatusMutation.mutate(
+      { id, status },
+      { onSuccess: () => setSelectedEnquiry((current) => (current?.id === id ? { ...current, status } : current)) },
+    );
+  const openEnquiry = (enquiry: Enquiry) => {
+    setSelectedEnquiry(enquiry);
+    setIsDialogOpen(true);
+  };
+  useLinkedRecord("id", enquiries, (item) => item.id, openEnquiry, "enquiry");
+  const rows = filteredEnquiries ?? [];
 
-            <div className="flex flex-col sm:flex-row gap-4 mt-6">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-rainy-grey" size={18} />
-                <Input
-                  placeholder="Search by name, email, subject..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+  return (
+    <AdminPage title="Enquiries" description="Questions and support requests sent through the enquiry form.">
+      <Toolbar>
+        <FilterTabs label="Filter by status" options={withAll(statusOptions)} value={statusFilter} onChange={setStatusFilter} />
+        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search enquiries" className="md:ml-auto md:w-72" />
+      </Toolbar>
+
+      <ListState
+        what="enquiries"
+        loading={isLoading}
+        failed={isError}
+        onRetry={() => refetch()}
+        count={rows.length}
+        onClear={searchQuery || statusFilter !== "all" ? () => { setSearchQuery(""); setStatusFilter("all"); } : undefined}
+        empty={{ icon: MessageSquare, title: "No enquiries yet", description: "When someone writes in through the enquiry form, their message will arrive here." }}
+      >
+        <DataTable
+          label="Enquiries"
+          rows={rows}
+          rowKey={(enquiry) => enquiry.id}
+          onOpen={(enquiry) => () => openEnquiry(enquiry)}
+          columns={[
+            {
+              header: "Subject",
+              narrow: "title",
+              className: "max-w-[300px]",
+              cell: (enquiry) => (
+                <RowLink onClick={() => openEnquiry(enquiry)}>
+                  <CellStack primary={enquiry.subject} secondary={enquiry.message} />
+                </RowLink>
+              ),
+            },
+            {
+              header: "From",
+              narrow: "wide",
+              className: "max-w-[230px]",
+              cell: (enquiry) => (
+                <div className="flex items-center gap-3">
+                  <Initials name={enquiry.name} />
+                  <CellStack primary={enquiry.name} secondary={enquiry.email} />
+                </div>
+              ),
+            },
+            { header: "Type", cell: (enquiry) => <Tag>{getTypeLabel(enquiry.enquiry_type)}</Tag> },
+            { header: "Received", className: "whitespace-nowrap", cell: (enquiry) => formatDate(enquiry.created_at) },
+            { header: "Status", narrow: "badge", cell: (enquiry) => <StatusTag status={enquiry.status} /> },
+          ]}
+          actions={(enquiry) => (
+            <>
+              <RowAction icon={Eye} label="View" target={enquiry.subject} onClick={() => openEnquiry(enquiry)} />
+              {enquiry.status !== "resolved" && (
+                <RowAction icon={CheckCircle2} label="Resolve" tone="gain" target={enquiry.subject} onClick={() => setStatus(enquiry.id, "resolved")} />
+              )}
+              {enquiry.status !== "closed" && (
+                <RowAction icon={XCircle} label="Close" target={enquiry.subject} onClick={() => setStatus(enquiry.id, "closed")} />
+              )}
+            </>
+          )}
+        />
+      </ListState>
+
+      <AdminDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        wide
+        title={selectedEnquiry?.subject}
+        description={`Received ${formatDate(selectedEnquiry?.created_at, "d MMM yyyy, HH:mm")}`}
+      >
+        {selectedEnquiry && (
+          <>
+            <DetailList
+              items={[
+                ["Name", selectedEnquiry.name],
+                ["Type", getTypeLabel(selectedEnquiry.enquiry_type)],
+                ["Email", <a href={`mailto:${selectedEnquiry.email}`} className="text-primary hover:underline">{selectedEnquiry.email}</a>],
+                ["Phone", selectedEnquiry.phone && <a href={`tel:${selectedEnquiry.phone}`} className="text-primary hover:underline">{selectedEnquiry.phone}</a>],
+                ...(selectedEnquiry.user_id ? [["Account", <UserLink id={selectedEnquiry.user_id} />] as [string, React.ReactNode]] : []),
+              ]}
+            />
+            <MessageBody>{selectedEnquiry.message}</MessageBody>
+            <div className="mt-6 flex flex-wrap items-end justify-between gap-3 border-t border-border pt-5">
+              <div className="space-y-1.5">
+                <label htmlFor="enquiry-status" className="type-label block">Status</label>
+                <AdminSelect
+                  id="enquiry-status"
+                  className="h-10 w-44"
+                  options={statusOptions}
+                  value={selectedEnquiry.status}
+                  disabled={updateStatusMutation.isPending}
+                  onChange={(value) => setStatus(selectedEnquiry.id, value as Enquiry["status"])}
                 />
               </div>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-nero border-steel-wool text-white">
-                  <Filter className="mr-2 h-4 w-4" />
-                  <SelectValue placeholder="Filter by status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="in_progress">In Progress</SelectItem>
-                  <SelectItem value="resolved">Resolved</SelectItem>
-                  <SelectItem value="closed">Closed</SelectItem>
-                </SelectContent>
-              </Select>
+              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Done</Button>
             </div>
-          </CardContent>
-        </SavannaCard>
-
-        <SavannaCard>
-          <CardContent className="p-0">
-            {isLoading ? (
-              <div className="p-8 text-center text-rainy-grey">Loading...</div>
-            ) : filteredEnquiries?.length === 0 ? (
-              <div className="p-8 text-center text-rainy-grey">No enquiries found</div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-steel-wool hover:bg-nero/50">
-                      <TableHead className="text-white">Name</TableHead>
-                      <TableHead className="text-white">Email</TableHead>
-                      <TableHead className="text-white">Type</TableHead>
-                      <TableHead className="text-white">Subject</TableHead>
-                      <TableHead className="text-white">Status</TableHead>
-                      <TableHead className="text-white">Date</TableHead>
-                      <TableHead className="text-white">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredEnquiries?.map((enquiry) => (
-                      <TableRow key={enquiry.id} className="border-steel-wool hover:bg-nero/50">
-                        <TableCell className="text-rainy-grey">{enquiry.name}</TableCell>
-                        <TableCell className="text-rainy-grey">{enquiry.email}</TableCell>
-                        <TableCell className="text-rainy-grey">
-                          {getTypeLabel(enquiry.enquiry_type)}
-                        </TableCell>
-                        <TableCell className="text-white font-medium">{enquiry.subject}</TableCell>
-                        <TableCell>{getStatusBadge(enquiry.status)}</TableCell>
-                        <TableCell className="text-rainy-grey">
-                          {format(new Date(enquiry.created_at), "MMM dd, yyyy")}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setSelectedEnquiry(enquiry);
-                                setIsDialogOpen(true);
-                              }}
-                              className="text-gold hover:text-gold-dark"
-                            >
-                              <Eye size={16} />
-                            </Button>
-                            {enquiry.status !== "resolved" && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() =>
-                                  updateStatusMutation.mutate({
-                                    id: enquiry.id,
-                                    status: "resolved",
-                                  })
-                                }
-                                className="text-green-500 hover:text-green-400"
-                              >
-                                <CheckCircle2 size={16} />
-                              </Button>
-                            )}
-                            {enquiry.status !== "closed" && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() =>
-                                  updateStatusMutation.mutate({
-                                    id: enquiry.id,
-                                    status: "closed",
-                                  })
-                                }
-                                className="text-gray-500 hover:text-gray-400"
-                              >
-                                <XCircle size={16} />
-                              </Button>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </SavannaCard>
-
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="bg-black border-steel-wool text-white max-w-2xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="text-white">Enquiry Details</DialogTitle>
-              <DialogDescription className="text-rainy-grey">
-                Full details of the enquiry
-              </DialogDescription>
-            </DialogHeader>
-            {selectedEnquiry && (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-rainy-grey text-sm">Name</label>
-                    <p className="text-white">{selectedEnquiry.name}</p>
-                  </div>
-                  <div>
-                    <label className="text-rainy-grey text-sm">Email</label>
-                    <p className="text-white">{selectedEnquiry.email}</p>
-                  </div>
-                  <div>
-                    <label className="text-rainy-grey text-sm">Phone</label>
-                    <p className="text-white">{selectedEnquiry.phone || "N/A"}</p>
-                  </div>
-                  <div>
-                    <label className="text-rainy-grey text-sm">Type</label>
-                    <p className="text-white">{getTypeLabel(selectedEnquiry.enquiry_type)}</p>
-                  </div>
-                  <div>
-                    <label className="text-rainy-grey text-sm">Status</label>
-                    <div className="mt-1">{getStatusBadge(selectedEnquiry.status)}</div>
-                  </div>
-                  <div>
-                    <label className="text-rainy-grey text-sm">Date</label>
-                    <p className="text-white">
-                      {format(new Date(selectedEnquiry.created_at), "MMM dd, yyyy HH:mm")}
-                    </p>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-rainy-grey text-sm">Subject</label>
-                  <p className="text-white font-medium">{selectedEnquiry.subject}</p>
-                </div>
-                <div>
-                  <label className="text-rainy-grey text-sm">Message</label>
-                  <p className="text-white whitespace-pre-wrap bg-nero p-4 rounded-lg mt-1">
-                    {selectedEnquiry.message}
-                  </p>
-                </div>
-                <div className="flex gap-2 pt-4">
-                  <Select
-                    value={selectedEnquiry.status}
-                    onValueChange={(value) =>
-                      updateStatusMutation.mutate({
-                        id: selectedEnquiry.id,
-                        status: value as Enquiry["status"],
-                      })
-                    }
-                  >
-                    <SelectTrigger className="bg-nero border-steel-wool text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="in_progress">In Progress</SelectItem>
-                      <SelectItem value="resolved">Resolved</SelectItem>
-                      <SelectItem value="closed">Closed</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            )}
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setIsDialogOpen(false)}
-                className="border-steel-wool text-rainy-grey"
-              >
-                Close
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </DashboardLayout>
-    </PageTransition>
+          </>
+        )}
+      </AdminDialog>
+    </AdminPage>
   );
 };
 

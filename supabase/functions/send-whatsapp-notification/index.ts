@@ -21,6 +21,7 @@ interface SignalData {
     id: string;
     trading_pair: string;
     signal_type: string;
+    order_type?: string | null;
     entry_price: number;
     stop_loss: number;
     take_profit_1?: number;
@@ -40,7 +41,8 @@ function formatSignalMessage(signal: SignalData): string {
     
     // Trading pair and signal type
     message += `📊 *Pair*: ${signal.trading_pair}\n`;
-    message += `${emoji} *Type*: ${signal.signal_type.toUpperCase()}\n\n`;
+    const pending = signal.order_type === 'limit' || signal.order_type === 'stop' ? ` ${signal.order_type.toUpperCase()}` : '';
+    message += `${emoji} *Type*: ${signal.signal_type.toUpperCase()}${pending}\n\n`;
     
     // Entry price
     message += `💰 *Entry*: ${signal.entry_price}\n`;

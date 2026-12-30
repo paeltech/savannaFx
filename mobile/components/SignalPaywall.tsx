@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
-import { Check } from 'lucide-react-native';
-import { Colors } from '../../shared/constants/colors';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { Phone } from 'lucide-react-native';
 import { supabase } from '../lib/supabase';
 import type { SignalPricing } from '../../shared/types/signal';
 import {
@@ -14,6 +14,10 @@ import {
   type SignalDuration,
   type SignalProviderId,
 } from '../../shared/utils/signal-payment';
+import { Reveal, useShake } from './motion';
+import { PassPicker, PayButton, PaymentConfirmed, PaymentPending, PaywallLayout } from './paywall/PaywallParts';
+import { usePaymentConfirmation } from './paywall/usePaymentConfirmation';
+import { Chip, FieldError, Input, Row, SkeletonList, Spacing, Text } from './ui';
 
 async function readInvokeError(error: unknown): Promise<{ payment_id?: string; error?: string } | null> {
   const context = (error as { context?: { json?: () => Promise<unknown> } })?.context;
@@ -34,15 +38,22 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
   const [paymentId, setPaymentId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const onPaidRef = useRef(onPaid);
-  onPaidRef.current = onPaid;
+  const [loaded, setLoaded] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const shake = useShake(message ? `${attempt}:${message}` : null);
+  const { confirmed, confirm: confirmPaid } = usePaymentConfirmation(onPaid);
+  const onPaidRef = useRef(confirmPaid);
+  onPaidRef.current = confirmPaid;
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
       const userId = session?.user?.id;
-      if (!userId) return;
+      if (!userId) {
+        if (!cancelled) setLoaded(true);
+        return;
+      }
       const [{ data: pricing }, { data: profile }, { data: pending }] = await Promise.all([
         supabase.from('signal_pricing').select('*').eq('is_active', true).order('price'),
         supabase.from('user_profiles').select('phone_number').eq('id', userId).maybeSingle(),
@@ -55,6 +66,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
       ]);
       if (cancelled) return;
       setPlans((pricing as SignalPricing[]) ?? []);
+      setLoaded(true);
       const defaultPhone = profile?.phone_number || '';
       setPhone(defaultPhone);
       const detected = providerForPhone(defaultPhone);
@@ -140,257 +152,67 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
     setMessage(data?.error || 'Could not start the payment. Try again.');
   };
 
+  if (confirmed) return <PaymentConfirmed />;
+
   if (waiting) {
-    return (
-      <View style={styles.card}>
-        <Text style={styles.title}>Approve the USSD prompt on your phone</Text>
-        <Text style={styles.hint}>Enter your mobile money PIN to finish. This screen updates when the payment is confirmed.</Text>
-        <ActivityIndicator color={Colors.gold} style={{ marginTop: 16 }} />
-      </View>
-    );
+    return <PaymentPending title="Approve the prompt on your phone" body="A mobile-money prompt is on its way. Enter your PIN to finish. This screen updates on its own." />;
   }
 
   const selectedPlan = plans.find((plan) => plan.pricing_type === duration);
+  const phoneError = message && (message.startsWith('Enter a valid') || message.startsWith('That number')) ? message : null;
+  const options = SIGNAL_DURATIONS.map((option) => {
+    const plan = plans.find((item) => item.pricing_type === option.id);
+    const price = plan ? Number(plan.price) : null;
+    return {
+      id: option.id,
+      label: option.label,
+      detail: `${option.days} ${option.days === 1 ? 'day' : 'days'} of access`,
+      price: plan ? formatTzs(Number(plan.price)) : '—',
+      rate: price && option.days > 1 ? `${Math.round(price / option.days).toLocaleString('en-TZ')} TZS / day` : null,
+      badge: option.id === 'monthly' ? 'Best value' : undefined,
+    };
+  });
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.eyebrow}>Signal access</Text>
-      <Text style={styles.title}>Choose a pass</Text>
-      <Text style={styles.hint}>Pick a duration, then confirm the number that should receive the USSD prompt.</Text>
-
-      {SIGNAL_DURATIONS.map((option) => {
-        const plan = plans.find((item) => item.pricing_type === option.id);
-        const active = duration === option.id;
-        const price = plan ? Number(plan.price) : null;
-        const dailyRate = price && option.days > 1
-          ? `${Math.round(price / option.days).toLocaleString('en-TZ')} TZS / day`
-          : null;
-        return (
-          <TouchableOpacity
-            key={option.id}
-            style={[styles.option, active && styles.optionActive]}
-            onPress={() => setDuration(option.id)}
-            activeOpacity={0.88}
-          >
-            <View style={[styles.radio, active && styles.radioSelected]}>
-              {active ? <Check size={14} color="#111111" strokeWidth={3} /> : null}
-            </View>
-            <View style={styles.optionCopy}>
-              <View style={styles.optionTitleRow}>
-                <Text style={styles.optionLabel}>{option.label}</Text>
-                {option.id === 'monthly' ? (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>Best value</Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text style={styles.optionDetail}>
-                {option.days} {option.days === 1 ? 'day' : 'days'} of live signals
+    <PaywallLayout body="Pick how long you want access, then confirm the phone that will receive the mobile-money prompt.">
+      {!loaded ? (
+        <SkeletonList count={3} lines={1} />
+      ) : (
+        <>
+          <Reveal index={1}>
+            <PassPicker options={options} value={duration} onChange={(id) => setDuration(id as SignalDuration)} />
+          </Reveal>
+          <Reveal index={2} style={{ gap: Spacing.field }}>
+            <View style={{ gap: Spacing.related }}>
+              <Text variant="label" tone="secondary">
+                Mobile money provider
               </Text>
+              <Row wrap>
+                {SIGNAL_PROVIDERS.map((option) => (
+                  <Chip key={option.id} label={option.label} selected={provider === option.id} onPress={() => setProvider(option.id)} />
+                ))}
+              </Row>
             </View>
-            <View style={styles.optionPriceBlock}>
-              <Text style={[styles.optionPrice, active && styles.optionPriceActive]}>
-                {plan ? formatTzs(Number(plan.price)) : '—'}
-              </Text>
-              {dailyRate ? <Text style={styles.optionRate}>{dailyRate}</Text> : null}
-            </View>
-          </TouchableOpacity>
-        );
-      })}
-
-      <Text style={styles.fieldLabel}>Provider</Text>
-      <View style={styles.providerGrid}>
-        {SIGNAL_PROVIDERS.map((option) => {
-          const active = provider === option.id;
-          return (
-            <TouchableOpacity
-              key={option.id}
-              style={[styles.provider, active && styles.optionActive]}
-              onPress={() => setProvider(option.id)}
-            >
-              <Text style={styles.optionLabel}>{option.label}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-
-      <Text style={styles.fieldLabel}>Phone number</Text>
-      <TextInput
-        style={styles.input}
-        value={phone}
-        onChangeText={setPhone}
-        placeholder="0712345678"
-        placeholderTextColor="#666666"
-        keyboardType="phone-pad"
-        selectionColor={Colors.gold}
-      />
-
-      {message ? <Text style={styles.error}>{message}</Text> : null}
-
-      <TouchableOpacity
-        style={[styles.confirm, (!selectedPlan || submitting) && { opacity: 0.6 }]}
-        onPress={confirm}
-        disabled={!selectedPlan || submitting}
-      >
-        <Text style={styles.confirmText}>
-          {submitting ? 'Sending prompt…' : 'Confirm payment'}
-        </Text>
-      </TouchableOpacity>
-    </View>
+            <Input label="Phone number" icon={Phone} value={phone} onChangeText={setPhone} placeholder="0712345678" keyboardType="phone-pad" tabular error={phoneError} errorKey={attempt} />
+          </Reveal>
+          {message && !phoneError ? (
+            <Animated.View style={shake}>
+              <FieldError message={message} />
+            </Animated.View>
+          ) : null}
+          <PayButton
+            label="Confirm payment"
+            loadingLabel="Sending prompt…"
+            price={selectedPlan ? formatTzs(Number(selectedPlan.price)) : null}
+            loading={submitting}
+            disabled={!selectedPlan || submitting}
+            onPress={() => {
+              setAttempt((n) => n + 1);
+              confirm();
+            }}
+          />
+        </>
+      )}
+    </PaywallLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#161616',
-    borderRadius: 20,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: 'rgba(244, 196, 100, 0.28)',
-  },
-  eyebrow: {
-    color: Colors.gold,
-    fontSize: 12,
-    fontFamily: 'Axiforma-Medium',
-    marginBottom: 6,
-  },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    marginBottom: 8,
-  },
-  hint: {
-    color: '#B5B5B5',
-    fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    lineHeight: 21,
-    marginBottom: 18,
-  },
-  option: {
-    borderWidth: 1,
-    borderColor: '#2C2C2C',
-    backgroundColor: '#1E1E1E',
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    marginBottom: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  optionActive: {
-    borderColor: Colors.gold,
-    backgroundColor: 'rgba(244, 196, 100, 0.08)',
-  },
-  radio: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1.5,
-    borderColor: '#5A5A5A',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  radioSelected: {
-    backgroundColor: Colors.gold,
-    borderColor: Colors.gold,
-  },
-  optionCopy: {
-    flex: 1,
-    paddingRight: 10,
-  },
-  optionTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 4,
-  },
-  optionLabel: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-  },
-  badge: {
-    backgroundColor: Colors.gold,
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  badgeText: {
-    color: '#111111',
-    fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
-  },
-  optionDetail: {
-    color: '#A0A0A0',
-    fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
-  },
-  optionPriceBlock: {
-    alignItems: 'flex-end',
-  },
-  optionPrice: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontFamily: 'Axiforma-Bold',
-  },
-  optionPriceActive: {
-    color: Colors.gold,
-  },
-  optionRate: {
-    color: '#8E8E8E',
-    fontSize: 11,
-    fontFamily: 'Axiforma-Regular',
-    marginTop: 3,
-  },
-  fieldLabel: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontFamily: 'Axiforma-Bold',
-    marginTop: 12,
-    marginBottom: 8,
-  },
-  providerGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  provider: {
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    width: '48%',
-  },
-  input: {
-    backgroundColor: '#111111',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
-    color: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontFamily: 'Axiforma-Regular',
-    fontSize: 16,
-  },
-  error: {
-    color: '#F87171',
-    marginTop: 12,
-    fontFamily: 'Axiforma-Regular',
-  },
-  confirm: {
-    marginTop: 16,
-    backgroundColor: Colors.gold,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  confirmText: {
-    color: '#111111',
-    fontFamily: 'Axiforma-Bold',
-    fontSize: 16,
-  },
-});

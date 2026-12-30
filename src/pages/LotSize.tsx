@@ -1,39 +1,32 @@
-"use client";
-
 import React, { useState, useMemo } from "react";
-import DashboardLayout from "../components/dashboard/DashboardLayout.tsx";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
+import { Calculator, RotateCcw } from "lucide-react";
+import { accountCurrencies, calculateLotSize, currencyPairs } from "@shared/utils/lot-size";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { CALCULATOR_COPY, offering } from "@/components/landing/content";
+import { AnimatedBar, AnimatedNumber } from "@/components/dashboard/motion";
+import PageHeader from "@/components/common/PageHeader";
+import EmptyState from "@/components/common/EmptyState";
+import RiskNote from "@/components/common/RiskNote";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { PageTransition, ScrollReveal, fadeInUp } from "@/lib/animations";
-import { motion } from "framer-motion";
-import { Calculator, TrendingUp, DollarSign, AlertTriangle, Info } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
-// Currency pair configurations
-const currencyPairs = [
-  { value: "EUR/USD", label: "EUR/USD", pipValue: 0.0001, lotSize: 100000 },
-  { value: "GBP/USD", label: "GBP/USD", pipValue: 0.0001, lotSize: 100000 },
-  { value: "USD/JPY", label: "USD/JPY", pipValue: 0.01, lotSize: 100000 },
-  { value: "AUD/USD", label: "AUD/USD", pipValue: 0.0001, lotSize: 100000 },
-  { value: "USD/CAD", label: "USD/CAD", pipValue: 0.0001, lotSize: 100000 },
-  { value: "USD/CHF", label: "USD/CHF", pipValue: 0.0001, lotSize: 100000 },
-  { value: "NZD/USD", label: "NZD/USD", pipValue: 0.0001, lotSize: 100000 },
-  { value: "EUR/GBP", label: "EUR/GBP", pipValue: 0.0001, lotSize: 100000 },
-  { value: "EUR/JPY", label: "EUR/JPY", pipValue: 0.01, lotSize: 100000 },
-  { value: "GBP/JPY", label: "GBP/JPY", pipValue: 0.01, lotSize: 100000 },
-  { value: "XAU/USD", label: "XAU/USD (Gold)", pipValue: 0.01, lotSize: 100 },
-];
+const { hero } = offering("tools");
 
-const accountCurrencies = ["USD", "EUR", "GBP", "JPY", "AUD", "CAD", "CHF", "NZD"];
+const fieldClass = "h-11 tabular-nums [appearance:textfield] md:text-base [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+const twoDp = (value: number) => value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const whole = (value: number) => Math.round(value).toLocaleString("en-US");
+
+const Affix = ({ suffix, children }: { suffix: string; children: React.ReactNode }) => (
+  <div className="relative">
+    {children}
+    <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+      {suffix}
+    </span>
+  </div>
+);
 
 const LotSize: React.FC = () => {
   const [accountBalance, setAccountBalance] = useState<string>("10000");
@@ -42,63 +35,10 @@ const LotSize: React.FC = () => {
   const [currencyPair, setCurrencyPair] = useState<string>("EUR/USD");
   const [accountCurrency, setAccountCurrency] = useState<string>("USD");
 
-  const calculation = useMemo(() => {
-    const balance = parseFloat(accountBalance) || 0;
-    const risk = parseFloat(riskPercentage) || 0;
-    const stopLoss = parseFloat(stopLossPips) || 0;
-
-    if (balance <= 0 || risk <= 0 || stopLoss <= 0) {
-      return null;
-    }
-
-    const selectedPair = currencyPairs.find((pair) => pair.value === currencyPair);
-    if (!selectedPair) return null;
-
-    // Calculate risk amount in account currency
-    const riskAmount = (balance * risk) / 100;
-
-    // Calculate pip value per standard lot
-    // For most pairs: 1 pip = $10 per standard lot (100,000 units)
-    // For JPY pairs: 1 pip ≈ $10 per standard lot (depends on exchange rate, simplified)
-    // For gold (XAU/USD): 1 pip = $10 per standard lot (100 oz)
-    let pipValuePerStandardLot = 10; // Default $10 per standard lot
-    
-    if (currencyPair === "XAU/USD") {
-      // Gold: 1 standard lot = 100 oz, 1 pip = 0.01, so 1 pip = $10
-      pipValuePerStandardLot = 10;
-    } else if (currencyPair.includes("JPY")) {
-      // For JPY pairs, pip value depends on current rate, but typically ~$10 per standard lot
-      pipValuePerStandardLot = 10;
-    } else {
-      // For most pairs (EUR/USD, GBP/USD, etc.): 1 pip = $10 per standard lot
-      pipValuePerStandardLot = 10;
-    }
-
-    // Calculate lot size
-    // Formula: Lot Size = Risk Amount / (Stop Loss in Pips × Pip Value per Standard Lot)
-    const standardLots = riskAmount / (stopLoss * pipValuePerStandardLot);
-    
-    // Ensure lot size is not negative
-    if (standardLots < 0) return null;
-    
-    // Convert to different lot sizes
-    const lotSize = standardLots * 100000; // Total units
-    const miniLots = standardLots * 10; // 1 standard lot = 10 mini lots
-    const microLots = standardLots * 100; // 1 standard lot = 100 micro lots
-
-    // Position value (contract size)
-    const positionValue = lotSize;
-
-    return {
-      riskAmount,
-      lotSize,
-      standardLots,
-      miniLots,
-      microLots,
-      positionValue,
-      pipValuePerStandardLot,
-    };
-  }, [accountBalance, riskPercentage, stopLossPips, currencyPair]);
+  const calculation = useMemo(
+    () => calculateLotSize({ accountBalance, riskPercentage, stopLossPips, currencyPair }),
+    [accountBalance, riskPercentage, stopLossPips, currencyPair],
+  );
 
   const handleReset = () => {
     setAccountBalance("10000");
@@ -108,270 +48,189 @@ const LotSize: React.FC = () => {
     setAccountCurrency("USD");
   };
 
+  const risk = parseFloat(riskPercentage) || 0;
+  // The fixed $10 pip value is exact only for USD accounts on USD-quoted currency pairs.
+  const isExact = accountCurrency === "USD" && currencyPair.endsWith("/USD") && currencyPair !== "XAU/USD";
+
   return (
-    <PageTransition>
-      <DashboardLayout>
-        <div className="space-y-6">
-          {/* Header */}
-          <ScrollReveal>
-            <SavannaCard>
-              <CardContent className="p-6">
-                <motion.div
-                  initial="hidden"
-                  animate="visible"
-                  variants={fadeInUp}
-                  className="flex items-center gap-4"
-                >
-                  <div className="w-12 h-12 rounded-lg bg-nero flex items-center justify-center">
-                    <Calculator className="text-gold" size={24} />
-                  </div>
-                  <div>
-                    <h1 className="text-2xl md:text-3xl font-semibold text-white">Lot Size Calculator</h1>
-                    <p className="text-rainy-grey mt-1">
-                      Calculate the optimal position size based on your risk management parameters.
-                    </p>
-                  </div>
-                </motion.div>
-              </CardContent>
-            </SavannaCard>
-          </ScrollReveal>
+    <DashboardLayout>
+      <PageHeader
+        eyebrow="Lot size calculator"
+        title={hero.title}
+        description={hero.text}
+        actions={
+          <Button type="button" onClick={handleReset} variant="outline" size="sm" className="border-border bg-card">
+            <RotateCcw aria-hidden="true" />
+            Reset
+          </Button>
+        }
+      />
 
-          <div className="grid lg:grid-cols-2 gap-6">
-            {/* Input Form */}
-            <ScrollReveal>
-              <SavannaCard>
-                <CardContent className="p-6 space-y-5">
-                  <motion.h2
-                    initial="hidden"
-                    animate="visible"
-                    variants={fadeInUp}
-                    className="text-xl font-semibold text-white mb-4"
-                  >
-                    Calculator Parameters
-                  </motion.h2>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <section className="space-y-6 rounded-xl border border-border bg-card p-5 sm:p-7">
+          <h2 className="type-h4">Your trade</h2>
 
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="balance" className="text-white mb-2 block">
-                        Account Balance ({accountCurrency})
-                      </Label>
-                      <Input
-                        id="balance"
-                        type="number"
-                        value={accountBalance}
-                        onChange={(e) => setAccountBalance(e.target.value)}
-                        placeholder="10000"
-                        className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
-                        min="0"
-                        step="0.01"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="risk" className="text-white mb-2 block">
-                        Risk Percentage (%)
-                      </Label>
-                      <Input
-                        id="risk"
-                        type="number"
-                        value={riskPercentage}
-                        onChange={(e) => setRiskPercentage(e.target.value)}
-                        placeholder="2"
-                        className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
-                        min="0"
-                        max="100"
-                        step="0.1"
-                      />
-                      <p className="text-rainy-grey text-xs mt-1">
-                        Recommended: 1-2% per trade
-                      </p>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="stopLoss" className="text-white mb-2 block">
-                        Stop Loss (Pips)
-                      </Label>
-                      <Input
-                        id="stopLoss"
-                        type="number"
-                        value={stopLossPips}
-                        onChange={(e) => setStopLossPips(e.target.value)}
-                        placeholder="50"
-                        className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
-                        min="0"
-                        step="0.1"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="pair" className="text-white mb-2 block">
-                        Currency Pair
-                      </Label>
-                      <Select value={currencyPair} onValueChange={setCurrencyPair}>
-                        <SelectTrigger className="bg-nero border-steel-wool text-white focus:ring-gold">
-                          <SelectValue placeholder="Select currency pair" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {currencyPairs.map((pair) => (
-                            <SelectItem
-                              key={pair.value}
-                              value={pair.value}
-                              className="text-white focus:bg-nero"
-                            >
-                              {pair.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="accountCurrency" className="text-white mb-2 block">
-                        Account Currency
-                      </Label>
-                      <Select value={accountCurrency} onValueChange={setAccountCurrency}>
-                        <SelectTrigger className="bg-nero border-steel-wool text-white focus:ring-gold">
-                          <SelectValue placeholder="Select account currency" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {accountCurrencies.map((currency) => (
-                            <SelectItem
-                              key={currency}
-                              value={currency}
-                              className="text-white focus:bg-nero"
-                            >
-                              {currency}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <Button
-                      type="button"
-                      onClick={handleReset}
-                      variant="outline"
-                      className="w-full border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40"
-                    >
-                      Reset to Defaults
-                    </Button>
-                  </div>
-                </CardContent>
-              </SavannaCard>
-            </ScrollReveal>
-
-            {/* Results */}
-            <ScrollReveal>
-              <SavannaCard>
-                <CardContent className="p-6">
-                  <motion.h2
-                    initial="hidden"
-                    animate="visible"
-                    variants={fadeInUp}
-                    className="text-xl font-semibold text-white mb-4"
-                  >
-                    Calculation Results
-                  </motion.h2>
-
-                  {calculation ? (
-                    <div className="space-y-4">
-                      <div className="rounded-lg border-0 bg-nero/50 p-4 hover:border hover:border-gold/40 transition-all">
-                        <div className="flex items-center gap-3 mb-2">
-                          <DollarSign className="text-gold" size={18} />
-                          <span className="text-rainy-grey text-sm">Risk Amount</span>
-                        </div>
-                        <div className="text-2xl font-bold text-white">
-                          {accountCurrency} {calculation.riskAmount.toFixed(2)}
-                        </div>
-                      </div>
-
-                      <div className="rounded-lg border-0 bg-nero/50 p-4 hover:border hover:border-gold/40 transition-all">
-                        <div className="flex items-center gap-3 mb-2">
-                          <Calculator className="text-gold" size={18} />
-                          <span className="text-rainy-grey text-sm">Standard Lots</span>
-                        </div>
-                        <div className="text-2xl font-bold text-white">
-                          {calculation.standardLots.toFixed(2)}
-                        </div>
-                        <div className="text-rainy-grey text-xs mt-1">
-                          {calculation.miniLots.toFixed(2)} mini lots • {calculation.microLots.toFixed(2)} micro lots
-                        </div>
-                      </div>
-
-                      <div className="rounded-lg border-0 bg-nero/50 p-4 hover:border hover:border-gold/40 transition-all">
-                        <div className="flex items-center gap-3 mb-2">
-                          <TrendingUp className="text-gold" size={18} />
-                          <span className="text-rainy-grey text-sm">Position Value</span>
-                        </div>
-                        <div className="text-2xl font-bold text-white">
-                          {accountCurrency} {calculation.positionValue.toFixed(2)}
-                        </div>
-                      </div>
-
-                      <div className="rounded-lg border border-steel-wool bg-nero/30 p-4 mt-4">
-                        <div className="flex items-start gap-3">
-                          <Info className="text-gold mt-0.5" size={18} />
-                          <div className="text-rainy-grey text-sm space-y-1">
-                            <p className="font-medium text-white">Calculation Formula:</p>
-                            <p>Lot Size = (Balance × Risk %) ÷ (Stop Loss × Pip Value)</p>
-                            <p className="mt-2">
-                              <span className="font-medium text-white">Risk Amount:</span> {accountCurrency} {calculation.riskAmount.toFixed(2)}
-                            </p>
-                            <p>
-                              <span className="font-medium text-white">Pip Value:</span> ${calculation.pipValuePerStandardLot.toFixed(2)} per standard lot
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rounded-lg border border-steel-wool bg-nero/30 p-6 text-center">
-                      <AlertTriangle className="text-gold mx-auto mb-3" size={32} />
-                      <p className="text-rainy-grey">
-                        Please enter valid values to calculate lot size.
-                      </p>
-                    </div>
-                  )}
-                </CardContent>
-              </SavannaCard>
-            </ScrollReveal>
+          <div className="grid grid-cols-[minmax(0,1fr)_104px] gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="balance" className="type-label">Account balance</Label>
+              <Input id="balance" type="number" inputMode="decimal" value={accountBalance} onChange={(e) => setAccountBalance(e.target.value)} placeholder="10000" className={fieldClass} min="0" step="0.01" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="accountCurrency" className="type-label">Currency</Label>
+              <Select value={accountCurrency} onValueChange={setAccountCurrency}>
+                <SelectTrigger id="accountCurrency" className="h-11"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {accountCurrencies.map((currency) => (
+                    <SelectItem key={currency} value={currency}>{currency}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          {/* Info Card */}
-          <ScrollReveal>
-            <SavannaCard>
-              <CardContent className="p-6">
-                <motion.div
-                  initial="hidden"
-                  animate="visible"
-                  variants={fadeInUp}
-                  className="space-y-3"
+          <div className="space-y-2">
+            <Label htmlFor="pair" className="type-label">Trading instrument</Label>
+            <Select value={currencyPair} onValueChange={setCurrencyPair}>
+              <SelectTrigger id="pair" className="h-11"><SelectValue placeholder="Select instrument" /></SelectTrigger>
+              <SelectContent>
+                {currencyPairs.map((pair) => (
+                  <SelectItem key={pair.value} value={pair.value}>{pair.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="risk" className="type-label">Planned risk</Label>
+            <Affix suffix="%">
+              <Input id="risk" type="number" inputMode="decimal" value={riskPercentage} onChange={(e) => setRiskPercentage(e.target.value)} placeholder="2" className={cn(fieldClass, "pr-10")} min="0" max="100" step="0.1" />
+            </Affix>
+            <div className="flex flex-wrap gap-2 pt-1" role="group" aria-label="Example risk levels">
+              {["0.5", "1", "1.5", "2"].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={risk === Number(preset)}
+                  onClick={() => setRiskPercentage(preset)}
+                  className={cn(
+                    "h-9 rounded-md border px-3.5 text-sm tabular-nums transition-colors",
+                    risk === Number(preset) ? "border-primary bg-primary-muted text-primary" : "border-border text-foreground-secondary hover:border-border-strong",
+                  )}
                 >
-                  <h3 className="text-lg font-semibold text-white">About Lot Size Calculation</h3>
-                  <div className="text-rainy-grey space-y-2 text-sm">
-                    <p>
-                      <span className="text-gold font-medium">Standard Lot:</span> 100,000 units of the base currency
-                    </p>
-                    <p>
-                      <span className="text-gold font-medium">Mini Lot:</span> 10,000 units of the base currency
-                    </p>
-                    <p>
-                      <span className="text-gold font-medium">Micro Lot:</span> 1,000 units of the base currency
-                    </p>
-                    <p className="mt-4">
-                      <span className="text-gold font-medium">Risk Management Tip:</span> Never risk more than 1-2% of your account balance per trade. 
-                      This calculator helps you determine the appropriate position size to maintain proper risk management.
-                    </p>
+                  {preset}%
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="stopLoss" className="type-label">Stop-loss distance</Label>
+            <Affix suffix="pips">
+              <Input id="stopLoss" type="number" inputMode="decimal" value={stopLossPips} onChange={(e) => setStopLossPips(e.target.value)} placeholder="50" className={cn(fieldClass, "pr-14")} min="0" step="0.1" />
+            </Affix>
+          </div>
+
+          <p className="type-body-small border-l-2 border-primary pl-4 text-foreground-secondary">{CALCULATOR_COPY.helper}</p>
+        </section>
+
+        <div className="space-y-5 lg:sticky lg:top-24">
+          <section aria-label="Result" className="overflow-hidden rounded-xl border border-border bg-card">
+            {calculation ? (
+              <>
+                <div className="p-5 sm:p-7">
+                  <h2 className="type-overline text-primary">Estimated position size</h2>
+                  <p className="mt-3 flex items-baseline gap-3">
+                    <AnimatedNumber value={calculation.standardLots} format={twoDp} className="text-5xl font-extrabold leading-none tracking-tight sm:text-6xl" />
+                    <span className="text-foreground-secondary">Lots</span>
+                  </p>
+                  <p className="type-body-small mt-3 text-muted-foreground">on {currencyPair} with a {stopLossPips}-pip stop</p>
+                </div>
+
+                <div className="border-t border-border p-5 sm:px-7">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="type-body-small text-muted-foreground">Estimated amount at risk</span>
+                    <span className="text-xl font-bold">
+                      <span className="mr-1.5 text-sm font-normal text-muted-foreground">{accountCurrency}</span>
+                      <AnimatedNumber value={calculation.riskAmount} format={twoDp} />
+                    </span>
                   </div>
-                </motion.div>
-              </CardContent>
-            </SavannaCard>
-          </ScrollReveal>
+                  <AnimatedBar className="mt-3" segments={[{ key: "risk", value: risk, className: "bg-primary" }]} />
+                  <p className="type-caption mt-2 text-muted-foreground">{risk}% of your account balance</p>
+                  <div className="mt-4 flex items-baseline justify-between gap-4">
+                    <span className="type-body-small text-muted-foreground">Value per pip</span>
+                    <span className="font-bold">
+                      <span className="mr-1.5 text-sm font-normal text-muted-foreground">{accountCurrency}</span>
+                      <AnimatedNumber value={calculation.standardLots * calculation.pipValuePerStandardLot} format={twoDp} />
+                    </span>
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-3 divide-x divide-border border-t border-border bg-background/40">
+                  {[
+                    { label: "Mini lots", value: calculation.miniLots, format: twoDp },
+                    { label: "Micro lots", value: calculation.microLots, format: twoDp },
+                    { label: "Units", value: calculation.positionValue, format: whole },
+                  ].map((item) => (
+                    <div key={item.label} className="min-w-0 p-4 sm:px-5">
+                      <dt className="type-caption text-muted-foreground">{item.label}</dt>
+                      <dd className="mt-1 break-words font-bold sm:text-lg">
+                        <AnimatedNumber value={item.value} format={item.format} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            ) : (
+              <EmptyState
+                plain
+                icon={Calculator}
+                className="py-20"
+                title="Enter your trade details"
+                description="Account balance, planned risk and stop-loss distance each need a value above zero."
+              />
+            )}
+          </section>
+
+          {calculation && (
+            <RiskNote variant="inline" title={null} className="text-sm [&_div]:text-foreground-secondary">
+              {CALCULATOR_COPY.note}
+            </RiskNote>
+          )}
+          {calculation && !isExact && (
+            <RiskNote tone="warning" title="This is an approximation">
+              The calculator assumes a fixed $10 per pip for every pair and currency. For {currencyPair} in a {accountCurrency} account,
+              confirm the pip value and contract size with your broker.
+            </RiskNote>
+          )}
         </div>
-      </DashboardLayout>
-    </PageTransition>
+      </div>
+
+      <section className="mt-10 grid gap-8 border-t border-border pt-8 md:grid-cols-2">
+        <div>
+          <h2 className="type-h4">How it is calculated</h2>
+          <p className="mt-3 rounded-lg bg-card px-4 py-3 text-sm text-foreground-secondary">
+            Lots = (Balance × Risk %) ÷ (Stop-loss distance in pips × Pip value)
+          </p>
+          <p className="type-body-small mt-3 text-muted-foreground">
+            Pip value is taken as ${(calculation?.pipValuePerStandardLot ?? 10).toFixed(2)} per standard lot.
+          </p>
+        </div>
+        <div>
+          <h2 className="type-h4">Lot sizes for currency pairs</h2>
+          <dl className="mt-3 divide-y divide-border text-sm">
+            {[["Standard lot", "100,000 units"], ["Mini lot", "10,000 units"], ["Micro lot", "1,000 units"]].map(([name, size]) => (
+              <div key={name} className="flex justify-between py-2.5">
+                <dt className="text-muted-foreground">{name}</dt>
+                <dd className="tabular-nums">{size}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <RiskNote variant="inline" className="mt-8" />
+    </DashboardLayout>
   );
 };
 
 export default LotSize;
-

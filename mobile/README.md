@@ -24,6 +24,16 @@ npm run ios
 npm run android
 ```
 
+## Preview in Expo Go
+
+The app uses Expo SDK 58. Run `npm install` after pulling, then start the server for Expo Go:
+
+```bash
+npm run start:go
+```
+
+On an iPhone, Expo CLI (`npx expo login`) and Expo Go must be signed in to the same Expo account. Plain `npm start` shows a QR code for a development build; press `s` there to switch to Expo Go.
+
 ## Project Structure
 
 - `app/` - Expo Router app directory with file-based routing

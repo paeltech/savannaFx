@@ -1,44 +1,25 @@
-"use client";
-
 import React, { useState } from "react";
-import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Lightbulb, Plus, Pencil, Trash2, Search } from "lucide-react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
+import { Eye, Lightbulb, Pencil, Plus, Quote } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
-import { format } from "date-fns";
-import { PageTransition } from "@/lib/animations";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { Reveal } from "@/components/dashboard/motion";
+import { GridSkeleton, SearchField, Tag } from "@/components/dashboard/ui";
+import { AdminDialog, AdminPage, AdminSelect, DialogActions, EditDeleteActions, FilterTabs, ListState, MessageBody, RowAction, StatusTag, Toolbar } from "@/components/admin/ui";
+import { Columns, SubmitActions, ToggleRow } from "@/components/admin/fields";
+import { useCreateShortcut } from "@/hooks/use-create-shortcut";
+import { cn } from "@/lib/utils";
+import { toOptions, withAll } from "@/utils/admin";
+import { formatDate, stretchedLink } from "@/utils/dashboard";
+
+const kindOptions = toOptions(["tip", "quote"]);
+const activeOptions = withAll(toOptions(["active", "inactive"]), "All statuses");
 
 export type TradingTipContentKind = "tip" | "quote";
 
@@ -60,6 +41,25 @@ const emptyForm = {
   active: true,
 };
 
+const adminTradingTipsQuery = queryOptions<TradingTip[]>({
+  queryKey: ["admin-trading-tips"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("trading_tips")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+    return (data || []) as TradingTip[];
+  },
+});
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminTradingTipsQuery);
+};
+
 const AdminTips: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<string>("all");
@@ -67,21 +67,15 @@ const AdminTips: React.FC = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<TradingTip | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [viewed, setViewed] = useState<TradingTip | null>(null);
+  const [viewOpen, setViewOpen] = useState(false);
+  const openView = (tip: TradingTip) => {
+    setViewed(tip);
+    setViewOpen(true);
+  };
   const queryClient = useQueryClient();
 
-  const { data: tips, isLoading } = useQuery<TradingTip[]>({
-    queryKey: ["admin-trading-tips"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("trading_tips")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: true });
-
-      if (error) throw error;
-      return (data || []) as TradingTip[];
-    },
-  });
+  const { data: tips, isLoading, isError, refetch } = useQuery(adminTradingTipsQuery);
 
   const saveMutation = useMutation({
     mutationFn: async (payload: typeof form & { id?: string }) => {
@@ -174,248 +168,158 @@ const AdminTips: React.FC = () => {
       return t.title.toLowerCase().includes(q) || t.body.toLowerCase().includes(q);
     }) ?? [];
 
+  useCreateShortcut(openCreate, !isLoading);
+  const rows = filtered ?? [];
+  const kindFilters = [
+    { value: "all", label: "All", count: tips?.length },
+    { value: "tip", label: "Tips", count: tips?.filter((t) => t.content_kind === "tip").length },
+    { value: "quote", label: "Quotes", count: tips?.filter((t) => t.content_kind === "quote").length },
+  ];
+  const closeDialog = () => {
+    setDialogOpen(false);
+    setEditing(null);
+    setForm(emptyForm);
+  };
+
   return (
-    <PageTransition>
-      <DashboardLayout>
-        <SavannaCard className="mb-6">
-          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-lg bg-nero flex items-center justify-center border border-steel-wool">
-                <Lightbulb className="text-gold" size={24} />
-              </div>
-              <div>
-                <CardTitle className="text-white text-xl">Tips & Quotes</CardTitle>
-                <p className="text-rainy-grey text-sm mt-1">
-                  Content shown in the mobile app and rotated for daily tip notifications.
-                </p>
-              </div>
-            </div>
-            <Button
-              onClick={openCreate}
-              className="bg-gold text-cursed-black hover:bg-gold/90 shrink-0"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add tip / quote
-            </Button>
-          </CardHeader>
-        </SavannaCard>
+    <AdminPage
+      title="Tips & quotes"
+      description="Short lessons shown in the app and rotated through daily tip notifications."
+      actions={
+        <Button onClick={openCreate} className="font-bold">
+          <Plus aria-hidden="true" /> Add tip or quote
+        </Button>
+      }
+    >
+      <Toolbar>
+        <FilterTabs label="Filter by kind" options={kindFilters} value={kindFilter} onChange={setKindFilter} />
+        <AdminSelect label="Filter by status" options={activeOptions} value={activeFilter} onChange={setActiveFilter} className="h-[42px] w-full border-border bg-card md:w-40" />
+        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search tips and quotes" className="md:ml-auto md:w-72" />
+      </Toolbar>
 
-        <SavannaCard>
-          <CardContent className="p-4 sm:p-6">
-            <div className="flex flex-col lg:flex-row gap-4 mb-6">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-rainy-grey" />
-                <Input
-                  placeholder="Search title or body..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 bg-cursed-black border-steel-wool text-white"
-                />
-              </div>
-              <Select value={kindFilter} onValueChange={setKindFilter}>
-                <SelectTrigger className="w-full lg:w-44 bg-cursed-black border-steel-wool text-white">
-                  <SelectValue placeholder="Kind" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All kinds</SelectItem>
-                  <SelectItem value="tip">Tips</SelectItem>
-                  <SelectItem value="quote">Quotes</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={activeFilter} onValueChange={setActiveFilter}>
-                <SelectTrigger className="w-full lg:w-44 bg-cursed-black border-steel-wool text-white">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All statuses</SelectItem>
-                  <SelectItem value="active">Active only</SelectItem>
-                  <SelectItem value="inactive">Inactive only</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+      <ListState
+        what="tips"
+        loading={isLoading}
+        failed={isError}
+        onRetry={() => refetch()}
+        count={rows.length}
+        skeleton={<GridSkeleton />}
+        onClear={searchQuery.trim() || kindFilter !== "all" || activeFilter !== "all" ? () => { setSearchQuery(""); setKindFilter("all"); setActiveFilter("all"); } : undefined}
+        empty={{
+          icon: Lightbulb,
+          title: "No tips or quotes yet",
+          description: "Add a short lesson or a quote worth remembering. Active ones rotate through the app.",
+          action: <Button variant="outline" onClick={openCreate}>Add the first one</Button>,
+        }}
+      >
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {rows.map((tip, index) => {
+            const isQuote = tip.content_kind === "quote";
+            return (
+              <Reveal key={tip.id} index={index}>
+                <article className="group relative flex h-full flex-col rounded-xl border border-border bg-card transition-colors hover:border-border-strong">
+                  <div className="flex-1 p-5">
+                    <div className="flex items-center gap-2">
+                      <Tag tone={isQuote ? "info" : "brand"} icon={isQuote ? Quote : Lightbulb}>{isQuote ? "Quote" : "Tip"}</Tag>
+                      <StatusTag status={tip.active ? "active" : "inactive"} />
+                      <span className="type-caption ml-auto tabular-nums text-foreground-subtle" title="Sort order">#{tip.sort_order}</span>
+                    </div>
+                    <div className={cn("mt-4", !tip.active && "opacity-60")}>
+                      <h2 className="type-h4 break-words transition-colors group-hover:text-primary">
+                        <button type="button" onClick={() => openView(tip)} className={cn("text-left", stretchedLink)}>{tip.title}</button>
+                      </h2>
+                      <p className={cn("type-body-small mt-2 line-clamp-5 whitespace-pre-line break-words text-foreground-secondary", isQuote && "border-l-2 border-border-strong pl-3")}>
+                        {tip.body}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="relative flex items-center justify-between gap-2 border-t border-border py-1.5 pl-5 pr-2">
+                    <span className="type-caption hidden text-foreground-subtle xl:block">{formatDate(tip.created_at)}</span>
+                    <div className="ml-auto flex">
+                      <RowAction icon={Eye} label="View" target={tip.title} onClick={() => openView(tip)} />
+                      <EditDeleteActions
+                        target={tip.title}
+                        onEdit={() => openEdit(tip)}
+                        onDelete={() => {
+                          if (window.confirm("Delete this tip? If it is linked to a dispatch log, delete may fail — prefer setting inactive.")) {
+                            deleteMutation.mutate(tip.id);
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
+        </div>
+      </ListState>
 
-            {isLoading ? (
-              <p className="text-rainy-grey py-8 text-center">Loading…</p>
-            ) : filtered.length === 0 ? (
-              <p className="text-rainy-grey py-8 text-center">No tips match your filters.</p>
-            ) : (
-              <div className="rounded-lg border border-steel-wool overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-steel-wool hover:bg-transparent">
-                      <TableHead className="text-rainy-grey">Order</TableHead>
-                      <TableHead className="text-rainy-grey">Kind</TableHead>
-                      <TableHead className="text-rainy-grey">Title</TableHead>
-                      <TableHead className="text-rainy-grey max-w-md">Preview</TableHead>
-                      <TableHead className="text-rainy-grey">Status</TableHead>
-                      <TableHead className="text-rainy-grey">Created</TableHead>
-                      <TableHead className="text-rainy-grey text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filtered.map((tip) => (
-                      <TableRow key={tip.id} className="border-steel-wool">
-                        <TableCell className="text-white font-mono text-sm">{tip.sort_order}</TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className={
-                              tip.content_kind === "quote"
-                                ? "border-purple-400 text-purple-300"
-                                : "border-gold text-gold"
-                            }
-                          >
-                            {tip.content_kind}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-white font-medium max-w-[200px] truncate">
-                          {tip.title}
-                        </TableCell>
-                        <TableCell className="text-rainy-grey text-sm max-w-md truncate">
-                          {tip.body}
-                        </TableCell>
-                        <TableCell>
-                          {tip.active ? (
-                            <Badge className="bg-green-700 text-white">Active</Badge>
-                          ) : (
-                            <Badge className="bg-steel-wool text-white">Inactive</Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-rainy-grey text-sm whitespace-nowrap">
-                          {format(new Date(tip.created_at), "MMM d, yyyy")}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-gold hover:text-gold hover:bg-nero"
-                            onClick={() => openEdit(tip)}
-                            aria-label="Edit"
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-red-400 hover:text-red-300 hover:bg-nero"
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  "Delete this tip? If it is linked to a dispatch log, delete may fail — prefer setting inactive."
-                                )
-                              ) {
-                                deleteMutation.mutate(tip.id);
-                              }
-                            }}
-                            aria-label="Delete"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </SavannaCard>
-
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="bg-nero border-steel-wool text-white max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{editing ? "Edit tip / quote" : "New tip / quote"}</DialogTitle>
-              <DialogDescription className="text-rainy-grey">
-                Inactive items are hidden from the app but remain in the database.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-2">
-              <div className="space-y-2">
-                <Label htmlFor="tip-title">Title</Label>
-                <Input
-                  id="tip-title"
-                  value={form.title}
-                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                  className="bg-cursed-black border-steel-wool text-white"
-                  placeholder="Short headline"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="tip-body">Body</Label>
-                <Textarea
-                  id="tip-body"
-                  value={form.body}
-                  onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
-                  className="bg-cursed-black border-steel-wool text-white min-h-[140px]"
-                  placeholder="Full tip or quote text"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Kind</Label>
-                  <Select
-                    value={form.content_kind}
-                    onValueChange={(v) =>
-                      setForm((f) => ({ ...f, content_kind: v as TradingTipContentKind }))
-                    }
-                  >
-                    <SelectTrigger className="bg-cursed-black border-steel-wool text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="tip">Tip</SelectItem>
-                      <SelectItem value="quote">Quote</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="tip-order">Sort order</Label>
-                  <Input
-                    id="tip-order"
-                    type="number"
-                    value={form.sort_order}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, sort_order: parseInt(e.target.value, 10) || 0 }))
-                    }
-                    className="bg-cursed-black border-steel-wool text-white"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="tip-active"
-                  checked={form.active}
-                  onCheckedChange={(c) => setForm((f) => ({ ...f, active: c === true }))}
-                />
-                <Label htmlFor="tip-active" className="cursor-pointer">
-                  Active (visible in app & eligible for daily rotation)
-                </Label>
-              </div>
+      <AdminDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title={editing ? "Edit tip or quote" : "Add tip or quote"}
+        description="Inactive items are hidden from the app but stay saved here."
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="tip-title" className="type-label">Title</Label>
+            <Input id="tip-title" className="h-11" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} placeholder="Short headline" />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="tip-body" className="type-label">Body</Label>
+            <Textarea id="tip-body" rows={5} value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} placeholder="Full tip or quote text" />
+          </div>
+          <Columns>
+            <div className="space-y-1.5">
+              <Label htmlFor="tip-kind" className="type-label">Kind</Label>
+              <AdminSelect
+                id="tip-kind"
+                className="h-11 w-full"
+                options={kindOptions}
+                value={form.content_kind}
+                onChange={(v) => setForm((f) => ({ ...f, content_kind: v as TradingTipContentKind }))}
+              />
             </div>
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button
-                variant="outline"
-                className="border-steel-wool text-white hover:bg-cursed-black"
-                onClick={() => {
-                  setDialogOpen(false);
-                  setEditing(null);
-                  setForm(emptyForm);
-                }}
-              >
-                Cancel
+            <div className="space-y-1.5">
+              <Label htmlFor="tip-order" className="type-label">Sort order</Label>
+              <Input
+                id="tip-order"
+                type="number"
+                className="h-11"
+                value={form.sort_order}
+                onChange={(e) => setForm((f) => ({ ...f, sort_order: parseInt(e.target.value, 10) || 0 }))}
+              />
+            </div>
+          </Columns>
+          <ToggleRow control={<Switch id="tip-active" checked={form.active} onCheckedChange={(c) => setForm((f) => ({ ...f, active: c }))} />}>
+            <Label htmlFor="tip-active" className="type-label">Active</Label>
+            <p className="type-caption text-muted-foreground">Visible in the app and eligible for daily rotation.</p>
+          </ToggleRow>
+        </div>
+        <SubmitActions submitLabel="Save" pending={saveMutation.isPending} onCancel={closeDialog} onSubmit={handleSave} />
+      </AdminDialog>
+
+      <AdminDialog
+        open={viewOpen}
+        onOpenChange={setViewOpen}
+        title={viewed?.title}
+        description={viewed ? `${viewed.content_kind === "quote" ? "Quote" : "Tip"} · Added ${formatDate(viewed.created_at)} · Order #${viewed.sort_order}` : ""}
+      >
+        {viewed && (
+          <>
+            <StatusTag status={viewed.active ? "active" : "inactive"} />
+            <MessageBody>{viewed.body}</MessageBody>
+            <DialogActions>
+              <Button variant="ghost" onClick={() => setViewOpen(false)}>Close</Button>
+              <Button variant="outline" onClick={() => { setViewOpen(false); openEdit(viewed); }}>
+                <Pencil aria-hidden="true" /> Edit
               </Button>
-              <Button
-                onClick={handleSave}
-                disabled={saveMutation.isPending}
-                className="bg-gold text-cursed-black hover:bg-gold/90"
-              >
-                {saveMutation.isPending ? "Saving…" : "Save"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </DashboardLayout>
-    </PageTransition>
+            </DialogActions>
+          </>
+        )}
+      </AdminDialog>
+    </AdminPage>
   );
 };
 

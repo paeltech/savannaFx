@@ -1,11 +1,17 @@
-"use client";
-
 import React from "react";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import supabase from "@/integrations/supabase/client";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import EmptyState from "@/components/common/EmptyState";
+import { ListSkeleton, Panel } from "@/components/dashboard/ui";
+import { AdminPage } from "@/components/admin/ui";
+
+const DebugBlock = ({ title, value }: { title: string; value: unknown }) => (
+  <Panel title={title}>
+    <pre className="mx-5 mb-5 overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-background p-4 text-xs leading-5 text-foreground-secondary">
+      {JSON.stringify(value, null, 2)}
+    </pre>
+  </Panel>
+);
 
 const DebugAdmin: React.FC = () => {
   const { session } = useSupabaseSession();
@@ -66,89 +72,30 @@ const DebugAdmin: React.FC = () => {
     fetchDebugInfo();
   }, [session]);
 
-  if (loading) {
-    return (
-      <DashboardLayout>
-        <SavannaCard>
-          <CardContent className="p-6">
-            <div className="text-center text-rainy-grey">Loading debug info...</div>
-          </CardContent>
-        </SavannaCard>
-      </DashboardLayout>
-    );
-  }
-
   return (
-    <DashboardLayout>
-      <SavannaCard>
-        <CardContent className="p-6">
-          <h1 className="text-2xl font-semibold text-white mb-4">Admin Debug Information</h1>
-          <div className="space-y-4">
-            <div className="bg-nero p-4 rounded-lg">
-              <h2 className="text-white font-semibold mb-2">Your User Information</h2>
-              <pre className="text-rainy-grey text-sm overflow-auto">
-                {JSON.stringify(
-                  {
-                    userId: debugInfo?.userId,
-                    userEmail: debugInfo?.userEmail,
-                  },
-                  null,
-                  2
-                )}
-              </pre>
-            </div>
-
-            <div className="bg-nero p-4 rounded-lg">
-              <h2 className="text-white font-semibold mb-2">Your Role Data</h2>
-              <pre className="text-rainy-grey text-sm overflow-auto">
-                {JSON.stringify(
-                  {
-                    roleData: debugInfo?.roleData,
-                    roleError: debugInfo?.roleError,
-                  },
-                  null,
-                  2
-                )}
-              </pre>
-            </div>
-
-            <div className="bg-nero p-4 rounded-lg">
-              <h2 className="text-white font-semibold mb-2">All Roles (First 5)</h2>
-              <pre className="text-rainy-grey text-sm overflow-auto">
-                {JSON.stringify(
-                  {
-                    allRoles: debugInfo?.allRoles,
-                    allRolesError: debugInfo?.allRolesError,
-                  },
-                  null,
-                  2
-                )}
-              </pre>
-            </div>
-
-            {debugInfo?.error && (
-              <div className="bg-red-900/20 border border-red-500 p-4 rounded-lg">
-                <h2 className="text-red-500 font-semibold mb-2">Error</h2>
-                <pre className="text-red-300 text-sm overflow-auto">
-                  {JSON.stringify(debugInfo.error, null, 2)}
-                </pre>
-              </div>
-            )}
-
-            <div className="bg-gold/20 border border-gold p-4 rounded-lg">
-              <h2 className="text-gold font-semibold mb-2">Instructions</h2>
-              <ol className="text-rainy-grey text-sm space-y-2 list-decimal list-inside">
-                <li>Check your <code className="bg-black px-1 rounded">userId</code> above</li>
-                <li>Verify that this ID matches the user_id in your user_roles table</li>
-                <li>If the IDs don't match, update the INSERT statement in the migration file</li>
-                <li>If roleData is null, you need to insert a role for your user</li>
-                <li>If you see an RLS error, the policies might need adjustment</li>
-              </ol>
-            </div>
+    <AdminPage title="Admin diagnostics" description="Check how your account's role is read from the database.">
+      {loading ? (
+        <ListSkeleton />
+      ) : (
+        <div className="grid items-start gap-5 lg:grid-cols-[1fr_320px]">
+          <div className="min-w-0 space-y-5">
+            {debugInfo?.error && <EmptyState tone="error" compact title="Diagnostics failed" description={JSON.stringify(debugInfo.error, null, 2)} />}
+            <DebugBlock title="Your account" value={{ userId: debugInfo?.userId, userEmail: debugInfo?.userEmail }} />
+            <DebugBlock title="Your role" value={{ roleData: debugInfo?.roleData, roleError: debugInfo?.roleError }} />
+            <DebugBlock title="All roles (first 5)" value={{ allRoles: debugInfo?.allRoles, allRolesError: debugInfo?.allRolesError }} />
           </div>
-        </CardContent>
-      </SavannaCard>
-    </DashboardLayout>
+          <Panel title="What to check">
+            <ol className="type-body-small list-decimal space-y-3 pb-5 pl-9 pr-5 text-foreground-secondary marker:text-primary">
+              <li>Check your <code className="rounded bg-background px-1">userId</code>.</li>
+              <li>Verify that this ID matches the user_id in your user_roles table.</li>
+              <li>If the IDs don't match, update the INSERT statement in the migration file.</li>
+              <li>If roleData is null, you need to insert a role for your user.</li>
+              <li>If you see an RLS error, the policies might need adjustment.</li>
+            </ol>
+          </Panel>
+        </div>
+      )}
+    </AdminPage>
   );
 };
 

@@ -1,95 +1,73 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import DashboardOrRedirectAdmin from "@/components/auth/DashboardOrRedirectAdmin";
-import DashboardFeature from "./pages/DashboardFeature";
-import TradeWithSavanna from "./pages/TradeWithSavanna";
-import Signals from "./pages/Signals";
-import CoursePage from "./pages/Course";
-import OneOnOne from "./pages/OneOnOne";
-import EventsPage from "./pages/Events";
-import EventDetails from "./pages/EventDetails";
-import Sentiment from "./pages/Sentiment";
-import Enquiry from "./pages/Enquiry";
-import LotSize from "./pages/LotSize";
-import Collaborations from "./pages/Collaborations";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import TradeAnalysis from "./pages/TradeAnalysis";
-import NotificationPreferences from "./pages/NotificationPreferences";
-import Notifications from "./pages/Notifications";
-import Login from "./pages/Login";
-import Privacy from "./pages/Privacy";
-import DeleteAccount from "./pages/DeleteAccount";
-import SupabaseSessionProvider from "@/components/auth/SupabaseSessionProvider";
-import RequireAuth from "@/components/auth/RequireAuth";
-import RequireAdmin from "@/components/auth/RequireAdmin";
-import AdminDashboard from "./pages/AdminDashboard";
-import AdminEnquiries from "./pages/admin/AdminEnquiries";
-import AdminCollaborations from "./pages/admin/AdminCollaborations";
-import AdminTradeAnalyses from "./pages/admin/AdminTradeAnalyses";
-import AdminPurchases from "./pages/admin/AdminPurchases";
-import AdminSentiment from "./pages/admin/AdminSentiment";
-import AdminUsers from "./pages/admin/AdminUsers";
-import AdminEvents from "./pages/admin/AdminEvents";
-import AdminSignals from "./pages/admin/AdminSignals";
-import AdminTips from "./pages/admin/AdminTips";
-import DebugAdmin from "./pages/DebugAdmin";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
+import PageLoadError from "@/components/common/PageLoadError";
+import SupabaseSessionProvider, { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
+import { applyUpdateOnNavigation } from "@/lib/service-worker";
+import { findRoute, loadRouteOrReload, prefetchGroup, prefetchRouteData, routes, watchLinks, type RouteEntry } from "@/lib/routes";
 
-const queryClient = new QueryClient();
+const Page = ({ entry, path }: { entry: RouteEntry; path: string }) => {
+  const { Page: Content, Frame } = entry.loaded!;
+  const content = <Content path={path} />;
+  return Frame ? <Frame kind={entry.kind}>{content}</Frame> : content;
+};
+
+const elements = routes.map(({ path, entry }) => <Route key={path} path={path} element={<Page entry={entry} path={path} />} />);
+
+/** Keeps the current page on screen until the next one's code has arrived. */
+const AppRoutes = () => {
+  const location = useLocation();
+  const action = useNavigationType();
+  const lastPath = useRef(location.pathname);
+  const { session } = useSupabaseSession();
+  const shown = useRef(location);
+  const [, refresh] = useState(0);
+  const [failed, setFailed] = useState<RouteEntry | null>(null);
+  const { entry } = findRoute(location.pathname);
+  if (entry.loaded) shown.current = location;
+  const current = shown.current;
+  const kind = findRoute(current.pathname).entry.kind;
+
+  useLayoutEffect(() => {
+    const left = lastPath.current;
+    if (left === location.pathname) return;
+    lastPath.current = location.pathname;
+    // Leaving a page is a safe moment to pick up a newer build. Runs before
+    // the next page's own effects, and skips moves within one page.
+    if (findRoute(left).entry !== entry) applyUpdateOnNavigation(action);
+  }, [location.pathname, action, entry]);
+
+  useEffect(() => {
+    if (entry.loaded) return;
+    let active = true;
+    prefetchRouteData(location.pathname);
+    loadRouteOrReload(entry).then(
+      () => active && refresh((n) => n + 1),
+      (error) => {
+        console.error(error);
+        if (active) setFailed(entry);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [entry, location.pathname]);
+
+  useEffect(() => watchLinks(), []);
+  useEffect(() => prefetchGroup(kind), [kind]);
+
+  if (failed === entry) return <PageLoadError />;
+  if (!findRoute(current.pathname).entry.loaded) return null;
+  // A page being left after signing out must not run its guard again.
+  if (current !== location && !session && (kind === "member" || kind === "admin")) return null;
+  return <Routes location={current}>{elements}</Routes>;
+};
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <SupabaseSessionProvider>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/privacy" element={<Privacy />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="/dashboard" element={<RequireAuth><DashboardOrRedirectAdmin /></RequireAuth>} />
-            <Route path="/dashboard/trade-with-savanna" element={<RequireAuth><TradeWithSavanna /></RequireAuth>} />
-            <Route path="/dashboard/signals" element={<RequireAuth><Signals /></RequireAuth>} />
-            <Route path="/dashboard/course" element={<RequireAuth><CoursePage /></RequireAuth>} />
-            <Route path="/dashboard/one-on-one" element={<RequireAuth><OneOnOne /></RequireAuth>} />
-            <Route path="/dashboard/events" element={<RequireAuth><EventsPage /></RequireAuth>} />
-            <Route path="/dashboard/events/:eventId" element={<RequireAuth><EventDetails /></RequireAuth>} />
-            <Route path="/dashboard/sentiment" element={<RequireAuth><Sentiment /></RequireAuth>} />
-            <Route path="/dashboard/enquiry" element={<RequireAuth><Enquiry /></RequireAuth>} />
-            <Route path="/dashboard/lot-size" element={<RequireAuth><LotSize /></RequireAuth>} />
-            <Route path="/dashboard/collaborations" element={<RequireAuth><Collaborations /></RequireAuth>} />
-            <Route path="/dashboard/trade-analysis" element={<RequireAuth><TradeAnalysis /></RequireAuth>} />
-            <Route path="/dashboard/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
-            <Route path="/dashboard/notification-preferences" element={<RequireAuth><NotificationPreferences /></RequireAuth>} />
-            <Route path="/dashboard/delete-account" element={<RequireAuth><DeleteAccount /></RequireAuth>} />
-            <Route path="/dashboard/:section" element={<RequireAuth><DashboardFeature /></RequireAuth>} />
-            {/* Admin Routes */}
-            <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
-            <Route path="/admin/enquiries" element={<RequireAdmin><AdminEnquiries /></RequireAdmin>} />
-            <Route path="/admin/collaborations" element={<RequireAdmin><AdminCollaborations /></RequireAdmin>} />
-            <Route path="/admin/trade-analyses" element={<RequireAdmin><AdminTradeAnalyses /></RequireAdmin>} />
-            <Route path="/admin/purchases" element={<RequireAdmin><AdminPurchases /></RequireAdmin>} />
-            <Route path="/admin/sentiment" element={<RequireAdmin><AdminSentiment /></RequireAdmin>} />
-            <Route path="/admin/users" element={<RequireAdmin><AdminUsers /></RequireAdmin>} />
-            <Route path="/admin/events" element={<RequireAdmin><AdminEvents /></RequireAdmin>} />
-            <Route path="/admin/signals" element={<RequireAdmin><AdminSignals /></RequireAdmin>} />
-            <Route path="/admin/tips" element={<RequireAdmin><AdminTips /></RequireAdmin>} />
-            <Route path="/debug-admin" element={<RequireAuth><DebugAdmin /></RequireAuth>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </SupabaseSessionProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+  <BrowserRouter>
+    <SupabaseSessionProvider>
+      <AppRoutes />
+    </SupabaseSessionProvider>
+  </BrowserRouter>
 );
 
 export default App;

@@ -1,157 +1,107 @@
-"use client";
-
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
+import { BookOpen, CheckCircle2, Clock, Signal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Clock, PlayCircle, BookOpen } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-export type Course = {
-  id: string;
-  title: string;
-  author: string;
-  description: string;
-  level: "Beginner" | "Advanced";
-  category: string;
-  lessonsCount: number;
-  durationMinutes: number;
-  price: number; // 0 = free
-  premium?: boolean;
-  coverUrl: string;
-};
+import { PatternCover, Tag } from "@/components/dashboard/ui";
+import { enquiryHref } from "@/utils/dashboard";
+import { courseDuration, type Course } from "./courses";
 
 type Props = {
   course: Course;
   enrolled?: boolean;
+  defaultOpen?: boolean;
   onEnroll: (courseId: string) => void;
 };
 
-const CourseCard: React.FC<Props> = ({ course, enrolled, onEnroll }) => {
-  const [detailsOpen, setDetailsOpen] = React.useState(false);
-
+const CourseCard: React.FC<Props> = ({ course, enrolled, defaultOpen = false, onEnroll }) => {
+  const [detailsOpen, setDetailsOpen] = React.useState(defaultOpen);
   const isFree = course.price === 0;
+  const price = isFree ? "Free" : `$${course.price}`;
+
+  const meta = (
+    <ul className="type-body-small flex flex-wrap gap-x-5 gap-y-2 text-foreground-secondary">
+      <li className="flex items-center gap-2"><Signal aria-hidden="true" className="h-4 w-4 text-primary" />{course.level}</li>
+      <li className="flex items-center gap-2"><BookOpen aria-hidden="true" className="h-4 w-4 text-primary" />{course.lessonsCount} lessons</li>
+      <li className="flex items-center gap-2"><Clock aria-hidden="true" className="h-4 w-4 text-primary" />{courseDuration(course)}</li>
+    </ul>
+  );
 
   return (
-        <Card className="bg-nero overflow-hidden hover:border-gold/30">
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card">
       <div className="relative">
-        <img
-          src={course.coverUrl}
-          alt={course.title}
-          className="w-full h-44 object-cover"
-        />
-        {/* Top overlay labels */}
-        <div className="absolute top-2 left-2">
-          {course.premium ? (
-            <span className="px-2 py-1 text-xs rounded-full bg-gold text-cursed-black">Premium</span>
-          ) : (
-            <span className="px-2 py-1 text-xs rounded-full bg-gold text-cursed-black">Free</span>
-          )}
-        </div>
-        <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/60 text-white px-2 py-1 text-xs">
-          <Clock className="h-3 w-3" />
-          <span>{Math.max(1, Math.round(course.durationMinutes))}m</span>
+        <PatternCover variant={course.premium ? "copper" : "contour"} seed={course.premium ? 0 : 2} className="h-44" />
+        <div className="absolute left-4 top-4 flex gap-2">
+          <Tag className="bg-background text-foreground">{course.premium ? "Premium" : course.level}</Tag>
         </div>
       </div>
 
-      <CardHeader className="pb-2">
-        <CardTitle className="text-white text-base leading-tight uppercase">
-          {course.title}
-        </CardTitle>
-        <div className="text-rainy-grey text-xs">By {course.author}</div>
-      </CardHeader>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <p className="type-overline text-primary">{course.author}</p>
+        <h2 className="type-h2 mt-2">
+          <button type="button" onClick={() => setDetailsOpen(true)} className="rounded-sm text-left transition-colors hover:text-primary">
+            {course.title}
+          </button>
+        </h2>
+        <p className="type-body-small mt-2 text-muted-foreground">{course.description}</p>
+        <div className="mb-6 mt-5">{meta}</div>
 
-      <CardContent className="space-y-3">
-        <p className="text-rainy-grey text-sm line-clamp-3">{course.description}</p>
-
-        <div className="flex items-center gap-2">
-          <Badge variant="secondary" className={cn("bg-nero text-white")}>{course.level}</Badge>
-          <Badge variant="secondary" className={cn("bg-nero text-white")}>{course.category}</Badge>
-        </div>
-
-        <div className="flex items-center justify-between text-rainy-grey">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4" />
-            <span className="text-sm">{course.lessonsCount}</span>
-          </div>
-          {/* CTA row */}
-          <div className="flex items-center gap-2">
-            {isFree ? (
-              <Button
-                className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold"
-                onClick={() => onEnroll(course.id)}
-              >
-                Enroll Free
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          {enrolled ? (
+            <Tag tone="gain" icon={CheckCircle2}>Enrolled</Tag>
+          ) : (
+            <span className="text-xl font-bold tabular-nums">{price}</span>
+          )}
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setDetailsOpen(true)}>Details</Button>
+            {!enrolled && (
+              <Button className="font-bold" onClick={() => onEnroll(course.id)}>
+                {isFree ? "Enroll free" : "Enroll"}
               </Button>
-            ) : (
-              <>
-                <Button
-                  className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold"
-                  onClick={() => onEnroll(course.id)}
-                >
-                  $ {course.price}
-                </Button>
-              </>
             )}
-            <Button
-              variant="outline"
-              className="border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40"
-              onClick={() => setDetailsOpen(true)}
-            >
-              Details
-            </Button>
           </div>
         </div>
+      </div>
 
-        {!isFree && (
-          <div className="text-center text-xs text-steel-wool pt-2">
-            Already have an account?
-          </div>
-        )}
-      </CardContent>
-
-      {/* Details dialog */}
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{course.title}</DialogTitle>
+        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto rounded-xl bg-card">
+          <DialogHeader className="text-left">
+            <DialogTitle className="type-h2 pr-6">{course.title}</DialogTitle>
             <DialogDescription>By {course.author}</DialogDescription>
           </DialogHeader>
-          <div className="space-y-3 text-sm">
-            <p className="text-rainy-grey">{course.description}</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">{course.level}</Badge>
-              <Badge variant="secondary">{course.category}</Badge>
-              <span className="inline-flex items-center gap-1 rounded-md bg-nero px-2 py-1 text-xs text-rainy-grey">
-                <BookOpen className="h-3 w-3" /> {course.lessonsCount} lessons
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-nero px-2 py-1 text-xs text-rainy-grey">
-                <Clock className="h-3 w-3" /> {course.durationMinutes} min
-              </span>
+          <div className="space-y-5">
+            <p className="type-body text-foreground-secondary">{course.description}</p>
+            {meta}
+            <div className="flex items-center justify-between rounded-lg bg-background px-4 py-3">
+              <span className="type-body-small text-muted-foreground">Price</span>
+              <span className="font-bold tabular-nums">{price}</span>
             </div>
+            <p className="type-body-small text-muted-foreground">
+              Have a question about this course?{" "}
+              <Link to={enquiryHref(`Question about ${course.title}`, "course")} className="text-primary underline-offset-4 hover:underline">
+                Ask our team
+              </Link>
+            </p>
           </div>
-          <DialogFooter className="sm:justify-between">
-            <Button
-              variant="outline"
-              className="border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40"
-              onClick={() => setDetailsOpen(false)}
-            >
-              Close
-            </Button>
-            <Button
-              className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold"
-              onClick={() => {
-                onEnroll(course.id);
-                setDetailsOpen(false);
-              }}
-            >
-              {isFree ? "Enroll Free" : `Buy • $${course.price}`}
-            </Button>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setDetailsOpen(false)}>Close</Button>
+            {enrolled ? (
+              <Button disabled>Enrolled</Button>
+            ) : (
+              <Button
+                className="font-bold"
+                onClick={() => {
+                  onEnroll(course.id);
+                  setDetailsOpen(false);
+                }}
+              >
+                {isFree ? "Enroll free" : `Buy for $${course.price}`}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Card>
+    </article>
   );
 };
 

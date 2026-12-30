@@ -1,77 +1,79 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
-import { 
-  ChevronLeft, 
-  Bell, 
-  User, 
-  Mail, 
-  Phone, 
-  Edit, 
-  ChevronRight,
-  LogOut,
-  Trash2,
-  FileText,
-  Shield,
-  HelpCircle,
-  Info,
-  Settings,
-  Lightbulb
-} from 'lucide-react-native';
-import { router } from 'expo-router';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { View, StyleSheet, Platform } from 'react-native';
+import { Bell, ChartCandlestick, CircleCheck, CircleHelp, FileText, Info, LifeBuoy, Lightbulb, Lock, LogOut, Mail, Pencil, Phone, Shield, SlidersHorizontal, Trash2, UserRound } from 'lucide-react-native';
+import { router, type Href } from 'expo-router';
 import { supabase } from '../lib/supabase';
-import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
+import { queryClient, useUser } from '../lib/cache';
+import { membershipQuery, profileQuery, usePaidQuery, type Profile } from '../lib/queries';
+import { appVersionLabel } from '../lib/app-version';
+import { Colors } from '../constants/Colors';
+import { BRAND, TIPS } from '../content/brand';
+import NotificationBell from '../components/app/NotificationBell';
+import { Reveal } from '../components/motion';
+import { Badge, BottomSheet, BrandPanel, Button, Card, Column, FieldError, Input, List, ListGroup, ListItem, Meta, resetTo, Row, Screen, Section, showAlert, SkeletonList, Spacing, Text, toast, type IconType } from '../components/ui';
+
+interface MenuItem {
+  icon: IconType;
+  title: string;
+  subtitle?: string;
+  route: Href;
+}
+
+const MENU: { title: string; items: MenuItem[] }[] = [
+  {
+    title: 'Settings',
+    items: [
+      { icon: Bell, title: 'Notifications', subtitle: 'Updates sent to you', route: '/notifications' },
+      { icon: SlidersHorizontal, title: 'Notification preferences', subtitle: 'Choose what you receive', route: '/notification-preferences' },
+      { icon: Lightbulb, title: TIPS.name, subtitle: TIPS.headline, route: '/tips' },
+    ],
+  },
+  {
+    title: 'Support',
+    items: [
+      { icon: LifeBuoy, title: 'Help and enquiries', subtitle: 'Send our team a message', route: '/help' },
+      { icon: CircleHelp, title: 'FAQ', subtitle: 'Answers to common questions', route: '/faq' },
+      { icon: Info, title: 'About SavannaFX', subtitle: BRAND.signature, route: '/about' },
+    ],
+  },
+  {
+    title: 'Legal',
+    items: [
+      { icon: FileText, title: 'Terms and conditions', route: '/terms' },
+      { icon: Shield, title: 'Privacy policy', route: '/privacy' },
+    ],
+  },
+];
+
+const initials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
 
 export default function ProfileScreen() {
-  const [user, setUser] = useState<any>(null);
-  const [profile, setProfile] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const user = useUser();
+  const profileRes = useQuery(profileQuery(user?.id));
+  const membership = usePaidQuery(membershipQuery(user?.id));
+  const profile = profileRes.data ?? null;
+  const isPaidMember = membership.access === true;
+  const isLoading = Boolean(user) && (profileRes.isLoading || membership.access === null);
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [isPaidMember, setIsPaidMember] = useState(false);
 
-  useEffect(() => {
-    fetchUserProfile();
-  }, []);
-
-  const fetchUserProfile = async () => {
-    setIsLoading(true);
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (session?.user) {
-      setUser(session.user);
-      
-      // Fetch additional profile data
-      const { data: profileData, error } = await supabase
-        .from('user_profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .single();
-
-      if (!error && profileData) {
-        setProfile(profileData);
-        setFullName(profileData.full_name || '');
-        setPhoneNumber(profileData.phone_number || '');
-      } else {
-        // Use user metadata if profile doesn't exist
-        setFullName(session.user.user_metadata?.full_name || '');
-        setPhoneNumber(session.user.user_metadata?.phone_number || '');
-      }
-
-      try {
-        setIsPaidMember(await fetchPaidSignalAccess(supabase, session.user.id));
-      } catch (accessError) {
-        console.error('Error checking membership:', accessError);
-        setIsPaidMember(false);
-      }
-    }
-    setIsLoading(false);
-  };
+  const fetchUserProfile = () => (user ? Promise.all([profileRes.refetch(), membership.refresh()]) : undefined);
 
   const handleSaveProfile = async () => {
     if (!user) return;
+    setIsSaving(true);
+    setSaveError(null);
 
     const { error } = await supabase
       .from('user_profiles')
@@ -83,7 +85,8 @@ export default function ProfileScreen() {
       });
 
     if (error) {
-      Alert.alert('Error', 'Failed to update profile. Please try again.');
+      setSaveError('Your profile could not be updated. Please try again.');
+      setIsSaving(false);
       console.error('Profile update error:', error);
     } else {
       const name = fullName.trim();
@@ -96,20 +99,33 @@ export default function ProfileScreen() {
           phone: phoneNumber.trim() || undefined,
         },
       });
-      Alert.alert('Success', 'Profile updated successfully!');
+
+      queryClient.setQueryData<Profile>(profileQuery(user.id).queryKey, { full_name: fullName, phone_number: phoneNumber });
+      toast('Profile updated');
+      setIsSaving(false);
       setIsEditing(false);
       fetchUserProfile();
     }
   };
 
+  const savedName: string = (profile ? profile.full_name : user?.user_metadata?.full_name) || '';
+  const savedPhone: string = (profile ? profile.phone_number : user?.user_metadata?.phone_number) || '';
+
+  const startEditing = () => {
+    setFullName(savedName);
+    setPhoneNumber(savedPhone);
+    setSaveError(null);
+    setIsEditing(true);
+  };
+
   const handleLogout = async () => {
-    Alert.alert(
-      'Confirm Logout',
-      'Are you sure you want to log out?',
+    showAlert(
+      'Log out?',
+      'You will need to log in again to use your account.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Logout',
+          text: 'Log out',
           style: 'destructive',
           onPress: async () => {
             try {
@@ -138,412 +154,109 @@ export default function ProfileScreen() {
                 // Still leave the signed-in screens below.
               }
             }
-            router.replace('/auth/login');
+            resetTo('/auth/login');
           },
         },
       ]
     );
   };
 
-  const menuItems = [
-    {
-      icon: Bell,
-      title: 'Notifications',
-      subtitle: 'Manage your notification settings',
-      route: '/notifications',
-    },
-    {
-      icon: Settings,
-      title: 'Notification Preferences',
-      subtitle: 'Customize what you receive',
-      route: '/notification-preferences',
-    },
-    {
-      icon: Lightbulb,
-      title: 'Tips & Quotes',
-      subtitle: 'Daily trading tips and inspiration',
-      route: '/tips',
-    },
-    {
-      icon: FileText,
-      title: 'Terms & Conditions',
-      subtitle: 'Read our terms of service',
-      route: '/terms',
-    },
-    {
-      icon: Shield,
-      title: 'Privacy Policy',
-      subtitle: 'How we protect your data',
-      route: '/privacy',
-    },
-    {
-      icon: Info,
-      title: 'About SavannaFX',
-      subtitle: 'Learn more about us',
-      route: '/about',
-    },
-    {
-      icon: HelpCircle,
-      title: 'FAQ',
-      subtitle: 'Frequently asked questions',
-      route: '/faq',
-    },
-    {
-      icon: Trash2,
-      title: 'Delete Account',
-      subtitle: 'Permanently delete your account and data',
-      route: '/delete-account',
-    },
-  ];
+  const mark = initials(savedName);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Profile</Text>
-        <TouchableOpacity 
-          style={styles.editButton}
-          onPress={() => {
-            if (isEditing) {
-              handleSaveProfile();
-            } else {
-              setIsEditing(true);
-            }
-          }}
-        >
-          <Text style={styles.editButtonText}>
-            {isEditing ? 'Save' : 'Edit'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+    <Screen tab title="Profile" headerRight={<NotificationBell />} onRefresh={fetchUserProfile}>
+      {isLoading ? (
+        <SkeletonList count={3} lines={3} />
+      ) : (
+        <>
+          <List>
+            <Reveal>
+              <BrandPanel>
+                <Row gap={Spacing.item}>
+                  <View style={styles.avatar}>
+                    {mark ? (
+                      <Text variant="h3" tone="onBrand">
+                        {mark}
+                      </Text>
+                    ) : (
+                      <UserRound size={28} color={Colors.primaryForeground} />
+                    )}
+                  </View>
+                  <Column gap={Spacing.tight} style={{ flex: 1 }}>
+                    <Text variant="h3" numberOfLines={2}>
+                      {savedName || 'Your account'}
+                    </Text>
+                    <Meta icon={Mail} label={user?.email || 'Not available'} />
+                    {savedPhone ? <Meta icon={Phone} label={savedPhone} /> : null}
+                  </Column>
+                </Row>
+                <Button label="Edit profile" icon={Pencil} variant="secondary" size="sm" onPress={startEditing} style={{ alignSelf: 'flex-start' }} />
+              </BrandPanel>
+            </Reveal>
 
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Profile Info Card */}
-        <View style={styles.profileCard}>
-          <View style={styles.profileIconLarge}>
-            <User size={48} color={Colors.gold} strokeWidth={2} />
-          </View>
-          
-          {isEditing ? (
-            <>
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Full Name</Text>
-                <TextInput
-                  style={styles.input}
-                  value={fullName}
-                  onChangeText={setFullName}
-                  placeholder="Enter your full name"
-                  placeholderTextColor="#666666"
-                  selectionColor={Colors.gold}
-                />
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Email</Text>
-                <View style={styles.disabledInput}>
-                  <Mail size={16} color="#666666" strokeWidth={2} />
-                  <Text style={styles.disabledInputText}>
-                    {user?.email || 'Not available'}
-                  </Text>
-                </View>
-                <Text style={styles.helperText}>Email cannot be changed</Text>
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Phone Number</Text>
-                <TextInput
-                  style={styles.input}
-                  value={phoneNumber}
-                  onChangeText={setPhoneNumber}
-                  placeholder="Enter your phone number"
-                  placeholderTextColor="#666666"
-                  keyboardType="phone-pad"
-                  selectionColor={Colors.gold}
-                />
-              </View>
-            </>
-          ) : (
-            <>
-              <Text style={styles.profileName}>{fullName || 'User'}</Text>
-              
-              <View style={styles.profileDetail}>
-                <Mail size={16} color="#A0A0A0" strokeWidth={2} />
-                <Text style={styles.profileDetailText}>
-                  {user?.email || 'Not available'}
-                </Text>
-              </View>
-
-              {phoneNumber && (
-                <View style={styles.profileDetail}>
-                  <Phone size={16} color="#A0A0A0" strokeWidth={2} />
-                  <Text style={styles.profileDetailText}>{phoneNumber}</Text>
-                </View>
-              )}
-
-              <View style={styles.accountStatusBadge}>
-                <Text style={styles.accountStatusTitle}>
-                  {isPaidMember ? 'Paid member' : 'Unpaid'}
-                </Text>
-                <Text style={styles.accountStatusHint}>
+            <Reveal index={1}>
+              <Card onPress={() => router.navigate('/signals')} accessibilityLabel={isPaidMember ? 'Signal access active. View signals' : 'No active signal pass. View passes'} gap={Spacing.related}>
+                <Row justify="space-between" wrap>
+                  <Row gap={Spacing.related}>
+                    <ChartCandlestick size={18} color={Colors.primary} />
+                    <Text variant="h4">Signal access</Text>
+                  </Row>
+                  {isPaidMember ? <Badge label="Active" tone="gain" icon={CircleCheck} style={styles.badge} /> : <Badge label="No pass" icon={Lock} style={styles.badge} />}
+                </Row>
+                <Text variant="bodySmall" tone="muted">
                   {isPaidMember
                     ? 'Your signal subscription is active.'
                     : Platform.OS === 'android'
-                      ? 'Subscribe with Google Play to become a paid member.'
-                      : 'Pay for signals to become a paid member.'}
+                      ? 'Choose your pass and pay with Google Play to view signals.'
+                      : 'Choose your pass and pay with mobile money to view signals.'}
                 </Text>
-              </View>
-            </>
-          )}
-        </View>
+              </Card>
+            </Reveal>
+          </List>
 
-        {/* Menu Items */}
-        <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>SETTINGS & INFORMATION</Text>
-          {menuItems.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.menuItem}
-              onPress={() => router.push(item.route as any)}
-            >
-              <View style={styles.menuIconContainer}>
-                <item.icon size={22} color={Colors.gold} strokeWidth={2} />
-              </View>
-              <View style={styles.menuTextContainer}>
-                <Text style={styles.menuTitle}>{item.title}</Text>
-                <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
-              </View>
-              <ChevronRight size={20} color="#666666" strokeWidth={2} />
-            </TouchableOpacity>
+          {MENU.map((group, i) => (
+            <Reveal key={group.title} index={i + 2}>
+              <Section title={group.title}>
+                <ListGroup>
+                  {group.items.map(({ route, ...item }) => (
+                    <ListItem key={item.title} {...item} onPress={() => router.push(route)} />
+                  ))}
+                </ListGroup>
+              </Section>
+            </Reveal>
           ))}
-        </View>
 
-        {/* Logout Button */}
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <LogOut size={20} color="#FFFFFF" strokeWidth={2} />
-          <Text style={styles.logoutButtonText}>Log Out</Text>
-        </TouchableOpacity>
+          <List>
+            <Button label="Log out" icon={LogOut} variant="outline" onPress={handleLogout} />
+            <ListGroup>
+              <ListItem icon={Trash2} destructive title="Delete account" subtitle="Permanently delete your account and data" onPress={() => router.push('/delete-account')} />
+            </ListGroup>
+          </List>
+        </>
+      )}
 
-        <Text style={styles.versionText}>Version 1.0.0</Text>
-      </ScrollView>
-    </SafeAreaView>
+      {appVersionLabel && (
+        <Text variant="caption" tone="subtle" align="center">
+          {appVersionLabel}
+        </Text>
+      )}
+
+      <BottomSheet
+        visible={isEditing}
+        onClose={() => setIsEditing(false)}
+        title="Edit profile"
+        footer={<Button label="Save changes" size="lg" loading={isSaving} disabled={!user} onPress={handleSaveProfile} />}
+      >
+        <Input label="Full name" icon={UserRound} value={fullName} onChangeText={setFullName} placeholder="Your full name" autoComplete="name" autoCapitalize="words" />
+        <Input label="Email" icon={Mail} value={user?.email || 'Not available'} editable={false} hint="Your email address cannot be changed here." />
+        <Input label="Phone number" icon={Phone} value={phoneNumber} onChangeText={setPhoneNumber} placeholder="Your phone number" keyboardType="phone-pad" autoComplete="tel" />
+        {saveError && <FieldError message={saveError} />}
+      </BottomSheet>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-  },
-  editButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-  },
-  editButtonText: {
-    color: Colors.gold,
-    fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  profileCard: {
-    backgroundColor: '#1A1A1A',
-    borderRadius: 20,
-    padding: 24,
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  profileIconLarge: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    borderWidth: 3,
-    borderColor: Colors.gold,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#2A2A2A',
-    marginBottom: 20,
-  },
-  profileName: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    marginBottom: 12,
-  },
-  profileDetail: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  profileDetailText: {
-    color: '#A0A0A0',
-    fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    marginLeft: 8,
-  },
-  accountStatusBadge: {
-    marginTop: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.45)',
-    backgroundColor: '#0F0F0F',
-    alignItems: 'center',
-    maxWidth: '100%',
-  },
-  accountStatusTitle: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontFamily: 'Axiforma-Bold',
-    letterSpacing: 0.3,
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  accountStatusHint: {
-    color: '#A0A0A0',
-    fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
-    lineHeight: 18,
-    textAlign: 'center',
-  },
-  inputContainer: {
-    width: '100%',
-    marginBottom: 20,
-  },
-  inputLabel: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontFamily: 'Axiforma-SemiBold',
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: '#2A2A2A',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    borderWidth: 1,
-    borderColor: '#3A3A3A',
-  },
-  disabledInput: {
-    backgroundColor: '#1A1A1A',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
-  },
-  disabledInputText: {
-    color: '#666666',
-    fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    marginLeft: 10,
-  },
-  helperText: {
-    color: '#666666',
-    fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
-    marginTop: 4,
-    marginLeft: 4,
-  },
-  menuSection: {
-    marginBottom: 24,
-  },
-  sectionTitle: {
-    color: Colors.gold,
-    fontSize: 12,
-    fontFamily: 'Axiforma-Bold',
-    letterSpacing: 1,
-    marginBottom: 16,
-    marginLeft: 4,
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1A1A1A',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-  },
-  menuIconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#2A2A2A',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  menuTextContainer: {
-    flex: 1,
-  },
-  menuTitle: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
-    marginBottom: 2,
-  },
-  menuSubtitle: {
-    color: '#A0A0A0',
-    fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
-  },
-  logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#EF4444',
-    borderRadius: 12,
-    paddingVertical: 16,
-    marginBottom: 16,
-  },
-  logoutButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-    marginLeft: 10,
-  },
-  versionText: {
-    color: '#666666',
-    fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
-    textAlign: 'center',
-    marginTop: 8,
-  },
+  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
+  badge: { alignSelf: 'center' },
 });

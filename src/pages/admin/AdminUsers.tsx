@@ -1,33 +1,24 @@
-"use client";
-
 import React, { useState } from "react";
-import DashboardLayout from "../../components/dashboard/DashboardLayout.tsx";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Users, Search, Shield, UserCheck, User, Mail, Phone, Calendar, Clock } from "lucide-react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
+import { Eye, ShieldCheck, UserCheck, UserRound, UsersRound } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
-import { format } from "date-fns";
-import { PageTransition } from "@/lib/animations";
+import { ArrowLink, SearchField, Tag, type Tone } from "@/components/dashboard/ui";
+import { AdminDialog, AdminPage, AdminSelect, CellStack, DataTable, DetailList, FilterTabs, Initials, ListState, RowAction, RowLink, StatStrip, Toolbar } from "@/components/admin/ui";
+import { UserTimeline } from "@/components/admin/activity";
+import { prefetchProfiles, type Person } from "@/hooks/use-admin-data";
+import { useLinkedRecord } from "@/hooks/use-linked-record";
+import { adminLinks, shortId, toOptions, withAll } from "@/utils/admin";
+import { formatDate, pluralize } from "@/utils/dashboard";
+
+const roles: Record<string, { label: string; tone: Tone; icon: typeof ShieldCheck }> = {
+  admin: { label: "Admin", tone: "brand", icon: ShieldCheck },
+  moderator: { label: "Moderator", tone: "info", icon: UserCheck },
+  user: { label: "User", tone: "neutral", icon: UserRound },
+};
+const roleOptions = toOptions(["user", "moderator", "admin"]);
+const roleFilters = withAll(toOptions(["admin", "moderator", "user"]));
 
 interface UserWithRole {
   user_id: string;
@@ -39,21 +30,18 @@ interface UserWithRole {
   phone_number?: string | null;
 }
 
-const AdminUsers: React.FC = () => {
-  const [roleFilter, setRoleFilter] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const queryClient = useQueryClient();
-
-  const { data: users, isLoading } = useQuery<UserWithRole[]>({
+const adminAllUsersQuery = (roleFilter: string) =>
+  queryOptions<UserWithRole[]>({
     queryKey: ["admin-all-users", roleFilter],
     queryFn: async () => {
+      const profilesFor = prefetchProfiles<Pick<Person, "id" | "full_name" | "phone_number" | "email">>("id, full_name, phone_number, email");
       // Call the database function to get all users with their roles
       const { data, error } = await supabase.rpc("get_all_users_with_roles");
 
       if (error) {
         // If function doesn't exist, fall back to manual query
         console.warn("get_all_users_with_roles function not found, using fallback query:", error);
-        
+      
         // Fallback: Get all users from user_roles (which should now have all users after migration)
         let query = supabase.from("user_roles").select("*").order("created_at", { ascending: false });
 
@@ -66,7 +54,7 @@ const AdminUsers: React.FC = () => {
 
         // Get user emails from auth.users (we'll need to use a service role or admin function for this)
         // For now, return users with roles and mark emails as unavailable
-        const usersWithRoles = (roles || []).map((role: { user_id: string; created_at: string; role: string }) => ({
+        const usersWithRoles = (roles || []).map((role: { user_id: string; created_at: string; role: UserWithRole["role"] }) => ({
           user_id: role.user_id,
           full_name: null,
           email: "", // Email not available in fallback without service role
@@ -79,14 +67,12 @@ const AdminUsers: React.FC = () => {
         // Fetch full_name and phone_number from user_profiles
         const userIds = usersWithRoles.map((u: UserWithRole) => u.user_id);
         if (userIds.length > 0) {
-          const { data: profiles, error: profilesError } = await supabase
-            .from("user_profiles")
-            .select("id, full_name, phone_number, email")
-            .in("id", userIds);
+          const { data: profiles, error: profilesError } = await profilesFor(userIds);
 
           if (!profilesError && profiles) {
+            const byId = new Map(profiles.map((p) => [p.id, p]));
             return usersWithRoles.map((user: UserWithRole) => {
-              const profile = profiles.find((p) => p.id === user.user_id);
+              const profile = byId.get(user.user_id);
               return {
                 ...user,
                 full_name: profile?.full_name ?? null,
@@ -109,14 +95,12 @@ const AdminUsers: React.FC = () => {
       // Fetch full_name, phone_number, email from user_profiles (email in case RPC omits it)
       const userIds = filteredData.map((user: UserWithRole) => user.user_id);
       if (userIds.length > 0) {
-        const { data: profiles, error: profilesError } = await supabase
-          .from("user_profiles")
-          .select("id, full_name, phone_number, email")
-          .in("id", userIds);
+        const { data: profiles, error: profilesError } = await profilesFor(userIds);
 
         if (!profilesError && profiles) {
+          const byId = new Map(profiles.map((p) => [p.id, p]));
           filteredData = filteredData.map((user: UserWithRole) => {
-            const profile = profiles.find((p) => p.id === user.user_id);
+            const profile = byId.get(user.user_id);
             return {
               ...user,
               full_name: profile?.full_name ?? user.full_name ?? null,
@@ -130,6 +114,20 @@ const AdminUsers: React.FC = () => {
       return filteredData as UserWithRole[];
     },
   });
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminAllUsersQuery("all"));
+};
+
+const AdminUsers: React.FC = () => {
+  const [roleFilter, setRoleFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewed, setViewed] = useState<UserWithRole | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: users, isLoading, isError, refetch } = useQuery(adminAllUsersQuery(roleFilter));
 
   const updateRoleMutation = useMutation({
     mutationFn: async ({
@@ -166,6 +164,7 @@ const AdminUsers: React.FC = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-all-users"] });
+      queryClient.invalidateQueries({ queryKey: ["is-admin"] });
       showSuccess("User role updated successfully");
     },
     onError: (error: Error) => {
@@ -193,257 +192,125 @@ const AdminUsers: React.FC = () => {
     regularUsers: users?.filter((u) => u.role === "user").length || 0,
   };
 
-  const getRoleBadge = (role: string) => {
-    const variants: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
-      admin: { 
-        label: "Admin", 
-        className: "bg-red-600/90 hover:bg-red-600 text-white border-red-500/50 shadow-sm",
-        icon: <Shield className="h-3 w-3 mr-1" />
-      },
-      moderator: { 
-        label: "Moderator", 
-        className: "bg-blue-600/90 hover:bg-blue-600 text-white border-blue-500/50 shadow-sm",
-        icon: <UserCheck className="h-3 w-3 mr-1" />
-      },
-      user: { 
-        label: "User", 
-        className: "bg-gray-600/90 hover:bg-gray-600 text-white border-gray-500/50 shadow-sm",
-        icon: <Users className="h-3 w-3 mr-1" />
-      },
-    };
-    const variant = variants[role] || variants.user;
-    return (
-      <Badge className={`${variant.className} font-semibold px-2.5 py-1 border flex items-center w-fit`}>
-        {variant.icon}
-        {variant.label}
-      </Badge>
-    );
+  const rows = filteredUsers ?? [];
+  const filtered = roleFilter !== "all";
+  const nameOf = (user: UserWithRole) => user.full_name || user.email || shortId(user.user_id);
+  const openUser = (user: UserWithRole) => {
+    setViewed(user);
+    setIsDialogOpen(true);
   };
+  useLinkedRecord("id", users, (user) => user.user_id, openUser, "user");
 
   return (
-    <PageTransition>
-      <DashboardLayout>
-        <SavannaCard className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
-              <div className="flex items-center gap-3">
-                <Users className="text-gold" size={24} />
-                <div>
-                  <h1 className="text-2xl font-semibold text-white">User Management</h1>
-                  <p className="text-rainy-grey text-sm mt-1">
-                    Manage user roles and permissions
-                  </p>
-                </div>
-              </div>
-              {users && users.length > 0 && (
-                <div className="flex items-center gap-2 px-4 py-2 bg-gold/10 rounded-lg border border-gold/20">
-                  <Users className="h-4 w-4 text-gold" />
-                  <span className="text-white font-semibold">{stats.total}</span>
-                  <span className="text-rainy-grey text-sm">Total Users</span>
-                </div>
-              )}
+    <AdminPage title="Users" description="Everyone with a SavannaFX account, and the role each one holds.">
+      <Toolbar>
+        <FilterTabs label="Filter by role" options={roleFilters} value={roleFilter} onChange={setRoleFilter} />
+        {!isLoading && !isError && searchQuery && (
+          <p className="type-body-small text-muted-foreground" aria-live="polite">{pluralize(rows.length, "user")}</p>
+        )}
+        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search name, email or phone" className="md:ml-auto md:w-72" />
+      </Toolbar>
+
+      <StatStrip
+        loading={isLoading}
+        stats={[
+          { label: filtered ? "Users listed" : "All users", value: stats.total },
+          { label: "Admins", value: stats.admins },
+          { label: "Moderators", value: stats.moderators },
+          { label: "Members", value: stats.regularUsers },
+        ]}
+      />
+
+      <ListState
+        what="users"
+        loading={isLoading}
+        failed={isError}
+        onRetry={() => refetch()}
+        count={rows.length}
+        onClear={searchQuery || filtered ? () => { setSearchQuery(""); setRoleFilter("all"); } : undefined}
+        empty={{ icon: UsersRound, title: "No users yet", description: "Accounts will be listed here as people sign up." }}
+      >
+        <DataTable
+          label="Users"
+          dense
+          rows={rows}
+          rowKey={(user) => user.user_id}
+          onOpen={(user) => () => openUser(user)}
+          columns={[
+            {
+              header: "User",
+              narrow: "title",
+              className: "max-w-[340px]",
+              cell: (user) => (
+                <RowLink onClick={() => openUser(user)}>
+                  <div className="flex items-center gap-3">
+                    <Initials name={user.full_name || user.email || "?"} className={user.role === "admin" ? "bg-primary-muted text-primary" : undefined} />
+                    <CellStack primary={user.full_name || "No name"} secondary={user.email || "No email"} />
+                  </div>
+                </RowLink>
+              ),
+            },
+            { header: "Phone", className: "whitespace-nowrap tabular-nums", cell: (user) => user.phone_number || <span className="text-foreground-subtle">—</span> },
+            { header: "ID", cell: (user) => <span title={user.user_id} className="font-mono text-xs text-muted-foreground">{shortId(user.user_id)}</span> },
+            {
+              header: "Joined",
+              className: "whitespace-nowrap",
+              cell: (user) => <CellStack primary={formatDate(user.created_at)} secondary={formatDate(user.created_at, "HH:mm:ss")} />,
+            },
+            {
+              header: "Role",
+              narrow: "badge",
+              cell: (user) => {
+                const role = roles[user.role] || roles.user;
+                return <Tag tone={role.tone} icon={role.icon}>{role.label}</Tag>;
+              },
+            },
+          ]}
+          actions={(user) => (
+            <div className="flex w-full items-center gap-1">
+              <RowAction icon={Eye} label="View" target={nameOf(user)} onClick={() => openUser(user)} />
+              <AdminSelect
+                label={`Change role for ${nameOf(user)}`}
+                options={roleOptions}
+                value={user.role}
+                className="max-xl:m-1 max-xl:w-auto max-xl:flex-1"
+                onChange={(value) => updateRoleMutation.mutate({ userId: user.user_id, role: value as UserWithRole["role"] })}
+              />
             </div>
+          )}
+        />
+      </ListState>
 
-            {/* Statistics Grid */}
-            {users && users.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                <div className="bg-nero border border-steel-wool rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Users className="text-gold" size={18} />
-                    <span className="text-rainy-grey text-sm">Total Users</span>
-                  </div>
-                  <div className="text-2xl font-bold text-white">{stats.total}</div>
-                </div>
-                <div className="bg-nero border border-steel-wool rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Shield className="text-red-500" size={18} />
-                    <span className="text-rainy-grey text-sm">Admins</span>
-                  </div>
-                  <div className="text-2xl font-bold text-white">{stats.admins}</div>
-                </div>
-                <div className="bg-nero border border-steel-wool rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <UserCheck className="text-blue-500" size={18} />
-                    <span className="text-rainy-grey text-sm">Moderators</span>
-                  </div>
-                  <div className="text-2xl font-bold text-white">{stats.moderators}</div>
-                </div>
-                <div className="bg-nero border border-steel-wool rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Users className="text-gray-400" size={18} />
-                    <span className="text-rainy-grey text-sm">Regular Users</span>
-                  </div>
-                  <div className="text-2xl font-bold text-white">{stats.regularUsers}</div>
-                </div>
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-rainy-grey" size={18} />
-                <Input
-                  placeholder="Search by name, email, or phone..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
-                />
-              </div>
-              <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-nero border-steel-wool text-white">
-                  <Shield className="mr-2 h-4 w-4" />
-                  <SelectValue placeholder="Filter by role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Roles</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
-                  <SelectItem value="moderator">Moderator</SelectItem>
-                  <SelectItem value="user">User</SelectItem>
-                </SelectContent>
-              </Select>
+      <AdminDialog
+        wide
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        title={viewed ? nameOf(viewed) : "User"}
+        description={viewed ? `Joined ${formatDate(viewed.created_at, "d MMM yyyy, HH:mm")}` : ""}
+      >
+        {viewed && (
+          <>
+            <DetailList
+              items={[
+                ["Name", viewed.full_name],
+                ["Role", (roles[viewed.role] || roles.user).label],
+                ["Email", viewed.email && <a href={`mailto:${viewed.email}`} className="text-primary hover:underline">{viewed.email}</a>],
+                ["Phone", viewed.phone_number],
+                ["User ID", <span className="break-all font-mono text-xs">{viewed.user_id}</span>],
+              ]}
+            />
+            <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:gap-6">
+              <ArrowLink to={adminLinks.access(viewed.user_id)}>Signal access</ArrowLink>
+              <ArrowLink to={adminLinks.purchases(viewed.user_id)}>Analysis purchases</ArrowLink>
             </div>
-          </CardContent>
-        </SavannaCard>
-
-        <SavannaCard>
-          <CardContent className="p-0">
-            {isLoading ? (
-              <div className="p-8 text-center text-rainy-grey">Loading users...</div>
-            ) : filteredUsers?.length === 0 ? (
-              <div className="p-8 text-center text-rainy-grey">
-                <Users className="mx-auto mb-4 text-rainy-grey" size={48} />
-                <p className="text-lg font-medium text-white mb-2">No users found</p>
-                <p className="text-sm">
-                  {searchQuery ? "Try adjusting your search criteria" : "No users in the system yet"}
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto rounded-lg border border-steel-wool/50 bg-nero/30 backdrop-blur-sm">
-                <div className="min-w-full">
-                  <Table className="w-full">
-                    <TableHeader>
-                      <TableRow className="border-steel-wool bg-nero/90 backdrop-blur-sm hover:bg-nero/95 sticky top-0 z-10 shadow-lg">
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-gold" />
-                            <span>User ID</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <User className="h-4 w-4 text-gold" />
-                            <span>Full name</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Mail className="h-4 w-4 text-gold" />
-                            <span>Email</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Phone className="h-4 w-4 text-gold" />
-                            <span>Phone</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Shield className="h-4 w-4 text-gold" />
-                            <span>Role</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-gold" />
-                            <span>Created</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredUsers?.map((user) => (
-                        <TableRow 
-                          key={user.user_id} 
-                          className="border-steel-wool/50 hover:bg-nero/60 transition-all duration-200 group"
-                        >
-                          <TableCell className="text-white py-4 px-4">
-                            <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 rounded-full bg-gold opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                              <span className="font-mono text-sm font-medium">
-                                {user.user_id.substring(0, 8)}...
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-white py-4 px-4">
-                            <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-rainy-grey" />
-                              <span className={user.full_name ? "" : "text-rainy-grey italic"}>
-                                {user.full_name || "N/A"}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-white py-4 px-4">
-                            <div className="flex items-center gap-2">
-                              <Mail className="h-4 w-4 text-rainy-grey" />
-                              <span className={user.email ? "" : "text-rainy-grey italic"}>
-                                {user.email || "N/A"}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-white py-4 px-4">
-                            <div className="flex items-center gap-2">
-                              <Phone className="h-4 w-4 text-rainy-grey" />
-                              <span className={user.phone_number ? "" : "text-rainy-grey italic"}>
-                                {user.phone_number || "N/A"}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="py-4 px-4">{getRoleBadge(user.role)}</TableCell>
-                          <TableCell className="text-rainy-grey py-4 px-4">
-                            <div className="space-y-1">
-                              <div className="text-sm font-medium text-white/90">
-                                {format(new Date(user.created_at), "MMM dd, yyyy")}
-                              </div>
-                              <div className="text-xs flex items-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                {format(new Date(user.created_at), "HH:mm:ss")}
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="py-4 px-4 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <Select
-                                value={user.role}
-                                onValueChange={(value) =>
-                                  updateRoleMutation.mutate({
-                                    userId: user.user_id,
-                                    role: value as "admin" | "moderator" | "user",
-                                  })
-                                }
-                              >
-                                <SelectTrigger className="w-[140px] bg-nero border-steel-wool text-white text-xs h-8 hover:border-gold/50">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="user">User</SelectItem>
-                                  <SelectItem value="moderator">Moderator</SelectItem>
-                                  <SelectItem value="admin">Admin</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </SavannaCard>
-      </DashboardLayout>
-    </PageTransition>
+            <UserTimeline
+              key={viewed.user_id}
+              user={{ id: viewed.user_id, full_name: viewed.full_name, email: viewed.email, phone_number: viewed.phone_number, created_at: viewed.created_at }}
+            />
+          </>
+        )}
+      </AdminDialog>
+    </AdminPage>
   );
 };
 

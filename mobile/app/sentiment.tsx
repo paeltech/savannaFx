@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
-import { ChevronLeft, Bell, TrendingUp, TrendingDown, Minus } from 'lucide-react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { StyleSheet } from 'react-native';
+import { Check, Minus, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
-import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { getUser, queryClient } from '../lib/cache';
+import { plural } from '../lib/format';
+import { Colors } from '../constants/Colors';
+import NotificationBell from '../components/app/NotificationBell';
+import { Bounce, FillBar, PressableScale, Reveal } from '../components/motion';
+import { Badge, Card, Column, EmptyState, Intro, List, Radius, RiskNote, Row, Screen, SkeletonList, Space, Spacing, Text, toast, type IconType } from '../components/ui';
 
 type SentimentType = 'bullish' | 'bearish' | 'neutral';
 type CurrencyPair = 'EUR/USD' | 'GBP/USD' | 'USD/JPY' | 'AUD/USD' | 'USD/CAD' | 'EUR/GBP' | 'XAU/USD';
@@ -29,33 +32,26 @@ const CURRENCY_PAIRS: CurrencyPair[] = [
   'XAU/USD',
 ];
 
+const SENTIMENTS: { key: SentimentType; label: string; icon: IconType; color: string }[] = [
+  { key: 'bullish', label: 'Bullish', icon: TrendingUp, color: Colors.gain },
+  { key: 'bearish', label: 'Bearish', icon: TrendingDown, color: Colors.loss },
+  { key: 'neutral', label: 'Neutral', icon: Minus, color: Colors.mutedForeground },
+];
+
+const CACHE_KEY = ['sentiment'];
+
 export default function SentimentScreen() {
-  const [pairStats, setPairStats] = useState<PairStats[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
-  const { unreadCount } = useUnreadNotificationsCount();
+  const [cached] = useState(() => queryClient.getQueryData<PairStats[]>(CACHE_KEY));
+  const [pairStats, setPairStats] = useState<PairStats[]>(cached ?? []);
+  const [isLoading, setIsLoading] = useState(!cached);
+  const [userId, setUserId] = useState<string | null>(cached ? getUser()?.id ?? null : null);
 
-  useEffect(() => {
-    fetchUserAndSentiment();
-  }, []);
-
-  const fetchUserAndSentiment = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      router.replace('/auth/login');
-      return;
-    }
-    setUserId(session.user.id);
-    await fetchSentimentData(session.user.id);
-  };
-
-  const fetchSentimentData = async (currentUserId: string, showLoading = true) => {
+  const fetchSentimentData = useCallback(async (currentUserId: string, showLoading = true) => {
     if (showLoading) setIsLoading(true);
 
     const { data: votes, error } = await supabase
       .from('sentiment_votes')
-      .select('*');
+      .select('currency_pair, sentiment, user_id');
 
     if (error) {
       console.error('Error fetching sentiment data:', error);
@@ -80,17 +76,30 @@ export default function SentimentScreen() {
         };
       });
 
+      queryClient.setQueryData(CACHE_KEY, stats);
       setPairStats(stats);
     }
 
     if (showLoading) setIsLoading(false);
-  };
+  }, []);
+
+  const fetchUserAndSentiment = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      router.replace('/auth/login');
+      return;
+    }
+    setUserId(session.user.id);
+    await fetchSentimentData(session.user.id, !cached);
+  }, [fetchSentimentData, cached]);
+
+  useEffect(() => {
+    fetchUserAndSentiment();
+  }, [fetchUserAndSentiment]);
 
   const onRefresh = async () => {
     if (!userId) return;
-    setRefreshing(true);
     await fetchSentimentData(userId, false);
-    setRefreshing(false);
   };
 
   const handleVote = async (pair: CurrencyPair, sentiment: SentimentType) => {
@@ -113,9 +122,9 @@ export default function SentimentScreen() {
 
       if (error) {
         console.error('Error updating vote:', error);
-        alert('Failed to update vote');
+        toast('Your vote could not be updated. Try again.', 'error');
       } else {
-        alert('Vote updated!');
+        toast(`Vote updated for ${pair}`, 'success');
         await fetchSentimentData(userId, false);
       }
     } else {
@@ -130,9 +139,9 @@ export default function SentimentScreen() {
 
       if (error) {
         console.error('Error submitting vote:', error);
-        alert('Failed to submit vote');
+        toast('Your vote could not be saved. Try again.', 'error');
       } else {
-        alert('Vote submitted!');
+        toast(`Vote saved for ${pair}`, 'success');
         await fetchSentimentData(userId, false);
       }
     }
@@ -143,315 +152,102 @@ export default function SentimentScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView 
-        style={styles.scrollView} 
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={Colors.gold}
-            colors={[Colors.gold]}
-          />
-        }
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Sentiment</Text>
-          <TouchableOpacity 
-            style={styles.notificationIcon}
-            onPress={() => router.push('/notifications')}
-          >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
-            {unreadCount > 0 && (
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        {/* Info Banner */}
-        <View style={styles.infoBanner}>
-          <Text style={styles.infoBannerText}>
-            Vote on market sentiment and see what the community thinks
-          </Text>
-        </View>
-
-        {isLoading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.gold} />
-          </View>
-        ) : (
-          <View style={styles.pairsList}>
-            {pairStats.map((stat) => (
-              <View key={stat.pair} style={styles.pairCard}>
-                <View style={styles.pairHeader}>
-                  <Text style={styles.pairName}>{stat.pair}</Text>
-                  <Text style={styles.pairVotes}>{stat.total} votes</Text>
-                </View>
-
-                {/* Vote Bars */}
-                <View style={styles.voteBarContainer}>
-                  <View style={styles.voteBarRow}>
-                    <View style={[styles.voteBar, { width: `${getPercentage(stat.bullish, stat.total)}%`, backgroundColor: '#22C55E' }]} />
-                  </View>
-                  <View style={styles.voteBarRow}>
-                    <View style={[styles.voteBar, { width: `${getPercentage(stat.bearish, stat.total)}%`, backgroundColor: '#FF4444' }]} />
-                  </View>
-                  <View style={styles.voteBarRow}>
-                    <View style={[styles.voteBar, { width: `${getPercentage(stat.neutral, stat.total)}%`, backgroundColor: '#9A9A9A' }]} />
-                  </View>
-                </View>
-
-                {/* Vote Stats */}
-                <View style={styles.voteStats}>
-                  <View style={styles.voteStat}>
-                    <Text style={styles.voteStatLabel}>Bullish</Text>
-                    <Text style={styles.voteStatValue}>{getPercentage(stat.bullish, stat.total)}%</Text>
-                  </View>
-                  <View style={styles.voteStat}>
-                    <Text style={styles.voteStatLabel}>Bearish</Text>
-                    <Text style={styles.voteStatValue}>{getPercentage(stat.bearish, stat.total)}%</Text>
-                  </View>
-                  <View style={styles.voteStat}>
-                    <Text style={styles.voteStatLabel}>Neutral</Text>
-                    <Text style={styles.voteStatValue}>{getPercentage(stat.neutral, stat.total)}%</Text>
-                  </View>
-                </View>
-
-                {/* Vote Buttons */}
-                <View style={styles.voteButtons}>
-                  <TouchableOpacity
-                    style={[
-                      styles.voteButton,
-                      styles.voteButtonBullish,
-                      stat.userVote === 'bullish' && styles.voteButtonActive,
-                    ]}
-                    onPress={() => handleVote(stat.pair, 'bullish')}
-                  >
-                    <TrendingUp size={18} color={stat.userVote === 'bullish' ? '#FFFFFF' : '#22C55E'} strokeWidth={2.5} />
-                    <Text style={[styles.voteButtonText, stat.userVote === 'bullish' && styles.voteButtonTextActive]}>
-                      Bullish
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.voteButton,
-                      styles.voteButtonBearish,
-                      stat.userVote === 'bearish' && styles.voteButtonActive,
-                    ]}
-                    onPress={() => handleVote(stat.pair, 'bearish')}
-                  >
-                    <TrendingDown size={18} color={stat.userVote === 'bearish' ? '#FFFFFF' : '#FF4444'} strokeWidth={2.5} />
-                    <Text style={[styles.voteButtonText, stat.userVote === 'bearish' && styles.voteButtonTextActive]}>
-                      Bearish
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.voteButton,
-                      styles.voteButtonNeutral,
-                      stat.userVote === 'neutral' && styles.voteButtonActive,
-                    ]}
-                    onPress={() => handleVote(stat.pair, 'neutral')}
-                  >
-                    <Minus size={18} color={stat.userVote === 'neutral' ? '#FFFFFF' : '#9A9A9A'} strokeWidth={2.5} />
-                    <Text style={[styles.voteButtonText, stat.userVote === 'neutral' && styles.voteButtonTextActive]}>
-                      Neutral
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
+    <Screen
+      header="large"
+      title="Sentiment"
+      subtitle="Share your outlook on each pair and see how other members read the market."
+      headerRight={<NotificationBell />}
+      onRefresh={onRefresh}
+    >
+      {isLoading ? (
+        <SkeletonList count={3} lines={3} />
+      ) : pairStats.length === 0 ? (
+        <EmptyState
+          tone="error"
+          title="Sentiment could not be loaded"
+          description="Check your connection and try again."
+          action={{ label: 'Try again', onPress: () => (userId ? fetchSentimentData(userId) : fetchUserAndSentiment()) }}
+        />
+      ) : (
+        <>
+          <Intro>
+            <RiskNote variant="inline" title="Member opinion">
+              These results reflect the views of SavannaFX members. They are not market data or trading advice.
+            </RiskNote>
+          </Intro>
+          <List>
+            {pairStats.map((stat, i) => (
+              <Reveal key={stat.pair} index={i}>
+                <Card gap={Spacing.item}>
+                  <Row justify="space-between">
+                    <Column gap={Space.xxs}>
+                      <Text variant="h3">{stat.pair}</Text>
+                      <Text variant="caption" tone="subtle" tabular>
+                        {stat.total > 0 ? plural(stat.total, 'vote') : 'No votes yet'}
+                      </Text>
+                    </Column>
+                    {stat.userVote ? (
+                      <Badge label="Voted" tone="brand" icon={Check} style={{ alignSelf: 'center' }} />
+                    ) : (
+                      <Text variant="caption" tone="muted">
+                        Tap to vote
+                      </Text>
+                    )}
+                  </Row>
+                  <Column accessibilityRole="radiogroup">
+                    {SENTIMENTS.map(({ key, label, icon: Icon, color }, j) => {
+                      const chosen = stat.userVote === key;
+                      const percent = getPercentage(stat[key], stat.total);
+                      return (
+                        <Bounce key={key} trigger={chosen}>
+                          <PressableScale
+                            onPress={() => handleVote(stat.pair, key)}
+                            feedback="select"
+                            scaleTo={0.98}
+                            accessibilityRole="radio"
+                            accessibilityState={{ checked: chosen }}
+                            aria-checked={chosen}
+                            accessibilityLabel={`${label} on ${stat.pair}, ${percent}%`}
+                            style={[styles.option, chosen && styles.chosen]}
+                          >
+                            <Row gap={Spacing.related} style={styles.label}>
+                              <Icon size={16} color={color} strokeWidth={2.2} />
+                              <Text variant="label" tone={chosen ? 'brand' : 'secondary'} numberOfLines={1}>
+                                {label}
+                              </Text>
+                            </Row>
+                            <FillBar value={percent / 100} color={color} delay={j * 40} style={styles.bar} />
+                            <Text variant="label" tabular align="right" style={styles.percent}>
+                              {percent}%
+                            </Text>
+                          </PressableScale>
+                        </Bounce>
+                      );
+                    })}
+                  </Column>
+                </Card>
+              </Reveal>
             ))}
-          </View>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+          </List>
+        </>
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  header: {
+  option: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: Colors.gold,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#2A2A2A',
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-  },
-  notificationIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: Colors.gold,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#2A2A2A',
-    position: 'relative',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#EF4444',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-  },
-  notificationBadgeText: {
-    color: 'white',
-    fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
-    lineHeight: 12,
-  },
-  infoBanner: {
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 24,
+    gap: Spacing.item,
+    minHeight: 44,
+    paddingHorizontal: Space.md,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.gold,
+    borderColor: Colors.border,
   },
-  infoBannerText: {
-    fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
-    textAlign: 'center',
-  },
-  loadingContainer: {
-    paddingVertical: 60,
-    alignItems: 'center',
-  },
-  pairsList: {
-    marginTop: 8,
-  },
-  pairCard: {
-    backgroundColor: '#2A2A2A',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-  },
-  pairHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  pairName: {
-    fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-  },
-  pairVotes: {
-    fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
-  },
-  voteBarContainer: {
-    marginBottom: 16,
-  },
-  voteBarRow: {
-    height: 8,
-    backgroundColor: '#3A3A3A',
-    borderRadius: 4,
-    overflow: 'hidden',
-    marginBottom: 6,
-  },
-  voteBar: {
-    height: '100%',
-    borderRadius: 4,
-  },
-  voteStats: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  voteStat: {
-    alignItems: 'center',
-  },
-  voteStatLabel: {
-    fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
-    marginBottom: 4,
-  },
-  voteStatValue: {
-    fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
-  },
-  voteButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  voteButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 2,
-    marginHorizontal: 4,
-  },
-  voteButtonBullish: {
-    borderColor: '#22C55E',
-    backgroundColor: 'transparent',
-  },
-  voteButtonBearish: {
-    borderColor: '#FF4444',
-    backgroundColor: 'transparent',
-  },
-  voteButtonNeutral: {
-    borderColor: '#9A9A9A',
-    backgroundColor: 'transparent',
-  },
-  voteButtonActive: {
-    backgroundColor: Colors.gold,
-    borderColor: Colors.gold,
-  },
-  voteButtonText: {
-    fontSize: 13,
-    fontFamily: 'Axiforma-Bold',
-    color: '#D0D0D0',
-    marginLeft: 6,
-  },
-  voteButtonTextActive: {
-    color: '#FFFFFF',
-  },
+  chosen: { borderColor: Colors.primary, backgroundColor: Colors.primaryMuted },
+  label: { width: 80 },
+  bar: { flex: 1, width: 'auto' },
+  percent: { width: 42 },
 });

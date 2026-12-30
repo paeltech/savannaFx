@@ -1,9 +1,11 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { tween } from "@/lib/animations";
 import {
+  getNotificationHref,
   getNotificationIcon,
   getNotificationColor,
   formatRelativeTime,
@@ -29,92 +31,70 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
   const Icon = getNotificationIcon(notification.notification_type);
   const iconColor = getNotificationColor(notification.notification_type);
 
+  // In the dropdown, messages are cut short, so unlinked ones open the full list.
+  const href = getNotificationHref(notification) ?? (compact ? "/dashboard/notifications" : null);
+
   const handleClick = () => {
-    // Mark as read if unread
     if (!notification.read) {
       markAsReadMutation.mutate(notification.id);
     }
-
-    // Navigate to action URL if provided
-    if (notification.action_url) {
-      navigate(notification.action_url);
+    if (href) {
+      navigate(href);
       onClose?.();
     }
   };
 
-  const handleDelete = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    deleteNotificationMutation.mutate(notification.id);
-  };
+  const interactive = !notification.read || !!href;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: -100 }}
-      className={cn(
-        "group relative p-4 border border-steel-wool rounded-lg transition-all duration-200",
-        notification.read ? "bg-nero" : "bg-nero/80 border-gold/30",
-        notification.action_url && "cursor-pointer hover:border-gold/50 hover:bg-nero",
-        compact && "p-3"
-      )}
-      onClick={handleClick}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, height: 0 }}
+      transition={tween("fast")}
+      className={cn("group relative overflow-hidden", !notification.read && "bg-primary-muted/50")}
     >
-      <div className="flex items-start gap-3">
-        {/* Icon */}
-        <div
-          className={cn(
-            "flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center",
-            notification.read ? "bg-cursed-black/50" : "bg-cursed-black"
-          )}
-        >
-          <Icon className={cn(iconColor, "w-5 h-5")} />
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <h3
-              className={cn(
-                "text-sm font-medium line-clamp-1",
-                notification.read ? "text-rainy-grey" : "text-white"
-              )}
-            >
-              {notification.title}
-            </h3>
-            
-            {/* Unread indicator */}
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={!interactive}
+        className={cn(
+          "flex w-full items-start gap-3 text-left transition-colors focus-visible:outline-offset-[-2px] disabled:cursor-default",
+          compact ? "p-4 pr-11" : "p-4 pr-12 sm:px-5 sm:pr-14",
+          interactive && "hover:bg-surface-raised",
+        )}
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-surface-raised">
+          <Icon aria-hidden="true" className={cn(iconColor, "h-[18px] w-[18px]")} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2">
             {!notification.read && (
-              <div className="flex-shrink-0 w-2 h-2 bg-gold rounded-full mt-1" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-primary">
+                <span className="sr-only">Unread:</span>
+              </span>
             )}
-          </div>
-
-          <p
-            className={cn(
-              "text-xs mt-1",
-              compact ? "line-clamp-1" : "line-clamp-2",
-              notification.read ? "text-rainy-grey/70" : "text-rainy-grey"
-            )}
-          >
-            {notification.message}
-          </p>
-
-          <div className="flex items-center justify-between mt-2">
-            <span className="text-xs text-rainy-grey/60">
-              {formatRelativeTime(notification.created_at)}
+            <span className={cn("text-sm", compact ? "truncate" : "break-words", notification.read ? "text-foreground-secondary" : "font-bold text-foreground")}>
+              {notification.title}
             </span>
-
-            {/* Delete button (visible on hover) */}
-            <button
-              onClick={handleDelete}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-cursed-black rounded"
-              aria-label="Delete notification"
-            >
-              <X className="w-3 h-3 text-rainy-grey hover:text-white" />
-            </button>
-          </div>
-        </div>
-      </div>
+          </span>
+          <span className={cn("mt-1 block text-sm text-muted-foreground", compact && "line-clamp-2")}>
+            {notification.message}
+          </span>
+          <span className="type-caption mt-1.5 block text-foreground-subtle">
+            {formatRelativeTime(notification.created_at)}
+          </span>
+        </span>
+        {href && <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 self-center text-foreground-subtle" />}
+      </button>
+      <button
+        type="button"
+        onClick={() => deleteNotificationMutation.mutate(notification.id)}
+        className="absolute right-2 top-3 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
+        aria-label={`Delete notification: ${notification.title}`}
+      >
+        <X className="h-4 w-4" />
+      </button>
     </motion.div>
   );
 };

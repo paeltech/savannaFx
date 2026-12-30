@@ -1,7 +1,7 @@
-SavannaFX Mobile v1.0.0
+SavannaFX Mobile v1.1.0
 
-First Android release. Features: Trading signals, analysis, educational content, notifications, and trading tools.
+A refreshed design and faster loading. Explore courses, market analysis, signals, risk tools, mentorship and events in one place.
 
-Testing: Authentication, signals, notifications.
+Testing: Sign-up and log in, signals, notifications.
 
 Report issues: info@savannafx.co
