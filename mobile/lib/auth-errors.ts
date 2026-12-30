@@ -6,6 +6,7 @@ export function isNetworkError(err: unknown): boolean {
   return (
     lower.includes('network request failed') ||
     lower.includes('failed to fetch') ||
+    lower.includes('fetch failed') ||
     lower.includes('network error') ||
     lower.includes('timeout')
   );

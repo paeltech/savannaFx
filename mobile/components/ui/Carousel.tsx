@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type ScrollView, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type ScrollViewInstance, type ViewStyle } from 'react-native';
 import Animated, { Extrapolation, interpolate, interpolateColor, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Colors } from '../../constants/Colors';
@@ -55,7 +55,7 @@ export default function Carousel<T>({ data, renderItem, keyExtractor, itemRatio 
   const step = width + GAP;
   const x = useSharedValue(0);
   const current = useSharedValue(0);
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollViewInstance>(null);
   const count = data.length;
 
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { isRunningInExpoGo } from 'expo';
 import { ErrorCode, getAvailablePurchases, useIAP, type Product, type Purchase } from 'expo-iap';
 import { supabase } from '../lib/supabase';
 import { Reveal, useShake } from './motion';
@@ -41,6 +42,14 @@ async function readInvokeError(error: unknown): Promise<{ error?: string } | nul
 }
 
 export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
+  // Expo Go does not include the expo-iap native module.
+  if (isRunningInExpoGo()) {
+    return <RiskNote tone="info" title="Google Play unavailable">Google Play payments need a development or store build. They do not work in Expo Go.</RiskNote>;
+  }
+  return <PlayPaywall onPaid={onPaid} />;
+}
+
+function PlayPaywall({ onPaid }: { onPaid: () => void }) {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [catalogLoaded, setCatalogLoaded] = useState(false);

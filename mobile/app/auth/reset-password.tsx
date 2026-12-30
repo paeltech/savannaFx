@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import type { TextInput } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { Link2Off, Lock } from 'lucide-react-native';
@@ -32,7 +32,7 @@ export default function ResetPasswordScreen() {
   const [done, setDone] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [errorKey, setErrorKey] = useState(0);
-  const confirmRef = useRef<TextInput>(null);
+  const confirmRef = useRef<TextInputInstance>(null);
 
   const showErrors = (next: Errors) => {
     if (!next.form) haptic('error');

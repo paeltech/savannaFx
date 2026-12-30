@@ -83,5 +83,5 @@ export function BrandPanel({ children, theme = 'dark', pattern = 'contour', imag
 
 const styles = StyleSheet.create({
   panel: { borderRadius: Radius.xl, borderWidth: 1, overflow: 'hidden', padding: Space.xxl, gap: Space.md },
-  image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  image: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
 });

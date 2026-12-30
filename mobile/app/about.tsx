@@ -170,7 +170,7 @@ export default function AboutScreen() {
 const styles = StyleSheet.create({
   hero: { marginTop: -Space.xxxl, paddingBottom: Space.md },
   heroArt: { height: 230, marginHorizontal: -Layout.gutter },
-  fill: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  fill: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.md },
   cell: { flexGrow: 1, flexBasis: '45%', minHeight: 140, justifyContent: 'space-between' },
   kudu: { borderRadius: Radius.xl, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' },

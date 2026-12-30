@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, type ScrollViewInstance, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import PressableScale from '../motion/PressableScale';
 import { spring } from '../motion/tokens';
@@ -83,7 +83,7 @@ export interface SelectGroupProps<T extends string> {
 export function ChipGroup<T extends string>({ options, value, onChange, style, bleed = true }: SelectGroupProps<T> & { bleed?: boolean }) {
   const c = useTheme();
   const { box, boxes, indicator, measure } = useSlider(value);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
     if (box) scroll.current?.scrollTo({ x: Math.max(0, box.x - Layout.gutter), animated: true });

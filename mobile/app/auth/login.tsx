@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import type { TextInput } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { router } from 'expo-router';
 import { Lock, Mail } from 'lucide-react-native';
 import { formatAuthErrorMessage } from '../../lib/auth-errors';
@@ -16,7 +16,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [errorKey, setErrorKey] = useState(0);
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
 
   const showErrors = (next: Errors) => {
     setErrors(next);

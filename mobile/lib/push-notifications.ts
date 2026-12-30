@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
@@ -44,6 +45,9 @@ export async function setupAndroidChannel(): Promise<void> {
 const LOG_PUSH = __DEV__;
 
 export async function registerForPushNotificationsAsync(): Promise<string | null> {
+  // Expo Go on Android has no remote push support and throws when asked for a token.
+  if (Platform.OS === 'android' && isRunningInExpoGo()) return null;
+
   await setupAndroidChannel();
 
   if (!Device.isDevice) {
