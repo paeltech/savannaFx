@@ -8,12 +8,12 @@ import { Reveal, Swap } from '../components/motion';
 import { Button, Card, openEnquiry, RiskNote, Screen, Section, Space, Text } from '../components/ui';
 
 const FEATURES: ProgramFeature[] = [
-  { icon: Target, title: 'Personal goals', description: 'Set clear objectives for your trading.' },
-  { icon: Wrench, title: 'Custom strategy', description: 'Tailored to your risk profile.' },
-  { icon: ChartColumn, title: 'Performance review', description: 'Regular analysis of your progress.' },
-  { icon: Brain, title: 'Mindset coaching', description: 'Work on trading psychology.' },
-  { icon: ClipboardList, title: 'Trade journal review', description: 'Learn from every trade.' },
-  { icon: ShieldCheck, title: 'Risk management', description: 'Plan how to protect your capital.' },
+  { icon: Target, title: 'Personalized goals', description: 'Set and achieve your trading objectives' },
+  { icon: Wrench, title: 'Custom strategy', description: 'Tailored to your risk profile' },
+  { icon: ChartColumn, title: 'Performance review', description: 'Regular analysis of your progress' },
+  { icon: Brain, title: 'Mindset coaching', description: 'Master trading psychology' },
+  { icon: ClipboardList, title: 'Trade journal review', description: 'Learn from every trade' },
+  { icon: ShieldCheck, title: 'Risk management', description: 'Protect your capital effectively' },
 ];
 
 const PACKAGES = [
@@ -28,12 +28,13 @@ const PACKAGES = [
     sessions: 12,
     duration: '3 months',
     features: ['12 one-hour sessions', 'Advanced strategy development', 'Comprehensive trade review', 'Priority support', 'Custom trading plan', 'Weekly check-ins'],
+    popular: true,
   },
   {
     name: 'Elite',
     sessions: 24,
     duration: '6 months',
-    features: ['24 one-hour sessions', 'Full strategy optimization', 'Daily trade review', 'Priority support', 'Custom indicators and tools', 'Bi-weekly check-ins', 'Lifetime access to materials'],
+    features: ['24 one-hour sessions', 'Full strategy optimization', 'Daily trade review', '24/7 priority support', 'Custom indicators & tools', 'Bi-weekly check-ins', 'Lifetime access to materials'],
   },
 ];
 
@@ -42,7 +43,8 @@ const OPTIONS = PACKAGES.map((p) => ({
   label: p.name,
   detail: p.duration,
   price: `${p.sessions} sessions`,
-  accessibilityLabel: `${p.name}, ${p.sessions} sessions over ${p.duration}`,
+  badge: p.popular ? 'Most popular' : undefined,
+  accessibilityLabel: `${p.name}, ${p.sessions} sessions over ${p.duration}${p.popular ? ', most popular' : ''}`,
 }));
 
 export default function OneOnOneScreen() {
@@ -57,7 +59,7 @@ export default function OneOnOneScreen() {
     >
       <Reveal>
         <ProgramHero image={Images.kuduFront} eyebrow="Personal coaching" title="Guidance built around you.">
-          Work one-on-one with an experienced trader on your own process.
+          Get personalized guidance from experienced traders to accelerate your growth.
         </ProgramHero>
       </Reveal>
 

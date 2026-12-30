@@ -63,7 +63,7 @@ export default function EventsScreen() {
   let index = 0;
 
   return (
-    <Screen header="large" title="Events" subtitle="Workshops, webinars and meetups with the SavannaFX community." headerRight={<NotificationBell />} onRefresh={onRefresh}>
+    <Screen header="large" title="Events" subtitle="Webinars, workshops and other events from the SavannaFX community." headerRight={<NotificationBell />} onRefresh={onRefresh}>
       {isLoading ? (
         <SkeletonList count={3} lines={4} />
       ) : loadFailed ? (

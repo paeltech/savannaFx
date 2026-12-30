@@ -8,21 +8,21 @@ import { Reveal } from '../components/motion';
 import { Button, Card, ListGroup, ListItem, openEnquiry, RiskNote, Screen, Section, Space, Text } from '../components/ui';
 
 const FEATURES: ProgramFeature[] = [
-  { icon: Users, title: 'Group sessions', description: 'Interactive mentorship in a group.' },
-  { icon: Video, title: 'Live trading', description: 'Watch experienced traders at work.' },
-  { icon: MessageSquare, title: 'Community support', description: 'Access to a trading community.' },
-  { icon: ChartLine, title: 'Strategy breakdown', description: 'A detailed look at how strategies work.' },
-  { icon: CalendarDays, title: 'Weekly webinars', description: 'Regular educational sessions.' },
-  { icon: CircleCheck, title: 'Progress tracking', description: 'Follow how your trading develops.' },
+  { icon: Users, title: 'Group sessions', description: 'Interactive group mentorship sessions' },
+  { icon: Video, title: 'Live trading', description: 'Watch pro traders in action' },
+  { icon: MessageSquare, title: 'Community support', description: '24/7 access to trading community' },
+  { icon: ChartLine, title: 'Strategy breakdown', description: 'Detailed analysis of strategies' },
+  { icon: CalendarDays, title: 'Weekly webinars', description: 'Regular educational webinars' },
+  { icon: CircleCheck, title: 'Progress tracking', description: 'Monitor your trading journey' },
 ];
 
 const BENEFITS = [
   'Access to experienced trading mentors',
-  'Personal feedback on your trades',
-  'Market insights and analysis',
-  'A community of like-minded traders',
+  'Personalized feedback on your trades',
+  'Exclusive market insights and analysis',
+  'Community of like-minded traders',
   'Ongoing support and accountability',
-  'Trade alerts and signals',
+  'Real-time trade alerts and signals',
 ];
 
 export default function MentorshipScreen() {
@@ -34,7 +34,7 @@ export default function MentorshipScreen() {
     >
       <Reveal>
         <ProgramHero image={Images.kudu} eyebrow="Mentorship program" title="Learn with guidance.">
-          Build your process with experienced traders and a group that learns alongside you.
+          Accelerate your trading journey with guidance from experienced professionals.
         </ProgramHero>
       </Reveal>
 

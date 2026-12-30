@@ -83,7 +83,7 @@ export default function AcademyScreen() {
         <ListGroup>
           <ListItem icon={Users} tone="brand" title="Mentorship" subtitle="Learn alongside a group and a mentor" onPress={() => router.push('/mentorship')} />
           <ListItem icon={UserRound} tone="brand" title="One-on-one coaching" subtitle="Personal guidance on your process" onPress={() => router.push('/one-on-one')} />
-          <ListItem icon={Lightbulb} tone="brand" title="Tips and quotes" subtitle="A short thought for each day" onPress={() => router.push('/tips')} />
+          <ListItem icon={Lightbulb} tone="brand" title="Tips and quotes" subtitle="Daily trading wisdom and inspiration" onPress={() => router.push('/tips')} />
         </ListGroup>
       </Section>
 
@@ -97,7 +97,7 @@ export default function AcademyScreen() {
             <CourseMeta course={course} />
             <Card variant="raised">
               <Text variant="bodySmall" tone="secondary">
-                Courses are not delivered inside the app yet. Send us an enquiry and our team will reply with the next steps.
+                Send us an enquiry and our team will reply with the next steps.
               </Text>
             </Card>
           </>

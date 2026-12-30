@@ -201,8 +201,8 @@ export default function HomeScreen() {
             </Row>
             <Text variant="bodySmall" tone="muted">
               {Platform.OS === 'android'
-                ? 'See entry, stop loss and take profit levels with a daily, weekly or monthly pass. Google Play handles the payment.'
-                : 'See entry, stop loss and take profit levels with a daily, weekly or monthly pass. Pay with mobile money.'}
+                ? 'Unlock live entries, stop loss and take profit with a daily, weekly or monthly pass. Google Play handles the payment.'
+                : 'Unlock live entries, stop loss and take profit with a daily, weekly or monthly pass. Pay with mobile money.'}
             </Text>
             <View style={styles.cta}>
               <Text variant="label" tone="onBrand">
@@ -226,7 +226,7 @@ export default function HomeScreen() {
           <ListGroup style={{ marginTop: Space.xs }}>
             <ListItem icon={Users} tone="brand" title="Mentorship" subtitle="Learn alongside a group and a mentor" onPress={() => router.push('/mentorship')} />
             <ListItem icon={UserRound} tone="brand" title="One-on-one coaching" subtitle="Personal guidance on your process" onPress={() => router.push('/one-on-one')} />
-            <ListItem icon={Lightbulb} tone="brand" title="Tips and quotes" subtitle="A short thought for each day" onPress={() => router.push('/tips')} />
+            <ListItem icon={Lightbulb} tone="brand" title="Tips and quotes" subtitle="Daily trading wisdom and inspiration" onPress={() => router.push('/tips')} />
           </ListGroup>
         </Section>
       </Reveal>
@@ -249,7 +249,7 @@ export default function HomeScreen() {
         <Section title="Markets">
           <BrandPanel image={Images.landscape} onPress={() => router.navigate('/analysis')} accessibilityLabel="Open market analysis" style={styles.markets}>
             <Text variant="overline" tone="brand">
-              {latestAnalysis ? `Latest analysis · ${latestAnalysis.trading_pair}` : 'Market analysis'}
+              {latestAnalysis ? `Daily analysis · ${latestAnalysis.trading_pair}` : 'Daily trade pair analysis'}
             </Text>
             <Text variant="h3" numberOfLines={2}>
               {latestAnalysis?.title ?? 'Read the terrain before you trade.'}
@@ -260,7 +260,7 @@ export default function HomeScreen() {
             </Row>
           </BrandPanel>
           <ListGroup>
-            <ListItem icon={ChartCandlestick} title="All signals" subtitle="Current and past trade ideas" onPress={() => router.navigate('/signals')} />
+            <ListItem icon={ChartCandlestick} title="All signals" subtitle="Real-time trade signals" onPress={() => router.navigate('/signals')} />
           </ListGroup>
         </Section>
       </Reveal>

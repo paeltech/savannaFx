@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { Image, StyleSheet, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
 import { Card, Fade, IconTile, Radius, Row, Space, Text, type IconType } from '../ui';
@@ -12,6 +12,7 @@ export interface ProgramFeature {
 
 /** Hero with a portrait photograph beside the headline. */
 export function ProgramHero({ image, eyebrow, title, children }: { image: ImageSourcePropType; eyebrow: string; title: string; children: ReactNode }) {
+  const narrow = useWindowDimensions().width < 360;
   return (
     <View style={styles.hero}>
       <View style={styles.top}>
@@ -20,11 +21,11 @@ export function ProgramHero({ image, eyebrow, title, children }: { image: ImageS
           <Fade direction="left" start={0.7} />
           <Fade start={0.7} />
         </View>
-        <View style={styles.heading}>
+        <View style={[styles.heading, narrow && styles.headingNarrow]}>
           <Text variant="overline" tone="brand">
             {eyebrow}
           </Text>
-          <Text variant="h1" style={styles.title}>
+          <Text variant="h1" style={[styles.title, narrow && styles.titleNarrow]}>
             {title}
           </Text>
         </View>
@@ -77,6 +78,8 @@ const styles = StyleSheet.create({
   image: { position: 'absolute', width: 240, height: 320, top: -22, right: -30 },
   heading: { padding: Space.xl, paddingRight: 150, gap: Space.sm },
   title: { fontSize: 28, lineHeight: 33 },
+  headingNarrow: { paddingRight: 120 },
+  titleNarrow: { fontSize: 24, lineHeight: 29 },
   copy: { paddingHorizontal: Space.xl, paddingBottom: Space.xl },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.md },
   cell: { flexGrow: 1, flexBasis: '45%' },

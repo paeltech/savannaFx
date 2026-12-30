@@ -29,7 +29,7 @@ const MENU: { title: string; items: MenuItem[] }[] = [
     items: [
       { icon: Bell, title: 'Notifications', subtitle: 'Updates sent to you', route: '/notifications' },
       { icon: SlidersHorizontal, title: 'Notification preferences', subtitle: 'Choose what you receive', route: '/notification-preferences' },
-      { icon: Lightbulb, title: 'Tips and quotes', subtitle: 'A short thought for each day', route: '/tips' },
+      { icon: Lightbulb, title: 'Tips and quotes', subtitle: 'Daily trading tips and inspiration', route: '/tips' },
     ],
   },
   {
@@ -240,7 +240,7 @@ export default function ProfileScreen() {
               </Row>
               <Text variant="bodySmall" tone="muted">
                 {isPaidMember
-                  ? 'Your signal access is active.'
+                  ? 'Your signal subscription is active.'
                   : Platform.OS === 'android'
                     ? 'Choose a pass and pay with Google Play to see signals.'
                     : 'Choose a pass and pay with mobile money to see signals.'}

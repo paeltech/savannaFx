@@ -111,11 +111,11 @@ export default function AnalysisScreen() {
   const order = groups.flatMap((g) => g.items);
 
   return (
-    <Screen tab title="Analysis" subtitle="Technical and fundamental context for the markets you follow." headerRight={<NotificationBell />} onRefresh={onRefresh}>
+    <Screen tab title="Analysis" subtitle="Daily trading pair analysis with technical and fundamental insights." headerRight={<NotificationBell />} onRefresh={onRefresh}>
       {isLoading ? (
         <SkeletonList count={3} lines={3} />
       ) : analyses.length === 0 ? (
-        <EmptyState icon={ChartLine} title="No analysis yet" description="New market analysis will appear here when it is published." action={{ label: 'Refresh', onPress: onRefresh }} />
+        <EmptyState icon={ChartLine} title="No analysis yet" description="Check back soon for daily trading insights." action={{ label: 'Refresh', onPress: onRefresh }} />
       ) : (
         <>
           {pairs.length > 1 && <ChipGroup options={[{ value: 'all', label: 'All markets' }, ...pairs.map((p) => ({ value: p, label: p }))]} value={active} onChange={setPair} />}

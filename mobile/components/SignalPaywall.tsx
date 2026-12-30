@@ -166,7 +166,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
     return {
       id: option.id,
       label: option.label,
-      detail: `${option.days} ${option.days === 1 ? 'day' : 'days'} of signals`,
+      detail: `${option.days} ${option.days === 1 ? 'day' : 'days'} of live signals`,
       price: plan ? formatTzs(Number(plan.price)) : '—',
       rate: price && option.days > 1 ? `${Math.round(price / option.days).toLocaleString('en-TZ')} TZS / day` : null,
       badge: option.id === 'monthly' ? 'Best value' : undefined,

@@ -50,7 +50,7 @@ export default function TipsScreen() {
   }, [tips, filter]);
 
   return (
-    <Screen header="large" title="Tips and quotes" subtitle="A short thought for each day." headerRight={<NotificationBell />} onRefresh={onRefresh}>
+    <Screen header="large" title="Tips and quotes" subtitle="Daily trading wisdom and inspiration." headerRight={<NotificationBell />} onRefresh={onRefresh}>
       {isLoading ? (
         <SkeletonList count={4} />
       ) : tips.length === 0 ? (

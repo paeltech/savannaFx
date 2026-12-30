@@ -11,7 +11,7 @@ import BrandLogo from '../components/brand/BrandLogo';
 import ContactList from '../components/app/ContactList';
 import { LessonSheet } from '../components/app/Learning';
 import { Reveal } from '../components/motion';
-import { Card, Column, Divider, Fade, Layout, ListGroup, ListItem, Radius, RiskNote, Screen, Section, Space, Text } from '../components/ui';
+import { Card, Column, Divider, Fade, Layout, ListGroup, ListItem, Radius, RiskNote, Row, Screen, Section, Space, Text } from '../components/ui';
 
 const LOGO_WIDTH = 160;
 const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
@@ -64,6 +64,17 @@ export default function AboutScreen() {
             Trading education for people who want to understand the market and make informed, disciplined decisions.
           </Text>
           <Text tone="muted">SavannaFX teaches traders to navigate market uncertainties with knowledge, preparation and self-control.</Text>
+          <Text tone="muted">SavannaFX is dedicated to empowering traders across Africa and beyond with world-class forex education, trading signals, and comprehensive market analysis.</Text>
+          <Card variant="copper" style={{ marginTop: Space.sm }}>
+            <Row gap={Space.lg}>
+              <Text variant="h1" tone="brand" tabular>
+                5+
+              </Text>
+              <Text variant="h4" style={{ flex: 1 }}>
+                Years of experience
+              </Text>
+            </Row>
+          </Card>
         </Column>
       </Reveal>
 
@@ -123,10 +134,10 @@ export default function AboutScreen() {
 
       <Section title="What we offer">
         <ListGroup>
-          <ListItem icon={ChartCandlestick} tone="brand" title="Trading signals" subtitle="Trade ideas with entry, stop loss and take profit levels." onPress={() => router.navigate('/signals')} />
-          <ListItem icon={ChartLine} tone="brand" title="Market analysis" subtitle="Technical and fundamental context for market moves." onPress={() => router.navigate('/analysis')} />
-          <ListItem icon={GraduationCap} tone="brand" title="Education and mentorship" subtitle="Courses, webinars and one-on-one coaching." onPress={() => router.navigate('/academy')} />
-          <ListItem icon={Users} tone="brand" title="Community" subtitle="Events where traders share what they learn." onPress={() => router.push('/events')} />
+          <ListItem icon={ChartCandlestick} tone="brand" title="Trading signals" subtitle="Real-time forex signals, complete with entry points, stop loss, and take profit levels." onPress={() => router.navigate('/signals')} />
+          <ListItem icon={ChartLine} tone="brand" title="Market analysis" subtitle="In-depth technical and fundamental analysis to help you understand market movements and make informed decisions." onPress={() => router.navigate('/analysis')} />
+          <ListItem icon={GraduationCap} tone="brand" title="Education and mentorship" subtitle="Comprehensive courses, webinars, and one-on-one mentorship to accelerate your trading journey." onPress={() => router.navigate('/academy')} />
+          <ListItem icon={Users} tone="brand" title="Community support" subtitle="Join a vibrant community of traders sharing insights and strategies." onPress={() => router.push('/events')} />
         </ListGroup>
       </Section>
 

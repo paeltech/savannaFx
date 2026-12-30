@@ -82,8 +82,8 @@ export default function NotificationPreferencesScreen() {
       items: [
         { icon: ChartCandlestick, label: 'Trading signals', description: 'New signal alerts', key: 'email_signals' },
         { icon: ChartLine, label: 'Trade analysis', description: 'New market analysis', key: 'email_analyses' },
-        { icon: CalendarDays, label: 'Events', description: 'Webinars and workshops', key: 'email_events' },
-        { icon: GraduationCap, label: 'Courses', description: 'New learning materials', key: 'email_courses' },
+        { icon: CalendarDays, label: 'Events', description: 'Upcoming webinars and workshops', key: 'email_events' },
+        { icon: GraduationCap, label: 'Courses', description: 'New courses and learning materials', key: 'email_courses' },
       ],
     },
     {
@@ -91,18 +91,18 @@ export default function NotificationPreferencesScreen() {
       subtitle: 'Updates sent to your device.',
       channel: 'push',
       items: [
-        { icon: ChartCandlestick, label: 'Trading signals', description: 'New signal alerts', key: 'push_signals' },
-        { icon: ChartLine, label: 'Trade analysis', description: 'New market analysis', key: 'push_analyses' },
+        { icon: ChartCandlestick, label: 'Trading signals', description: 'Instant signal notifications', key: 'push_signals' },
+        { icon: ChartLine, label: 'Trade analysis', description: 'New analysis alerts', key: 'push_analyses' },
         { icon: CalendarDays, label: 'Events', description: 'Event reminders', key: 'push_events' },
         { icon: GraduationCap, label: 'Courses', description: 'Course updates', key: 'push_courses' },
-        { icon: Lightbulb, label: 'Daily tips and quotes', description: 'The tip of the day', key: 'push_tips' },
+        { icon: Lightbulb, label: 'Daily tips and quotes', description: 'Tip of the day on your device', key: 'push_tips' },
       ],
     },
     {
       title: 'Marketing',
-      subtitle: 'News and offers from SavannaFX.',
+      subtitle: 'Promotional content.',
       channel: '',
-      items: [{ icon: Mail, label: 'Marketing emails', description: 'Offers and promotions', key: 'marketing_emails' }],
+      items: [{ icon: Mail, label: 'Marketing emails', description: 'Special offers and promotions', key: 'marketing_emails' }],
     },
   ];
 

@@ -15,7 +15,7 @@ const FAQS: { category: string; items: { question: string; answer: string }[] }[
     items: [
       {
         question: 'What is SavannaFX?',
-        answer: 'SavannaFX offers trading education, market analysis, trading signals and mentorship to help traders learn and stay informed. Content is for education only and is not financial advice.',
+        answer: 'SavannaFX is a forex trading platform that provides trading signals, market analysis, educational resources, and mentorship information to help traders learn and stay informed. Content is for education only and is not financial advice.',
       },
       {
         question: 'How do I sign up?',
@@ -40,11 +40,11 @@ const FAQS: { category: string; items: { question: string; answer: string }[] }[
       },
       {
         question: 'How often do you send signals?',
-        answer: 'It depends on market conditions. There is no fixed number, and some days may have no new signals. Turn on notifications to hear when one is published.',
+        answer: 'It depends on market conditions. Quality over quantity is our priority. All signals include entry, stop loss, and take profit levels. Turn on notifications to hear when one is published.',
       },
       {
         question: 'What currency pairs do you cover?',
-        answer: 'We cover major pairs (EUR/USD, GBP/USD, USD/JPY), minor pairs and some exotic pairs, with a focus on the most liquid ones.',
+        answer: 'We cover major pairs (EUR/USD, GBP/USD, USD/JPY), minor pairs, and some exotic pairs. Our focus is on the most liquid and tradeable pairs.',
       },
     ],
   },
@@ -53,7 +53,7 @@ const FAQS: { category: string; items: { question: string; answer: string }[] }[
     items: [
       {
         question: 'Do you offer educational resources?',
-        answer: 'Yes. The Academy has short lessons on our four principles and lists our courses. To join a course, open it and send an enquiry. We also host webinars and workshops, which are listed under Events.',
+        answer: 'Yes. We offer a comprehensive academy with courses on forex basics, technical analysis, risk management, and advanced trading strategies. We also host regular webinars and workshops. To join a course, open it in the Academy and send an enquiry.',
       },
       {
         question: 'Can I get one-on-one mentorship?',
@@ -69,16 +69,20 @@ const FAQS: { category: string; items: { question: string; answer: string }[] }[
         answer: 'Open Profile, then Notification preferences. There you can turn email and push notifications on or off for signals, analysis, events, courses, tips and marketing messages.',
       },
       {
+        question: 'How do I get help with my account?',
+        answer: 'Use Help and enquiries in the app, or email info@savannafx.co. We typically respond within 24 hours.',
+      },
+      {
         question: 'How do I contact support?',
-        answer: 'Use Help and enquiries in the app, email info@savannafx.co or call +255 716 885 996. We are based in Dar es Salaam, Tanzania, and typically respond within 24 hours.',
+        answer: 'Use Help and enquiries in the app, email info@savannafx.co or call +255 716 885 996. We are based in Dar es Salaam, Tanzania. Website: www.savannafx.co. We typically respond within 24 hours.',
       },
       {
         question: 'Is my data secure?',
-        answer: 'Your data is encrypted in transit using SSL/TLS and at rest. We do not sell your personal information. The privacy policy explains how we protect your data and when we may share it.',
+        answer: 'Yes, we use bank-level encryption (SSL/TLS) to protect your data in transit and at rest. We do not sell your personal information. The privacy policy explains how we protect your data and when we may share it.',
       },
       {
         question: 'Can I use SavannaFX on multiple devices?',
-        answer: 'Yes. You can log in to your account on more than one device, and your data stays in sync.',
+        answer: 'Yes, you can access your account from multiple devices. Your data syncs automatically across all devices.',
       },
       {
         question: 'What if I forget my password?',
@@ -113,7 +117,7 @@ export default function FAQScreen() {
       ))}
       <Card variant="light" padding={Space.xl} gap={Space.md} style={{ marginTop: Space.md }}>
         <Text variant="h3">Still have a question?</Text>
-        <Text tone="secondary">Send us a message and our team will get back to you.</Text>
+        <Text tone="secondary">Our support team is here to help you 24/7.</Text>
         <Button label="Contact support" onPress={() => router.push('/help')} style={{ alignSelf: 'flex-start' }} />
       </Card>
     </Screen>
