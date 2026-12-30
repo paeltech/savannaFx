@@ -1,125 +1,105 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bell, Check, Inbox } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Bell, CheckCheck } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { useNotifications, useMarkAllAsRead, useUnreadCount } from "@/hooks/use-notifications";
+import EmptyState from "@/components/common/EmptyState";
+import { ListSkeleton, LoadError } from "@/components/dashboard/ui";
+import { useNotifications, useMarkAllAsRead, useUnreadCount, useNotificationListener } from "@/hooks/use-notifications";
+import { spring } from "@/lib/animations";
 import NotificationItem from "./NotificationItem";
-import { cn } from "@/lib/utils";
 
 const NotificationDropdown: React.FC = () => {
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const unreadCount = useUnreadCount();
-  const { data: notifications, isLoading } = useNotifications({ limit: 10 });
+  const { data: notifications, isLoading, isError, refetch } = useNotifications({ limit: 10 });
   const markAllAsReadMutation = useMarkAllAsRead();
-
-  const handleMarkAllAsRead = () => {
-    markAllAsReadMutation.mutate();
-  };
-
-  const handleViewAll = () => {
-    setOpen(false);
-    navigate("/dashboard/notifications");
-  };
+  useNotificationListener();
+  const close = () => setOpen(false);
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
         <button
-          className="relative p-2 rounded-lg hover:bg-surface-raised/50 transition-colors"
-          aria-label="Notifications"
+          type="button"
+          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground data-[state=open]:bg-surface-raised data-[state=open]:text-foreground"
+          aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
         >
-          <Bell className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" />
-          
-          {/* Unread count badge */}
+          <Bell className="h-5 w-5" aria-hidden="true" />
           <AnimatePresence>
             {unreadCount > 0 && (
-              <motion.div
+              <motion.span
+                aria-hidden="true"
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
-                className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-primary rounded-full flex items-center justify-center"
+                transition={spring("snappy")}
+                className="absolute right-1.5 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground ring-2 ring-background"
               >
-                <span className="text-[10px] font-bold text-primary-foreground px-1">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-              </motion.div>
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </motion.span>
             )}
           </AnimatePresence>
         </button>
-      </DropdownMenuTrigger>
+      </PopoverTrigger>
 
-      <DropdownMenuContent
+      <PopoverContent
         align="end"
-        className="w-[380px] max-w-[calc(100vw-2rem)] bg-background border-border p-0"
+        sideOffset={8}
+        collisionPadding={12}
+        aria-label="Notifications"
+        className="w-[380px] max-w-[calc(100vw-24px)] overflow-hidden rounded-xl p-0 shadow-xl"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-border">
-          <h2 className="text-foreground font-semibold text-sm">Notifications</h2>
-          
+        <div className="flex h-14 items-center justify-between border-b border-border px-4">
+          <h2 className="type-label text-foreground">Notifications</h2>
           {unreadCount > 0 && (
             <Button
               variant="ghost"
               size="sm"
-              onClick={handleMarkAllAsRead}
-              className="h-7 text-xs text-muted-foreground hover:text-foreground"
+              onClick={() => markAllAsReadMutation.mutate()}
+              className="-mr-2 h-8 px-2 text-xs text-muted-foreground"
               disabled={markAllAsReadMutation.isPending}
             >
-              <Check className="w-3 h-3 mr-1" />
+              <CheckCheck />
               Mark all read
             </Button>
           )}
         </div>
 
-        {/* Notifications list */}
-        <ScrollArea className="h-[400px]">
+        <div className="max-h-[min(400px,60vh)] overflow-y-auto">
           {isLoading ? (
-            <div className="flex items-center justify-center h-40">
-              <div className="text-muted-foreground text-sm">Loading...</div>
-            </div>
+            <ListSkeleton className="p-3" />
+          ) : isError ? (
+            <LoadError nested what="notifications" onRetry={() => refetch()} />
           ) : notifications && notifications.length > 0 ? (
-            <div className="p-2 space-y-2">
-              <AnimatePresence mode="popLayout">
+            <div className="divide-y divide-border">
+              <AnimatePresence initial={false}>
                 {notifications.map((notification) => (
-                  <NotificationItem
-                    key={notification.id}
-                    notification={notification}
-                    compact
-                    onClose={() => setOpen(false)}
-                  />
+                  <NotificationItem key={notification.id} notification={notification} compact onClose={close} />
                 ))}
               </AnimatePresence>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
-              <Inbox className="w-12 h-12 mb-2 opacity-50" />
-              <p className="text-sm">No notifications yet</p>
-              <p className="text-xs mt-1">You'll be notified about signals, events, and more</p>
-            </div>
+            <EmptyState
+              compact
+              plain
+              icon={Bell}
+              title="No notifications yet"
+              description="Updates about signals, events and announcements will appear here."
+            />
           )}
-        </ScrollArea>
+        </div>
 
-        {/* Footer */}
-        {notifications && notifications.length > 0 && (
-          <div className="p-3 border-t border-border">
-            <Button
-              variant="ghost"
-              className="w-full h-9 text-sm text-primary hover:text-primary-hover hover:bg-surface-raised"
-              onClick={handleViewAll}
-            >
+        <div className="border-t border-border p-1.5">
+          <Button asChild variant="ghost" className="w-full text-primary">
+            <Link to="/dashboard/notifications" onClick={close}>
               View all notifications
-            </Button>
-          </div>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+            </Link>
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 };
 

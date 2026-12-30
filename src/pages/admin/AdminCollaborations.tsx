@@ -120,11 +120,11 @@ const AdminCollaborations: React.FC = () => {
       Collaboration["status"],
       { label: string; className: string }
     > = {
-      pending: { label: "Pending", className: "bg-warning text-warning-foreground" },
-      reviewing: { label: "Reviewing", className: "bg-info text-info-foreground" },
-      approved: { label: "Approved", className: "bg-gain text-gain-foreground" },
-      rejected: { label: "Rejected", className: "bg-loss text-loss-foreground" },
-      closed: { label: "Closed", className: "bg-muted text-foreground" },
+      pending: { label: "Pending", className: "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" },
+      reviewing: { label: "Reviewing", className: "rounded-sm bg-info-muted text-info hover:bg-info-muted" },
+      approved: { label: "Approved", className: "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" },
+      rejected: { label: "Rejected", className: "rounded-sm bg-loss-muted text-loss hover:bg-loss-muted" },
+      closed: { label: "Closed", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
     };
     const variant = variants[status];
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -153,7 +153,7 @@ const AdminCollaborations: React.FC = () => {
             <div className="flex items-center gap-3 mb-4">
               <Handshake className="text-primary" size={24} />
               <div>
-                <h1 className="text-2xl font-semibold text-foreground">Manage Collaborations</h1>
+                <h1 className="type-h2 text-foreground">Manage Collaborations</h1>
                 <p className="text-muted-foreground text-sm mt-1">
                   Review and manage partnership and collaboration requests
                 </p>
@@ -167,11 +167,11 @@ const AdminCollaborations: React.FC = () => {
                   placeholder="Search by name, email, company..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  className="pl-10 bg-background border-input text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
+                <SelectTrigger className="w-full sm:w-[200px] bg-background border-input text-foreground">
                   <Filter className="mr-2 h-4 w-4" />
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -339,7 +339,7 @@ const AdminCollaborations: React.FC = () => {
                 </div>
                 <div>
                   <label className="text-muted-foreground text-sm">Message</label>
-                  <p className="text-foreground whitespace-pre-wrap bg-card p-4 rounded-lg mt-1">
+                  <p className="text-foreground whitespace-pre-wrap bg-background p-4 rounded-lg mt-1">
                     {selectedCollaboration.message}
                   </p>
                 </div>
@@ -353,7 +353,7 @@ const AdminCollaborations: React.FC = () => {
                       })
                     }
                   >
-                    <SelectTrigger className="bg-card border-border text-foreground">
+                    <SelectTrigger className="bg-background border-input text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

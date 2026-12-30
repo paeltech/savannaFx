@@ -810,12 +810,12 @@ const AdminSignals: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { label: string; className: string }> = {
-      active: { label: "Active", className: "bg-gain text-gain-foreground" },
-      closed: { label: "Closed", className: "bg-info text-info-foreground" },
-      inactive: { label: "Inactive", className: "bg-muted text-foreground" },
-      cancelled: { label: "Cancelled", className: "bg-loss text-loss-foreground" },
-      expired: { label: "Expired", className: "bg-muted text-foreground" },
-      pending: { label: "Pending", className: "bg-warning text-warning-foreground" },
+      active: { label: "Active", className: "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" },
+      closed: { label: "Closed", className: "rounded-sm bg-info-muted text-info hover:bg-info-muted" },
+      inactive: { label: "Inactive", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
+      cancelled: { label: "Cancelled", className: "rounded-sm bg-loss-muted text-loss hover:bg-loss-muted" },
+      expired: { label: "Expired", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
+      pending: { label: "Pending", className: "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" },
     };
     const variant = variants[status] || variants.pending;
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -823,12 +823,12 @@ const AdminSignals: React.FC = () => {
 
   const getPaymentStatusBadge = (status: string) => {
     const variants: Record<string, { label: string; className: string }> = {
-      completed: { label: "Completed", className: "bg-gain text-gain-foreground" },
-      pending: { label: "Pending", className: "bg-warning text-warning-foreground" },
-      failed: { label: "Failed", className: "bg-loss text-loss-foreground" },
-      expired: { label: "Expired", className: "bg-muted text-foreground" },
-      voided: { label: "Voided", className: "bg-muted text-foreground" },
-      refunded: { label: "Refunded", className: "bg-info text-info-foreground" },
+      completed: { label: "Completed", className: "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" },
+      pending: { label: "Pending", className: "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" },
+      failed: { label: "Failed", className: "rounded-sm bg-loss-muted text-loss hover:bg-loss-muted" },
+      expired: { label: "Expired", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
+      voided: { label: "Voided", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
+      refunded: { label: "Refunded", className: "rounded-sm bg-info-muted text-info hover:bg-info-muted" },
     };
     const variant = variants[status] || variants.pending;
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -861,7 +861,7 @@ const AdminSignals: React.FC = () => {
               <div className="flex items-center gap-3">
                 <SignalHigh className="text-primary" size={24} />
                 <div>
-                  <h1 className="text-2xl font-semibold text-foreground">Signals</h1>
+                  <h1 className="type-h2 text-foreground">Signals</h1>
                   <p className="text-muted-foreground text-sm mt-1">
                     Publish signals, set the prices members pay, and see who has access.
                   </p>
@@ -871,35 +871,35 @@ const AdminSignals: React.FC = () => {
 
             {/* Statistics Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div className="bg-card border border-border rounded-lg p-4">
+              <div className="bg-background border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Users className="text-primary" size={18} />
                   <span className="text-muted-foreground text-sm">Total Subscriptions</span>
                 </div>
                 <div className="text-2xl font-bold text-foreground">{stats.totalSubscriptions}</div>
               </div>
-              <div className="bg-card border border-border rounded-lg p-4">
+              <div className="bg-background border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <TrendingUp className="text-gain" size={18} />
                   <span className="text-muted-foreground text-sm">Active</span>
                 </div>
                 <div className="text-2xl font-bold text-foreground">{stats.activeSubscriptions}</div>
               </div>
-              <div className="bg-card border border-border rounded-lg p-4">
+              <div className="bg-background border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <DollarSign className="text-primary" size={18} />
                   <span className="text-muted-foreground text-sm">Total Revenue</span>
                 </div>
                 <div className="text-2xl font-bold text-foreground">{stats.totalRevenue.toLocaleString()} TZS</div>
               </div>
-              <div className="bg-card border border-border rounded-lg p-4">
+              <div className="bg-background border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <SignalHigh className="text-info" size={18} />
                   <span className="text-muted-foreground text-sm">Monthly Plans</span>
                 </div>
                 <div className="text-2xl font-bold text-foreground">{stats.monthlySubscribers}</div>
               </div>
-              <div className="bg-card border border-border rounded-lg p-4">
+              <div className="bg-background border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <SignalHigh className="text-primary" size={18} />
                   <span className="text-muted-foreground text-sm">Daily & Weekly</span>
@@ -915,19 +915,19 @@ const AdminSignals: React.FC = () => {
           <TabsList className="grid w-full grid-cols-3 mb-6 bg-card border border-border">
             <TabsTrigger
               value="signals"
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground"
+              className="data-[state=active]:bg-secondary data-[state=active]:text-foreground text-muted-foreground"
             >
               Signals Management
             </TabsTrigger>
             <TabsTrigger
               value="subscriptions"
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground"
+              className="data-[state=active]:bg-secondary data-[state=active]:text-foreground text-muted-foreground"
             >
               Plans & access
             </TabsTrigger>
             <TabsTrigger
               value="groups"
-              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground"
+              className="data-[state=active]:bg-secondary data-[state=active]:text-foreground text-muted-foreground"
             >
               WhatsApp Groups
             </TabsTrigger>
@@ -979,7 +979,7 @@ const AdminSignals: React.FC = () => {
                             <TableRow key={signal.id} className="border-border">
                               <TableCell className="text-foreground font-medium">{signal.trading_pair}</TableCell>
                               <TableCell>
-                                <Badge className={signal.signal_type === 'buy' ? 'bg-gain text-gain-foreground' : 'bg-loss text-loss-foreground'}>
+                                <Badge className={signal.signal_type === 'buy' ? 'rounded-sm bg-gain-muted text-gain hover:bg-gain-muted' : 'rounded-sm bg-loss-muted text-loss hover:bg-loss-muted'}>
                                   {signal.signal_type.toUpperCase()}
                                 </Badge>
                               </TableCell>
@@ -989,9 +989,9 @@ const AdminSignals: React.FC = () => {
                               <TableCell>
                                 {signal.confidence_level && (
                                   <Badge className={
-                                    signal.confidence_level === 'high' ? 'bg-gain text-gain-foreground' :
-                                      signal.confidence_level === 'medium' ? 'bg-warning text-warning-foreground' :
-                                        'bg-muted text-foreground'
+                                    signal.confidence_level === 'high' ? 'rounded-sm bg-gain-muted text-gain hover:bg-gain-muted' :
+                                      signal.confidence_level === 'medium' ? 'rounded-sm bg-warning-muted text-warning hover:bg-warning-muted' :
+                                        'rounded-sm bg-muted text-foreground-secondary hover:bg-muted'
                                   }>
                                     {signal.confidence_level.toUpperCase()}
                                   </Badge>
@@ -1000,7 +1000,7 @@ const AdminSignals: React.FC = () => {
                               <TableCell>{getStatusBadge(signal.status)}</TableCell>
                               <TableCell>
                                 {(signalUpdateCounts?.[signal.id] ?? 0) > 0 ? (
-                                  <Badge className="bg-primary text-primary-foreground font-medium">
+                                  <Badge className="rounded-sm bg-primary-muted text-primary hover:bg-primary-muted">
                                     {(signalUpdateCounts?.[signal.id] ?? 0)} update{(signalUpdateCounts?.[signal.id] ?? 0) === 1 ? "" : "s"}
                                   </Badge>
                                 ) : (
@@ -1075,7 +1075,7 @@ const AdminSignals: React.FC = () => {
                         return (
                       <div
                         key={pricing.id}
-                        className="bg-card border border-border rounded-lg p-6 space-y-4"
+                        className="bg-background border border-border rounded-lg p-6 space-y-4"
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div>
@@ -1084,7 +1084,7 @@ const AdminSignals: React.FC = () => {
                             </h3>
                             <p className="text-muted-foreground text-sm mt-1">{pricing.description}</p>
                           </div>
-                          <Badge className={issue ? "bg-warning" : "bg-gain"}>
+                          <Badge className={issue ? "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" : "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted"}>
                             {issue ? "Hidden" : "At checkout"}
                           </Badge>
                         </div>
@@ -1186,13 +1186,13 @@ const AdminSignals: React.FC = () => {
                       value={memberQuery}
                       onChange={(event) => setMemberQuery(event.target.value)}
                       placeholder="Search phone"
-                      className="bg-card border-border text-foreground w-40"
+                      className="bg-background border-input text-foreground w-40"
                     />
                     <Select value={memberStatus} onValueChange={setMemberStatus}>
-                      <SelectTrigger className="bg-card border-border text-foreground w-36">
+                      <SelectTrigger className="bg-background border-input text-foreground w-36">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-card border-border">
+                      <SelectContent>
                         <SelectItem value="all" className="text-foreground">All statuses</SelectItem>
                         <SelectItem value="active" className="text-foreground">Active</SelectItem>
                         <SelectItem value="expired" className="text-foreground">Expired</SelectItem>
@@ -1304,7 +1304,7 @@ const AdminSignals: React.FC = () => {
                             <Input
                               type="number"
                               step="0.01"
-                              className="bg-card border-border text-foreground"
+                              className="bg-background border-input text-foreground"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
@@ -1336,11 +1336,11 @@ const AdminSignals: React.FC = () => {
                           <FormLabel className="text-foreground">Currency</FormLabel>
                           <Select value={field.value} onValueChange={field.onChange}>
                             <FormControl>
-                              <SelectTrigger className="bg-card border-border text-foreground">
+                              <SelectTrigger className="bg-background border-input text-foreground">
                                 <SelectValue />
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="bg-card border-border">
+                            <SelectContent>
                               <SelectItem value="TZS" className="text-foreground">TZS</SelectItem>
                               <SelectItem value="USD" className="text-foreground">USD</SelectItem>
                             </SelectContent>
@@ -1358,7 +1358,7 @@ const AdminSignals: React.FC = () => {
                           <FormControl>
                             <Textarea
                               placeholder="Brief description of this pricing plan"
-                              className="bg-card border-border text-foreground placeholder:text-muted-foreground"
+                              className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                               {...field}
                             />
                           </FormControl>
@@ -1432,11 +1432,11 @@ const AdminSignals: React.FC = () => {
                             <FormLabel className="text-foreground">Status</FormLabel>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <FormControl>
-                                <SelectTrigger className="bg-card border-border text-foreground">
+                                <SelectTrigger className="bg-background border-input text-foreground">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-card border-border">
+                              <SelectContent>
                                 <SelectItem value="active" className="text-foreground">Active</SelectItem>
                                 <SelectItem value="cancelled" className="text-foreground">Cancelled</SelectItem>
                                 <SelectItem value="expired" className="text-foreground">Expired</SelectItem>
@@ -1455,11 +1455,11 @@ const AdminSignals: React.FC = () => {
                             <FormLabel className="text-foreground">Payment Status</FormLabel>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <FormControl>
-                                <SelectTrigger className="bg-card border-border text-foreground">
+                                <SelectTrigger className="bg-background border-input text-foreground">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-card border-border">
+                              <SelectContent>
                                 <SelectItem value="pending" className="text-foreground">Pending</SelectItem>
                                 <SelectItem value="completed" className="text-foreground">Completed</SelectItem>
                                 <SelectItem value="failed" className="text-foreground">Failed</SelectItem>
@@ -1482,7 +1482,7 @@ const AdminSignals: React.FC = () => {
                             <Input
                               type="number"
                               step="0.01"
-                              className="bg-card border-border text-foreground"
+                              className="bg-background border-input text-foreground"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
@@ -1503,7 +1503,7 @@ const AdminSignals: React.FC = () => {
                               <FormControl>
                                 <Input
                                   type="number"
-                                  className="bg-card border-border text-foreground"
+                                  className="bg-background border-input text-foreground"
                                   {...field}
                                   onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                                   value={field.value || 0}
@@ -1522,7 +1522,7 @@ const AdminSignals: React.FC = () => {
                               <FormControl>
                                 <Input
                                   type="number"
-                                  className="bg-card border-border text-foreground"
+                                  className="bg-background border-input text-foreground"
                                   {...field}
                                   onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                                   value={field.value || 0}
@@ -1545,7 +1545,7 @@ const AdminSignals: React.FC = () => {
                             <FormControl>
                               <Input
                                 type="date"
-                                className="bg-card border-border text-foreground"
+                                className="bg-background border-input text-foreground"
                                 {...field}
                               />
                             </FormControl>
@@ -1562,7 +1562,7 @@ const AdminSignals: React.FC = () => {
                             <FormControl>
                               <Input
                                 type="date"
-                                className="bg-card border-border text-foreground"
+                                className="bg-background border-input text-foreground"
                                 {...field}
                                 value={field.value || ""}
                                 onChange={(e) => field.onChange(e.target.value || null)}
@@ -1625,7 +1625,7 @@ const AdminSignals: React.FC = () => {
                             <FormControl>
                               <Input
                                 placeholder="e.g., EUR/USD"
-                                className="bg-card border-border text-foreground"
+                                className="bg-background border-input text-foreground"
                                 {...field}
                               />
                             </FormControl>
@@ -1641,11 +1641,11 @@ const AdminSignals: React.FC = () => {
                             <FormLabel className="text-foreground">Signal Type</FormLabel>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <FormControl>
-                                <SelectTrigger className="bg-card border-border text-foreground">
+                                <SelectTrigger className="bg-background border-input text-foreground">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-card border-border">
+                              <SelectContent>
                                 <SelectItem value="buy" className="text-foreground">Buy</SelectItem>
                                 <SelectItem value="sell" className="text-foreground">Sell</SelectItem>
                               </SelectContent>
@@ -1665,7 +1665,7 @@ const AdminSignals: React.FC = () => {
                           <FormControl>
                             <Input
                               placeholder="e.g., EUR/USD Bullish Breakout"
-                              className="bg-card border-border text-foreground"
+                              className="bg-background border-input text-foreground"
                               {...field}
                             />
                           </FormControl>
@@ -1686,7 +1686,7 @@ const AdminSignals: React.FC = () => {
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.08500"
-                                className="bg-card border-border text-foreground"
+                                className="bg-background border-input text-foreground"
                                 {...field}
                                 onChange={(e) => field.onChange(parseFloat(e.target.value))}
                               />
@@ -1706,7 +1706,7 @@ const AdminSignals: React.FC = () => {
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.08200"
-                                className="bg-card border-border text-foreground"
+                                className="bg-background border-input text-foreground"
                                 {...field}
                                 onChange={(e) => field.onChange(parseFloat(e.target.value))}
                               />
@@ -1729,7 +1729,7 @@ const AdminSignals: React.FC = () => {
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.09000"
-                                className="bg-card border-border text-foreground"
+                                className="bg-background border-input text-foreground"
                                 {...field}
                                 value={field.value || ''}
                                 onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
@@ -1750,7 +1750,7 @@ const AdminSignals: React.FC = () => {
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.09500"
-                                className="bg-card border-border text-foreground"
+                                className="bg-background border-input text-foreground"
                                 {...field}
                                 value={field.value || ''}
                                 onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
@@ -1771,7 +1771,7 @@ const AdminSignals: React.FC = () => {
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.10000"
-                                className="bg-card border-border text-foreground"
+                                className="bg-background border-input text-foreground"
                                 {...field}
                                 value={field.value || ''}
                                 onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
@@ -1791,11 +1791,11 @@ const AdminSignals: React.FC = () => {
                           <FormLabel className="text-foreground">Confidence Level</FormLabel>
                           <Select value={field.value} onValueChange={field.onChange}>
                             <FormControl>
-                              <SelectTrigger className="bg-card border-border text-foreground">
+                              <SelectTrigger className="bg-background border-input text-foreground">
                                 <SelectValue />
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="bg-card border-border">
+                            <SelectContent>
                               <SelectItem value="low" className="text-foreground">Low</SelectItem>
                               <SelectItem value="medium" className="text-foreground">Medium</SelectItem>
                               <SelectItem value="high" className="text-foreground">High</SelectItem>
@@ -1815,7 +1815,7 @@ const AdminSignals: React.FC = () => {
                           <FormControl>
                             <Textarea
                               placeholder="Provide detailed analysis of the signal..."
-                              className="bg-card border-border text-foreground placeholder:text-muted-foreground min-h-[100px]"
+                              className="bg-background border-input text-foreground placeholder:text-muted-foreground min-h-[100px]"
                               {...field}
                             />
                           </FormControl>
@@ -1953,7 +1953,7 @@ const AdminSignals: React.FC = () => {
               <SavannaCard className="mb-6">
                 <CardContent className="p-6">
                   <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-foreground font-medium">WhatsApp Groups Management</h2>
+                    <h2 className="type-h4 text-foreground">WhatsApp Groups Management</h2>
                     <Button
                       onClick={handleRefreshGroups}
                       disabled={isRefreshingGroups}
@@ -1978,7 +1978,7 @@ const AdminSignals: React.FC = () => {
                         {whatsappGroups.map((group) => (
                           <div
                             key={group.id}
-                            className="bg-card border border-border rounded-lg p-4"
+                            className="bg-background border border-border rounded-lg p-4"
                           >
                             <div className="flex items-start justify-between mb-2">
                               <div>
@@ -1986,7 +1986,7 @@ const AdminSignals: React.FC = () => {
                                 <p className="text-muted-foreground text-sm">Group #{group.group_number}</p>
                               </div>
                               <Badge
-                                className={group.is_active ? "bg-gain" : "bg-muted text-foreground"}
+                                className={group.is_active ? "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" : "rounded-sm bg-muted text-foreground-secondary hover:bg-muted"}
                               >
                                 {group.is_active ? "Active" : "Inactive"}
                               </Badge>

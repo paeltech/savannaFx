@@ -1,62 +1,38 @@
-"use client";
-
 import React from "react";
-import DashboardLayout from "../components/dashboard/DashboardLayout.tsx";
-import CourseCard, { Course } from "../components/course/CourseCard";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
-import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
+import { useSearchParams } from "react-router-dom";
+import { Compass, Eye, GraduationCap, Hourglass, Repeat } from "lucide-react";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import SlidingTabs from "@/components/dashboard/SlidingTabs";
+import { Reveal } from "@/components/dashboard/motion";
+import { ArrowLink, FeatureList, SearchField } from "@/components/dashboard/ui";
+import CourseCard from "@/components/course/CourseCard";
+import { courses } from "@/components/course/courses";
+import PageHeader from "@/components/common/PageHeader";
+import EmptyState from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { showSuccess } from "@/utils/toast";
-import { Search } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import FilterSaveBar from "@/components/forms/FilterSaveBar.tsx";
-import { PageTransition, ScrollReveal, StaggerChildren, fadeInUp } from "@/lib/animations";
 
-const initialCourses: Course[] = [
-  {
-    id: "beginner-masterclass",
-    title: "Comprehensive Beginner",
-    author: "SavannaFX",
-    description:
-      "This is a comprehensive beginner course about everything you need to become a Trader.",
-    level: "Beginner",
-    category: "Beginner",
-    lessonsCount: 11,
-    durationMinutes: 3,
-    price: 0,
-    premium: false,
-    coverUrl: "/assets/placeholder.svg",
-  },
-  {
-    id: "goat-strategy",
-    title: "The GOAT Strategy",
-    author: "SavannaFX",
-    description:
-      "The GOAT Strategy is a high-level, confluence-driven trading approach designed for traders who prioritize accuracy over noise.",
-    level: "Advanced",
-    category: "Advanced",
-    lessonsCount: 20,
-    durationMinutes: 4,
-    price: 199,
-    premium: true,
-    coverUrl: "/assets/placeholder.svg",
-  },
+const principles = [
+  { icon: Repeat, title: "Discipline", description: "Develop a repeatable process." },
+  { icon: Compass, title: "Adaptability", description: "Respond to changing conditions." },
+  { icon: Hourglass, title: "Patience", description: "Wait for the right moment." },
+  { icon: Eye, title: "Awareness", description: "Understand context and risk." },
 ];
 
 const CoursePage: React.FC = () => {
   const { session } = useSupabaseSession();
+  const [params] = useSearchParams();
+  const linkedCourse = params.get("course");
   const [tab, setTab] = React.useState<"all" | "mine">("all");
   const [searchTerm, setSearchTerm] = React.useState("");
   const [levelFilter, setLevelFilter] = React.useState<"all" | "Beginner" | "Advanced">("all");
-  const [categoryFilter, setCategoryFilter] = React.useState<"all" | "Beginner" | "Advanced">("all");
   const [enrolledIds, setEnrolledIds] = React.useState<string[]>([]);
 
   const handleEnroll = (courseId: string) => {
-    const course = initialCourses.find((c) => c.id === courseId);
+    const course = courses.find((c) => c.id === courseId);
     if (!course) return;
     // All courses are now free - directly enroll
     if (!enrolledIds.includes(courseId)) {
@@ -73,134 +49,99 @@ const CoursePage: React.FC = () => {
         }
       });
     }
-    showSuccess("Enrolled successfully. Access granted.");
+    showSuccess("You're enrolled in this course.");
   };
 
-  const filtered = initialCourses.filter((c) => {
+  const filtered = courses.filter((c) => {
     const matchesSearch =
       c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       c.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesLevel = levelFilter === "all" ? true : c.level === levelFilter;
-    const matchesCategory = categoryFilter === "all" ? true : c.category === categoryFilter;
     const matchesTab = tab === "all" ? true : enrolledIds.includes(c.id);
-    return matchesSearch && matchesLevel && matchesCategory && matchesTab;
+    return matchesSearch && matchesLevel && matchesTab;
   });
 
+  const reset = () => {
+    setSearchTerm("");
+    setLevelFilter("all");
+    setTab("all");
+  };
+
   return (
-    <PageTransition>
-      <DashboardLayout>
-        {/* Header */}
-        <ScrollReveal>
-          <SavannaCard className="mb-6">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                  <h1 className="text-foreground text-xl md:text-2xl font-semibold">Courses</h1>
-                  <p className="text-muted-foreground text-sm">{initialCourses.length} courses available</p>
-                </div>
-              </div>
-            </CardContent>
-          </SavannaCard>
-        </ScrollReveal>
+    <DashboardLayout>
+      <PageHeader eyebrow="Learn" title="Courses" description="Learn the fundamentals. Build a disciplined process.">
+        <SlidingTabs
+          label="Course views"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "all", label: "All courses", count: courses.length },
+            { value: "mine", label: "My courses", count: enrolledIds.length },
+          ]}
+        />
+      </PageHeader>
 
-        {/* Tabs */}
-        <ScrollReveal>
-          <div className="mb-4">
-            <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
-              <TabsList className="bg-surface-raised">
-                <TabsTrigger value="all" className="data-[state=active]:bg-card data-[state=active]:text-foreground">
-                  All Courses
-                </TabsTrigger>
-                <TabsTrigger value="mine" className="data-[state=active]:bg-card data-[state=active]:text-foreground">
-                  My Courses
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-        </ScrollReveal>
-
-        {/* Filters */}
-        <ScrollReveal>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-subtle" />
-              <Input
-                placeholder="Search courses..."
-                className="pl-9 bg-card/60 border-border text-foreground"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <Select
-              value={categoryFilter}
-              onValueChange={(v) => setCategoryFilter(v as typeof categoryFilter)}
-            >
-              <SelectTrigger className="bg-card/60 border-border text-foreground">
-                <SelectValue placeholder="All Categories" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                <SelectItem value="Beginner">Beginner</SelectItem>
-                <SelectItem value="Advanced">Advanced</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select
-              value={levelFilter}
-              onValueChange={(v) => setLevelFilter(v as typeof levelFilter)}
-            >
-              <SelectTrigger className="bg-card/60 border-border text-foreground">
-                <SelectValue placeholder="All Levels" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Levels</SelectItem>
-                <SelectItem value="Beginner">Beginner</SelectItem>
-                <SelectItem value="Advanced">Advanced</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </ScrollReveal>
-
-        <div className="mb-6">
-          <FilterSaveBar
-            page="courses"
-            values={{ tab, searchTerm, levelFilter, categoryFilter }}
-          />
+      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center">
+        <SearchField value={searchTerm} onChange={setSearchTerm} placeholder="Search courses" className="md:w-64" />
+        <SlidingTabs
+          kind="filter"
+          label="Filter by level"
+          value={levelFilter}
+          onChange={setLevelFilter}
+          className="self-start md:self-auto"
+          options={[
+            { value: "all", label: "All levels" },
+            { value: "Beginner", label: "Beginner" },
+            { value: "Advanced", label: "Advanced" },
+          ]}
+        />
+        <div className="md:ml-auto">
+          <FilterSaveBar page="courses" values={{ tab, searchTerm, levelFilter, categoryFilter: "all" }} />
         </div>
+      </div>
 
-        {/* Course grid */}
-        <StaggerChildren className="grid md:grid-cols-2 gap-6">
-          {filtered.map((course) => (
-            <CourseCard
-              key={course.id}
-              course={course}
-              enrolled={enrolledIds.includes(course.id)}
-              onEnroll={handleEnroll}
-            />
-          ))}
-          {filtered.length === 0 && (
-            <SavannaCard>
-              <CardContent className="p-6 text-center text-muted-foreground">
-                No courses match your filters.
-                <div className="mt-3">
-                  <Button
-                    variant="outline"
-                    className="border-border-strong text-foreground hover:bg-surface-raised"
-                    onClick={() => {
-                      setSearchTerm("");
-                      setLevelFilter("all");
-                      setCategoryFilter("all");
-                      setTab("all");
-                    }}
-                  >
-                    Reset Filters
-                  </Button>
-                </div>
-              </CardContent>
-            </SavannaCard>
-          )}
-        </StaggerChildren>
-      </DashboardLayout>
-    </PageTransition>
+      <div role="tabpanel" aria-label={tab === "all" ? "All courses" : "My courses"}>
+        {filtered.length > 0 ? (
+          <div className="grid gap-5 md:grid-cols-2">
+            {filtered.map((course, index) => (
+              <Reveal key={course.id} index={index} className="h-full">
+                <CourseCard
+                  course={course}
+                  enrolled={enrolledIds.includes(course.id)}
+                  defaultOpen={course.id === linkedCourse}
+                  onEnroll={handleEnroll}
+                />
+              </Reveal>
+            ))}
+          </div>
+        ) : tab === "mine" && enrolledIds.length === 0 ? (
+          <EmptyState
+            icon={GraduationCap}
+            title="You haven't enrolled yet"
+            description="Choose a course to add it here."
+            action={<Button onClick={reset}>Browse courses</Button>}
+          />
+        ) : (
+          <EmptyState
+            icon={GraduationCap}
+            title="No courses match"
+            description="Try another search term or level."
+            action={<Button variant="outline" onClick={reset}>Clear filters</Button>}
+          />
+        )}
+      </div>
+
+      <section className="mt-10 border-t border-border pt-8">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="type-h3">What our teaching is built on</h2>
+            <p className="type-body-small mt-1 text-muted-foreground">Four principles for making informed, disciplined decisions.</p>
+          </div>
+          <ArrowLink to="/dashboard/one-on-one">Learn one-on-one</ArrowLink>
+        </div>
+        <FeatureList items={principles} className="xl:grid-cols-4" />
+      </section>
+    </DashboardLayout>
   );
 };
 

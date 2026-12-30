@@ -276,9 +276,9 @@ const AdminTips: React.FC = () => {
                         </TableCell>
                         <TableCell>
                           {tip.active ? (
-                            <Badge className="bg-gain text-gain-foreground">Active</Badge>
+                            <Badge className="rounded-sm bg-gain-muted text-gain hover:bg-gain-muted">Active</Badge>
                           ) : (
-                            <Badge className="bg-muted text-foreground">Inactive</Badge>
+                            <Badge className="rounded-sm bg-muted text-foreground-secondary hover:bg-muted">Inactive</Badge>
                           )}
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm whitespace-nowrap">

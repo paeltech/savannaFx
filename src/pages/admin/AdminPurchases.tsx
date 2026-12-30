@@ -115,10 +115,10 @@ const AdminPurchases: React.FC = () => {
       Purchase["payment_status"],
       { label: string; className: string }
     > = {
-      pending: { label: "Pending", className: "bg-warning text-warning-foreground" },
-      completed: { label: "Completed", className: "bg-gain text-gain-foreground" },
-      failed: { label: "Failed", className: "bg-loss text-loss-foreground" },
-      refunded: { label: "Refunded", className: "bg-muted text-foreground" },
+      pending: { label: "Pending", className: "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" },
+      completed: { label: "Completed", className: "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" },
+      failed: { label: "Failed", className: "rounded-sm bg-loss-muted text-loss hover:bg-loss-muted" },
+      refunded: { label: "Refunded", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
     };
     const variant = variants[status];
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -139,7 +139,7 @@ const AdminPurchases: React.FC = () => {
             <div className="flex items-center gap-3 mb-4">
               <ShoppingCart className="text-primary" size={24} />
               <div>
-                <h1 className="text-2xl font-semibold text-foreground">Purchase Management</h1>
+                <h1 className="type-h2 text-foreground">Purchase Management</h1>
                 <p className="text-muted-foreground text-sm mt-1">
                   View and manage all trade analysis purchases
                 </p>
@@ -189,11 +189,11 @@ const AdminPurchases: React.FC = () => {
                   placeholder="Search by pair, title, reference..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  className="pl-10 bg-background border-input text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
+                <SelectTrigger className="w-full sm:w-[200px] bg-background border-input text-foreground">
                   <Filter className="mr-2 h-4 w-4" />
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -267,7 +267,7 @@ const AdminPurchases: React.FC = () => {
                                 })
                               }
                             >
-                              <SelectTrigger className="w-[140px] bg-card border-border text-foreground text-xs h-8">
+                              <SelectTrigger className="w-[140px] bg-background border-input text-foreground text-xs h-8">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>

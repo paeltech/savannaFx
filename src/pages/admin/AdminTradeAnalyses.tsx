@@ -303,9 +303,9 @@ const AdminTradeAnalyses: React.FC = () => {
   const getRiskBadge = (risk: string | null) => {
     if (!risk) return null;
     const variants: Record<string, { label: string; className: string }> = {
-      low: { label: "Low", className: "bg-gain text-gain-foreground" },
-      medium: { label: "Medium", className: "bg-warning text-warning-foreground" },
-      high: { label: "High", className: "bg-loss text-loss-foreground" },
+      low: { label: "Low", className: "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" },
+      medium: { label: "Medium", className: "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" },
+      high: { label: "High", className: "rounded-sm bg-loss-muted text-loss hover:bg-loss-muted" },
     };
     const variant = variants[risk];
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -364,7 +364,7 @@ const AdminTradeAnalyses: React.FC = () => {
               <div className="flex items-center gap-3">
                 <FileText className="text-primary" size={24} />
                 <div>
-                  <h1 className="text-2xl font-semibold text-foreground">Manage Trade Analyses</h1>
+                  <h1 className="type-h2 text-foreground">Manage Trade Analyses</h1>
                   <p className="text-muted-foreground text-sm mt-1">
                     Create and manage daily trading pair analyses
                   </p>
@@ -386,7 +386,7 @@ const AdminTradeAnalyses: React.FC = () => {
                   placeholder="Search by pair, title, content..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  className="pl-10 bg-background border-input text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             </div>
@@ -428,7 +428,7 @@ const AdminTradeAnalyses: React.FC = () => {
                         <TableCell>{getRiskBadge(analysis.risk_level)}</TableCell>
                         <TableCell>
                           {analysis.chart_image_url ? (
-                            <Badge className="bg-gain text-gain-foreground">
+                            <Badge className="rounded-sm bg-gain-muted text-gain hover:bg-gain-muted">
                               <ImageIcon size={12} className="mr-1" />
                               Has Chart
                             </Badge>
@@ -495,7 +495,7 @@ const AdminTradeAnalyses: React.FC = () => {
                         <FormLabel className="text-foreground">Trading Pair</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-card border-border text-foreground">
+                            <SelectTrigger className="bg-background border-input text-foreground">
                               <SelectValue placeholder="Select trading pair" />
                             </SelectTrigger>
                           </FormControl>
@@ -520,7 +520,7 @@ const AdminTradeAnalyses: React.FC = () => {
                         <FormControl>
                           <Input
                             type="date"
-                            className="bg-card border-border text-foreground"
+                            className="bg-background border-input text-foreground"
                             {...field}
                           />
                         </FormControl>
@@ -538,7 +538,7 @@ const AdminTradeAnalyses: React.FC = () => {
                       <FormControl>
                         <Input
                           placeholder="Analysis title"
-                          className="bg-card border-border text-foreground placeholder:text-muted-foreground"
+                          className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                           {...field}
                         />
                       </FormControl>
@@ -555,7 +555,7 @@ const AdminTradeAnalyses: React.FC = () => {
                       <FormControl>
                         <Textarea
                           placeholder="Brief summary of the analysis"
-                          className="bg-card border-border text-foreground placeholder:text-muted-foreground"
+                          className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                           {...field}
                         />
                       </FormControl>
@@ -572,7 +572,7 @@ const AdminTradeAnalyses: React.FC = () => {
                       <FormControl>
                         <Textarea
                           placeholder="Full analysis content"
-                          className="bg-card border-border text-foreground placeholder:text-muted-foreground min-h-[200px]"
+                          className="bg-background border-input text-foreground placeholder:text-muted-foreground min-h-[200px]"
                           {...field}
                         />
                       </FormControl>
@@ -591,7 +591,7 @@ const AdminTradeAnalyses: React.FC = () => {
                           <Input
                             type="number"
                             step="0.01"
-                            className="bg-card border-border text-foreground"
+                            className="bg-background border-input text-foreground"
                             {...field}
                             onChange={(e) => field.onChange(parseFloat(e.target.value))}
                           />
@@ -611,7 +611,7 @@ const AdminTradeAnalyses: React.FC = () => {
                           value={field.value || "null"}
                         >
                           <FormControl>
-                            <SelectTrigger className="bg-card border-border text-foreground">
+                            <SelectTrigger className="bg-background border-input text-foreground">
                               <SelectValue placeholder="Select risk level" />
                             </SelectTrigger>
                           </FormControl>

@@ -1,352 +1,127 @@
-"use client";
-
 import React from "react";
-import DashboardLayout from "../components/dashboard/DashboardLayout.tsx";
-import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 import {
-  Target,
-  UserRound,
-  Wrench,
+  Award,
   BarChart3,
-  Brain,
-  ClipboardList,
-  ShieldCheck,
-  ScrollText,
-  CalendarClock,
-  Megaphone,
   BookMarked,
-  Zap,
-  Eye,
-  Infinity,
-  Quote,
-  Star,
-  CheckCircle2,
+  Brain,
+  CalendarClock,
+  Check,
+  ClipboardList,
+  Megaphone,
+  ShieldCheck,
+  SlidersHorizontal,
+  Video,
 } from "lucide-react";
-import { showSuccess } from "@/utils/toast";
-import { PageTransition, ScrollReveal, StaggerChildren, fadeInUp, HoverScale, HoverLift } from "@/lib/animations";
-import { motion } from "framer-motion";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { Reveal } from "@/components/dashboard/motion";
+import { FeatureList } from "@/components/dashboard/ui";
+import ShieldContour from "@/components/brand/ShieldContour";
+import RiskNote from "@/components/common/RiskNote";
+import { Button } from "@/components/ui/button";
+import { enquiryHref } from "@/utils/dashboard";
 
-type ItemProps = {
-  icon: React.ComponentType<any>;
-  title: string;
-  desc: string;
-};
+const ENQUIRY = enquiryHref("One-on-One Mentorship enquiry", "mentorship");
 
-const FeatureItem = ({ icon: Icon, title, desc }: ItemProps) => (
-  <motion.div
-    whileHover={{ scale: 1.02, y: -2 }}
-    transition={{ duration: 0.2 }}
-    variants={fadeInUp}
-    className="rounded-xl border-0 bg-card p-4 transition-all duration-300 hover:border hover:border-primary/40"
-  >
-    <div className="flex items-center gap-3">
-      <motion.div
-        whileHover={{ rotate: 360 }}
-        transition={{ duration: 0.5 }}
-        className="w-9 h-9 rounded-lg bg-card flex items-center justify-center shrink-0"
-      >
-        <Icon className="text-primary" size={18} />
-      </motion.div>
-      <div>
-        <div className="text-foreground font-medium">{title}</div>
-        <div className="text-muted-foreground text-sm">{desc}</div>
+const program = [
+  { icon: Video, title: "Five private sessions", description: "One-on-one coaching over Zoom, with lifetime access to the recordings." },
+  { icon: SlidersHorizontal, title: "Strategy refinement", description: "Review the approach you already use and make its rules clearer and more consistent." },
+  { icon: BarChart3, title: "Chart and journal reviews", description: "Go through your journal and individual trades with a mentor to see what to keep and what to change." },
+  { icon: Brain, title: "Trading psychology", description: "Recognize the emotional habits that affect your decisions and build routines to manage them." },
+  { icon: ClipboardList, title: "A personal trading plan", description: "Write down your watchlist, entry and exit rules, and risk limits." },
+  { icon: Award, title: "Certificate of completion", description: "A record that you completed mentorship with SavannaFX." },
+];
+
+const extras = [
+  { icon: CalendarClock, title: "60 days of follow-up", description: "Direct access for questions after your sessions end." },
+  { icon: ShieldCheck, title: "VIP signal group", description: "Lifetime access to the VIP signal group." },
+  { icon: BookMarked, title: "Funded Trader Blueprint", description: "A guide to preparing for funded trader evaluations." },
+  { icon: Megaphone, title: "Mentorship shoutout", description: "Recognition on SavannaFX channels when you finish." },
+];
+
+const summary = [
+  ["Format", "Private Zoom sessions"],
+  ["Sessions", "5"],
+  ["Recordings", "Lifetime access"],
+  ["Follow-up", "60 days"],
+];
+
+const OneOnOne: React.FC = () => (
+  <DashboardLayout>
+    <section className="relative isolate overflow-hidden rounded-xl border border-border bg-card">
+      <ShieldContour
+        className="absolute inset-y-0 right-0 -z-10 hidden w-1/2 [mask-image:linear-gradient(to_left,black_50%,transparent)] md:block"
+        centerX={0.62}
+        centerY={0.5}
+        innerSize={130}
+        spacing={46}
+        strokeWidth={1.3}
+        opacityRange={[0.75, 0.15]}
+        reveal
+      />
+      <div className="max-w-xl p-6 sm:p-10">
+        <p className="type-overline text-primary">One-on-One Mentorship</p>
+        <h1 className="mt-4 text-3xl font-extrabold leading-[1.1] tracking-tight [text-wrap:balance] sm:text-[44px]">
+          Build your process with a mentor.
+        </h1>
+        <p className="type-body-large mt-4 text-foreground-secondary">
+          Five private sessions on your strategy, risk and decision-making, shaped around how you trade.
+        </p>
+        <Button asChild size="lg" className="mt-7 font-bold">
+          <Link to={ENQUIRY}>Enquire about mentorship</Link>
+        </Button>
       </div>
-    </div>
-  </motion.div>
-);
+    </section>
 
-const Bullet = ({ icon: Icon, text }: { icon: React.ComponentType<any>; text: string }) => (
-  <motion.div
-    initial={{ opacity: 0, x: -10 }}
-    whileInView={{ opacity: 1, x: 0 }}
-    viewport={{ once: true }}
-    transition={{ duration: 0.3 }}
-    className="flex items-start gap-2 text-muted-foreground"
-  >
-    <Icon className="text-primary mt-0.5" size={16} />
-    <span className="text-sm">{text}</span>
-  </motion.div>
-);
-
-const TestimonialCard = ({
-  quote,
-  name,
-}: {
-  quote: string;
-  name: string;
-}) => (
-  <motion.div
-    whileHover={{ scale: 1.02, y: -2 }}
-    transition={{ duration: 0.2 }}
-    variants={fadeInUp}
-    className="rounded-xl border-0 bg-card p-4 flex items-start gap-3 transition-all duration-300 hover:border hover:border-primary/40"
-  >
-    <div className="w-9 h-9 rounded-lg bg-card flex items-center justify-center shrink-0">
-      <UserRound className="text-primary" size={18} />
-    </div>
-    <div className="flex-1">
-      <div className="flex items-start gap-2 text-muted-foreground">
-        <Quote className="text-foreground-subtle mt-0.5" size={16} />
-        <p className="text-sm">{quote}</p>
-      </div>
-      <div className="mt-2 text-muted-foreground text-xs font-medium">{name}</div>
-    </div>
-  </motion.div>
-);
-
-const OneOnOne: React.FC = () => {
-  const handleRegister = () => {
-    showSuccess("Opening mentorship registration…");
-    // Replace with your real booking/checkout link
-    window.open("https://cal.com", "_blank", "noopener,noreferrer");
-  };
-
-  return (
-    <PageTransition>
-    <DashboardLayout>
-      {/* Header banner */}
-        <ScrollReveal>
-      <SavannaCard className="mb-6">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-3">
-                  <motion.div
-                    whileHover={{ rotate: 360 }}
-                    transition={{ duration: 0.5 }}
-                    className="w-9 h-9 rounded-md bg-primary-muted flex items-center justify-center"
-                  >
-                <Target className="text-primary" size={18} />
-                  </motion.div>
-              <div>
-                <h1 className="text-xl md:text-2xl font-semibold text-foreground">
-                  One-on-One Mentorship — <span className="text-primary">$1,500</span>
-                </h1>
-                <p className="text-muted-foreground text-sm">
-                  Collapse 3–5 years of trading pain into 5 deep sessions
-                </p>
-              </div>
-            </div>
-            <Button
-              className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold h-11 rounded-md px-6"
-              onClick={handleRegister}
-            >
-              REGISTER NOW
-            </Button>
-          </div>
-        </CardContent>
-      </SavannaCard>
-        </ScrollReveal>
-
-      {/* Who this is for */}
-      <SavannaCard className="mb-6">
-        <CardContent className="p-6">
-          <h2 className="text-foreground font-medium mb-3">Who this is for:</h2>
-          <p className="text-muted-foreground">
-            Highly motivated traders who want to collapse 3–5 years of pain into 5 deep sessions,
-            rebuild their psychology, and get a custom trading system that actually works for them.
+    <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-10">
+        <Reveal index={1}>
+          <h2 className="type-h3">Who it is for</h2>
+          <p className="mt-3 max-w-prose leading-7 text-foreground-secondary">
+            Traders who are ready to look honestly at their own decisions. The program suits you if you want structured
+            feedback, a written plan and a clearer way to manage risk and pressure.
           </p>
-        </CardContent>
-      </SavannaCard>
-
-      {/* What You Get */}
-        <ScrollReveal>
-      <SavannaCard className="mb-6">
-        <CardContent className="p-6">
-          <h2 className="text-foreground font-medium mb-4">What You Get:</h2>
-              <StaggerChildren className="grid md:grid-cols-2 gap-4">
-            <FeatureItem
-              icon={UserRound}
-              title="5 Personalized Coaching Sessions"
-              desc="One-on-one Zoom sessions — lifetime replay access included"
-            />
-            <FeatureItem
-              icon={Wrench}
-              title="Custom Strategy Refinement"
-              desc="Optimize what you know for consistency and profitability"
-            />
-            <FeatureItem
-              icon={BarChart3}
-              title="Live Chart Reviews & Audit"
-              desc="Journal analysis and trade-by-trade breakdowns"
-            />
-            <FeatureItem
-              icon={Brain}
-              title="Trading Psychology Mastery"
-              desc="Identify emotional leaks and build systems that neutralize them"
-            />
-            <FeatureItem
-              icon={ClipboardList}
-              title="Your Personalized Trading Plan"
-              desc="From watchlist building to entry/exit rules and risk system"
-            />
-            <FeatureItem
-              icon={ShieldCheck}
-              title="Lifetime VIP Signal Group Access"
-              desc="Never pay again for signals — save $1,000+ yearly"
-            />
-            <FeatureItem
-              icon={ScrollText}
-              title="Certificate of Completion"
-              desc="Mentored by SavannaFX — adds credibility to your status"
-            />
-              </StaggerChildren>
-        </CardContent>
-      </SavannaCard>
-        </ScrollReveal>
-
-      {/* Additional Perks */}
-      <SavannaCard className="mb-6">
-        <CardContent className="p-6">
-          <h2 className="text-foreground font-medium mb-4">Additional Perks:</h2>
-          <div className="grid md:grid-cols-3 gap-4">
-            <FeatureItem
-              icon={CalendarClock}
-              title="Private Access for 60 Days"
-              desc="Direct access post-mentorship for follow-up questions"
-            />
-            <FeatureItem
-              icon={Megaphone}
-              title="Mentorship Shoutout"
-              desc="Public showcase across platforms — social proof boost"
-            />
-            <FeatureItem
-              icon={BookMarked}
-              title="Funded Trader Blueprint Add-On"
-              desc="Step-by-step guide to secure 6-figure funding included"
-            />
+        </Reveal>
+        <Reveal index={2}>
+          <h2 className="type-h3 mb-6">What the sessions cover</h2>
+          <FeatureList items={program} />
+        </Reveal>
+        <Reveal index={3}>
+          <div className="rounded-xl border border-border bg-card p-5 sm:p-7">
+            <h2 className="type-h3 mb-6">Also included</h2>
+            <FeatureList items={extras} />
           </div>
-        </CardContent>
-      </SavannaCard>
-
-      {/* Two-column: investment highlights + pricing panel */}
-      <div className="grid md:grid-cols-3 gap-6 mb-6">
-        <SavannaCard className="md:col-span-2 bg-card border-0">
-          <CardContent className="p-6 space-y-4">
-            <h3 className="text-foreground text-lg font-semibold">
-              Why This Investment Changes Everything
-            </h3>
-            <div className="grid sm:grid-cols-3 gap-4">
-              <div className="rounded-lg border-0 bg-card/50 p-4 hover:border hover:border-primary/40 transition-all">
-                <div className="flex items-center gap-2 mb-2">
-                  <Zap className="text-primary" size={18} />
-                  <span className="text-foreground font-medium">Skip Years of Trial & Error</span>
-                </div>
-                <p className="text-muted-foreground text-sm">Get direct access to proven strategies that work</p>
-              </div>
-              <div className="rounded-lg border-0 bg-card/50 p-4 hover:border hover:border-primary/40 transition-all">
-                <div className="flex items-center gap-2 mb-2">
-                  <Eye className="text-primary" size={18} />
-                  <span className="text-foreground font-medium">Personalized to YOUR Trading</span>
-                </div>
-                <p className="text-muted-foreground text-sm">Custom solutions for your style — not generic advice</p>
-              </div>
-              <div className="rounded-lg border-0 bg-card/50 p-4 hover:border hover:border-primary/40 transition-all">
-                <div className="flex items-center gap-2 mb-2">
-                  <Infinity className="text-primary" size={18} />
-                  <span className="text-foreground font-medium">Lifetime Value</span>
-                </div>
-                <p className="text-muted-foreground text-sm">Skills and access that pay for themselves many times over</p>
-              </div>
-            </div>
-          </CardContent>
-        </SavannaCard>
-
-        <SavannaCard>
-          <CardContent className="p-6">
-            <div className="text-center">
-              <div className="text-primary text-3xl font-bold">$1,500</div>
-              <div className="text-muted-foreground text-sm">One-time investment</div>
-              <div className="text-foreground-subtle text-xs">Transform 3–5 years of struggle into 5 focused sessions</div>
-
-              <div className="mt-4 space-y-2 text-left">
-                <Bullet icon={CheckCircle2} text="5 personalized coaching sessions" />
-                <Bullet icon={CheckCircle2} text="Custom strategy refinement" />
-                <Bullet icon={CheckCircle2} text="Trading psychology mastery" />
-                <Bullet icon={CheckCircle2} text="Lifetime VIP signal access" />
-                <Bullet icon={CheckCircle2} text="Certificate of completion" />
-                <Bullet icon={CheckCircle2} text="60-day follow-up access" />
-              </div>
-
-              <Button
-                className="mt-5 w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 rounded-md"
-                onClick={handleRegister}
-              >
-                REGISTER NOW
-              </Button>
-
-              <div className="mt-3 space-y-2 text-left">
-                <Bullet icon={CheckCircle2} text="Lifetime value that pays for itself" />
-                <Bullet icon={CheckCircle2} text="Limited spots available monthly" />
-              </div>
-            </div>
-          </CardContent>
-        </SavannaCard>
+        </Reveal>
       </div>
 
-      {/* Testimonials */}
-        <ScrollReveal>
-          <StaggerChildren className="grid md:grid-cols-2 gap-4 mb-6">
-        <TestimonialCard
-          quote="Join our community and never miss out on style tips, exclusive offers, and inspiration."
-          name="Laura Basmar"
-        />
-        <TestimonialCard
-          quote="The aim of education is to sharpen intelligence, strengthen will, and refine feelings."
-          name="Supitar"
-        />
-          </StaggerChildren>
-        </ScrollReveal>
-
-      {/* Success stories */}
-      <SavannaCard className="mb-6">
-        <CardContent className="p-6">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-card flex items-center justify-center">
-              <Star className="text-primary" size={18} />
+      <aside className="rounded-xl border border-border bg-card p-6 lg:sticky lg:top-24">
+        <h2 className="type-h4">Program details</h2>
+        <dl className="mt-4 divide-y divide-border text-sm">
+          {summary.map(([term, value]) => (
+            <div key={term} className="flex justify-between gap-4 py-3">
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="text-right">{value}</dd>
             </div>
-            <div>
-              <div className="text-foreground font-semibold">1000+ Success Stories</div>
-              <div className="text-muted-foreground text-sm">And counting — mentees worldwide</div>
-            </div>
-          </div>
-        </CardContent>
-      </SavannaCard>
+          ))}
+        </dl>
+        <div className="mt-2 border-t border-border pt-5">
+          <p className="type-numeric-large">$1,500</p>
+          <p className="type-body-small mt-1 text-muted-foreground">One-time fee</p>
+        </div>
+        <Button asChild size="lg" className="mt-5 w-full px-4 font-bold">
+          <Link to={ENQUIRY}>Enquire about mentorship</Link>
+        </Button>
+        <p className="type-caption mt-3 flex gap-2 text-muted-foreground">
+          <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+          Sending an enquiry lets you ask questions before you commit.
+        </p>
+      </aside>
+    </div>
 
-      {/* Confidence builder */}
-      <SavannaCard>
-        <CardContent className="p-6">
-          <h3 className="text-foreground text-lg font-semibold">
-            Build your confidence to find answers to your questions!
-          </h3>
-          <div className="mt-3 grid sm:grid-cols-2 gap-3">
-            <FeatureItem
-              icon={UserRound}
-              title="Personalized one-on-one sessions"
-              desc="Guided coaching tailored to your strengths and goals"
-            />
-            <FeatureItem
-              icon={BarChart3}
-              title="Live chart reviews & audit"
-              desc="Actionable feedback on your trade execution"
-            />
-            <FeatureItem
-              icon={Wrench}
-              title="Custom strategy refinement"
-              desc="Dial in entries, exits, and risk management"
-            />
-            <FeatureItem
-              icon={Brain}
-              title="Psychology & risk control"
-              desc="Systems that make discipline effortless"
-            />
-          </div>
-        </CardContent>
-      </SavannaCard>
-    </DashboardLayout>
-    </PageTransition>
-  );
-};
+    <RiskNote className="mt-10" title="About outcomes">
+      Mentorship is education. It does not guarantee profits or funding, and trading involves substantial risk of loss.
+    </RiskNote>
+  </DashboardLayout>
+);
 
 export default OneOnOne;

@@ -1,126 +1,79 @@
-"use client";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, CalendarClock, MapPin } from "lucide-react";
+import { AnimatedBar } from "@/components/dashboard/motion";
+import { PatternCover, Tag } from "@/components/dashboard/ui";
+import type { MemberEvent } from "@/hooks/use-member-data";
+import { formatDate } from "@/utils/dashboard";
 
-import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import {
-  CalendarClock,
-  Users,
-  MapPin,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+const seedFor = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
 
-export type EventItem = {
-  id: string;
-  title: string;
-  organizer: string;
-  description: string;
-  category: "Networking" | "Workshop" | "Webinar" | string;
-  type: "Physical" | "Virtual" | "Hybrid";
-  priceType: "Free" | "Paid";
-  sessions: number;
-  location: string;
-  capacity: number;
-  registered: number;
-  coverUrl: string;
-};
-
-type Props = {
-  event: EventItem;
-  onView: (eventId: string) => void;
-  onViewSessions: (eventId: string) => void;
-};
-
-const EventCard: React.FC<Props> = ({ event, onView, onViewSessions }) => {
-  const isFull = event.registered >= event.capacity;
-  const progressValue = Math.min(100, Math.round((event.registered / event.capacity) * 100));
+const EventCard: React.FC<{ event: MemberEvent }> = ({ event }) => {
+  const [coverFailed, setCoverFailed] = useState(false);
+  const seed = seedFor(event.id);
+  const registered = event.registration_count || 0;
+  const isFull = registered >= event.capacity;
+  const progress = event.capacity > 0 ? Math.min(100, (registered / event.capacity) * 100) : 0;
 
   return (
-        <Card className="bg-card overflow-hidden hover:border-primary/30">
-      {/* Cover with overlay badges */}
-      <div className="relative">
-        <img
-          src={event.coverUrl}
-          alt={event.title}
-          className="w-full h-52 object-cover"
-        />
-        <div className="absolute top-2 left-2 flex items-center gap-2">
-          <span className="px-2 py-1 text-xs rounded-full bg-primary text-primary-foreground">{event.type}</span>
+    <Link
+      to={`/dashboard/events/${event.id}`}
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-border-strong"
+    >
+      <div className="relative h-36 overflow-hidden">
+        {event.cover_image_url && !coverFailed ? (
+          <img
+            src={event.cover_image_url}
+            alt=""
+            loading="lazy"
+            onError={() => setCoverFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-slow group-hover:scale-[1.03]"
+          />
+        ) : (
+          <PatternCover seed={seed} variant={event.is_featured ? "copper" : seed % 3 === 0 ? "crest" : "contour"} className="h-full" />
+        )}
+        {event.start_date && (
+          <div className="absolute bottom-3 left-4 flex h-14 w-14 flex-col items-center justify-center rounded-md bg-background">
+            <span className="text-[11px] font-bold uppercase leading-4 text-primary">{formatDate(event.start_date, "MMM")}</span>
+            <span className="text-xl font-extrabold leading-6 tabular-nums">{formatDate(event.start_date, "d")}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex flex-wrap gap-2">
+          <Tag tone="brand">{event.category}</Tag>
+          <Tag>{event.type}</Tag>
+          <Tag>{event.price_type}</Tag>
         </div>
-        <div className="absolute top-2 right-2">
-          <span className={cn("px-2 py-1 text-xs rounded-full bg-primary text-primary-foreground")}>
-            {event.priceType}
+        <h2 className="type-h4 mt-3 transition-colors group-hover:text-primary">{event.title}</h2>
+        <p className="type-caption mt-1 text-foreground-subtle">By {event.organizer}</p>
+        <p className="type-body-small mt-3 line-clamp-2 text-muted-foreground">{event.description}</p>
+
+        <div className="type-body-small mb-5 mt-4 space-y-1.5 text-foreground-secondary">
+          <p className="flex items-center gap-2">
+            <CalendarClock aria-hidden="true" className="h-4 w-4 shrink-0 text-foreground-subtle" />
+            {formatDate(event.start_date, "EEE d MMM, HH:mm") || "Date to be announced"}
+          </p>
+          <p className="flex items-center gap-2">
+            <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-foreground-subtle" />
+            <span className="truncate">{event.location || "Location to be announced"}</span>
+          </p>
+        </div>
+
+        <div className="mt-auto">
+          <div className="type-caption mb-2 flex justify-between gap-2 tabular-nums text-muted-foreground">
+            <span>{registered} of {event.capacity} registered</span>
+            <span className={isFull ? "font-bold text-warning" : undefined}>{isFull ? "Fully booked" : "Seats available"}</span>
+          </div>
+          <AnimatedBar className="h-1.5" segments={[{ key: "seats", value: progress, className: isFull ? "bg-warning" : "bg-primary" }]} />
+          <span className="type-label mt-4 inline-flex items-center gap-1.5 text-primary">
+            View event
+            <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-fast group-hover:translate-x-0.5" />
           </span>
         </div>
       </div>
-
-      <CardHeader className="pb-2">
-        <CardTitle className="text-foreground text-base uppercase">{event.title}</CardTitle>
-        <div className="text-muted-foreground text-xs">By {event.organizer}</div>
-      </CardHeader>
-
-      <CardContent className="space-y-3">
-        <p className="text-muted-foreground text-sm line-clamp-3">{event.description}</p>
-
-        {/* Category tag */}
-        <div>
-          <Badge variant="secondary" className="bg-card text-foreground">{event.category}</Badge>
-        </div>
-
-        {/* Info row */}
-        <div className="grid sm:grid-cols-2 gap-3 text-muted-foreground text-sm">
-          <div className="flex items-center gap-2">
-            <CalendarClock className="h-4 w-4 text-foreground-subtle" />
-            <span>{event.sessions} session{event.sessions > 1 ? "s" : ""}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-foreground-subtle" />
-            <span>{event.registered}/{event.capacity} attending</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-foreground-subtle" />
-            <span>{event.location}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-foreground-subtle" />
-            <span>Max: {event.capacity}</span>
-          </div>
-        </div>
-
-        {/* Availability + progress */}
-        <div>
-          <div className="flex items-center justify-between text-xs mb-2">
-            <span className={cn("font-medium", isFull ? "text-primary" : "text-primary")}>
-              Availability {isFull ? "• Fully booked" : "• Seats available"}
-            </span>
-          </div>
-          <Progress value={progressValue} className={cn("h-2 rounded-md", isFull ? "[&>div]:bg-primary" : "[&>div]:bg-primary")} />
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-2">
-            <span>{event.registered} registered</span>
-            <span>{event.capacity} max</span>
-          </div>
-        </div>
-
-        {/* CTAs */}
-        <div className="flex items-center gap-3 pt-2">
-          <Button
-            className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold"
-            onClick={() => onView(event.id)}
-          >
-            View Event
-          </Button>
-          <Button
-            variant="outline"
-            className="border-border text-muted-foreground hover:bg-surface-raised/50 hover:border-primary/40"
-            onClick={() => onViewSessions(event.id)}
-          >
-            Sessions
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+    </Link>
   );
 };
 

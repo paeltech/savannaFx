@@ -188,7 +188,7 @@ const AdminDashboard: React.FC = () => {
       <DashboardLayout>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6">
           <div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-foreground">
+            <h1 className="type-h2 text-foreground">
               {format(new Date(), "EEEE, d MMMM")}
             </h1>
             <p className="text-muted-foreground text-sm mt-1">Welcome back, {firstName}.</p>
@@ -197,7 +197,7 @@ const AdminDashboard: React.FC = () => {
             href="/dashboard?view=member"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded-lg border border-primary/40 px-4 py-2 text-sm text-primary hover:bg-primary/10"
+            className="inline-flex items-center justify-center rounded-md border border-border-strong px-4 py-2 text-sm text-foreground transition-colors hover:bg-surface-raised"
           >
             Open member app
           </a>
@@ -208,7 +208,7 @@ const AdminDashboard: React.FC = () => {
             <SavannaCard key={metric.label}>
               <CardContent className="p-4">
                 <p className="text-muted-foreground text-xs">{metric.label}</p>
-                <p className="text-foreground text-xl sm:text-2xl font-semibold mt-1">
+                <p className="text-foreground text-xl sm:text-2xl font-bold tabular-nums mt-1">
                   {isLoading ? "…" : metric.value}
                 </p>
                 <p className="text-muted-foreground text-xs mt-1">{metric.detail}</p>
@@ -221,7 +221,7 @@ const AdminDashboard: React.FC = () => {
           <SavannaCard className="lg:col-span-3">
             <CardContent className="p-4 sm:p-5">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-foreground font-medium">Latest payments</h2>
+                <h2 className="type-h4 text-foreground">Latest payments</h2>
                 <Link to="/admin/signals" className="text-primary text-sm hover:underline">Plans & access</Link>
               </div>
               {data?.paymentsError ? (
@@ -229,7 +229,7 @@ const AdminDashboard: React.FC = () => {
               ) : !data?.payments.length ? (
                 <p className="text-sm text-muted-foreground">{isLoading ? "Loading…" : "No payments yet."}</p>
               ) : (
-                <ul className="divide-y divide-border/40">
+                <ul className="divide-y divide-border">
                   {data.payments.map((payment) => (
                     <li key={payment.id} className="flex items-start justify-between gap-3 py-3 text-sm">
                       <div>
@@ -242,7 +242,7 @@ const AdminDashboard: React.FC = () => {
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="text-foreground">{Number(payment.amount).toLocaleString()} {payment.currency}</p>
+                        <p className="text-foreground tabular-nums">{Number(payment.amount).toLocaleString()} {payment.currency}</p>
                         <p className={`text-xs capitalize mt-0.5 ${statusClass[payment.status] || "text-muted-foreground"}`}>
                           {payment.status}
                         </p>
@@ -258,7 +258,7 @@ const AdminDashboard: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-foreground font-medium">Open enquiries</h2>
+                  <h2 className="type-h4 text-foreground">Open enquiries</h2>
                   <Link to="/admin/enquiries" className="text-primary text-sm hover:underline">All</Link>
                 </div>
                 {!data?.enquiries.length ? (
@@ -281,7 +281,7 @@ const AdminDashboard: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-foreground font-medium">Recent signals</h2>
+                  <h2 className="type-h4 text-foreground">Recent signals</h2>
                   <Link to="/admin/signals" className="text-primary text-sm hover:underline">Manage</Link>
                 </div>
                 {!data?.signals.length ? (

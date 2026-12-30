@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -8,8 +6,8 @@ import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { showError, showSuccess } from "@/utils/toast";
 import { Button } from "@/components/ui/button";
-import { Form, FormField, FormItem, FormLabel, FormMessage, FormControl } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { Form } from "@/components/ui/form";
+import { FieldRow, TextField } from "./fields";
 
 const schema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -47,58 +45,22 @@ const BrokerVerificationForm: React.FC<{ onSubmitted?: () => void }> = ({ onSubm
       showError(error.message);
       throw error;
     }
-    showSuccess("Verification submitted. We'll review and contact you shortly.");
+    showSuccess("Verification request sent. We'll review it and contact you.");
     form.reset();
     onSubmitted?.();
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input placeholder="you@example.com" className="bg-card border-border text-foreground" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className="grid sm:grid-cols-2 gap-3">
-          <FormField
-            control={form.control}
-            name="broker_account_id"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Broker Account ID (optional)</FormLabel>
-                <FormControl>
-                  <Input placeholder="e.g., 12345678" className="bg-card/60 border-border text-foreground" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="telegram_username"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Telegram Username (optional)</FormLabel>
-                <FormControl>
-                  <Input placeholder="@yourhandle" className="bg-card/60 border-border text-foreground" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <TextField name="email" label="Broker account email" type="email" autoComplete="email" placeholder="you@example.com" />
+        <FieldRow>
+          <TextField name="broker_account_id" label="Account ID" optional placeholder="12345678" />
+          <TextField name="telegram_username" label="Telegram" optional placeholder="@yourhandle" />
+        </FieldRow>
         <div className="flex justify-end">
-          <Button type="submit" className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold">
-            Submit Verification
+          <Button type="submit" size="lg" disabled={form.formState.isSubmitting} className="w-full font-bold sm:w-auto">
+            {form.formState.isSubmitting ? "Sending…" : "Send for verification"}
           </Button>
         </div>
       </form>

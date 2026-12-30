@@ -3,12 +3,13 @@
 import React from "react";
 import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
+import { Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { showError, showSuccess } from "@/utils/toast";
 
 type Props = {
   page: "courses" | "events";
-  values: Record<string, any>;
+  values: Record<string, string>;
 };
 
 const FilterSaveBar: React.FC<Props> = ({ page, values }) => {
@@ -30,11 +31,10 @@ const FilterSaveBar: React.FC<Props> = ({ page, values }) => {
   };
 
   return (
-    <div className="flex items-center justify-end">
-      <Button className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={handleSave}>
-        Save Filters
-      </Button>
-    </div>
+    <Button variant="ghost" className="text-muted-foreground" onClick={handleSave}>
+      <Bookmark aria-hidden="true" />
+      Save filters
+    </Button>
   );
 };
 
