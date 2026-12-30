@@ -4,8 +4,22 @@ project_id = "iurstpwtdnlmpvwyhqfn"
 [functions.snippe-webhook]
 verify_jwt = false
 
+# Called by signed-in users with their access token. The platform check accepts
+# legacy HS256 and asymmetric tokens, from old and new clients alike. Each
+# function also confirms the user with Supabase Auth.
 [functions.create-signal-payment]
 verify_jwt = true
 
 [functions.verify-play-purchase]
 verify_jwt = true
+
+[functions.delete-user-account]
+verify_jwt = true
+
+# Called by the database with a secret key on the apikey header, which is not
+# a JWT. Each function checks that key itself.
+[functions.send-push-for-notification]
+verify_jwt = false
+
+[functions.distribute-daily-tip]
+verify_jwt = false

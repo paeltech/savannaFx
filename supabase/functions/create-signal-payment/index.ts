@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createAdminClient, getCaller, supabaseUrl } from "../_shared/supabase.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,20 +41,13 @@ serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
+    if (!req.headers.get("Authorization")?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     const snippeKey = Deno.env.get("SNIPPE_API_KEY") ?? "";
     if (!snippeKey) return json({ error: "Payments are not configured yet." }, 500);
 
-    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user }, error: userError } = await userClient.auth.getUser();
-    if (userError || !user) return json({ error: "Unauthorized" }, 401);
+    const user = await getCaller(req);
+    if (!user) return json({ error: "Unauthorized" }, 401);
 
     const body = await req.json().catch(() => ({}));
     const subscriptionType = body.subscription_type;
@@ -70,9 +63,7 @@ serve(async (req) => {
       return json({ error: "That number does not match the selected provider." }, 400);
     }
 
-    const admin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
+    const admin = createAdminClient();
 
     const staleBefore = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString();
     await admin
@@ -149,7 +140,7 @@ serve(async (req) => {
       return json({ error: "Could not start the payment. Try again." }, 500);
     }
 
-    const webhookUrl = `${supabaseUrl}/functions/v1/snippe-webhook`;
+    const webhookUrl = `${supabaseUrl()}/functions/v1/snippe-webhook`;
     const snippeRes = await fetch("https://api.snippe.sh/v1/payments", {
       method: "POST",
       headers: {

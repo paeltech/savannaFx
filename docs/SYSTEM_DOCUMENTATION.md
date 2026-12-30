@@ -659,7 +659,7 @@ All tables have RLS enabled with policies that:
 
 ```typescript
 const SUPABASE_URL = "https://iurstpwtdnlmpvwyhqfn.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "eyJhbGci...";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_...";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 ```

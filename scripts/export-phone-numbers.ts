@@ -3,7 +3,7 @@
  * Export all phone numbers from user_profiles to CSV
  * 
  * Usage:
- *   SUPABASE_URL=your_url SUPABASE_SERVICE_ROLE_KEY=your_key npm run export:phones
+ *   SUPABASE_URL=your_url SUPABASE_SECRET_KEY=your_key npm run export:phones
  *   or
  *   tsx scripts/export-phone-numbers.ts
  */
@@ -14,22 +14,22 @@ import * as path from 'path';
 
 // Get environment variables
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://iurstpwtdnlmpvwyhqfn.supabase.co';
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
 
-if (!SUPABASE_SERVICE_ROLE_KEY) {
-  console.error('❌ Error: SUPABASE_SERVICE_ROLE_KEY environment variable is required');
-  console.error('\nTo get your service role key:');
-  console.error('1. Go to Supabase Dashboard > Settings > API');
-  console.error('2. Copy the "service_role" key');
+if (!SUPABASE_SECRET_KEY) {
+  console.error('❌ Error: SUPABASE_SECRET_KEY environment variable is required');
+  console.error('\nTo get your secret key:');
+  console.error('1. Go to Supabase Dashboard > Settings > API Keys');
+  console.error('2. Copy a secret key (sb_secret_...)');
   console.error('3. Set it as an environment variable:');
-  console.error('   export SUPABASE_SERVICE_ROLE_KEY=your_key_here');
+  console.error('   export SUPABASE_SECRET_KEY=your_key_here');
   console.error('\nOr run:');
-  console.error('   SUPABASE_SERVICE_ROLE_KEY=your_key tsx scripts/export-phone-numbers.ts');
+  console.error('   SUPABASE_SECRET_KEY=your_key tsx scripts/export-phone-numbers.ts');
   process.exit(1);
 }
 
-// Create Supabase client with service role key (bypasses RLS)
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+// Create Supabase client with secret key (bypasses RLS)
+const supabase = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: {
     autoRefreshToken: false,
     persistSession: false
