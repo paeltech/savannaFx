@@ -1,83 +1,65 @@
-"use client";
-
-import React from "react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import BrandLogo from "@/components/brand/BrandLogo";
+import RiskNote from "@/components/common/RiskNote";
+import { CONTACT_EMAIL, ENQUIRY_PATH, STARTS } from "@/components/landing/content";
+import { MemberLink } from "@/components/landing/ui";
 
-const PageFooter: React.FC = () => {
-  return (
-    <footer className="bg-background text-muted-foreground pt-12 sm:pt-16 pb-6 sm:pb-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 lg:gap-12">
-          <div className="sm:col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-3 mb-4 sm:mb-6">
-              <img src="/assets/logo.png" alt="SavannaFX logo" className="w-24 sm:w-28 md:w-32 rounded-lg" />
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              SavannaFX teaches and empowers traders to survive and thrive in the markets with discipline, timing, and awareness.
-            </p>
-          </div>
+const linkClass = "inline-flex min-h-[36px] items-center text-foreground-secondary transition-colors duration-fast hover:text-primary";
+const headingClass = "mb-3 text-sm font-bold text-foreground";
 
-          <div>
-            <h4 className="text-foreground font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Quick Links</h4>
-            <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Home</li>
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Course</li>
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Mentorship</li>
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Academy</li>
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Booking</li>
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Dashboard</li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-foreground font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Services</h4>
-            <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Signals</li>
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Collaborations</li>
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Community</li>
-              <li className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Strategy Course</li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-foreground font-semibold mb-3 sm:mb-4 text-sm sm:text-base">Contact</h4>
-            <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-muted-foreground leading-relaxed mb-4 sm:mb-6">
-              <li>Email: info@savannafx.co</li>
-              <li>Phone: +255716885996</li>
-              <li>Location: Dar es salaam, Tanzania</li>
-              <li>Website: www.savannafx.co</li>
-            </ul>
-            <Button className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 min-h-[44px] text-xs sm:text-sm w-full sm:w-auto">Subscribe Now</Button>
-          </div>
+const PageFooter = () => (
+  <footer className="border-t border-border bg-background text-[15px] text-muted-foreground">
+    <div className="mx-auto max-w-[1600px] px-[clamp(1.25rem,5vw,4.5rem)] pb-8 pt-14 md:pt-16">
+      <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Link to="/" aria-label="SavannaFX home" className="-ml-[9px] -mt-2 inline-flex">
+            <BrandLogo width={164} label="" />
+          </Link>
+          <p className="mt-3 max-w-[34ch]">Trading education for people who want to understand the market and make informed, disciplined decisions.</p>
         </div>
 
-        <div className="border-t border-border mt-8 sm:mt-12 pt-6 sm:pt-8">
-          {/* Disclaimer Section */}
-          <div className="mb-6 pb-6 border-b border-border/50">
-            <p className="text-xs text-muted-foreground leading-relaxed text-center max-w-4xl mx-auto">
-              <strong className="text-foreground">Risk Disclaimer:</strong> Trading in financial markets involves substantial risk of loss and is not suitable for all investors. Past performance is not indicative of future results. The information provided on this website is for educational purposes only and should not be considered as financial advice. Always conduct your own research and consult with a qualified financial advisor before making any trading decisions. SavannaFX does not guarantee any specific results or profits from trading activities.
-            </p>
-          </div>
-          
-          {/* Copyright Section */}
-          <div className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            <p>© {new Date().getFullYear()} SavannaFX — All rights reserved.</p>
-            <div className="mt-3 flex flex-wrap gap-3 sm:gap-4">
-              <Link 
-                to="/privacy" 
-                className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center"
-              >
-                Privacy Policy
-              </Link>
-              <span className="text-foreground-subtle hidden sm:inline">•</span>
-              <span className="hover:text-primary transition-colors duration-200 cursor-pointer min-h-[32px] flex items-center">Terms</span>
-            </div>
-          </div>
+        <nav aria-label="Learn">
+          <h2 className={headingClass}>Learn</h2>
+          <ul>
+            {STARTS.map((s) => (
+              <li key={s.id}>
+                <MemberLink to={s.to} className={linkClass}>
+                  {s.name}
+                </MemberLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Account">
+          <h2 className={headingClass}>Account</h2>
+          <ul>
+            <li><MemberLink to="/dashboard" className={linkClass}>Dashboard</MemberLink></li>
+            <li><MemberLink to="/dashboard/lot-size" className={linkClass}>Lot size calculator</MemberLink></li>
+            <li><MemberLink to={ENQUIRY_PATH} className={linkClass}>Send an enquiry</MemberLink></li>
+            <li><Link to="/privacy" className={linkClass}>Privacy Policy</Link></li>
+          </ul>
+        </nav>
+
+        <div>
+          <h2 className={headingClass}>Contact</h2>
+          <address className="not-italic">
+            <ul>
+              <li><a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>{CONTACT_EMAIL}</a></li>
+              <li><a href="tel:+255716885996" className={linkClass}>+255 716 885 996</a></li>
+              <li className="flex min-h-[36px] items-center">Dar es Salaam, Tanzania</li>
+            </ul>
+          </address>
         </div>
       </div>
-    </footer>
-  );
-};
+
+      <RiskNote title="Risk Disclaimer:" className="mt-12 border-border-strong p-5 text-[15px] leading-relaxed md:p-6 [&_div]:text-foreground-secondary">
+        Trading in financial markets involves substantial risk of loss and is not suitable for all investors. Past performance is not indicative of future results. The information provided on this website is for educational purposes only and should not be considered as financial advice. Always conduct your own research and consult with a qualified financial advisor before making any trading decisions. SavannaFX does not guarantee any specific results or profits from trading activities.
+      </RiskNote>
+
+      <p className="mt-8 text-sm">© {new Date().getFullYear()} SavannaFX. All rights reserved.</p>
+    </div>
+  </footer>
+);
 
 export default PageFooter;

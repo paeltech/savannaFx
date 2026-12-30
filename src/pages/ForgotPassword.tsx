@@ -5,11 +5,12 @@ import { useNavigate, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showError, showSuccess } from "@/utils/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import AuthLayout from "@/components/auth-layout/AuthLayout";
+import { authInput, authLabel, authLink, authSubmit } from "@/components/auth-layout/styles";
 import {
   Form,
   FormControl,
@@ -60,77 +61,41 @@ const ForgotPassword: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md">
-        <Link
-          to="/login"
-          className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6 min-h-[44px]"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          <span className="text-sm font-medium">Back to sign in</span>
-        </Link>
-
-        <div className="mb-8 text-center">
-          <img
-            src="/assets/logo.png"
-            alt="SavannaFX logo"
-            className="w-32 mx-auto rounded-lg mb-6"
+    <AuthLayout
+      title="Reset password"
+      description="Enter your email and we'll send you a link to reset your password."
+      back={{ to: "/login", label: "Back to log in" }}
+      footer={
+        <>
+          Remember your password?{" "}
+          <Link to="/login" className={authLink}>
+            Log in
+          </Link>
+        </>
+      }
+    >
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={authLabel}>Email address</FormLabel>
+                <FormControl>
+                  <Input type="email" autoComplete="email" placeholder="Enter your email" className={authInput} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 font-heading">
-            Reset password
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground">
-            Enter your email and we&apos;ll send you a link to reset your password
-          </p>
-        </div>
 
-        <div className="bg-card border border-border rounded-lg p-6 sm:p-8">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-foreground">
-                      Email Address
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="Enter your email"
-                        className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary h-12 text-base"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <Button
-                type="submit"
-                className="w-full bg-gradient-to-r from-copper-dark to-primary text-primary-foreground h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 text-base"
-              >
-                Send reset link
-              </Button>
-            </form>
-          </Form>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              Remember your password?{" "}
-              <Link
-                to="/login"
-                className="text-primary hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
-              >
-                Sign in
-              </Link>
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+          <Button type="submit" className={authSubmit} disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? "Sending..." : "Send reset link"}
+          </Button>
+        </form>
+      </Form>
+    </AuthLayout>
   );
 };
 

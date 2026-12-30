@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Renders the hero layers from scene.json in headless Chrome.
+// Renders the hero layers from src/components/landing/hero-scene.json in headless Chrome.
 //
-//   node tools/preview.mjs posters            writes public/landing/hero-poster*.webp
+//   node tools/preview.mjs posters            writes public/scenes/hero-poster*.webp
 //   node tools/preview.mjs frames <outDir>    writes inspection frames with sample copy
 //
 // Needs playwright-core (resolved from the cwd or NODE_PATH) and Chrome.
@@ -14,8 +14,8 @@ import { fileURLToPath } from "node:url";
 
 const BUILD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(BUILD, "../../..");
-const ASSETS = path.join(ROOT, "public/landing");
-const scene = JSON.parse(fs.readFileSync(path.join(BUILD, "scene.json"), "utf8"));
+const ASSETS = path.join(ROOT, "public/scenes");
+const scene = JSON.parse(fs.readFileSync(path.join(ROOT, "src/components/landing/hero-scene.json"), "utf8"));
 const { chromium } = createRequire(path.join(process.cwd(), "package.json"))("playwright-core");
 
 const [mode = "frames", outDir = "/tmp/savannafx-frames"] = process.argv.slice(2);
@@ -25,7 +25,7 @@ const dataUrl = (file) => {
   return `data:${type};base64,${fs.readFileSync(file).toString("base64")}`;
 };
 const cache = new Map();
-const asset = (f) => cache.get(f) ?? cache.set(f, dataUrl(path.join(ASSETS, f))).get(f);
+const asset = (f) => cache.get(f) ?? cache.set(f, dataUrl(path.join(f.endsWith(".svg") ? path.join(BUILD, "source") : ASSETS, f))).get(f);
 
 const fonts = process.env.OUTFIT_DIR
   ? [400, 700, 800].map((w) => `@font-face{font-family:Outfit;font-weight:${w};src:url(${dataUrl(path.join(process.env.OUTFIT_DIR, `outfit-latin-${w}-normal.woff2`))})}`).join("")

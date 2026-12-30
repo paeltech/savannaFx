@@ -23,6 +23,7 @@ import TradeAnalysis from "./pages/TradeAnalysis";
 import NotificationPreferences from "./pages/NotificationPreferences";
 import Notifications from "./pages/Notifications";
 import Login from "./pages/Login";
+import SignupPage from "@/components/auth-layout/SignupPage";
 import Privacy from "./pages/Privacy";
 import DeleteAccount from "./pages/DeleteAccount";
 import SupabaseSessionProvider from "@/components/auth/SupabaseSessionProvider";
@@ -52,6 +53,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<SignupPage />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/privacy" element={<Privacy />} />

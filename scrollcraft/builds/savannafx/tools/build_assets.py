@@ -2,7 +2,7 @@
 """Cut, grade and export the SavannaFX landing assets.
 
 Reads the generated plates in ../source and the brand masters in shared/brand,
-and writes delivery files to public/landing/. Placement lives in ../scene.json.
+and writes delivery files to public/scenes/. Placement lives in src/components/landing/hero-scene.json.
 
     pip install pillow numpy scipy
     python3 scrollcraft/builds/savannafx/tools/build_assets.py
@@ -17,7 +17,7 @@ from scipy import ndimage
 BUILD = Path(__file__).resolve().parent.parent
 ROOT = BUILD.parents[2]
 SRC = BUILD / "source"
-OUT = ROOT / "public" / "landing"
+OUT = ROOT / "public" / "scenes"
 BRAND = ROOT / "shared" / "brand"
 
 OBSIDIAN = np.array([22, 22, 22], np.float32)
@@ -214,7 +214,8 @@ def contours(name, rings=13, size=1600, stroke=2.6, lo=0.3, hi=1.0):
         )
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">'
            f'<g fill="none" stroke="#C49F8C">{"".join(paths)}</g></svg>\n')
-    (OUT / f"{name}.svg").write_text(svg)
+    # Reference only: the page draws these rings with the shared ShieldContour.
+    (SRC / f"{name}.svg").write_text(svg)
     print(f"{name}.svg  {len(svg) // 1024} KB")
 
 
