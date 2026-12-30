@@ -15,7 +15,7 @@
 
 ## How to configure DB settings
 
-The push trigger (and the WhatsApp trigger) call Edge Functions via **pg_net**. They need two PostgreSQL settings so the trigger can authenticate:
+The push trigger calls an Edge Function via **pg_net**. It needs two PostgreSQL settings so the trigger can authenticate:
 
 1. **Get your values**
    - **Service role key**: Supabase Dashboard → **Project Settings** (gear) → **API** → under "Project API keys" copy the **`service_role`** key (secret).  
@@ -31,17 +31,15 @@ The push trigger (and the WhatsApp trigger) call Edge Functions via **pg_net**. 
    **Option A – Only set the service role key** (push trigger will use the default URL above):
 
    ```sql
-   ALTER DATABASE postgres SET app.settings.service_role_key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6...';  -- paste your service_role key
+   UPDATE push_edge_config SET value = '<your_key>' WHERE key = 'bearer_key';  -- the only place the push trigger reads
    ```
 
    **Option B – Set both** (e.g. different project or custom URL):
 
    ```sql
-   ALTER DATABASE postgres SET app.settings.service_role_key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6...';
+   UPDATE push_edge_config SET value = '<your_key>' WHERE key = 'bearer_key';
    ALTER DATABASE postgres SET app.settings.push_edge_function_url = 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/send-push-for-notification';
    ```
-
-   **If you already set `app.settings.service_role_key` for the WhatsApp trigger**, you don’t need to set it again; the push trigger uses the same setting.
 
 3. **Apply**
    - These settings are stored in the database and apply to new sessions. Existing connections may need to reconnect. No restart required.

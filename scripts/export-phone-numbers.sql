@@ -8,7 +8,6 @@ SELECT
   u.email as "Email",
   up.phone_number as "Phone Number",
   up.phone_verified as "Phone Verified",
-  up.whatsapp_notifications_enabled as "WhatsApp Enabled",
   up.email_notifications_enabled as "Email Enabled",
   up.created_at as "Created At",
   up.updated_at as "Updated At"
@@ -27,7 +26,6 @@ COPY (
     u.email,
     up.phone_number,
     up.phone_verified,
-    up.whatsapp_notifications_enabled,
     up.email_notifications_enabled,
     up.created_at,
     up.updated_at
@@ -43,7 +41,6 @@ COPY (
 SELECT 
   COUNT(*) as "Total Phone Numbers",
   COUNT(*) FILTER (WHERE phone_verified = true) as "Verified",
-  COUNT(*) FILTER (WHERE whatsapp_notifications_enabled = true) as "WhatsApp Enabled",
   COUNT(*) FILTER (WHERE email_notifications_enabled = true) as "Email Enabled"
 FROM user_profiles
 WHERE phone_number IS NOT NULL

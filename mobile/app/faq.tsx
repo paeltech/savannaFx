@@ -32,7 +32,7 @@ const FAQS: { category: string; items: { question: string; answer: string }[] }[
       },
       {
         question: 'How do I sign up?',
-        answer: `Tap "${BRAND.cta}" on the welcome screen and fill in your full name, email and password. A phone number for WhatsApp updates is optional. We will send you an email to confirm your account.`,
+        answer: `Tap "${BRAND.cta}" on the welcome screen and fill in your full name, email and password. A phone number is optional. We will send you an email to confirm your account.`,
       },
       {
         question: 'Is the app free to use?',

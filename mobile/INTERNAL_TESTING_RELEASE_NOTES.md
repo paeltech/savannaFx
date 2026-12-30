@@ -95,11 +95,7 @@ This release refreshes the design and wording of SavannaFX to match the website,
    - Google Play payments need a development or store build and do not work in Expo Go
    - Signal passes are one-time purchases and do not renew automatically
 
-2. **WhatsApp Notifications**
-   - Phone verification system in development
-   - WhatsApp integration requires phone number verification
-
-3. **Telegram Integration**
+2. **Telegram Integration**
    - Telegram notifications coming soon
    - Currently disabled in preferences
 
@@ -193,7 +189,6 @@ Please report any bugs, crashes, or issues you encounter:
 ## 🚀 Next Steps
 
 ### Upcoming Features (Future Releases)
-- Enhanced WhatsApp notification system
 - Telegram integration
 - Offline mode support
 - Advanced charting tools

@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { IconTile, ListSkeleton, Tag } from "@/components/dashboard/ui";
+import { IconTile, ListSkeleton } from "@/components/dashboard/ui";
 import PageHeader from "@/components/common/PageHeader";
 import RiskNote from "@/components/common/RiskNote";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Mail, MessageSquare, Send, ShieldAlert, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Mail, Send, type LucideIcon } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
@@ -17,8 +17,6 @@ import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 interface UserProfile {
   id: string;
   phone_number: string | null;
-  phone_verified: boolean;
-  whatsapp_notifications_enabled: boolean;
   email_notifications_enabled: boolean;
   telegram_notifications_enabled: boolean;
 }
@@ -82,29 +80,18 @@ const NotificationPreferences: React.FC = () => {
       return;
     }
 
-    updateProfileMutation.mutate({
-      phone_number: phoneNumber,
-      phone_verified: false, // Reset verification when phone changes
-    });
+    updateProfileMutation.mutate({ phone_number: phoneNumber });
   };
 
   const saving = updateProfileMutation.isPending;
   const channels: {
-    field: "whatsapp_notifications_enabled" | "email_notifications_enabled" | "telegram_notifications_enabled";
+    field: "email_notifications_enabled" | "telegram_notifications_enabled";
     icon: LucideIcon;
     title: string;
     description: string;
     checked: boolean;
     disabled: boolean;
   }[] = [
-    {
-      field: "whatsapp_notifications_enabled",
-      icon: MessageSquare,
-      title: "WhatsApp",
-      description: profile?.phone_number ? "Signal alerts on WhatsApp." : "Add a phone number to use WhatsApp alerts.",
-      checked: profile?.whatsapp_notifications_enabled ?? true,
-      disabled: !profile?.phone_number || saving,
-    },
     {
       field: "email_notifications_enabled",
       icon: Mail,
@@ -133,14 +120,7 @@ const NotificationPreferences: React.FC = () => {
         ) : (
           <div className="space-y-6">
             <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="type-h4">WhatsApp number</h2>
-                {profile?.phone_verified ? (
-                  <Tag tone="gain" icon={ShieldCheck}>Verified</Tag>
-                ) : (
-                  <Tag tone="warning" icon={ShieldAlert}>Not verified</Tag>
-                )}
-              </div>
+              <h2 className="type-h4 mb-5">Contact details</h2>
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -164,8 +144,7 @@ const NotificationPreferences: React.FC = () => {
                   </Button>
                 </div>
                 <p id="phone-hint" className="type-caption mt-2 text-muted-foreground">
-                  Include your country code, such as +255 for Tanzania.
-                  {!profile?.phone_verified && " Phone verification is not available yet."}
+                  Include your country code, such as +255 for Tanzania. We fill it in for you when you pay for a signal pass.
                 </p>
               </form>
             </section>
@@ -195,7 +174,7 @@ const NotificationPreferences: React.FC = () => {
             </section>
 
             <RiskNote tone="info" title="Who receives alerts">
-              Signal notifications need an active signal subscription. WhatsApp notifications also need a verified phone number.
+              Signal notifications go to members with an active paid signal pass, in the app and as push notifications on mobile.
             </RiskNote>
 
             <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
