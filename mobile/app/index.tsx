@@ -1,11 +1,18 @@
-import React, { useEffect } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { supabase, isInvalidRefreshTokenError } from '../lib/supabase';
-import { Colors } from '../../shared/constants/colors';
-import { Fonts } from '../constants/Typography';
+import { Colors } from '../constants/Colors';
+import BrandLogo from '../components/brand/BrandLogo';
+import Welcome from '../components/app/Welcome';
+import { RippleContours } from '../components/motion/ContourField';
+
+/** Matches the logo width of the native splash image so the handoff is seamless. */
+const SPLASH_LOGO_WIDTH = 180;
 
 export default function IndexScreen() {
+  const [showWelcome, setShowWelcome] = useState(false);
+
   useEffect(() => {
     checkAuth();
   }, []);
@@ -17,7 +24,7 @@ export default function IndexScreen() {
       if (error && isInvalidRefreshTokenError(error)) {
         await supabase.auth.signOut({ scope: 'local' });
         await new Promise((resolve) => setTimeout(resolve, 1500));
-        router.replace('/auth/login');
+        setShowWelcome(true);
         return;
       }
 
@@ -27,27 +34,25 @@ export default function IndexScreen() {
       if (session) {
         router.replace('/home');
       } else {
-        router.replace('/auth/login');
+        setShowWelcome(true);
       }
     } catch (error) {
       if (isInvalidRefreshTokenError(error)) {
         await supabase.auth.signOut({ scope: 'local' });
       }
-      router.replace('/auth/login');
+      setShowWelcome(true);
     }
   };
 
+  if (showWelcome) return <Welcome />;
+
   return (
-    <View style={styles.container}>
-      <View style={styles.logoContainer}>
-        <View style={styles.logoCircle}>
-          <Text style={styles.logoText}>S</Text>
-        </View>
-        <Text style={styles.appName}>SavannaFX</Text>
-        <Text style={styles.tagline}>PIPS HUNTING</Text>
-        <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 24 }} />
-          </View>
-        </View>
+    <View style={styles.container} testID="splash">
+      <RippleContours inner={0.62} gap={0.24} opacityRange={[0.35, 0.85]} />
+      <View style={styles.logo}>
+        <BrandLogo width={SPLASH_LOGO_WIDTH} />
+      </View>
+    </View>
   );
 }
 
@@ -58,33 +63,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  logoContainer: {
-    alignItems: 'center',
-  },
-  logoCircle: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  logoText: {
-    fontSize: 64,
-    fontFamily: Fonts.bold,
-    color: Colors.primaryForeground,
-  },
-  appName: {
-    fontSize: 36,
-    fontFamily: Fonts.bold,
-    color: Colors.foreground,
-    marginBottom: 8,
-  },
-  tagline: {
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    color: Colors.primary,
-    letterSpacing: 2,
+  logo: {
+    backgroundColor: Colors.background,
+    borderRadius: 16,
+    paddingHorizontal: 4,
   },
 });

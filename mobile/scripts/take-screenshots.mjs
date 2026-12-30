@@ -1,155 +1,153 @@
+// Captures every mobile screen from a running Expo web server.
+//
+//   npm run web            (in another terminal)
+//   npm run screenshots
+//
+// Signed-in screens use mocked Supabase data (see mock-supabase.mjs).
+//
+// Environment:
+//   EXPO_BASE_URL      default http://localhost:8081
+//   SCREENSHOT_DIR     default ./screenshots
+//   SCREENSHOT_ONLY    comma-separated names, e.g. home,signals
+//   SCREENSHOT_SIZE    viewport as WIDTHxHEIGHT, default 420x912
+//   SCREENSHOT_SCALE   device scale factor, default 3 (gives 1260x2736)
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 import { chromium } from "playwright";
+import sharp from "sharp";
 
-const VIEWPORT = { width: 1260, height: 2736 };
-const DEFAULT_BASE_URL = "http://localhost:8081";
-const WAIT_FOR_APP_MS = 45_000;
+import { mockSupabase } from "./mock-supabase.mjs";
 
-// Deterministic list from `app/_layout.tsx` Stack.Screen declarations.
-// Skip dynamic routes (e.g. analysis/[id]) unless you want to provide params.
-const ROUTES = [
-  "/",
-  "/auth/login",
-  "/auth/signup",
-  "/home",
-  "/profile",
-  "/signals",
-  "/analysis",
-  "/academy",
-  "/mentorship",
-  "/events",
-  "/one-on-one",
-  "/calculator",
-  "/calendar",
-  "/sentiment",
-  "/help",
-  "/notifications",
-  "/notification-preferences",
-  "/terms",
-  "/privacy",
-  "/about",
-  "/faq",
+const here = path.dirname(fileURLToPath(import.meta.url));
+const baseUrl = process.env.EXPO_BASE_URL || "http://localhost:8081";
+const outDir = path.resolve(process.env.SCREENSHOT_DIR || path.join(here, "..", "screenshots"));
+const [width, height] = (process.env.SCREENSHOT_SIZE || "420x912").split("x").map(Number);
+const scale = Number(process.env.SCREENSHOT_SCALE || 3);
+const only = process.env.SCREENSHOT_ONLY?.split(",").filter(Boolean);
+
+const TIMEOUT = 90_000;
+const SETTLE = 1600;
+
+const SIGNED_OUT = [
+  { name: "index", route: "/", expect: "Read the" },
+  { name: "auth__login", route: "/auth/login" },
+  { name: "auth__signup", route: "/auth/signup" },
+  { name: "auth__forgot-password", route: "/auth/forgot-password" },
 ];
 
-function routeToFilename(route) {
-  if (route === "/") return "index.png";
-  return `${route.replace(/^\//, "").replaceAll("/", "__")}.png`;
-}
+const SIGNED_IN = [
+  "/home", "/signals", "/signals/sig-1", "/analysis", "/analysis/an-1", "/academy", "/profile",
+  "/mentorship", "/one-on-one", "/events", "/events/ev-1", "/calculator", "/calendar", "/sentiment",
+  "/tips", "/help", "/notifications", "/notification-preferences", "/about", "/faq", "/terms",
+  "/privacy", "/delete-account",
+].map((route) => ({ name: route.slice(1).replaceAll("/", "__"), route }));
 
-async function ensureDir(dir) {
-  await fs.mkdir(dir, { recursive: true });
-}
+const UNPAID = [{ name: "signals__paywall", route: "/signals" }];
 
-async function waitForServer(baseUrl) {
-  // Avoid extra deps: simple fetch loop.
-  const timeoutMs = 60_000;
+async function waitForServer() {
   const start = Date.now();
-
-  // Node 18+ has global fetch; if not present, this will throw quickly.
-  // This repo is on modern Expo tooling, so that's fine.
-  // eslint-disable-next-line no-constant-condition
-  while (true) {
+  while (Date.now() - start < 60_000) {
     try {
-      const res = await fetch(baseUrl, { method: "GET" });
-      if (res.ok) return;
+      if ((await fetch(baseUrl)).ok) return;
     } catch {
-      // ignore
-    }
-
-    if (Date.now() - start > timeoutMs) {
-      throw new Error(
-        `Expo web server not reachable at ${baseUrl} after ${Math.round(
-          timeoutMs / 1000
-        )}s. Start it with: (cd mobile && npx expo start --web)`
-      );
+      // Server not up yet.
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
+  throw new Error(`Expo web server not reachable at ${baseUrl}. Start it with: cd mobile && npm run web`);
 }
 
-async function waitForAppToRender(page) {
-  // Expo web will mount into #root (React) when the bundle is ready.
-  // We wait for either:
-  // - #root has some content, or
-  // - any visible text appears, or
-  // - network goes idle (best-effort)
-  const start = Date.now();
-  while (Date.now() - start < WAIT_FOR_APP_MS) {
-    try {
-      const root = page.locator("#root");
-      if ((await root.count()) > 0) {
-        const html = (await root.innerHTML()).trim();
-        if (html.length > 0) return;
-      }
-    } catch {
-      // ignore transient evaluation errors during navigation
-    }
-
-    try {
-      const bodyText = (await page.locator("body").innerText()).trim();
-      if (bodyText.length > 0) return;
-    } catch {
-      // ignore
-    }
-
-    await page.waitForTimeout(250);
+async function launch() {
+  try {
+    return await chromium.launch();
+  } catch (error) {
+    // Fall back to an installed Chrome when Playwright's browser is missing.
+    return chromium.launch({ channel: "chrome" }).catch(() => {
+      throw error;
+    });
   }
+}
 
-  // If we got here, it's likely a runtime crash or blank render.
-  // eslint-disable-next-line no-console
-  console.warn("Timed out waiting for app content to render.");
+/** Waits until the app has rendered text, fonts are ready and skeletons are gone. */
+async function waitForScreen(page, expect) {
+  await page.waitForFunction(
+    (text) => {
+      const content = document.getElementById("root")?.innerText?.trim() ?? "";
+      return content.length > 0 && (!text || content.includes(text));
+    },
+    expect ?? null,
+    { timeout: TIMEOUT },
+  );
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+  await page.waitForFunction(() => !document.querySelector('[data-testid="skeleton"]'), null, { timeout: 15_000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(SETTLE);
+}
+
+async function capture(page, { name, route, expect }) {
+  const errors = [];
+  const onError = (e) => errors.push(e.message);
+  page.on("pageerror", onError);
+  try {
+    await page.goto(new URL(route, baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: TIMEOUT });
+    await waitForScreen(page, expect);
+    const landed = new URL(page.url()).pathname;
+    if (landed !== route) throw new Error(`redirected to ${landed}`);
+    if (await page.getByText("Something went wrong", { exact: true }).count()) {
+      throw new Error(`error screen: ${await page.locator("#root").innerText()}`);
+    }
+    if (errors.length) throw new Error(errors.join("; "));
+
+    const image = await page.screenshot({ type: "png" });
+    const { channels } = await sharp(image).stats();
+    if (channels.slice(0, 3).every((c) => c.stdev < 2)) throw new Error("blank image");
+    const file = path.join(outDir, `${name}.png`);
+    await fs.writeFile(file, image);
+    console.log(`Saved ${path.relative(process.cwd(), file)}`);
+  } finally {
+    page.off("pageerror", onError);
+  }
 }
 
 async function main() {
-  const baseUrl = process.env.EXPO_BASE_URL || DEFAULT_BASE_URL;
-  const outDir = path.resolve(process.cwd(), "screenshots");
+  await fs.mkdir(outDir, { recursive: true });
+  await waitForServer();
+  const browser = await launch();
+  const failures = [];
+  const groups = [
+    [SIGNED_OUT, { signedIn: false }],
+    [SIGNED_IN, { signedIn: true }],
+    [UNPAID, { signedIn: true, paid: false }],
+  ];
 
-  await ensureDir(outDir);
-  await waitForServer(baseUrl);
-
-  const browser = await chromium.launch();
-  const context = await browser.newContext({
-    viewport: VIEWPORT,
-    deviceScaleFactor: 1,
-    isMobile: true,
-    hasTouch: true,
-  });
-
-  const page = await context.newPage();
-
-  for (const route of ROUTES) {
-    const url = new URL(route, baseUrl).toString();
-    const filePath = path.join(outDir, routeToFilename(route));
-
-    // Load route
-    await page.goto(url, { waitUntil: "domcontentloaded" });
-
-    // Wait for the JS bundle to mount content.
-    await waitForAppToRender(page);
-
-    // Give Expo Router time to settle (fonts, async effects, etc.)
-    await page.waitForTimeout(1500);
-
-    await page.screenshot({
-      path: filePath,
-      type: "png",
-      fullPage: false,
-      animations: "disabled",
-    });
-
-    // eslint-disable-next-line no-console
-    console.log(`Saved ${path.relative(process.cwd(), filePath)} ← ${url}`);
+  try {
+    for (const [shots, options] of groups) {
+      const selected = only ? shots.filter((s) => only.includes(s.name)) : shots;
+      if (!selected.length) continue;
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, isMobile: width < 800, hasTouch: true, colorScheme: "dark" });
+      await mockSupabase(context, options);
+      const page = await context.newPage();
+      page.on("dialog", (d) => d.dismiss());
+      for (const shot of selected) {
+        try {
+          await capture(page, shot);
+        } catch (error) {
+          failures.push(shot.name);
+          console.error(`Failed ${shot.name}: ${error.message}`);
+        }
+      }
+      await context.close();
+    }
+  } finally {
+    await browser.close();
   }
-
-  await browser.close();
+  if (failures.length) throw new Error(`${failures.length} screenshot(s) failed: ${failures.join(", ")}`);
 }
 
 main().catch((err) => {
-  // eslint-disable-next-line no-console
-  console.error(err);
+  console.error(err.message);
   process.exit(1);
 });
-

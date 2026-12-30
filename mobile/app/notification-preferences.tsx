@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Switch, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
-import { ChevronLeft, Bell, TrendingUp, Calendar, GraduationCap, Users, Lightbulb } from 'lucide-react-native';
-import { router } from 'expo-router';
+import { CalendarDays, ChartCandlestick, ChartLine, GraduationCap, Lightbulb, Mail } from 'lucide-react-native';
 import { supabase } from '../lib/supabase';
-import { Fonts } from '../constants/Typography';
+import { Reveal } from '../components/motion';
+import { ListGroup, ListItem, RiskNote, Screen, Section, SkeletonList, Space, Text, toast, Toggle, type IconType } from '../components/ui';
 
 export default function NotificationPreferencesScreen() {
   const [preferences, setPreferences] = useState({
@@ -26,8 +23,8 @@ export default function NotificationPreferencesScreen() {
     fetchPreferences();
   }, []);
 
-  const fetchPreferences = async () => {
-    setIsLoading(true);
+  const fetchPreferences = async (showLoading = true) => {
+    if (showLoading) setIsLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
     
     if (session?.user) {
@@ -71,266 +68,83 @@ export default function NotificationPreferencesScreen() {
 
     if (error) {
       console.error('Error updating preference:', error);
-      Alert.alert('Error', 'Failed to update preference. Please try again.');
+      toast('Your preference could not be saved. Try again.', 'error');
       // Revert on error
       setPreferences(prev => ({ ...prev, [key]: !value }));
     }
   };
 
-  const preferenceGroups = [
+  const preferenceGroups: { title: string; subtitle: string; channel: string; items: { icon: IconType; label: string; description: string; key: keyof typeof preferences }[] }[] = [
     {
-      title: 'Email Notifications',
-      subtitle: 'Receive updates via email',
+      title: 'Email notifications',
+      subtitle: 'Updates sent to your inbox.',
+      channel: 'email',
       items: [
-        {
-          icon: TrendingUp,
-          label: 'Trading Signals',
-          description: 'Get notified about new signals',
-          key: 'email_signals',
-          value: preferences.email_signals,
-        },
-        {
-          icon: Users,
-          label: 'Trade Analyses',
-          description: 'Updates on new market analyses',
-          key: 'email_analyses',
-          value: preferences.email_analyses,
-        },
-        {
-          icon: Calendar,
-          label: 'Events',
-          description: 'Upcoming webinars and workshops',
-          key: 'email_events',
-          value: preferences.email_events,
-        },
-        {
-          icon: GraduationCap,
-          label: 'Courses',
-          description: 'New courses and learning materials',
-          key: 'email_courses',
-          value: preferences.email_courses,
-        },
+        { icon: ChartCandlestick, label: 'Trading signals', description: 'New signal alerts', key: 'email_signals' },
+        { icon: ChartLine, label: 'Trade analysis', description: 'New market analysis', key: 'email_analyses' },
+        { icon: CalendarDays, label: 'Events', description: 'Upcoming webinars and workshops', key: 'email_events' },
+        { icon: GraduationCap, label: 'Courses', description: 'New courses and learning materials', key: 'email_courses' },
       ],
     },
     {
-      title: 'Push Notifications',
-      subtitle: 'Receive updates on your device',
+      title: 'Push notifications',
+      subtitle: 'Updates sent to your device.',
+      channel: 'push',
       items: [
-        {
-          icon: TrendingUp,
-          label: 'Trading Signals',
-          description: 'Instant signal notifications',
-          key: 'push_signals',
-          value: preferences.push_signals,
-        },
-        {
-          icon: Users,
-          label: 'Trade Analyses',
-          description: 'New analysis alerts',
-          key: 'push_analyses',
-          value: preferences.push_analyses,
-        },
-        {
-          icon: Calendar,
-          label: 'Events',
-          description: 'Event reminders',
-          key: 'push_events',
-          value: preferences.push_events,
-        },
-        {
-          icon: GraduationCap,
-          label: 'Courses',
-          description: 'Course updates',
-          key: 'push_courses',
-          value: preferences.push_courses,
-        },
-        {
-          icon: Lightbulb,
-          label: 'Daily tips & quotes',
-          description: 'Tip of the day on your device',
-          key: 'push_tips',
-          value: preferences.push_tips,
-        },
+        { icon: ChartCandlestick, label: 'Trading signals', description: 'Instant signal notifications', key: 'push_signals' },
+        { icon: ChartLine, label: 'Trade analysis', description: 'New analysis alerts', key: 'push_analyses' },
+        { icon: CalendarDays, label: 'Events', description: 'Event reminders', key: 'push_events' },
+        { icon: GraduationCap, label: 'Courses', description: 'Course updates', key: 'push_courses' },
+        { icon: Lightbulb, label: 'Daily tips and quotes', description: 'Tip of the day on your device', key: 'push_tips' },
       ],
     },
     {
       title: 'Marketing',
-      subtitle: 'Promotional content',
-      items: [
-        {
-          icon: Bell,
-          label: 'Marketing Emails',
-          description: 'Special offers and promotions',
-          key: 'marketing_emails',
-          value: preferences.marketing_emails,
-        },
-      ],
+      subtitle: 'Promotional content.',
+      channel: '',
+      items: [{ icon: Mail, label: 'Marketing emails', description: 'Special offers and promotions', key: 'marketing_emails' }],
     },
   ];
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Notification Preferences</Text>
-        <View style={styles.headerPlaceholder} />
-      </View>
+    <Screen title="Notification preferences" back="/profile" onRefresh={() => fetchPreferences(false)}>
+      <Text tone="muted">Choose which updates you receive from SavannaFX and how they reach you.</Text>
 
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={styles.pageDescription}>
-          Customize how and when you want to receive notifications from SavannaFX.
-        </Text>
-
-        {preferenceGroups.map((group, groupIndex) => (
-          <View key={groupIndex} style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{group.title}</Text>
-              <Text style={styles.sectionSubtitle}>{group.subtitle}</Text>
-            </View>
-
-            {group.items.map((item, itemIndex) => (
-              <View key={itemIndex} style={styles.preferenceItem}>
-                <View style={styles.preferenceIconContainer}>
-                  <item.icon size={20} color={Colors.primary} strokeWidth={2} />
-                </View>
-                <View style={styles.preferenceTextContainer}>
-                  <Text style={styles.preferenceLabel}>{item.label}</Text>
-                  <Text style={styles.preferenceDescription}>{item.description}</Text>
-                </View>
-                <Switch
-                  value={item.value}
-                  onValueChange={(value) => updatePreference(item.key, value)}
-                  trackColor={{ false: Colors.muted, true: Colors.primary }}
-                  thumbColor={item.value ? Colors.primaryForeground : Colors.mutedForeground}
-                  ios_backgroundColor={Colors.muted}
-                />
-              </View>
-            ))}
-          </View>
-        ))}
-
-        <View style={styles.noteContainer}>
-          <Text style={styles.noteText}>
-            💡 <Text style={styles.noteBold}>Note:</Text> Some critical notifications cannot be disabled to ensure you don't miss important account-related information.
-          </Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      {isLoading ? (
+        <SkeletonList count={3} lines={3} />
+      ) : (
+        <>
+          {preferenceGroups.map((group, i) => (
+            <Reveal key={group.title} index={i}>
+              <Section title={group.title}>
+                <Text variant="bodySmall" tone="muted" style={{ marginTop: -Space.sm }}>
+                  {group.subtitle}
+                </Text>
+                <ListGroup>
+                  {group.items.map((item) => (
+                    <ListItem
+                      key={item.key}
+                      icon={item.icon}
+                      title={item.label}
+                      subtitle={item.description}
+                      right={
+                        <Toggle
+                          value={preferences[item.key]}
+                          onChange={(value) => updatePreference(item.key, value)}
+                          label={group.channel ? `${item.label}, ${group.channel}` : item.label}
+                        />
+                      }
+                    />
+                  ))}
+                </ListGroup>
+              </Section>
+            </Reveal>
+          ))}
+          <RiskNote tone="info" variant="inline" title="Note">
+            Some essential notifications about your account stay on.
+          </RiskNote>
+        </>
+      )}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    color: Colors.foreground,
-    fontSize: 18,
-    fontFamily: Fonts.bold,
-  },
-  headerPlaceholder: {
-    width: 40,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  pageDescription: {
-    color: Colors.mutedForeground,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    lineHeight: 20,
-    marginBottom: 24,
-  },
-  section: {
-    marginBottom: 32,
-  },
-  sectionHeader: {
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    color: Colors.foreground,
-    fontSize: 18,
-    fontFamily: Fonts.bold,
-    marginBottom: 4,
-  },
-  sectionSubtitle: {
-    color: Colors.mutedForeground,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-  },
-  preferenceItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-  },
-  preferenceIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.surfaceRaised,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  preferenceTextContainer: {
-    flex: 1,
-  },
-  preferenceLabel: {
-    color: Colors.foreground,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-    marginBottom: 2,
-  },
-  preferenceDescription: {
-    color: Colors.mutedForeground,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-  },
-  noteContainer: {
-    backgroundColor: Colors.card,
-    borderRadius: 12,
-    padding: 16,
-    borderLeftWidth: 3,
-    borderLeftColor: Colors.primary,
-  },
-  noteText: {
-    color: Colors.mutedForeground,
-    fontSize: 13,
-    fontFamily: Fonts.regular,
-    lineHeight: 20,
-  },
-  noteBold: {
-    fontFamily: Fonts.bold,
-    color: Colors.foreground,
-  },
-});

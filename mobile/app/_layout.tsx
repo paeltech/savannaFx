@@ -1,13 +1,19 @@
 import { Stack } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
+import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
+import { useReduceMotion } from '../components/motion/useMotion';
+import BottomBar from '../components/ui/BottomBar';
+import EmptyState from '../components/ui/EmptyState';
+import { TABS } from '../components/ui/navigation';
+import ToastHost from '../components/ui/ToastHost';
 import { PushNotificationProvider } from '../components/PushNotificationProvider';
 import { recoverFromInvalidRefreshToken } from '../lib/supabase';
 import { Colors } from '../constants/Colors';
@@ -21,13 +27,28 @@ const queryClient = new QueryClient();
 const screenOptions: NativeStackNavigationOptions = {
   headerShown: false,
   contentStyle: { backgroundColor: Colors.background },
+  animation: 'slide_from_right',
+  gestureEnabled: true,
+  fullScreenGestureEnabled: true,
 };
 
-function ErrorFallback({ error }: { error: Error }) {
+const tabOptions: NativeStackNavigationOptions = { animation: 'fade', animationDuration: 180, gestureEnabled: false };
+const fadeOptions: NativeStackNavigationOptions = { animation: 'fade', gestureEnabled: false };
+
+const DETAIL_ROUTES = [
+  'auth/login', 'auth/signup', 'auth/forgot-password', 'auth/reset-password', 'delete-account',
+  'signals/[id]', 'analysis/[id]', 'mentorship', 'events/index', 'events/[id]', 'one-on-one',
+  'calculator', 'calendar', 'sentiment', 'help', 'notifications', 'notification-preferences',
+  'terms', 'privacy', 'about', 'faq', 'tips',
+];
+
+/** Screens with their own horizontal scrolling keep only the edge swipe back. */
+const EDGE_SWIPE_ONLY = ['calendar', 'events/index', 'faq'];
+
+function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
     <View style={styles.errorContainer}>
-      <Text style={styles.errorTitle}>Something went wrong</Text>
-      <Text style={styles.errorMessage}>{error.message}</Text>
+      <EmptyState tone="error" title="Something went wrong" description={error.message} action={{ label: 'Try again', onPress: resetErrorBoundary }} style={{ alignSelf: 'stretch' }} />
     </View>
   );
 }
@@ -36,6 +57,7 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FontAssets);
 
   const [bootstrapReady, setBootstrapReady] = useState(false);
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     if (fontError) {
@@ -55,7 +77,6 @@ export default function RootLayout() {
       if (cancelled) return;
 
       setBootstrapReady(true);
-      await SplashScreen.hideAsync();
     }
 
     void bootstrap();
@@ -63,6 +84,11 @@ export default function RootLayout() {
       cancelled = true;
     };
   }, [fontsLoaded, fontError]);
+
+  // Keep the native splash up until the first screen has mounted beneath it.
+  useEffect(() => {
+    if (bootstrapReady) SplashScreen.hideAsync().catch(() => {});
+  }, [bootstrapReady]);
 
   if (!fontsLoaded && !fontError) {
     return null;
@@ -73,67 +99,42 @@ export default function RootLayout() {
   }
 
   return (
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
-      <SafeAreaProvider>
-        <StatusBar style="light" />
-        <QueryClientProvider client={queryClient}>
-          <PushNotificationProvider>
-          <View style={{ flex: 1, backgroundColor: Colors.background }}>
-            <Stack screenOptions={screenOptions}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="auth/login" options={{ animation: 'slide_from_right' }} />
-              <Stack.Screen name="auth/signup" options={{ animation: 'slide_from_right' }} />
-              <Stack.Screen name="auth/forgot-password" options={{ animation: 'slide_from_right' }} />
-              <Stack.Screen name="auth/reset-password" options={{ animation: 'slide_from_right' }} />
-              <Stack.Screen name="home" />
-              <Stack.Screen name="profile" />
-              <Stack.Screen name="delete-account" options={{ animation: 'slide_from_right' }} />
-              <Stack.Screen name="signals" />
-              <Stack.Screen name="signals/[id]" options={{ animation: 'slide_from_right' }} />
-              <Stack.Screen name="analysis/index" />
-              <Stack.Screen name="analysis/[id]" />
-              <Stack.Screen name="academy" />
-              <Stack.Screen name="mentorship" />
-              <Stack.Screen name="events/index" />
-              <Stack.Screen name="events/[id]" options={{ animation: 'slide_from_right' }} />
-              <Stack.Screen name="one-on-one" />
-              <Stack.Screen name="calculator" />
-              <Stack.Screen name="calendar" />
-              <Stack.Screen name="sentiment" />
-              <Stack.Screen name="help" />
-              <Stack.Screen name="notifications" />
-              <Stack.Screen name="notification-preferences" />
-              <Stack.Screen name="terms" />
-              <Stack.Screen name="privacy" />
-              <Stack.Screen name="about" />
-              <Stack.Screen name="faq" />
-              <Stack.Screen name="tips" />
-            </Stack>
-          </View>
-          </PushNotificationProvider>
-        </QueryClientProvider>
-      </SafeAreaProvider>
-    </ErrorBoundary>
+    <GestureHandlerRootView style={styles.root}>
+      <ErrorBoundary FallbackComponent={ErrorFallback}>
+        <SafeAreaProvider>
+          <StatusBar style="light" />
+          <QueryClientProvider client={queryClient}>
+            <PushNotificationProvider>
+              <View style={styles.root}>
+                <Stack
+                  screenOptions={reduceMotion ? { ...screenOptions, animation: 'none' } : screenOptions}
+                  layout={({ state, children }) => <BottomBar stack={state.routes.slice(0, state.index + 1).map((r) => r.name)}>{children}</BottomBar>}
+                >
+                  <Stack.Screen name="index" options={fadeOptions} />
+                  {TABS.map((tab) => (
+                    <Stack.Screen key={tab.name} name={tab.name} options={reduceMotion ? { ...tabOptions, animation: 'none' } : tabOptions} />
+                  ))}
+                  {DETAIL_ROUTES.map((name) => (
+                    <Stack.Screen key={name} name={name} options={EDGE_SWIPE_ONLY.includes(name) ? { fullScreenGestureEnabled: false } : undefined} />
+                  ))}
+                </Stack>
+                <ToastHost />
+              </View>
+            </PushNotificationProvider>
+          </QueryClientProvider>
+        </SafeAreaProvider>
+      </ErrorBoundary>
+    </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: Colors.background },
   errorContainer: {
     flex: 1,
     backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-  },
-  errorTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: Colors.primary,
-    marginBottom: 16,
-  },
-  errorMessage: {
-    fontSize: 16,
-    color: Colors.foreground,
-    textAlign: 'center',
   },
 });

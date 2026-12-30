@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { ErrorCode, getAvailablePurchases, useIAP, type Product, type Purchase } from 'expo-iap';
-import { Colors, withAlpha } from '../../shared/constants/colors';
 import { supabase } from '../lib/supabase';
-import { Fonts, tabularNums } from '../constants/Typography';
+import { Reveal, useShake } from './motion';
+import { PassPicker, PayButton, PaymentConfirmed, PaywallIntro } from './paywall/PaywallParts';
+import { usePaymentConfirmation } from './paywall/usePaymentConfirmation';
+import { Button, FieldError, RiskNote, SkeletonList, Space, Text } from './ui';
 
 const PRODUCT_IDS = ['signals_daily', 'signals_weekly', 'signals_monthly'] as const;
 const PLAN_META: Record<(typeof PRODUCT_IDS)[number], { label: string; duration: string; detail: string; days: number; badge?: string }> = {
@@ -43,8 +45,10 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
   const [busy, setBusy] = useState(false);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState<(typeof PRODUCT_IDS)[number]>('signals_monthly');
-  const onPaidRef = useRef(onPaid);
-  onPaidRef.current = onPaid;
+  const shake = useShake(message);
+  const { confirmed, confirm: confirmPaid } = usePaymentConfirmation(onPaid);
+  const onPaidRef = useRef(confirmPaid);
+  onPaidRef.current = confirmPaid;
   const finishing = useRef(new Set<string>());
   const finishTransactionRef = useRef<((args: { purchase: Purchase; isConsumable?: boolean }) => Promise<void>) | null>(null);
   const productsRef = useRef<Product[]>([]);
@@ -186,246 +190,54 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
   const selectedProduct = ordered.find((product) => product.id === selectedId) ?? null;
   const selectedMeta = selectedProduct && isSignalProduct(selectedProduct.id) ? PLAN_META[selectedProduct.id] : null;
 
+  if (confirmed) return <PaymentConfirmed />;
+
+  const options = ordered.flatMap((product) => {
+    if (!isSignalProduct(product.id)) return [];
+    const meta = PLAN_META[product.id];
+    return [{ id: product.id, label: meta.label, detail: `${meta.duration} · ${meta.detail}`, price: formatPlayPrice(product.displayPrice), rate: perDayPrice(product, meta.days), badge: meta.badge }];
+  });
+
   return (
-    <View style={styles.card}>
-      <Text style={styles.eyebrow}>Signal access</Text>
-      <Text style={styles.title}>Choose a pass</Text>
-      <Text style={styles.hint}>One-time Google Play payment. Access lasts for the pass you choose and does not renew automatically.</Text>
-
-      {!connected ? <Text style={styles.status}>Connecting to Google Play…</Text> : null}
-      {connected && !catalogLoaded ? (
-        <ActivityIndicator color={Colors.primary} style={{ marginVertical: 20 }} />
-      ) : null}
-
-      {ordered.map((product) => {
-        if (!isSignalProduct(product.id)) return null;
-        const meta = PLAN_META[product.id];
-        const selected = selectedId === product.id;
-        const dailyRate = perDayPrice(product, meta.days);
-        return (
-          <TouchableOpacity
-            key={product.id}
-            style={[styles.option, selected && styles.optionSelected]}
-            onPress={() => {
-              if (isSignalProduct(product.id)) setSelectedId(product.id);
-            }}
+    <View style={{ gap: Space.xl }}>
+      <PaywallIntro title="Choose a pass" body="One-time Google Play payment. Access lasts for the pass you choose and does not renew automatically." />
+      {!connected ? <Text tone="muted">Connecting to Google Play…</Text> : null}
+      {connected && !catalogLoaded ? <SkeletonList count={3} lines={1} /> : null}
+      {options.length > 0 && (
+        <Reveal index={1}>
+          <PassPicker
+            options={options}
+            value={selectedId}
             disabled={busy}
-            activeOpacity={0.88}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            accessibilityLabel={`${meta.label} pass, ${formatPlayPrice(product.displayPrice)}`}
-          >
-            <View style={[styles.radio, selected && styles.radioSelected]}>
-              {selected ? <Check size={14} color={Colors.primaryForeground} strokeWidth={3} /> : null}
-            </View>
-            <View style={styles.optionCopy}>
-              <View style={styles.optionTitleRow}>
-                <Text style={styles.optionLabel}>{meta.label}</Text>
-                {meta.badge ? (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{meta.badge}</Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text style={styles.optionDetail}>{meta.duration} · {meta.detail}</Text>
-            </View>
-            <View style={styles.optionPriceBlock}>
-              <Text style={[styles.optionPrice, selected && styles.optionPriceSelected]}>
-                {formatPlayPrice(product.displayPrice)}
-              </Text>
-              {dailyRate ? <Text style={styles.optionRate}>{dailyRate}</Text> : null}
-            </View>
-          </TouchableOpacity>
-        );
-      })}
-
-      {catalogLoaded && ordered.length === 0 ? (
-        <Text style={styles.status}>Plans are not available from Google Play yet.</Text>
+            onChange={(id) => {
+              if (isSignalProduct(id)) setSelectedId(id);
+            }}
+          />
+        </Reveal>
+      )}
+      {catalogLoaded && ordered.length === 0 ? <Text tone="muted">Plans are not available from Google Play yet.</Text> : null}
+      {message ? (
+        <Animated.View style={shake}>
+          <FieldError message={message} />
+        </Animated.View>
       ) : null}
-
-      {message ? <Text style={styles.error}>{message}</Text> : null}
-
-      <TouchableOpacity
-        style={[styles.buyButton, (!selectedProduct || busy) && styles.buyButtonDisabled]}
-        onPress={() => {
-          if (selectedProduct && isSignalProduct(selectedProduct.id)) void buy(selectedProduct.id);
-        }}
-        disabled={!selectedProduct || busy}
-        activeOpacity={0.88}
-      >
-        {busy ? (
-          <ActivityIndicator color={Colors.primaryForeground} />
-        ) : (
-          <Text style={styles.buyButtonText}>
-            {selectedProduct && selectedMeta
-              ? `Continue with ${selectedMeta.label} · ${formatPlayPrice(selectedProduct.displayPrice)}`
-              : 'Continue with Google Play'}
-          </Text>
-        )}
-      </TouchableOpacity>
-
-      <Text style={styles.trust}>Payment is completed in Google Play. Savanna never sees your card or wallet PIN.</Text>
-
-      <TouchableOpacity style={styles.restore} onPress={restore} disabled={busy}>
-        <Text style={styles.restoreText}>Restore purchases</Text>
-      </TouchableOpacity>
+      <View style={{ gap: Space.md }}>
+        <PayButton
+          label={selectedProduct && selectedMeta ? `Continue with ${selectedMeta.label}` : 'Continue with Google Play'}
+          loadingLabel="Processing…"
+          price={selectedProduct && selectedMeta ? formatPlayPrice(selectedProduct.displayPrice) : null}
+          loading={busy}
+          disabled={!selectedProduct || busy}
+          onPress={() => {
+            if (selectedProduct && isSignalProduct(selectedProduct.id)) void buy(selectedProduct.id);
+          }}
+        />
+        <Text variant="caption" tone="subtle" align="center">
+          Payment is completed in Google Play. SavannaFX never sees your card or wallet PIN.
+        </Text>
+        <Button label="Restore purchases" variant="ghost" onPress={restore} disabled={busy} />
+      </View>
+      <RiskNote variant="inline" />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: Colors.card,
-    borderRadius: 20,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: withAlpha(Colors.primary, 0.28),
-  },
-  eyebrow: {
-    color: Colors.primary,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-    marginBottom: 6,
-  },
-  title: {
-    color: Colors.foreground,
-    fontSize: 24,
-    fontFamily: Fonts.bold,
-    marginBottom: 8,
-  },
-  hint: {
-    color: Colors.mutedForeground,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    lineHeight: 21,
-    marginBottom: 18,
-  },
-  status: {
-    color: Colors.mutedForeground,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    lineHeight: 20,
-    marginBottom: 12,
-  },
-  option: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surfaceRaised,
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    marginBottom: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  optionSelected: {
-    borderColor: Colors.primary,
-    backgroundColor: withAlpha(Colors.primary, 0.08),
-  },
-  radio: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1.5,
-    borderColor: Colors.borderStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  radioSelected: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  optionCopy: {
-    flex: 1,
-    paddingRight: 10,
-  },
-  optionTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 4,
-  },
-  optionLabel: {
-    color: Colors.foreground,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-  },
-  badge: {
-    backgroundColor: Colors.primary,
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  badgeText: {
-    color: Colors.statusForeground,
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-  },
-  optionDetail: {
-    color: Colors.mutedForeground,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-  },
-  optionPriceBlock: {
-    alignItems: 'flex-end',
-  },
-  optionPrice: {
-    ...tabularNums,
-    color: Colors.foreground,
-    fontSize: 15,
-    fontFamily: Fonts.bold,
-  },
-  optionPriceSelected: {
-    color: Colors.primary,
-  },
-  optionRate: {
-    color: Colors.foregroundSubtle,
-    fontSize: 11,
-    fontFamily: Fonts.regular,
-    marginTop: 3,
-  },
-  error: {
-    color: Colors.loss,
-    marginTop: 4,
-    marginBottom: 8,
-    fontFamily: Fonts.regular,
-  },
-  buyButton: {
-    marginTop: 8,
-    backgroundColor: Colors.primary,
-    borderRadius: 14,
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  buyButtonDisabled: {
-    opacity: 0.55,
-  },
-  buyButtonText: {
-    color: Colors.primaryForeground,
-    fontFamily: Fonts.bold,
-    fontSize: 15,
-    textAlign: 'center',
-  },
-  trust: {
-    color: Colors.foregroundSubtle,
-    fontSize: 12,
-    lineHeight: 18,
-    fontFamily: Fonts.regular,
-    textAlign: 'center',
-    marginTop: 12,
-  },
-  restore: {
-    marginTop: 4,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  restoreText: {
-    color: Colors.primary,
-    fontFamily: Fonts.regular,
-    fontSize: 14,
-  },
-});
