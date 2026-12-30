@@ -9,7 +9,7 @@ import { remoteImage } from '../../lib/images';
 import NotificationBell from '../../components/app/NotificationBell';
 import RiskBadge from '../../components/app/RiskBadge';
 import { Reveal } from '../../components/motion';
-import { Accordion, Card, Column, EmptyState, goBack, KeyValue, Meta, Photo, RiskNote, Row, Screen, Section, SkeletonDetail, Space, Spacing, Text } from '../../components/ui';
+import { Accordion, Card, Column, EmptyState, goBack, Intro, KeyValue, List, Meta, Photo, RiskNote, Row, Screen, Section, SkeletonDetail, Space, Spacing, Text } from '../../components/ui';
 
 type Fields = unknown;
 
@@ -33,7 +33,7 @@ function display(value: unknown): string {
 
 function Notes({ fields }: { fields: Fields }) {
   return (
-    <Column gap={Spacing.item}>
+    <Column gap={Spacing.heading}>
       {entries(fields).map(([key, value]) => (
         <View key={key} style={{ gap: Space.xxs }}>
           {key ? (
@@ -75,38 +75,43 @@ export default function AnalysisDetailScreen() {
 
   return (
     <Screen {...frame} headerRight={<NotificationBell />} onRefresh={fetchAnalysis}>
-      <Reveal>
-        <Column>
-          <Row justify="space-between" wrap>
-            <Text variant="overline" tone="brand">
-              {analysis.trading_pair}
-            </Text>
-            <RiskBadge level={analysis.risk_level} />
-          </Row>
-          <Text variant="h1">{analysis.title}</Text>
-          <Meta icon={CalendarDays} label={formatDate(analysis.analysis_date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} />
-        </Column>
-      </Reveal>
-
-      {analysis.summary ? (
-        <Reveal index={1}>
-          <Card variant="light" gap={Spacing.related}>
-            <Text variant="overline" tone="subtle">
-              Summary
-            </Text>
-            <Text variant="bodyLarge" weight="regular">
-              {analysis.summary}
-            </Text>
-          </Card>
+      <Intro>
+        <Reveal>
+          <Column>
+            <Row justify="space-between" wrap>
+              <Text variant="overline" tone="brand">
+                {analysis.trading_pair}
+              </Text>
+              <RiskBadge level={analysis.risk_level} />
+            </Row>
+            <Text variant="h1">{analysis.title}</Text>
+            <Meta icon={CalendarDays} label={formatDate(analysis.analysis_date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} />
+          </Column>
         </Reveal>
-      ) : null}
+      </Intro>
 
-      {analysis.chart_image_url ? (
-        <Reveal index={2}>
-          <Card padding={0}>
-            <Photo source={remoteImage(analysis.chart_image_url)} resizeMode="contain" resizeMethod="auto" accessibilityLabel={`Chart for ${analysis.trading_pair}`} style={{ width: '100%', aspectRatio: 16 / 10 }} />
-          </Card>
-        </Reveal>
+      {(analysis.summary || analysis.chart_image_url) ? (
+        <List>
+          {analysis.summary ? (
+            <Reveal index={1}>
+              <Card variant="light" gap={Spacing.related}>
+                <Text variant="overline" tone="subtle">
+                  Summary
+                </Text>
+                <Text variant="bodyLarge" weight="regular">
+                  {analysis.summary}
+                </Text>
+              </Card>
+            </Reveal>
+          ) : null}
+          {analysis.chart_image_url ? (
+            <Reveal index={2}>
+              <Card padding={0}>
+                <Photo source={remoteImage(analysis.chart_image_url)} resizeMode="contain" resizeMethod="auto" accessibilityLabel={`Chart for ${analysis.trading_pair}`} style={{ width: '100%', aspectRatio: 16 / 10 }} />
+              </Card>
+            </Reveal>
+          ) : null}
+        </List>
       ) : null}
 
       {(entry.length > 0 || exit.length > 0) && (

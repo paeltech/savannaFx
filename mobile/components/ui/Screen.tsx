@@ -7,7 +7,7 @@ import { Colors } from '../../constants/Colors';
 import { haptic } from '../motion/haptics';
 import { useBottomBarHeight } from './useBottomBarHeight';
 import Header, { LargeTitle } from './Header';
-import { dockInset, Layout, Space, Spacing } from './theme';
+import { dockInset, Layout, Space, Spacing, useGutter } from './theme';
 
 export interface ScreenProps {
   children?: ReactNode;
@@ -62,6 +62,7 @@ export default function Screen({
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const barHeight = useBottomBarHeight();
+  const gutter = { paddingHorizontal: useGutter() };
   const scrollY = useSharedValue(0);
   const [refreshing, setRefreshing] = useState(false);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -90,14 +91,18 @@ export default function Screen({
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-      contentContainerStyle={[styles.content, { paddingBottom: (footer ? 0 : bottom) + Spacing.section }, contentStyle]}
+      contentContainerStyle={[styles.content, gutter, { paddingBottom: (footer ? 0 : bottom) + Space.xxxl }, contentStyle]}
       refreshControl={
         onRefresh ? (
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={Colors.primary} colors={[Colors.primary]} progressBackgroundColor={Colors.card} />
         ) : undefined
       }
     >
-      {hero ?? (large && title ? <LargeTitle title={title} eyebrow={eyebrow} subtitle={subtitle} scrollY={scrollY} /> : null)}
+      {hero ? <View style={styles.intro}>{hero}</View> : large && title ? (
+        <View style={styles.intro}>
+          <LargeTitle title={title} eyebrow={eyebrow} subtitle={subtitle} scrollY={scrollY} />
+        </View>
+      ) : null}
       {children}
     </Animated.ScrollView>
   ) : (
@@ -114,7 +119,7 @@ export default function Screen({
         {body}
         {footer && (
           <View style={[styles.footer, { paddingBottom: tab ? bottom + Space.md : dockInset(bottom) }]}>
-            <View style={styles.footerInner}>{footer}</View>
+            <View style={[styles.footerInner, gutter]}>{footer}</View>
           </View>
         )}
       </KeyboardAvoidingView>
@@ -125,8 +130,10 @@ export default function Screen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
   fill: { flex: 1 },
-  content: { width: '100%', maxWidth: Layout.maxWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter, paddingTop: Space.lg, gap: Spacing.section },
+  content: { width: '100%', maxWidth: Layout.maxWidth, alignSelf: 'center', paddingTop: Space.lg, gap: Spacing.section },
+  // The page title belongs with the content below it, so it sits closer than sections do.
+  intro: { marginBottom: Spacing.title - Spacing.section },
   fixed: { width: '100%', maxWidth: Layout.maxWidth, alignSelf: 'center' },
   footer: { borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.background, paddingTop: Space.md },
-  footerInner: { width: '100%', maxWidth: Layout.maxWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter, gap: Spacing.related },
+  footerInner: { width: '100%', maxWidth: Layout.maxWidth, alignSelf: 'center', gap: Spacing.related },
 });

@@ -25,10 +25,13 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
   return <View style={[{ height: 1, backgroundColor: c.border }, style]} />;
 }
 
-function SectionHeader({ title, action, style }: { title: string; action?: { label: string; onPress: () => void }; style?: StyleProp<ViewStyle> }) {
+/** Corrects a stack's gap to the heading gap below its first child. */
+const belowHeading = (gap: number): ViewStyle | undefined => (gap === Spacing.heading ? undefined : { marginBottom: Spacing.heading - gap });
+
+function SectionHeader({ title, action }: { title: string; action?: { label: string; onPress: () => void } }) {
   const c = useTheme();
   return (
-    <Row justify="space-between" style={style}>
+    <Row justify="space-between">
       <Text variant="h3" style={{ flex: 1 }}>
         {title}
       </Text>
@@ -49,7 +52,7 @@ export function List({ label, children, style }: { label?: string; children: Rea
   return (
     <View style={[styles.list, style]}>
       {label ? (
-        <Text variant="overline" tone="subtle">
+        <Text variant="overline" tone="subtle" style={belowHeading(Spacing.group)}>
           {label}
         </Text>
       ) : null}
@@ -58,21 +61,28 @@ export function List({ label, children, style }: { label?: string; children: Rea
   );
 }
 
+/**
+ * Page heading or filters that introduce the content directly below them.
+ * Use it as a direct child of `Screen`, whose section gap it shortens.
+ */
+export function Intro({ children, gap = Spacing.item, style }: { children: ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.intro, { gap }, style]}>{children}</View>;
+}
+
 /** Titled group of content. The screen sets the space between sections. */
-export function Section({ title, subtitle, action, children, gap = Spacing.item, headingGap = gap, style }: { title?: string; subtitle?: string; action?: { label: string; onPress: () => void }; children: ReactNode; gap?: number; headingGap?: number; style?: StyleProp<ViewStyle> }) {
-  const header = title && <SectionHeader title={title} action={action} style={headingGap !== gap ? { marginBottom: headingGap - gap } : undefined} />;
+export function Section({ title, subtitle, action, children, gap = Spacing.group, style }: { title?: string; subtitle?: string; action?: { label: string; onPress: () => void }; children: ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{ gap }, style]}>
-      {header && subtitle ? (
-        <View style={{ gap: Spacing.tight }}>
-          {header}
-          <Text variant="bodySmall" tone="muted">
-            {subtitle}
-          </Text>
+      {title ? (
+        <View style={[styles.head, belowHeading(gap)]}>
+          <SectionHeader title={title} action={action} />
+          {subtitle ? (
+            <Text variant="bodySmall" tone="muted">
+              {subtitle}
+            </Text>
+          ) : null}
         </View>
-      ) : (
-        header
-      )}
+      ) : null}
       {children}
     </View>
   );
@@ -108,12 +118,9 @@ export interface ListItemProps {
   right?: ReactNode;
   onPress?: () => void;
   destructive?: boolean;
-  /** Vertical padding that matches the horizontal card padding. */
-  roomy?: boolean;
 }
 
-export function ListItem({ title, subtitle, icon, tone = 'neutral', right, onPress, destructive, roomy }: ListItemProps) {
-  const itemStyle = roomy ? [styles.item, styles.roomy] : styles.item;
+export function ListItem({ title, subtitle, icon, tone = 'neutral', right, onPress, destructive }: ListItemProps) {
   const c = useTheme();
   const content = (
     <>
@@ -132,11 +139,11 @@ export function ListItem({ title, subtitle, icon, tone = 'neutral', right, onPre
     </>
   );
   return onPress ? (
-    <PressableScale onPress={onPress} scaleTo={0.98} accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title} style={itemStyle}>
+    <PressableScale onPress={onPress} scaleTo={0.98} accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title} style={styles.item}>
       {content}
     </PressableScale>
   ) : (
-    <View style={itemStyle}>{content}</View>
+    <View style={styles.item}>{content}</View>
   );
 }
 
@@ -175,11 +182,12 @@ export function KeyValue({ label, value, highlight }: { label: string; value: Re
 }
 
 const styles = StyleSheet.create({
-  list: { gap: Spacing.item },
+  list: { gap: Spacing.group },
+  intro: { marginBottom: Spacing.title - Spacing.section },
+  head: { gap: Spacing.tight },
   action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
   meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexShrink: 1 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item, paddingHorizontal: Spacing.card, paddingVertical: Spacing.item, minHeight: 64 },
-  roomy: { paddingVertical: Spacing.card },
+  item: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item, paddingHorizontal: Spacing.card, paddingVertical: Spacing.card, minHeight: 64 },
   itemCopy: { flex: 1, gap: Space.xxs },
   group: { borderRadius: Radius.lg, borderWidth: 1, overflow: 'hidden' },
 });

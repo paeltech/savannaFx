@@ -10,7 +10,7 @@ import { Colors } from '../../constants/Colors';
 import { EventCover } from '../../components/app/EventCard';
 import NotificationBell from '../../components/app/NotificationBell';
 import { FillBar, Reveal } from '../../components/motion';
-import { Button, Card, Column, Divider, EmptyState, goBack, IconTile, List, ListGroup, ListItem, Radius, Row, Screen, Section, showAlert, SkeletonDetail, Space, Spacing, Text, toast } from '../../components/ui';
+import { Button, Card, Column, Divider, EmptyState, goBack, IconTile, Intro, List, ListGroup, ListItem, Radius, Row, Screen, Section, showAlert, SkeletonDetail, Space, Spacing, Text, toast } from '../../components/ui';
 
 const formatDay = (value: string | null) => formatDate(value, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
@@ -174,23 +174,25 @@ export default function EventDetailScreen() {
 
   return (
     <Screen {...frame} headerRight={<NotificationBell />} onRefresh={fetchEventData} footer={footer}>
-      <Reveal>
-        <Card padding={0}>
-          <EventCover event={event} height={170} />
-        </Card>
-      </Reveal>
+      <Intro gap={Spacing.group}>
+        <Reveal>
+          <Card padding={0}>
+            <EventCover event={event} height={170} />
+          </Card>
+        </Reveal>
 
-      <Reveal index={1}>
-        <Column>
-          {event.category ? (
-            <Text variant="overline" tone="brand">
-              {event.category}
-            </Text>
-          ) : null}
-          <Text variant="h1">{event.title}</Text>
-          {event.organizer ? <Text tone="muted">Hosted by {event.organizer}</Text> : null}
-        </Column>
-      </Reveal>
+        <Reveal index={1}>
+          <Column>
+            {event.category ? (
+              <Text variant="overline" tone="brand">
+                {event.category}
+              </Text>
+            ) : null}
+            <Text variant="h1">{event.title}</Text>
+            {event.organizer ? <Text tone="muted">Hosted by {event.organizer}</Text> : null}
+          </Column>
+        </Reveal>
+      </Intro>
 
       <List>
         <Reveal index={2}>

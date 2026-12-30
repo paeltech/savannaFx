@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { Check, Smartphone } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
 import { SIGNAL_PASS } from '../../content/brand';
 import { DrawnCheck, PressableScale, Reveal, spring, Swap, tween, useAmbientLoop, useReduceMotion } from '../motion';
-import { Badge, Button, Card, Column, Radius, Row, Space, Spacing, Text } from '../ui';
+import { Badge, Button, Card, Radius, RiskNote, Row, Section, Space, Spacing, Text } from '../ui';
 
 export interface PassOption {
   id: string;
@@ -17,7 +17,7 @@ export interface PassOption {
   accessibilityLabel?: string;
 }
 
-const GAP = Spacing.item;
+const GAP = Spacing.grid;
 
 function PassRow({ option, selected, disabled, onPress, onLayout }: { option: PassOption; selected: boolean; disabled?: boolean; onPress: () => void; onLayout: (y: number, h: number) => void }) {
   const reduce = useReduceMotion();
@@ -144,22 +144,23 @@ export function PayButton({ label, price, loading, loadingLabel, disabled, onPre
   );
 }
 
-export function PaywallIntro({ body }: { body: string }) {
+/** Frames the paywall as one section, with the risk note set apart below it. */
+export function PaywallLayout({ body, children }: { body: string; children: ReactNode }) {
   return (
-    <Reveal style={{ gap: Spacing.section }}>
-      <Column gap={Spacing.related}>
+    <View style={styles.layout}>
+      <Reveal style={styles.intro}>
         <Text variant="overline" tone="brand">
           {SIGNAL_PASS.eyebrow}
         </Text>
         <Text variant="h2">{SIGNAL_PASS.headline}</Text>
-      </Column>
-      <Column gap={Spacing.tight}>
-        <Text variant="h3">{SIGNAL_PASS.title}</Text>
-        <Text variant="bodySmall" tone="muted">
-          {body}
-        </Text>
-      </Column>
-    </Reveal>
+      </Reveal>
+      <Reveal index={1}>
+        <Section title={SIGNAL_PASS.title} subtitle={body}>
+          {children}
+        </Section>
+      </Reveal>
+      <RiskNote variant="inline" />
+    </View>
   );
 }
 
@@ -207,6 +208,8 @@ export function PaymentConfirmed() {
 }
 
 const styles = StyleSheet.create({
+  layout: { gap: Spacing.section },
+  intro: { gap: Spacing.related, marginBottom: Spacing.title - Spacing.section },
   pass: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item, padding: Spacing.card, minHeight: 76 },
   backdrop: { position: 'absolute', left: 0, right: 0, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card },
   highlight: { position: 'absolute', left: 0, right: 0, top: 0, borderRadius: Radius.lg, borderWidth: 1.5, borderColor: Colors.primary, backgroundColor: Colors.primaryMuted },

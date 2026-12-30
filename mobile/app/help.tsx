@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import ContactList from '../components/app/ContactList';
 import NotificationBell from '../components/app/NotificationBell';
 import { DrawnCheck, Reveal } from '../components/motion';
-import { Button, Card, Column, goBack, Input, ListGroup, ListItem, Screen, Section, Select, Spacing, Text, toast } from '../components/ui';
+import { Button, Card, Column, goBack, Input, List, ListGroup, ListItem, Screen, Section, Select, Spacing, Text, toast } from '../components/ui';
 
 const enquiryTypes = [
   { value: 'general', label: 'General enquiry' },
@@ -108,21 +108,23 @@ export default function HelpScreen() {
   if (sent) {
     return (
       <Screen title="Help and enquiries" key="sent" back="/profile">
-        <Reveal>
-          <Card padding={Spacing.panel} gap={Spacing.field} style={{ alignItems: 'center' }}>
-            <DrawnCheck />
-            <Text variant="h2" align="center">
-              Enquiry sent
-            </Text>
-            <Text tone="muted" align="center">
-              Thank you. Our team will get back to you.
-            </Text>
-          </Card>
-        </Reveal>
-        <Column>
-          <Button label="Done" size="lg" onPress={() => goBack('/profile')} />
-          <Button label="Send another enquiry" variant="ghost" onPress={() => setSent(false)} />
-        </Column>
+        <List>
+          <Reveal>
+            <Card padding={Spacing.panel} gap={Spacing.field} style={{ alignItems: 'center' }}>
+              <DrawnCheck />
+              <Text variant="h2" align="center">
+                Enquiry sent
+              </Text>
+              <Text tone="muted" align="center">
+                Thank you. Our team will get back to you.
+              </Text>
+            </Card>
+          </Reveal>
+          <Column>
+            <Button label="Done" size="lg" onPress={() => goBack('/profile')} />
+            <Button label="Send another enquiry" variant="ghost" onPress={() => setSent(false)} />
+          </Column>
+        </List>
       </Screen>
     );
   }

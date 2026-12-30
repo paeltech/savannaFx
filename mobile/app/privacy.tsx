@@ -3,17 +3,19 @@ import { StyleSheet, View } from 'react-native';
 import { Shield } from 'lucide-react-native';
 import { Colors, withAlpha } from '../constants/Colors';
 import { Reveal } from '../components/motion';
-import { Card, IconTile, Screen, Space, Spacing, Text } from '../components/ui';
+import { Card, IconTile, Intro, Screen, Space, Spacing, Text } from '../components/ui';
 
 export default function PrivacyScreen() {
   return (
     <Screen title="Privacy Policy" back="/profile">
-      <Reveal>
-        <Card style={styles.hero}>
-          <IconTile icon={Shield} size={44} />
-          <Text variant="bodySmall" tone="secondary" style={{ flex: 1 }}>Last updated: January 15, 2026</Text>
-        </Card>
-      </Reveal>
+      <Intro>
+        <Reveal>
+          <Card style={styles.hero}>
+            <IconTile icon={Shield} size={44} />
+            <Text variant="bodySmall" tone="secondary" style={{ flex: 1 }}>Last updated: January 15, 2026</Text>
+          </Card>
+        </Reveal>
+      </Intro>
 
       <Reveal index={1}>
         <Text variant="bodyLarge" tone="secondary">
@@ -181,7 +183,7 @@ export default function PrivacyScreen() {
 
 const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
-  section: { gap: Spacing.item },
+  section: { gap: Spacing.heading },
   subheading: { marginTop: Space.sm },
   list: { gap: Spacing.related, paddingLeft: Space.md, borderLeftWidth: 2, borderLeftColor: Colors.border },
   note: { backgroundColor: Colors.gainMuted, borderColor: withAlpha(Colors.gain, 0.35) },

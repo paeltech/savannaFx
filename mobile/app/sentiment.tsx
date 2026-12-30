@@ -8,7 +8,7 @@ import { plural } from '../lib/format';
 import { Colors } from '../constants/Colors';
 import NotificationBell from '../components/app/NotificationBell';
 import { Bounce, FillBar, PressableScale, Reveal } from '../components/motion';
-import { Badge, Card, Column, EmptyState, List, Radius, RiskNote, Row, Screen, SkeletonList, Space, Spacing, Text, toast, type IconType } from '../components/ui';
+import { Badge, Card, Column, EmptyState, Intro, List, Radius, RiskNote, Row, Screen, SkeletonList, Space, Spacing, Text, toast, type IconType } from '../components/ui';
 
 type SentimentType = 'bullish' | 'bearish' | 'neutral';
 type CurrencyPair = 'EUR/USD' | 'GBP/USD' | 'USD/JPY' | 'AUD/USD' | 'USD/CAD' | 'EUR/GBP' | 'XAU/USD';
@@ -170,9 +170,11 @@ export default function SentimentScreen() {
         />
       ) : (
         <>
-          <RiskNote variant="inline" title="Member opinion">
-            These results reflect the views of SavannaFX members. They are not market data or trading advice.
-          </RiskNote>
+          <Intro>
+            <RiskNote variant="inline" title="Member opinion">
+              These results reflect the views of SavannaFX members. They are not market data or trading advice.
+            </RiskNote>
+          </Intro>
           <List>
             {pairStats.map((stat, i) => (
               <Reveal key={stat.pair} index={i}>

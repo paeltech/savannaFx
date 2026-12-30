@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { deleteUserAccount } from '../lib/delete-account';
 import { FormError } from '../components/auth/AuthLayout';
 import { Reveal } from '../components/motion';
-import { Button, Card, Column, FieldError, goBack, IconTile, Input, List, resetTo, RiskNote, Row, Screen, showAlert, Space, Spacing, Text, toast, Toggle } from '../components/ui';
+import { Button, Card, Column, FieldError, goBack, IconTile, Input, Intro, List, resetTo, RiskNote, Row, Screen, showAlert, Space, Spacing, Text, toast, Toggle } from '../components/ui';
 
 const CONFIRM_WORD = 'DELETE';
 
@@ -118,17 +118,19 @@ export default function DeleteAccountScreen() {
 
   return (
     <Screen title="Delete account" onBack={leave} keyboard>
-      <Reveal>
-        <Column gap={Spacing.item}>
-          <IconTile icon={Trash2} tone="loss" size={44} />
-          <Text variant="h2">
-            Permanent account deletion
-          </Text>
-          <Text variant="bodySmall" tone="muted">
-            This removes your SavannaFX account and data from our systems. It is not a temporary deactivation.
-          </Text>
-        </Column>
-      </Reveal>
+      <Intro>
+        <Reveal>
+          <Column gap={Spacing.item}>
+            <IconTile icon={Trash2} tone="loss" size={44} />
+            <Text variant="h2">
+              Permanent account deletion
+            </Text>
+            <Text variant="bodySmall" tone="muted">
+              This removes your SavannaFX account and data from our systems. It is not a temporary deactivation.
+            </Text>
+          </Column>
+        </Reveal>
+      </Intro>
 
       <List>
         <Reveal index={1}>

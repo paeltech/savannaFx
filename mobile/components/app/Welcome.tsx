@@ -9,7 +9,7 @@ import { BRAND } from '../../content/brand';
 import { Images } from '../../images';
 import BrandLogo from '../brand/BrandLogo';
 import { Reveal, RippleContours, tween, useReduceMotion } from '../motion';
-import { Button, dockInset, Fade, Layout, Photo, Space, Spacing, Text } from '../ui';
+import { Button, dockInset, Fade, gutterFor, Layout, Photo, Space, Spacing, Text } from '../ui';
 
 const LOGO_WIDTH = 132;
 const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
@@ -26,8 +26,9 @@ export default function Welcome() {
   const reduce = useReduceMotion();
   const [space, setSpace] = useState({ top: 0, width: 0, height: 0 });
   const compact = height < 700;
+  const gutter = gutterFor(width);
   // Sized so "better trader." holds one line.
-  const size = compact ? 36 : Math.min(48, Math.max(36, Math.floor((width - 2 * Layout.gutter) / 7.6)));
+  const size = compact ? 36 : Math.min(48, Math.max(36, Math.floor((width - 2 * gutter) / 7.6)));
 
   const imageHeight = Math.min(space.height / (1 - TUCK), (space.width * 0.74) / PORTRAIT_RATIO, 640);
   const imageWidth = imageHeight * PORTRAIT_RATIO;
@@ -64,7 +65,7 @@ export default function Welcome() {
         </View>
       )}
 
-      <View style={[styles.column, { paddingTop: insets.top + Space.md }]}>
+      <View style={[styles.column, { paddingHorizontal: gutter, paddingTop: insets.top + Space.md }]}>
         <Reveal distance={8}>
           <BrandLogo width={LOGO_WIDTH} style={{ alignSelf: 'flex-start', marginLeft: -logoClear }} />
         </Reveal>
@@ -79,7 +80,7 @@ export default function Welcome() {
         }}
       />
 
-      <View style={[styles.column, { paddingBottom: dockInset(insets.bottom) }]}>
+      <View style={[styles.column, { paddingHorizontal: gutter, paddingBottom: dockInset(insets.bottom) }]}>
         <Reveal delay={40} distance={12}>
           <Text variant="display" maxFontSizeMultiplier={1.2} style={{ fontSize: size, lineHeight: Math.round(size * 1.05), letterSpacing: -size * 0.03 }}>
             {BRAND.hero.join('\n')}
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
   field: { position: 'absolute', left: 0, right: 0 },
   hero: { flex: 1, minHeight: 0 },
   image: { width: '100%', height: '100%' },
-  column: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter },
-  sub: { marginTop: Spacing.item },
-  actions: { gap: Spacing.item, marginTop: Spacing.section },
+  column: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center' },
+  sub: { marginTop: Spacing.heading },
+  actions: { gap: Spacing.item, marginTop: Spacing.title },
 });

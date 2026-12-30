@@ -10,7 +10,7 @@ import { OFFERINGS } from '../content/brand';
 import NotificationBell from '../components/app/NotificationBell';
 import SignalCard from '../components/app/SignalCard';
 import { Reveal } from '../components/motion';
-import { BottomSheet, Button, Chip, EmptyState, IconButton, List, RiskNote, Row, Screen, SegmentedControl, SkeletonList, Spacing, Text } from '../components/ui';
+import { BottomSheet, Button, Chip, EmptyState, IconButton, Intro, List, RiskNote, Row, Screen, SegmentedControl, SkeletonList, Spacing, Text } from '../components/ui';
 
 type Direction = 'all' | 'buy' | 'sell';
 
@@ -84,13 +84,15 @@ export default function SignalsScreen() {
         <EmptyState icon={ChartCandlestick} title="No signals yet" description="New trade ideas appear here when they are published." action={{ label: 'Refresh', onPress: onRefresh }} />
       ) : (
         <>
-          <SegmentedControl options={DIRECTIONS} value={direction} onChange={setDirection} />
-          {extraFilters > 0 && (
-            <Row wrap>
-              {status !== 'all' && <Chip label={`${capitalize(status)}  ×`} selected onPress={() => setStatus('all')} />}
-              {pair !== 'all' && <Chip label={`${pair}  ×`} selected onPress={() => setPair('all')} />}
-            </Row>
-          )}
+          <Intro>
+            <SegmentedControl options={DIRECTIONS} value={direction} onChange={setDirection} />
+            {extraFilters > 0 && (
+              <Row wrap>
+                {status !== 'all' && <Chip label={`${capitalize(status)}  ×`} selected onPress={() => setStatus('all')} />}
+                {pair !== 'all' && <Chip label={`${pair}  ×`} selected onPress={() => setPair('all')} />}
+              </Row>
+            )}
+          </Intro>
           {groups.length === 0 && (
             <EmptyState
               compact
@@ -129,7 +131,7 @@ export default function SignalsScreen() {
           </Row>
         }
       >
-        <View style={{ gap: Spacing.item }}>
+        <View style={{ gap: Spacing.heading }}>
           <Text variant="label" tone="secondary">
             Status
           </Text>
@@ -140,7 +142,7 @@ export default function SignalsScreen() {
             ))}
           </Row>
         </View>
-        <View style={{ gap: Spacing.item }}>
+        <View style={{ gap: Spacing.heading }}>
           <Text variant="label" tone="secondary">
             Market
           </Text>

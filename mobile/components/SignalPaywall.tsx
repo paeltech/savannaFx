@@ -15,9 +15,9 @@ import {
   type SignalProviderId,
 } from '../../shared/utils/signal-payment';
 import { Reveal, useShake } from './motion';
-import { PassPicker, PayButton, PaymentConfirmed, PaymentPending, PaywallIntro } from './paywall/PaywallParts';
+import { PassPicker, PayButton, PaymentConfirmed, PaymentPending, PaywallLayout } from './paywall/PaywallParts';
 import { usePaymentConfirmation } from './paywall/usePaymentConfirmation';
-import { Chip, FieldError, Input, RiskNote, Row, SkeletonList, Spacing, Text } from './ui';
+import { Chip, FieldError, Input, Row, SkeletonList, Spacing, Text } from './ui';
 
 async function readInvokeError(error: unknown): Promise<{ payment_id?: string; error?: string } | null> {
   const context = (error as { context?: { json?: () => Promise<unknown> } })?.context;
@@ -174,8 +174,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
   });
 
   return (
-    <View style={{ gap: Spacing.section }}>
-      <PaywallIntro body="Pick how long you want access, then confirm the phone that will receive the mobile-money prompt." />
+    <PaywallLayout body="Pick how long you want access, then confirm the phone that will receive the mobile-money prompt.">
       {!loaded ? (
         <SkeletonList count={3} lines={1} />
       ) : (
@@ -214,7 +213,6 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
           />
         </>
       )}
-      <RiskNote variant="inline" />
-    </View>
+    </PaywallLayout>
   );
 }

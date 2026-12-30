@@ -21,7 +21,7 @@ export default function EmptyState({ title, description, icon, action, tone = 'd
   const theme = useThemeName();
   const Icon = icon ?? (tone === 'error' ? CircleAlert : Inbox);
   return (
-    <Reveal style={[styles.wrap, { backgroundColor: c.card, borderColor: c.border, paddingVertical: compact ? Spacing.panel : Space.xxxl }, style]}>
+    <Reveal style={[styles.wrap, { backgroundColor: c.card, borderColor: c.border, paddingVertical: compact ? Space.xxxl : Space.huge }, style]}>
       <ShieldContour background={theme} centerY={0} innerSize={140} spacing={56} strokeWidth={1} opacityRange={[0.18, 0.04]} maxRings={8} />
       <View style={[styles.icon, { backgroundColor: tone === 'error' ? c.lossMuted : c.primaryMuted }]}>
         <Icon size={24} color={tone === 'error' ? c.loss : c.primary} strokeWidth={1.8} />
@@ -42,7 +42,7 @@ export default function EmptyState({ title, description, icon, action, tone = 'd
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', gap: Spacing.field, paddingHorizontal: Spacing.panel, borderRadius: Radius.lg, borderWidth: 1, overflow: 'hidden' },
+  wrap: { alignItems: 'center', gap: Spacing.group, paddingHorizontal: Spacing.panel, borderRadius: Radius.lg, borderWidth: 1, overflow: 'hidden' },
   icon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  copy: { gap: Spacing.tight, maxWidth: 360 },
+  copy: { gap: Spacing.related, maxWidth: 360 },
 });

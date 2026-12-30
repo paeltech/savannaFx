@@ -11,7 +11,7 @@ import { OFFERINGS } from '../../content/brand';
 import NotificationBell from '../../components/app/NotificationBell';
 import RiskBadge from '../../components/app/RiskBadge';
 import { Reveal } from '../../components/motion';
-import { Card, ChipGroup, Column, EmptyState, List, Meta, RiskNote, Row, Screen, SkeletonList, Spacing, Text } from '../../components/ui';
+import { Card, ChipGroup, Column, EmptyState, Intro, List, Meta, RiskNote, Row, Screen, SkeletonList, Spacing, Text } from '../../components/ui';
 
 const NO_ANALYSES: TradeAnalysis[] = [];
 
@@ -75,7 +75,11 @@ export default function AnalysisScreen() {
         <EmptyState icon={ChartLine} title="No analysis yet" description="New market analysis will appear here." action={{ label: 'Refresh', onPress: onRefresh }} />
       ) : (
         <>
-          {pairs.length > 1 && <ChipGroup options={[{ value: 'all', label: 'All markets' }, ...pairs.map((p) => ({ value: p, label: p }))]} value={active} onChange={setPair} />}
+          {pairs.length > 1 && (
+            <Intro>
+              <ChipGroup options={[{ value: 'all', label: 'All markets' }, ...pairs.map((p) => ({ value: p, label: p }))]} value={active} onChange={setPair} />
+            </Intro>
+          )}
           {groups.map((group) => (
             <List key={group.title} label={group.title}>
               {group.items.map((analysis) => (

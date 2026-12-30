@@ -7,7 +7,7 @@ import EventCard, { type EventItem } from '../../components/app/EventCard';
 import { OFFERINGS } from '../../content/brand';
 import NotificationBell from '../../components/app/NotificationBell';
 import { Reveal } from '../../components/motion';
-import { ChipGroup, EmptyState, List, Screen, SkeletonList } from '../../components/ui';
+import { ChipGroup, EmptyState, Intro, List, Screen, SkeletonList } from '../../components/ui';
 
 type TypeFilter = 'all' | EventItem['type'];
 
@@ -48,7 +48,9 @@ export default function EventsScreen() {
         <EmptyState icon={CalendarDays} title="No events scheduled" description="New events will appear here once they are announced." action={{ label: 'Refresh', onPress: onRefresh }} />
       ) : (
         <>
-          <ChipGroup options={TYPES} value={type} onChange={setType} />
+          <Intro>
+            <ChipGroup options={TYPES} value={type} onChange={setType} />
+          </Intro>
           {visible.length === 0 && (
             <EmptyState compact icon={CalendarDays} title={`No ${type.toLowerCase()} events`} description="Try another format or see every event." action={{ label: 'Show all events', onPress: () => setType('all') }} />
           )}

@@ -6,7 +6,7 @@ import { Fonts, Typography } from '../constants/Typography';
 import { CALCULATOR_NOTE, OFFERINGS } from '../content/brand';
 import NotificationBell from '../components/app/NotificationBell';
 import { AnimatedNumber, Reveal } from '../components/motion';
-import { Card, Chip, Column, Divider, EmptyState, Input, KeyValue, RiskNote, Row, Screen, Section, Select, Spacing, Text } from '../components/ui';
+import { Card, Chip, Column, Divider, EmptyState, Input, Intro, KeyValue, RiskNote, Row, Screen, Section, Select, Spacing, Text } from '../components/ui';
 
 const currencyPairs = [
   { value: 'EUR/USD', label: 'EUR/USD' },
@@ -69,10 +69,12 @@ export default function CalculatorScreen() {
 
   return (
     <Screen title="Risk calculator" headerRight={<NotificationBell />} keyboard>
-      <Column gap={Spacing.tight}>
-        <Text variant="h2">{OFFERINGS.tools.title}</Text>
-        <Text tone="muted">{OFFERINGS.tools.text}</Text>
-      </Column>
+      <Intro>
+        <Column gap={Spacing.tight}>
+          <Text variant="h2">{OFFERINGS.tools.title}</Text>
+          <Text tone="muted">{OFFERINGS.tools.text}</Text>
+        </Column>
+      </Intro>
 
       <Reveal style={styles.form}>
         <Select label="Trading instrument" value={currencyPair} options={currencyPairs} onChange={setCurrencyPair} />
@@ -109,7 +111,7 @@ export default function CalculatorScreen() {
                 label={`${preset}%`}
                 selected={parseFloat(riskPercentage) === parseFloat(preset)}
                 onPress={() => setRiskPercentage(preset)}
-                style={styles.half}
+                style={styles.preset}
               />
             ))}
           </Row>
@@ -167,6 +169,7 @@ export default function CalculatorScreen() {
 const styles = StyleSheet.create({
   form: { gap: Spacing.field },
   half: { flex: 1 },
+  preset: { flex: 1, paddingHorizontal: Spacing.related },
   headline: { ...Typography.numericLarge, color: Colors.foreground },
   rowValue: { ...Typography.bodySmall, fontFamily: Fonts.bold, color: Colors.foreground, flex: 1, textAlign: 'right' },
 });

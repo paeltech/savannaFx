@@ -9,7 +9,7 @@ import { membershipQuery, notificationsLive, notificationsQuery, refreshNotifica
 import { daysAgo, formatDate, timeAgo } from '../lib/format';
 import { Colors, withAlpha } from '../constants/Colors';
 import { Reveal } from '../components/motion';
-import { Button, Card, Column, EmptyState, IconTile, List, Row, Screen, SegmentedControl, SkeletonList, Space, Spacing, Text, toast, type IconType, type Tone } from '../components/ui';
+import { Button, Card, Column, EmptyState, IconTile, Intro, List, Row, Screen, SegmentedControl, SkeletonList, Space, Spacing, Text, toast, type IconType, type Tone } from '../components/ui';
 
 type Filter = 'all' | 'unread';
 
@@ -202,7 +202,9 @@ export default function NotificationsScreen() {
         )
       ) : (
         <>
-          <SegmentedControl options={filters} value={filter} onChange={setFilter} />
+          <Intro>
+            <SegmentedControl options={filters} value={filter} onChange={setFilter} />
+          </Intro>
           {groups.length === 0 && (
             <EmptyState compact icon={CheckCheck} title="You are all caught up" description="There are no unread notifications." action={{ label: 'Show all', onPress: () => setFilter('all') }} />
           )}

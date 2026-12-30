@@ -11,7 +11,7 @@ import { timing } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
 import { IconButton } from './Button';
 import Text from './Text';
-import { dockInset, Layout, Radius, Space, Spacing } from './theme';
+import { dockInset, gutterFor, Layout, Radius, Space, Spacing } from './theme';
 
 export interface BottomSheetProps {
   visible: boolean;
@@ -35,7 +35,8 @@ const OPEN_SPRING = { ...Springs.gentle, stiffness: 320, damping: 32, overshootC
 function Sheet({ visible, onClose, title, children, footer }: BottomSheetProps) {
   const reduce = useReduceMotion();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  const gutter = { paddingHorizontal: gutterFor(width) };
   const [mounted, setMounted] = useState(visible);
   const [sheetHeight, setSheetHeight] = useState(height);
   const y = useSharedValue(height);
@@ -82,7 +83,7 @@ function Sheet({ visible, onClose, title, children, footer }: BottomSheetProps) 
           </Animated.View>
           <Animated.View accessibilityViewIsModal onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)} style={[styles.sheet, { maxHeight: height - insets.top - Space.xxxl, paddingBottom: dockInset(insets.bottom) }, sheet]}>
             <GestureDetector gesture={pan}>
-              <View style={styles.grab} testID="sheet-handle">
+              <View style={[styles.grab, gutter]} testID="sheet-handle">
                 <View style={styles.handle} />
                 <View style={styles.head}>
                   <Text variant="h3" style={styles.fill}>
@@ -92,10 +93,10 @@ function Sheet({ visible, onClose, title, children, footer }: BottomSheetProps) 
                 </View>
               </View>
             </GestureDetector>
-            <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bounces={false}>
+            <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, gutter]} keyboardShouldPersistTaps="handled" bounces={false}>
               {children}
             </ScrollView>
-            {footer && <View style={styles.footer}>{footer}</View>}
+            {footer && <View style={[styles.footer, gutter]}>{footer}</View>}
           </Animated.View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
@@ -118,10 +119,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
     borderColor: Colors.border,
   },
-  grab: { paddingHorizontal: Layout.gutter, paddingTop: Space.md, paddingBottom: Space.md, gap: Spacing.item },
+  grab: { paddingTop: Space.md, paddingBottom: Spacing.heading, gap: Spacing.item },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.borderStrong },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
   scroll: { flexGrow: 0 },
-  content: { paddingHorizontal: Layout.gutter, paddingBottom: Space.xs, gap: Spacing.field },
-  footer: { paddingHorizontal: Layout.gutter, paddingTop: Space.md, gap: Spacing.related },
+  content: { paddingBottom: Space.sm, gap: Spacing.group },
+  footer: { paddingTop: Space.md, gap: Spacing.related },
 });

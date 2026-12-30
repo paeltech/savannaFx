@@ -6,7 +6,7 @@ import { COURSES, type Course, type CourseLevel } from '../content/learning';
 import NotificationBell from '../components/app/NotificationBell';
 import { CourseCover, CourseMeta, GuidanceList, LessonCarousel } from '../components/app/Learning';
 import { Reveal } from '../components/motion';
-import { BottomSheet, Button, Card, Column, EmptyState, Input, List, openEnquiry, Row, Screen, Section, SegmentedControl, Spacing, Text } from '../components/ui';
+import { BottomSheet, Button, Card, Column, EmptyState, Input, Intro, List, openEnquiry, Row, Screen, Section, SegmentedControl, Spacing, Text } from '../components/ui';
 
 const LEVELS = [
   { value: 'all', label: 'All' },
@@ -37,10 +37,10 @@ export default function AcademyScreen() {
 
   return (
     <Screen tab title={OFFERINGS.courses.name} subtitle={OFFERINGS.courses.text} headerRight={<NotificationBell />}>
-      <List>
+      <Intro>
         <Input icon={Search} placeholder="Search courses" value={searchQuery} onChangeText={setSearchQuery} returnKeyType="search" clearButtonMode="while-editing" />
         <SegmentedControl options={LEVELS} value={selectedLevel} onChange={setSelectedLevel} />
-      </List>
+      </Intro>
 
       {filteredCourses.length > 0 && (
         <List>

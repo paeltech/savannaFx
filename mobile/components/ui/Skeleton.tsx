@@ -83,5 +83,5 @@ const styles = StyleSheet.create({
   card: { borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.card },
   lines: { gap: Spacing.item },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  list: { gap: Spacing.item },
+  list: { gap: Spacing.group },
 });

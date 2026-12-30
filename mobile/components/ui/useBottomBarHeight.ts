@@ -4,12 +4,12 @@ import { Layout } from './theme';
 
 /**
  * Gap between the floating bar and the bottom edge of the screen. It matches
- * the side gutter and clears the iOS home indicator. Android's system
+ * the gap at its sides and clears the iOS home indicator. Android's system
  * navigation can be taller, so the bar stays above it there.
  */
 export function useBottomBarOffset() {
   const insets = useSafeAreaInsets();
-  return Platform.OS === 'android' ? Math.max(insets.bottom, Layout.gutter) : Layout.gutter;
+  return Platform.OS === 'android' ? Math.max(insets.bottom, Layout.barInset) : Layout.barInset;
 }
 
 /** Total height the bar covers, including the gap below it. */

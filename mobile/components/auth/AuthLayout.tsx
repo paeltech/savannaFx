@@ -21,7 +21,7 @@ import { getLogoLayout } from '../../../shared/brand/logo';
 import { Colors, Palette, withAlpha } from '../../constants/Colors';
 import BrandLogo from '../brand/BrandLogo';
 import { DrawnCheck, haptic, PressableScale, Reveal, tween, useReduceMotion, useShake } from '../motion';
-import { Button, dockInset, FieldError, goBack, IconButton, Layout, Radius, Row, Space, Spacing, Text, type IconType } from '../ui';
+import { Button, dockInset, FieldError, goBack, gutterFor, IconButton, Layout, Radius, Row, Space, Spacing, Text, type IconType } from '../ui';
 import AuthBackdrop from './AuthBackdrop';
 import { RevealFieldContext } from './useAuthForm';
 
@@ -86,6 +86,8 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
   const insets = useSafeAreaInsets();
   const [keyboard, keyboardNow] = useKeyboardVisible();
   const { height: windowHeight, width: windowWidth } = useWindowDimensions();
+  const gutter = gutterFor(windowWidth);
+  const inset = { paddingHorizontal: gutter };
   // Resting sizes, held while the keyboard is open so the logo returns unchanged.
   const [room, setRoom] = useState(windowHeight - insets.top - insets.bottom - Layout.headerHeight - 140);
   const [formHeight, setFormHeight] = useState(280);
@@ -147,7 +149,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <AuthBackdrop centerY={centerY} logoWidth={keyboard ? 0 : logoWidth} horizon={horizon} end={washEnd} />
-      <View style={styles.bar}>
+      <View style={[styles.bar, inset]}>
         {back === false ? (
           logoWidth > 0 && !keyboard ? null : <BrandLogo variant="standalone" width={30} style={styles.mark} />
         ) : (
@@ -169,7 +171,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
           <ScrollView
             ref={scroll}
             style={styles.fill}
-            contentContainerStyle={[styles.content, centered ? styles.centered : logoWidth === 0 && styles.plain]}
+            contentContainerStyle={[styles.content, inset, centered ? styles.centered : logoWidth === 0 && styles.plain]}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
             showsVerticalScrollIndicator={false}
@@ -185,7 +187,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
               <View key={contentKey} style={styles.stack} onLayout={(e) => setFormHeight(e.nativeEvent.layout.height)}>
                 {title ? (
                   <Reveal distance={10} style={styles.heading}>
-                    <Text variant="h1" align="center" maxFontSizeMultiplier={1.4} style={fitTitle(title, Math.min(windowWidth, Layout.formWidth) - 2 * Layout.gutter)}>
+                    <Text variant="h1" align="center" maxFontSizeMultiplier={1.4} style={fitTitle(title, Math.min(windowWidth, Layout.formWidth) - 2 * gutter)}>
                       {title}
                     </Text>
                     {subtitle ? (
@@ -205,7 +207,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
           </ScrollView>
         </View>
         {action || secondary ? (
-          <View style={[styles.dock, { paddingBottom: bottom }]}>
+          <View style={[styles.dock, inset, { paddingBottom: bottom }]}>
             {action}
             {showSecondary ? secondary : null}
           </View>
@@ -368,19 +370,19 @@ export function AuthStatus({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
   fill: { flex: 1 },
-  bar: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', height: Layout.headerHeight, paddingHorizontal: Layout.gutter, flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
+  bar: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', height: Layout.headerHeight, flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
   mark: { marginLeft: -Space.sm },
   progress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
   track: { flex: 1, height: 4, borderRadius: 2, backgroundColor: withAlpha(Palette.softWhite, 0.2), overflow: 'hidden' },
   trackFill: { height: 4, borderRadius: 2, backgroundColor: Colors.foreground },
-  content: { flexGrow: 1, width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter, paddingBottom: Space.sm },
+  content: { flexGrow: 1, width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingBottom: Space.sm },
   plain: { paddingTop: Space.lg },
   brand: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   centered: { justifyContent: 'center', paddingTop: Space.lg, paddingBottom: Space.xxxl },
-  stack: { gap: Spacing.section },
+  stack: { gap: Spacing.title },
   heading: { gap: Spacing.tight },
   body: { gap: Spacing.field },
-  dock: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter, paddingTop: Space.lg, gap: Spacing.related },
+  dock: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingTop: Space.lg, gap: Spacing.related },
   error: {
     paddingHorizontal: Space.lg,
     paddingVertical: Space.md,
@@ -391,7 +393,7 @@ const styles = StyleSheet.create({
   },
   link: { minHeight: 40, justifyContent: 'center' },
   disabled: { opacity: 0.45 },
-  status: { alignItems: 'center', gap: Spacing.section },
+  status: { alignItems: 'center', gap: Spacing.title },
   badge: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
   statusCopy: { gap: Spacing.related, alignItems: 'center' },
 });

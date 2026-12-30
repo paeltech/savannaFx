@@ -5,7 +5,7 @@ import { isRunningInExpoGo } from 'expo';
 import { ErrorCode, getAvailablePurchases, useIAP, type Product, type Purchase } from 'expo-iap';
 import { supabase } from '../lib/supabase';
 import { Reveal, useShake } from './motion';
-import { PassPicker, PayButton, PaymentConfirmed, PaywallIntro } from './paywall/PaywallParts';
+import { PassPicker, PayButton, PaymentConfirmed, PaywallLayout } from './paywall/PaywallParts';
 import { usePaymentConfirmation } from './paywall/usePaymentConfirmation';
 import { Button, FieldError, RiskNote, SkeletonList, Spacing, Text } from './ui';
 
@@ -208,8 +208,7 @@ function PlayPaywall({ onPaid }: { onPaid: () => void }) {
   });
 
   return (
-    <View style={{ gap: Spacing.section }}>
-      <PaywallIntro body="One-time Google Play payment. Access lasts for the pass you choose and does not renew automatically." />
+    <PaywallLayout body="One-time Google Play payment. Access lasts for the pass you choose and does not renew automatically.">
       {!connected ? <Text tone="muted">Connecting to Google Play…</Text> : null}
       {connected && !catalogLoaded ? <SkeletonList count={3} lines={1} /> : null}
       {options.length > 0 && (
@@ -246,7 +245,6 @@ function PlayPaywall({ onPaid }: { onPaid: () => void }) {
         </Text>
         <Button label="Restore purchases" variant="ghost" onPress={restore} disabled={busy} />
       </View>
-      <RiskNote variant="inline" />
-    </View>
+    </PaywallLayout>
   );
 }

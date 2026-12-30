@@ -263,9 +263,9 @@ export const latestAnalysisQuery = queryOptions({
   queryKey: ['latest-analysis'],
   staleTime: MINUTE,
   queryFn: async () =>
-    rows<Pick<TradeAnalysis, 'id' | 'title' | 'trading_pair'>>(
+    rows<Pick<TradeAnalysis, 'id' | 'title' | 'trading_pair' | 'analysis_date'>>(
       'analysis',
-      await supabase.from('trade_analyses').select('id, title, trading_pair').order('analysis_date', { ascending: false }).limit(1),
+      await supabase.from('trade_analyses').select('id, title, trading_pair, analysis_date').order('analysis_date', { ascending: false }).limit(1),
     )[0] ?? null,
 });
 

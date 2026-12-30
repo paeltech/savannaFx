@@ -5,13 +5,13 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Colors } from '../../constants/Colors';
 import { haptic } from '../motion/haptics';
 import { useReduceMotion } from '../motion/useMotion';
-import { Layout, Spacing } from './theme';
+import { gutterFor, Layout, Spacing } from './theme';
 
-const GAP = Spacing.item;
+const GAP = Spacing.grid;
 const DOT = 6;
 const DOT_GROWTH = 14;
 const DOT_COLORS = [Colors.borderStrong, Colors.primary];
-const webSnap = Platform.OS === 'web' ? ({ scrollSnapType: 'x mandatory', scrollPaddingLeft: Layout.gutter } as unknown as ViewStyle) : null;
+const webSnap = (gutter: number) => (Platform.OS === 'web' ? ({ scrollSnapType: 'x mandatory', scrollPaddingLeft: gutter } as unknown as ViewStyle) : null);
 const webItem = Platform.OS === 'web' ? ({ scrollSnapAlign: 'start' } as unknown as ViewStyle) : null;
 
 const Slide = memo(function Slide({ index, step, x, width, still, children }: { index: number; step: number; x: SharedValue<number>; width: number; still: boolean; children: ReactNode }) {
@@ -49,7 +49,8 @@ export interface CarouselProps<T> {
 export default function Carousel<T>({ data, renderItem, keyExtractor, itemRatio = 0.82, label }: CarouselProps<T>) {
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
-  const available = Math.min(window.width, Layout.maxWidth) - Layout.gutter * 2;
+  const gutter = gutterFor(window.width);
+  const available = Math.min(window.width, Layout.maxWidth) - gutter * 2;
   const width = data.length === 1 ? available : Math.round(available * itemRatio);
   const step = width + GAP;
   const x = useSharedValue(0);
@@ -80,8 +81,8 @@ export default function Carousel<T>({ data, renderItem, keyExtractor, itemRatio 
         snapToAlignment="start"
         decelerationRate="fast"
         disableIntervalMomentum
-        style={[styles.scroller, webSnap]}
-        contentContainerStyle={[styles.content, { paddingRight: Layout.gutter + (available - width) }]}
+        style={[styles.scroller, { marginHorizontal: -gutter }, webSnap(gutter)]}
+        contentContainerStyle={[styles.content, { paddingLeft: gutter, paddingRight: gutter + (available - width) }]}
       >
         {data.map((item, i) => (
           <Slide key={keyExtractor(item, i)} index={i} step={step} x={x} width={width} still={reduce || count === 1}>
@@ -102,8 +103,8 @@ export default function Carousel<T>({ data, renderItem, keyExtractor, itemRatio 
 
 const styles = StyleSheet.create({
   wrap: { gap: Spacing.item },
-  scroller: { marginHorizontal: -Layout.gutter, flexGrow: 0 },
-  content: { paddingLeft: Layout.gutter, gap: GAP },
+  scroller: { flexGrow: 0 },
+  content: { gap: GAP },
   dots: { flexDirection: 'row', gap: Spacing.related, alignItems: 'center' },
   dot: { height: DOT, borderRadius: DOT / 2 },
 });

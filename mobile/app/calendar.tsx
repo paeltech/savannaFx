@@ -5,7 +5,7 @@ import { WebView } from 'react-native-webview';
 import { Colors } from '../constants/Colors';
 import NotificationBell from '../components/app/NotificationBell';
 import { Reveal } from '../components/motion';
-import { Button, Card, Column, IconTile, Layout, ListGroup, ListItem, Screen, Section, Spacing, Text, toast } from '../components/ui';
+import { Button, Card, Column, IconTile, ListGroup, ListItem, Screen, Section, Spacing, Text, toast, useGutter } from '../components/ui';
 
 const CALENDAR_URL = 'https://www.forexfactory.com/calendar';
 const isWeb = Platform.OS === 'web';
@@ -15,13 +15,14 @@ const openCalendar = () => {
 };
 
 export default function CalendarScreen() {
+  const gutter = useGutter();
   const [showWebView, setShowWebView] = React.useState(!isWeb);
   const frame = { title: 'Economic calendar', headerRight: <NotificationBell /> };
 
   if (showWebView) {
     return (
       <Screen {...frame} scroll={false}>
-        <Text variant="bodySmall" tone="muted" style={styles.intro}>
+        <Text variant="bodySmall" tone="muted" style={[styles.intro, { paddingHorizontal: gutter }]}>
           Upcoming economic releases that can move the markets.
         </Text>
         <WebView
@@ -71,6 +72,6 @@ export default function CalendarScreen() {
 }
 
 const styles = StyleSheet.create({
-  intro: { paddingHorizontal: Layout.gutter, paddingVertical: Spacing.item },
+  intro: { paddingVertical: Spacing.item },
   webView: { flex: 1, backgroundColor: Colors.background },
 });

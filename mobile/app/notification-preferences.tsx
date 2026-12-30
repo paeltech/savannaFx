@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CalendarDays, ChartCandlestick, ChartLine, GraduationCap, Lightbulb, Mail } from 'lucide-react-native';
 import { supabase } from '../lib/supabase';
 import { Reveal } from '../components/motion';
-import { ListGroup, ListItem, RiskNote, Screen, Section, SkeletonList, Text, toast, Toggle, type IconType } from '../components/ui';
+import { Intro, ListGroup, ListItem, RiskNote, Screen, Section, SkeletonList, Text, toast, Toggle, type IconType } from '../components/ui';
 
 export default function NotificationPreferencesScreen() {
   const [preferences, setPreferences] = useState({
@@ -108,7 +108,9 @@ export default function NotificationPreferencesScreen() {
 
   return (
     <Screen title="Notification preferences" back="/profile" onRefresh={() => fetchPreferences(false)}>
-      <Text tone="muted">Choose which updates you receive from SavannaFX and how they reach you.</Text>
+      <Intro>
+        <Text tone="muted">Choose which updates you receive from SavannaFX and how they reach you.</Text>
+      </Intro>
 
       {isLoading ? (
         <SkeletonList count={3} lines={3} />

@@ -7,7 +7,7 @@ import { Colors } from '../../constants/Colors';
 import { IconButton } from './Button';
 import { goBack } from './navigation';
 import Text from './Text';
-import { Layout, Spacing } from './theme';
+import { Layout, Spacing, useGutter } from './theme';
 
 export interface HeaderProps {
   title?: string;
@@ -26,6 +26,7 @@ export interface HeaderProps {
 /** Compact top bar. */
 export default function Header({ title, back = true, onBack, left, right, scrollY, collapseAt = 64 }: HeaderProps) {
   const collapsing = Boolean(scrollY);
+  const gutter = useGutter();
   const titleStyle = useAnimatedStyle(() => {
     if (!scrollY) return { opacity: 1, transform: [{ translateY: 0 }] };
     const t = interpolate(scrollY.value, [collapseAt * 0.5, collapseAt], [0, 1], Extrapolation.CLAMP);
@@ -37,7 +38,7 @@ export default function Header({ title, back = true, onBack, left, right, scroll
 
   return (
     <View style={styles.bar}>
-      <View style={styles.row}>
+      <View style={[styles.row, { paddingHorizontal: gutter }]}>
         {left ??
           (back !== false && (
             <IconButton icon={ArrowLeft} label="Back" onPress={onBack ?? (() => goBack(typeof back === 'boolean' ? '/home' : back))} />
@@ -96,7 +97,6 @@ const styles = StyleSheet.create({
     maxWidth: Layout.maxWidth,
     alignSelf: 'center',
     height: Layout.headerHeight,
-    paddingHorizontal: Layout.gutter,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.item,

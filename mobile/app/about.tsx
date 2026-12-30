@@ -12,7 +12,7 @@ import BrandLogo from '../components/brand/BrandLogo';
 import ContactList from '../components/app/ContactList';
 import { LessonSheet } from '../components/app/Learning';
 import { Reveal } from '../components/motion';
-import { BrandPanel, Button, Card, Column, Fade, Layout, ListGroup, ListItem, openEnquiry, Photo, Radius, RiskNote, Screen, Section, Space, Spacing, Text, type IconType } from '../components/ui';
+import { BrandPanel, Button, Card, Column, Fade, gutterFor, Layout, List, ListGroup, ListItem, openEnquiry, Photo, Radius, RiskNote, Screen, Section, Space, Spacing, Text, type IconType } from '../components/ui';
 
 const LOGO_WIDTH = 160;
 const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
@@ -28,7 +28,8 @@ const LINKS: { id: keyof typeof OFFERINGS; icon: IconType; href: Href }[] = [
 
 export default function AboutScreen() {
   const [lesson, setLesson] = useState<Lesson | null>(null);
-  const wide = useWindowDimensions().width > Layout.maxWidth;
+  const { width } = useWindowDimensions();
+  const wide = width > Layout.maxWidth;
 
   return (
     <Screen
@@ -37,7 +38,7 @@ export default function AboutScreen() {
       contentStyle={{ paddingTop: 0 }}
       hero={
         <View>
-          <View style={styles.heroArt} pointerEvents="none">
+          <View style={[styles.heroArt, { marginHorizontal: -gutterFor(width) }]} pointerEvents="none">
             <Photo source={Images.landscape} style={styles.fill} />
             <Fade direction="up" start={0.75} />
             <Fade start={0.5} />
@@ -72,7 +73,7 @@ export default function AboutScreen() {
         </Section>
       </Reveal>
 
-      <Section title="The market is a savanna.">
+      <Section title="The market is a savanna." gap={Spacing.heading}>
         <Text variant="h4" tone="brand">
           Opportunity and risk exist side by side.
         </Text>
@@ -141,18 +142,20 @@ export default function AboutScreen() {
         <Button label="Find your starting point" onPress={() => router.navigate('/home')} style={styles.action} />
       </Card>
 
-      <RiskNote variant="inline" />
+      <List>
+        <RiskNote variant="inline" />
 
-      <Column gap={Space.xxs} align="center">
-        <Text variant="caption" tone="subtle">
-          © 2026 SavannaFX. All rights reserved.
-        </Text>
-        {appVersionLabel && (
+        <Column gap={Space.xxs} align="center">
           <Text variant="caption" tone="subtle">
-            {appVersionLabel}
+            © 2026 SavannaFX. All rights reserved.
           </Text>
-        )}
-      </Column>
+          {appVersionLabel && (
+            <Text variant="caption" tone="subtle">
+              {appVersionLabel}
+            </Text>
+          )}
+        </Column>
+      </List>
 
       <LessonSheet lesson={lesson} onClose={() => setLesson(null)} />
     </Screen>
@@ -161,9 +164,9 @@ export default function AboutScreen() {
 
 const styles = StyleSheet.create({
   hero: { marginTop: -Space.xxxl, gap: Spacing.related },
-  heroArt: { height: 230, marginHorizontal: -Layout.gutter },
+  heroArt: { height: 230 },
   fill: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.item },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.grid },
   cell: { flexGrow: 1, flexBasis: '45%', minHeight: 140, justifyContent: 'space-between' },
   kudu: { borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' },
   kuduArt: { height: 280, overflow: 'hidden', alignItems: 'center', backgroundColor: Colors.background },

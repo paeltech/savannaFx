@@ -143,7 +143,7 @@ export default function TermsScreen() {
 
 const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
-  section: { gap: Spacing.item },
+  section: { gap: Spacing.heading },
   list: { gap: Spacing.related, paddingLeft: Space.md, borderLeftWidth: 2, borderLeftColor: Colors.border },
   note: { backgroundColor: Colors.warningMuted, borderColor: withAlpha(Colors.warning, 0.35) },
 });

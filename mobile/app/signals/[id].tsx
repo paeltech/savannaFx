@@ -11,7 +11,7 @@ import NotificationBell from '../../components/app/NotificationBell';
 import PriceLadder from '../../components/app/PriceLadder';
 import { DirectionBadge, StatusBadge } from '../../components/app/SignalCard';
 import { Reveal } from '../../components/motion';
-import { Accordion, Card, Column, EmptyState, goBack, KeyValue, List, RiskNote, Row, Screen, Section, SkeletonCard, SkeletonDetail, Spacing, Text } from '../../components/ui';
+import { Accordion, Card, Column, EmptyState, goBack, Intro, KeyValue, List, RiskNote, Row, Screen, Section, SkeletonCard, SkeletonDetail, Spacing, Text } from '../../components/ui';
 
 const FIELD_LABELS: Record<string, string> = {
   trading_pair: 'Trading pair',
@@ -94,21 +94,23 @@ export default function SignalDetailScreen() {
 
   return (
     <Screen {...frame} headerRight={<NotificationBell />} onRefresh={onRefresh}>
-      <Reveal>
-        <Column gap={Spacing.related}>
-          <Row wrap>
-            <DirectionBadge type={signal.signal_type} />
-            <StatusBadge status={signal.status} />
-          </Row>
-          <Text variant="display" tone={currentChangedFields.has('trading_pair') ? 'brand' : 'default'}>
-            {signal.trading_pair}
-          </Text>
-          {signal.title ? <Text tone="secondary">{signal.title}</Text> : null}
-          <Text variant="caption" tone="subtle">
-            Updated {formatDateTime(signal.updated_at)}
-          </Text>
-        </Column>
-      </Reveal>
+      <Intro>
+        <Reveal>
+          <Column gap={Spacing.related}>
+            <Row wrap>
+              <DirectionBadge type={signal.signal_type} />
+              <StatusBadge status={signal.status} />
+            </Row>
+            <Text variant="display" tone={currentChangedFields.has('trading_pair') ? 'brand' : 'default'}>
+              {signal.trading_pair}
+            </Text>
+            {signal.title ? <Text tone="secondary">{signal.title}</Text> : null}
+            <Text variant="caption" tone="subtle">
+              Updated {formatDateTime(signal.updated_at)}
+            </Text>
+          </Column>
+        </Reveal>
+      </Intro>
 
       <List>
         <Reveal index={1}>

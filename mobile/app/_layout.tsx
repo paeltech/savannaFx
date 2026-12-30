@@ -11,7 +11,7 @@ import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { useReduceMotion } from '../components/motion/useMotion';
 import BottomBar from '../components/ui/BottomBar';
 import EmptyState from '../components/ui/EmptyState';
-import { Layout } from '../components/ui/theme';
+import { useGutter } from '../components/ui/theme';
 import { TABS } from '../components/ui/navigation';
 import ToastHost from '../components/ui/ToastHost';
 import { PushNotificationProvider } from '../components/PushNotificationProvider';
@@ -55,8 +55,9 @@ const DETAIL_ROUTES = [
 const EDGE_SWIPE_ONLY = ['calendar', 'events/index', 'faq'];
 
 function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
+  const gutter = useGutter();
   return (
-    <View style={styles.errorContainer}>
+    <View style={[styles.errorContainer, { padding: gutter }]}>
       <EmptyState tone="error" title="Something went wrong" description={error.message} action={{ label: 'Try again', onPress: resetErrorBoundary }} style={{ alignSelf: 'stretch' }} />
     </View>
   );
@@ -134,6 +135,5 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: Layout.gutter,
   },
 });

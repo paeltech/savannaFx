@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
-import { Card, Fade, IconTile, Photo, Radius, Row, Space, Spacing, Text, type IconType } from '../ui';
+import { Card, Fade, gutterFor, IconTile, Photo, Radius, Row, Space, Spacing, Text, type IconType } from '../ui';
 
 export interface ProgramFeature {
   icon: IconType;
@@ -12,7 +12,8 @@ export interface ProgramFeature {
 
 /** Hero with a portrait photograph beside the headline. */
 export function ProgramHero({ image, eyebrow, title, children }: { image: ImageSourcePropType; eyebrow: string; title: string; children: ReactNode }) {
-  const narrow = useWindowDimensions().width < 360;
+  const { width } = useWindowDimensions();
+  const narrow = width - 2 * gutterFor(width) < 328;
   return (
     <View style={styles.hero}>
       <View style={styles.top}>
@@ -81,6 +82,6 @@ const styles = StyleSheet.create({
   headingNarrow: { paddingRight: 120 },
   titleNarrow: { fontSize: 24, lineHeight: 29 },
   copy: { paddingHorizontal: Spacing.card, paddingBottom: Spacing.card },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.item },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.grid },
   cell: { flexGrow: 1, flexBasis: '45%' },
 });

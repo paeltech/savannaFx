@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import PressableScale, { type PressableScaleProps } from '../motion/PressableScale';
 import Text from './Text';
-import { Radius, Space, Spacing, useTheme, type IconType } from './theme';
+import { Layout, Radius, Space, Spacing, useTheme, type IconType } from './theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 
@@ -41,6 +41,8 @@ export default function Button({
 }: ButtonProps) {
   const c = useTheme();
   const s = sizes[size];
+  // Narrow phones trade some inner padding for a label on one line.
+  const padding = useWindowDimensions().width < Layout.narrowWidth ? Math.min(s.paddingHorizontal, Space.lg) : s.paddingHorizontal;
   const look = {
     primary: { bg: c.primary, fg: c.primaryForeground, border: c.primary },
     secondary: { bg: c.secondary, fg: c.secondaryForeground, border: c.secondary },
@@ -59,7 +61,7 @@ export default function Button({
       {...rest}
       style={[
         styles.base,
-        { minHeight: s.minHeight, paddingHorizontal: s.paddingHorizontal, backgroundColor: look.bg, borderColor: look.border },
+        { minHeight: s.minHeight, paddingHorizontal: padding, backgroundColor: look.bg, borderColor: look.border },
         fullWidth && styles.full,
         disabled && !loading && styles.disabled,
         style,

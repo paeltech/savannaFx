@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { router } from 'expo-router';
 import { BRAND } from '../content/brand';
 import { Reveal } from '../components/motion';
-import { Accordion, Button, Card, ChipGroup, ListGroup, Screen, Section, Spacing, Text } from '../components/ui';
+import { Accordion, Button, Card, ChipGroup, Intro, ListGroup, Screen, Section, Spacing, Text } from '../components/ui';
 
 const PAYMENT =
   Platform.OS === 'android'
@@ -126,7 +126,9 @@ export default function FAQScreen() {
 
   return (
     <Screen header="large" title="Before you begin." subtitle="Answers to common questions about SavannaFX." back="/profile">
-      <ChipGroup options={FILTERS} value={filter} onChange={setFilter} />
+      <Intro>
+        <ChipGroup options={FILTERS} value={filter} onChange={setFilter} />
+      </Intro>
       {groups.map((group, i) => (
         <Reveal key={group.category} index={i}>
           <Section title={group.category}>

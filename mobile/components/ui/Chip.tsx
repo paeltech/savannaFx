@@ -5,7 +5,7 @@ import PressableScale from '../motion/PressableScale';
 import { spring } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
 import Text from './Text';
-import { Layout, Radius, Space, Spacing, useTheme, type IconType } from './theme';
+import { Radius, Space, Spacing, useGutter, useTheme, type IconType } from './theme';
 
 export interface ChipProps {
   label: string;
@@ -84,18 +84,19 @@ export function ChipGroup<T extends string>({ options, value, onChange, style, b
   const c = useTheme();
   const { box, boxes, indicator, measure } = useSlider(value);
   const scroll = useRef<ScrollViewInstance>(null);
+  const gutter = useGutter();
 
   useEffect(() => {
-    if (box) scroll.current?.scrollTo({ x: Math.max(0, box.x - Layout.gutter), animated: true });
-  }, [box]);
+    if (box) scroll.current?.scrollTo({ x: Math.max(0, box.x - gutter), animated: true });
+  }, [box, gutter]);
 
   return (
     <ScrollView
       ref={scroll}
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={[styles.scroller, bleed && { marginHorizontal: -Layout.gutter }, style]}
-      contentContainerStyle={bleed && { paddingHorizontal: Layout.gutter }}
+      style={[styles.scroller, bleed && { marginHorizontal: -gutter }, style]}
+      contentContainerStyle={bleed && { paddingHorizontal: gutter }}
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.row} accessibilityRole="tablist">
