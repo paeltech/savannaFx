@@ -53,3 +53,7 @@ The service worker caches images for 30 days. When the artwork changes, bump `WE
 - `ICON` sets the size of the mark in each icon. A `mark` of 0.66 or less keeps the full brand clear space. Favicons use more of the tile because they render below the 24 px minimum.
 - `SHARE` holds the share image copy.
 - `EMAIL_LOGO` sets the email logo size and is checked for clear space.
+
+# Worklet check
+
+`npm run check-worklets` compiles the app's Reanimated worklets for a native build and fails when one calls a plain JavaScript function. That mistake passes in the web preview but closes the app in Expo Go and release builds. Compute the value outside the worklet, mark the function with `'worklet'`, or call it through `scheduleOnRN()`.

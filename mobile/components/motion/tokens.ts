@@ -1,4 +1,4 @@
-import { Easing, withSpring, withTiming, type AnimationCallback, type WithTimingConfig } from 'react-native-reanimated';
+import { Easing, withSpring, withTiming, type WithTimingConfig } from 'react-native-reanimated';
 import { Durations, Easings, Springs, type DurationName, type EasingName, type SpringName } from '../../constants/Motion';
 
 export { Durations, MotionValues, Stagger, staggerDelay } from '../../constants/Motion';
@@ -17,14 +17,18 @@ export function timing(duration: DurationName = 'base', easing: EasingName = 'st
   return { duration: Durations[duration], easing: Curves[easing] };
 }
 
-/** Timed animation using the shared duration and easing tokens. */
-export function tween(to: number, duration: DurationName = 'base', easing: EasingName = 'standard', done?: AnimationCallback) {
+/**
+ * Timed animation using the shared duration and easing tokens.
+ * For a completion callback use `withTiming(to, timing(...), callback)`, so the
+ * callback is compiled as a worklet.
+ */
+export function tween(to: number, duration: DurationName = 'base', easing: EasingName = 'standard') {
   'worklet';
-  return withTiming(to, timing(duration, easing), done);
+  return withTiming(to, timing(duration, easing));
 }
 
-/** Spring animation using the shared spring tokens. */
-export function spring(to: number, name: SpringName = 'snappy', done?: AnimationCallback) {
+/** Spring animation using the shared spring tokens. For a completion callback use `withSpring`. */
+export function spring(to: number, name: SpringName = 'snappy') {
   'worklet';
-  return withSpring(to, Springs[name], done);
+  return withSpring(to, Springs[name]);
 }

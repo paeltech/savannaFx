@@ -9,7 +9,8 @@
     "ios": "EXPO_USE_METRO_WORKSPACE_ROOT=0 expo start --ios",
     "web": "EXPO_USE_METRO_WORKSPACE_ROOT=0 expo start --web",
     "screenshots": "node scripts/take-screenshots.mjs",
-    "generate-icons": "node scripts/generate-icons.js"
+    "generate-icons": "node scripts/generate-icons.js",
+    "check-worklets": "node scripts/check-worklets.js"
   },
   "dependencies": {
     "@expo-google-fonts/outfit": "^0.4.3",
