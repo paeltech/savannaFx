@@ -5,7 +5,7 @@ import { useElementSize } from "@/components/brand/use-element-size";
 import scenes from "./hero-scene.json";
 import { BROKERS_PATH } from "./content";
 import { enter, addTrack, easeOut } from "./motion";
-import { clamp01, lerp, reportState, type SceneMode } from "./scroll";
+import { clamp01, lerp, reportState, smoothstep, type SceneMode } from "./scroll";
 import { Headline, PrimaryAction, TextAction } from "./ui";
 
 interface Layer {
@@ -98,7 +98,9 @@ export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTML
     let last = 0;
 
     const draw = () => {
-      const p = motion ? 0.2 + scroll * 0.8 : 0.5;
+      // The held hero spends most of its travel before the next section arrives,
+      // and carries the planes a little past their usual end.
+      const p = !motion ? 0.5 : held ? 0.2 + (1 - Math.pow(1 - scroll, 1.5)) * 1.2 : 0.2 + scroll * 0.8;
       scene.layers.forEach((l, i) => {
         const [y, s, o] = l.from.map((v, j) => lerp(v, l.to[j], p));
         const depth = DEPTH[l.id] ?? 0;
@@ -140,28 +142,40 @@ export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTML
       wake();
     };
 
-    // A held hero stays in place while the next section covers it.
+    // A held hero plays on its own for a while, then the next section covers it.
     const probe = held ? (act.nextElementSibling as HTMLElement) : act;
-    const stop = addTrack(
-      probe,
-      held ? "enter" : "exit",
-      (t, visible) => {
-        scroll = t;
-        draw();
+    const layout = () => {
+      // A hero taller than the screen holds once its lower edge is in view.
+      if (held) act.style.top = `${Math.min(0, window.innerHeight - act.offsetHeight)}px`;
+    };
+    layout();
+    const stop = addTrack(probe, held ? "lead" : "exit", (t, visible) => {
+      scroll = t;
+      draw();
+      if (held) {
+        const start = Math.max(probe.getBoundingClientRect().top + window.scrollY, 1);
+        const hold = clamp01((start - window.innerHeight) / start);
+        const cover = clamp01((t - hold) / Math.max(1 - hold, 0.01));
+        const leave = smoothstep(hold * 0.7, hold + (1 - hold) * 0.45, t);
         act.style.setProperty("--t", t.toFixed(4));
-        if (held) act.toggleAttribute("data-covered", t >= 1);
-        reportState(act, held ? t < 1 : visible, `hero-${t.toFixed(2)}`);
-      },
-      [1, 0],
-    );
+        act.style.setProperty("--cover", cover.toFixed(4));
+        act.style.setProperty("--leave", leave.toFixed(4));
+        act.toggleAttribute("data-left", leave > 0.6);
+        act.toggleAttribute("data-covered", t >= 1);
+      }
+      reportState(act, held ? t < 1 : visible, `hero-${t.toFixed(2)}`);
+    });
+    if (held) window.addEventListener("resize", layout);
     if (intro < 1) wake();
     window.addEventListener("pointermove", onPointer, { passive: true });
     return () => {
       stop();
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("resize", layout);
       act.removeAttribute("data-covered");
-      act.style.removeProperty("--t");
+      act.removeAttribute("data-left");
+      ["--t", "--cover", "--leave", "top"].forEach((name) => act.style.removeProperty(name));
       reportState(act, false, "");
     };
   }, [actRef, scene, H, motion, sized, live]);
@@ -208,7 +222,7 @@ export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTML
 
 const HeroAct = ({ mode }: { mode: SceneMode }) => {
   const ref = useRef<HTMLElement>(null);
-  const held = mode.motion && mode.wide;
+  const held = mode.motion;
   return (
     <section
       ref={ref}

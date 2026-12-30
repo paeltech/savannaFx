@@ -16,8 +16,10 @@ export const useScene = () => useContext(SceneContext);
  * pass:  0 when the element appears at the bottom, 1 when it leaves at the top.
  * exit:  0 at the top of the viewport, 1 once the element has scrolled past it.
  * pin:   progress through a pinned act.
+ * lead:  0 at the top of the page, 1 when the top edge reaches the top of the
+ *        viewport. Stays live while the element is still below the fold.
  */
-export type TrackKind = "enter" | "pass" | "exit" | "pin";
+export type TrackKind = "enter" | "pass" | "exit" | "pin" | "lead";
 
 interface Track {
   el: HTMLElement;
@@ -45,8 +47,12 @@ function measure(track: Track, r: DOMRect, vh: number) {
       return clamp01(-r.top / Math.max(r.height, 1));
     case "pin":
       return clamp01(-r.top / Math.max(r.height - vh, 1));
+    case "lead":
+      return clamp01(window.scrollY / Math.max(r.top + window.scrollY, 1));
   }
 }
+
+const isVisible = (track: Track, r: DOMRect, vh: number) => r.bottom > 0 && (track.kind === "lead" || r.top < vh);
 
 function tick(now: number) {
   frame = 0;
@@ -60,7 +66,7 @@ function tick(now: number) {
 
   list.forEach((t, i) => {
     const r = rects[i];
-    const visible = r.bottom > 0 && r.top < vh;
+    const visible = isVisible(t, r, vh);
     t.target = measure(t, r, vh);
     const gap = t.target - t.value;
     if (!t.fresh && gap === 0 && visible === t.visible) return;
@@ -93,7 +99,7 @@ export function addTrack(el: HTMLElement, kind: TrackKind, draw: Track["draw"], 
   tracks.add(track);
   const r = el.getBoundingClientRect();
   track.value = track.target = measure(track, r, window.innerHeight);
-  track.visible = r.bottom > 0 && r.top < window.innerHeight;
+  track.visible = isVisible(track, r, window.innerHeight);
   track.fresh = false;
   draw(track.value, track.visible);
   return () => {

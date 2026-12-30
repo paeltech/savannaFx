@@ -25,7 +25,10 @@ export function useChrome(): ChromeState {
         const el = document.getElementById(act.id);
         if (!el) return null;
         // A held hero stays put on screen, so measure the room it takes in the flow.
-        if (el.hasAttribute("data-held")) return { act, r: { top: -window.scrollY, bottom: el.offsetHeight - window.scrollY } };
+        if (el.hasAttribute("data-held")) {
+          const next = el.nextElementSibling.getBoundingClientRect().top;
+          return { act, r: { top: -window.scrollY, bottom: next }, hold: next + window.scrollY - vh };
+        }
         return { act, r: el.getBoundingClientRect() };
       }).filter(Boolean);
       if (!rects.length) return;
@@ -38,7 +41,7 @@ export function useChrome(): ChromeState {
         current: mid?.id ?? (window.scrollY > 0 ? "next" : "begin"),
         headerTheme: (pastSeam ? top.seam.below : top?.theme) ?? "dark",
         headerGround: top?.id === "solutions" ? "inside" : "default",
-        solid: top?.id !== "begin" || window.scrollY > vh * 0.3,
+        solid: top?.id !== "begin" || window.scrollY > (rects[0].hold ?? 0) + vh * 0.3,
       };
       setState((prev) => ((Object.keys(next) as (keyof ChromeState)[]).every((k) => prev[k] === next[k]) ? prev : next));
     };

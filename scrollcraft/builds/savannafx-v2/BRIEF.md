@@ -25,7 +25,7 @@ SavannaFX is a trader development platform from Tanzania for beginners and exper
 
 | Act | Feeling | Cause |
 |---|---|---|
-| Hero | Arrival | The landscape settles into place and the next section slides over it. |
+| Hero | Arrival | The landscape settles into place and keeps moving for a stretch of scroll before the next section slides over it. |
 | Start | Recognition | Two plain doors, one of which is theirs. |
 | Offering | Appetite | One product at a time, shown large. |
 | Why | Cohesion | Scattered products gather over the shield and connect. |

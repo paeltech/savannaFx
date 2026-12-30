@@ -20,10 +20,10 @@ The visitor is shown the goods first and the story second. Every act offers a wa
 - **Fits:** multi-product services with more than one audience.
 - **Sequence:** doors, then products, then meaning, then one working tool, then reassurance.
 - **Nav:** a fixed top bar organised by audience. It takes the ground of the act beneath it and marks the audience in view.
-- **Hero:** a full-height layered scene that holds still while the first act slides over it.
+- **Hero:** a full-height layered scene that plays in place for about one viewport (0.7 on smaller screens), then stays while the first act slides over it.
 - **Close:** a return to the visitor's starting point, with a side door for the second audience.
 - **Leans on:** `parallax`, `flow` + `in`, `reveal`, `kinetic`, pointer devices, one `pin`.
-- **Forbids:** any `pin` before the products; more than one `pin`; `scrub`; `count`; `drift` between grounds; `pan` driven by vertical scroll; invented proof.
+- **Forbids:** any `pin` before the products apart from the hero's held opening, which the user asked for; more than one `pin`; `scrub`; `count`; `drift` between grounds; `pan` driven by vertical scroll; invented proof.
 
 | Defined grammar | Why not |
 |---|---|
@@ -48,7 +48,7 @@ Against `savannafx` this build differs on all six dimensions. It shares the worl
 
 | Act | Feeling | Device | Span | Why |
 |---|---|---|---|---|
-| Hero | Arrival | `parallax`, held while covered, pointer depth | 1.0 | Depth on arrival without locking the page. |
+| Hero | Arrival | `parallax`, held before and while covered, pointer depth | 2.0 | Depth on arrival, with room for the scene to move before the first choice. |
 | Start | Recognition | `flow` + `in` | 0.45 | A plain choice. |
 | Offering | Appetite | Stage with `tilt` | 1.1 | One product at a time gives a clear order of reading. |
 | Why | Cohesion | Signature | 1.0 | The motion performs the argument. |

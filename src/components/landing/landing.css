@@ -286,10 +286,32 @@ html.lp-root body {
   overflow: hidden;
   background: #161616;
 }
+/* The margin is the scroll the hero keeps to itself before the next section arrives. */
 .lp-hero[data-held] {
   position: sticky;
   top: 0;
   z-index: 0;
+  margin-bottom: 70svh;
+}
+@media (min-width: 1024px) and (min-height: 620px) {
+  .lp-hero[data-held] {
+    margin-bottom: 100svh;
+  }
+}
+/* Fills the strip a collapsing browser bar can uncover below the stage. */
+.lp-hero[data-held]::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 30vh;
+  background: #161616;
+}
+.lp-hero--portrait[data-held] .lp-hero__stage {
+  min-height: 100svh;
+}
+.lp-hero--portrait[data-held] .lp-hero__copy {
+  padding-bottom: 4rem;
+  transform: translate3d(0, calc(var(--t, 0) * -3vh - var(--leave, 0) * 6vh), 0);
 }
 .lp-hero[data-covered] .lp-hero__stage {
   opacity: 0;
@@ -303,11 +325,14 @@ html.lp-root body {
   pointer-events: none;
 }
 .lp-hero[data-held] .lp-hero__veil {
-  opacity: calc(var(--t, 0) * 0.7);
+  opacity: calc(var(--cover, 0) * 0.7);
 }
 .lp-hero[data-held] .lp-hero__copy {
-  transform: translate3d(0, calc(var(--t, 0) * -14vh), 0);
-  opacity: calc(1 - var(--t, 0) * 1.5);
+  transform: translate3d(0, calc(var(--t, 0) * -6vh - var(--leave, 0) * 8vh), 0);
+  opacity: calc(1 - var(--leave, 0));
+}
+.lp-hero[data-left] .lp-hero__copy {
+  pointer-events: none;
 }
 .lp-hero__scene,
 .lp-hero__scrim,
