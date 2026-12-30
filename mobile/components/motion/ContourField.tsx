@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { SHIELD_OUTLINE } from '../../../shared/brand/paths';
@@ -123,28 +123,24 @@ export function InteractiveContours(props: FieldProps) {
     enter.value = reduce ? 1 : withDelay(150, withTiming(1, { duration: 1100, easing: Curves.enter }));
   }, [reduce, enter]);
 
-  const gesture = useMemo(() => {
-    const follow = (x: number, y: number) => {
-      'worklet';
-      touchX.value = spring((x / width - 0.5) * 2, 'gentle');
-      touchY.value = spring((y / height - 0.5) * 2, 'gentle');
-    };
-    const release = () => {
-      'worklet';
+  const gesture = usePanGesture({
+    enabled: !reduce && width > 0,
+    minDistance: 0,
+    onBegin: (e) => {
+      touchX.value = spring((e.x / width - 0.5) * 2, 'gentle');
+      touchY.value = spring((e.y / height - 0.5) * 2, 'gentle');
+      pulse.value = tween(1, 'base', 'enter');
+    },
+    onUpdate: (e) => {
+      touchX.value = spring((e.x / width - 0.5) * 2, 'gentle');
+      touchY.value = spring((e.y / height - 0.5) * 2, 'gentle');
+    },
+    onFinalize: () => {
       touchX.value = spring(0, 'bouncy');
       touchY.value = spring(0, 'bouncy');
       pulse.value = spring(0, 'gentle');
-    };
-    return Gesture.Pan()
-      .enabled(!reduce && width > 0)
-      .minDistance(0)
-      .onBegin((e) => {
-        follow(e.x, e.y);
-        pulse.value = tween(1, 'base', 'enter');
-      })
-      .onUpdate((e) => follow(e.x, e.y))
-      .onFinalize(() => release());
-  }, [reduce, width, height, touchX, touchY, pulse]);
+    },
+  });
 
   const groups = useMemo(() => {
     const per = Math.ceil(rings.length / GROUPS) || 1;

@@ -1,6 +1,6 @@
-import { useCallback, useContext, useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, AppState } from 'react-native';
-import { NavigationContext } from '@react-navigation/native';
+import { useIsFocused } from 'expo-router';
 import { cancelAnimation, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import { Curves, Durations } from './tokens';
 
@@ -37,28 +37,9 @@ export function useReduceMotion(): boolean {
   return live ?? initial;
 }
 
-const alwaysFocused = () => true;
-
 /** True while the screen is focused, the app is in the foreground and motion is allowed. */
 export function useMotionActive(visible = true): boolean {
-  const navigation = useContext(NavigationContext);
-  const subscribe = useCallback(
-    (cb: () => void) => {
-      if (!navigation) return () => {};
-      const offFocus = navigation.addListener('focus', cb);
-      const offBlur = navigation.addListener('blur', cb);
-      return () => {
-        offFocus();
-        offBlur();
-      };
-    },
-    [navigation],
-  );
-  const focused = useSyncExternalStore(
-    subscribe,
-    navigation ? navigation.isFocused : alwaysFocused,
-    alwaysFocused,
-  );
+  const focused = useIsFocused();
   const foreground = useSyncExternalStore(activeStore.subscribe, activeStore.get, activeStore.get);
   const reduce = useReduceMotion();
   return visible && focused && foreground && !reduce;

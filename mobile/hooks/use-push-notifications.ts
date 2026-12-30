@@ -99,7 +99,7 @@ export function usePushNotifications(userId: string | undefined) {
  */
 export async function handleInitialNotificationResponse(): Promise<void> {
   if (Platform.OS === 'web') return;
-  const response = await Notifications.getLastNotificationResponseAsync();
+  const response = Notifications.getLastNotificationResponse();
   if (!response) return;
 
   const data = response.notification.request.content.data as Record<string, unknown> | null;

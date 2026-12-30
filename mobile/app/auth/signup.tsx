@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import type { TextInput } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { router } from 'expo-router';
 import { Lock, Mail, Phone, UserRound } from 'lucide-react-native';
 import { formatAuthErrorMessage } from '../../lib/auth-errors';
@@ -21,7 +21,7 @@ export default function SignupScreen() {
   const [created, setCreated] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [errorKey, setErrorKey] = useState(0);
-  const refs = useRef<Partial<Record<Field, TextInput | null>>>({});
+  const refs = useRef<Partial<Record<Field, TextInputInstance | null>>>({});
 
   const showError = (field: Field | 'form', message: string) => {
     setErrors({ [field]: message });
@@ -34,7 +34,7 @@ export default function SignupScreen() {
 
   /** Binds an input to its state and clears its error as the user types. */
   const bind = (field: Field, value: string, setValue: (value: string) => void, next?: Field) => ({
-    ref: (input: TextInput | null) => {
+    ref: (input: TextInputInstance | null) => {
       refs.current[field] = input;
     },
     value,

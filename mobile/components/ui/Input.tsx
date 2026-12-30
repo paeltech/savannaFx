@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View, type StyleProp, type TextInputInstance, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { CircleAlert, Eye, EyeOff } from 'lucide-react-native';
 import { Fonts, tabularNums } from '../../constants/Typography';
@@ -26,7 +26,7 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
 
 const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null;
 
-const Input = forwardRef<TextInput, InputProps>(function Input(
+const Input = forwardRef<TextInputInstance, InputProps>(function Input(
   { label, hint, error, errorKey = 0, icon: Icon, right, tabular, style, inputStyle, secureTextEntry, multiline, onFocus, onBlur, editable = true, ...rest },
   ref,
 ) {

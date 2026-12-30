@@ -116,7 +116,7 @@ export function CourseMeta({ course }: { course: Course }) {
 const styles = StyleSheet.create({
   lesson: { minHeight: 176, justifyContent: 'space-between', padding: Space.xl, flex: 1 },
   cover: { backgroundColor: Colors.background, overflow: 'hidden' },
-  image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  image: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   coverBadge: { position: 'absolute', left: Space.md, top: Space.md },
 });
 

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -49,20 +49,17 @@ export default function BottomSheet({ visible, onClose, title, children, footer 
     }
   }, [visible, mounted, reduce, height, y]);
 
-  const pan = useMemo(
-    () =>
-      Gesture.Pan()
-        .activeOffsetY(8)
-        .failOffsetX([-20, 20])
-        .onUpdate((e) => {
-          y.value = Math.max(0, e.translationY);
-        })
-        .onEnd((e) => {
-          if (e.translationY > Math.min(140, sheetHeight * 0.35) || e.velocityY > 800) scheduleOnRN(onClose);
-          else y.value = withSpring(0, Springs.snappy);
-        }),
-    [onClose, sheetHeight, y],
-  );
+  const pan = usePanGesture({
+    activeOffsetY: 8,
+    failOffsetX: [-20, 20],
+    onUpdate: (e) => {
+      y.value = Math.max(0, e.translationY);
+    },
+    onDeactivate: (e) => {
+      if (e.translationY > Math.min(140, sheetHeight * 0.35) || e.velocityY > 800) scheduleOnRN(onClose);
+      else y.value = withSpring(0, Springs.snappy);
+    },
+  });
 
   const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   const backdrop = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, sheetHeight], [1, 0], 'clamp') }));

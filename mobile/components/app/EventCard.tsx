@@ -92,7 +92,7 @@ export default function EventCard({ event, index = 0, compact = false }: { event
 
 const styles = StyleSheet.create({
   cover: { backgroundColor: Colors.surfaceRaised, overflow: 'hidden' },
-  image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  image: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   date: { position: 'absolute', left: Space.md, bottom: Space.md, minWidth: 56, paddingVertical: 6, paddingHorizontal: Space.sm, borderRadius: Radius.md, backgroundColor: Colors.background, alignItems: 'center' },
   type: { position: 'absolute', right: Space.md, top: Space.md, backgroundColor: Colors.background },
 });
