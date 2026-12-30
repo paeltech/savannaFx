@@ -5,6 +5,7 @@
 
 export const BRAND = {
   signature: 'Built for the prepared.',
+  homeHeadline: 'Trade with intent.',
   hero: ['Become a', 'better trader.'],
   promise: 'One place to grow as a trader.',
   cta: 'Get started',
