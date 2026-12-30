@@ -56,7 +56,7 @@ export default function OneOnOneScreen() {
       footer={<Button label={`Ask about ${selected.name}`} iconRight={ArrowRight} size="lg" onPress={() => openEnquiry(`One-on-one coaching: ${selected.name}`, 'mentorship')} />}
     >
       <Reveal>
-        <ProgramHero compact image={Images.kuduFront} eyebrow="Personal coaching" title="Guidance built around you.">
+        <ProgramHero image={Images.kuduFront} eyebrow="Personal coaching" title="Guidance built around you.">
           Work one-on-one with an experienced trader on your own process.
         </ProgramHero>
       </Reveal>

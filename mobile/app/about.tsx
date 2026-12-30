@@ -89,7 +89,7 @@ export default function AboutScreen() {
               <Fade direction="left" start={0.85} />
               <Fade direction="right" start={0.85} />
             </View>
-            <Fade color={Colors.card} start={0.6} />
+            <Fade color={Colors.card} start={0.72} />
           </View>
           <Column gap={Space.lg} style={styles.kuduBody}>
             <Text tone="secondary">Our symbol draws on the greater kudu (Tragelaphus strepsiceros).</Text>
@@ -157,6 +157,6 @@ const styles = StyleSheet.create({
   cell: { flexGrow: 1, flexBasis: '45%', minHeight: 140, justifyContent: 'space-between' },
   kudu: { borderRadius: Radius.xl, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' },
   kuduArt: { height: 280, overflow: 'hidden', alignItems: 'center', backgroundColor: Colors.background },
-  kuduImage: { width: 340, height: 453, marginTop: -36 },
+  kuduImage: { width: 300, height: 400, marginTop: -30 },
   kuduBody: { padding: Space.xl, paddingTop: Space.sm },
 });

@@ -10,29 +10,28 @@ export interface ProgramFeature {
   description: string;
 }
 
-/** Hero with a portrait photograph anchored to the right edge. */
-export function ProgramHero({ image, eyebrow, title, compact, children }: { image: ImageSourcePropType; eyebrow: string; title: string; compact?: boolean; children: ReactNode }) {
+/** Hero with a portrait photograph beside the headline. */
+export function ProgramHero({ image, eyebrow, title, children }: { image: ImageSourcePropType; eyebrow: string; title: string; children: ReactNode }) {
   return (
     <View style={styles.hero}>
-      <View style={[styles.art, compact && styles.artCompact]} pointerEvents="none">
-        <View style={[styles.frame, compact && styles.frameCompact]}>
+      <View style={styles.top}>
+        <View style={styles.art} pointerEvents="none">
           <Image source={image} resizeMode="cover" style={styles.image} accessibilityIgnoresInvertColors />
-          <Fade direction="left" start={0.8} />
-          <Fade direction="right" start={0.8} />
+          <Fade direction="left" start={0.7} />
+          <Fade start={0.7} />
         </View>
-        <Fade start={0.6} />
+        <View style={styles.heading}>
+          <Text variant="overline" tone="brand">
+            {eyebrow}
+          </Text>
+          <Text variant="h1" style={styles.title}>
+            {title}
+          </Text>
+        </View>
       </View>
-      <View style={styles.copy}>
-        <Text variant="overline" tone="brand">
-          {eyebrow}
-        </Text>
-        <Text variant={compact ? 'h2' : 'h1'}>
-          {title}
-        </Text>
-        <Text tone="secondary" style={{ maxWidth: 360 }}>
-          {children}
-        </Text>
-      </View>
+      <Text tone="secondary" style={styles.copy}>
+        {children}
+      </Text>
     </View>
   );
 }
@@ -73,12 +72,12 @@ export function CheckList({ items }: { items: string[] }) {
 
 const styles = StyleSheet.create({
   hero: { borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.border },
-  art: { height: 210, overflow: 'hidden', alignItems: 'center' },
-  artCompact: { height: 130 },
-  frame: { width: 320, height: 427, marginTop: -28 },
-  frameCompact: { width: 240, height: 320, marginTop: -26 },
-  image: { width: '100%', height: '100%' },
-  copy: { padding: Space.xl, paddingTop: 0, marginTop: -Space.md, gap: Space.sm },
+  top: { minHeight: 190, justifyContent: 'center' },
+  art: { position: 'absolute', top: 0, bottom: 0, right: 0, width: 180, overflow: 'hidden' },
+  image: { position: 'absolute', width: 240, height: 320, top: -22, right: -30 },
+  heading: { padding: Space.xl, paddingRight: 150, gap: Space.sm },
+  title: { fontSize: 28, lineHeight: 33 },
+  copy: { paddingHorizontal: Space.xl, paddingBottom: Space.xl },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.md },
   cell: { flexGrow: 1, flexBasis: '45%' },
 });
