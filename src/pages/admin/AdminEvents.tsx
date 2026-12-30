@@ -395,10 +395,10 @@ const AdminEvents: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { label: string; className: string }> = {
-      draft: { label: "Draft", className: "bg-muted text-foreground" },
-      published: { label: "Published", className: "bg-gain text-gain-foreground" },
-      cancelled: { label: "Cancelled", className: "bg-loss text-loss-foreground" },
-      completed: { label: "Completed", className: "bg-info text-info-foreground" },
+      draft: { label: "Draft", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
+      published: { label: "Published", className: "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" },
+      cancelled: { label: "Cancelled", className: "rounded-sm bg-loss-muted text-loss hover:bg-loss-muted" },
+      completed: { label: "Completed", className: "rounded-sm bg-info-muted text-info hover:bg-info-muted" },
     };
     const variant = variants[status] || variants.draft;
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -473,7 +473,7 @@ const AdminEvents: React.FC = () => {
               <div className="flex items-center gap-3">
                 <CalendarIcon className="text-primary" size={24} />
                 <div>
-                  <h1 className="text-2xl font-semibold text-foreground">Manage Events</h1>
+                  <h1 className="type-h2 text-foreground">Manage Events</h1>
                   <p className="text-muted-foreground text-sm mt-1">
                     Create and manage platform events
                   </p>
@@ -495,11 +495,11 @@ const AdminEvents: React.FC = () => {
                   placeholder="Search by title, organizer, location..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  className="pl-10 bg-background border-input text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
+                <SelectTrigger className="w-full sm:w-[200px] bg-background border-input text-foreground">
                   <Filter className="mr-2 h-4 w-4" />
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -605,7 +605,7 @@ const AdminEvents: React.FC = () => {
                         <FormControl>
                           <Input
                             placeholder="Event title"
-                            className="bg-card border-border text-foreground placeholder:text-muted-foreground"
+                            className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                             {...field}
                           />
                         </FormControl>
@@ -622,7 +622,7 @@ const AdminEvents: React.FC = () => {
                         <FormControl>
                           <Input
                             placeholder="Organizer name"
-                            className="bg-card border-border text-foreground placeholder:text-muted-foreground"
+                            className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                             {...field}
                           />
                         </FormControl>
@@ -641,7 +641,7 @@ const AdminEvents: React.FC = () => {
                       <FormControl>
                         <Textarea
                           placeholder="Event description"
-                          className="bg-card border-border text-foreground placeholder:text-muted-foreground min-h-[100px]"
+                          className="bg-background border-input text-foreground placeholder:text-muted-foreground min-h-[100px]"
                           {...field}
                         />
                       </FormControl>
@@ -659,7 +659,7 @@ const AdminEvents: React.FC = () => {
                         <FormLabel className="text-foreground">Category</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-card border-border text-foreground">
+                            <SelectTrigger className="bg-background border-input text-foreground">
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
@@ -683,7 +683,7 @@ const AdminEvents: React.FC = () => {
                         <FormLabel className="text-foreground">Type</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-card border-border text-foreground">
+                            <SelectTrigger className="bg-background border-input text-foreground">
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
@@ -707,7 +707,7 @@ const AdminEvents: React.FC = () => {
                         <FormLabel className="text-foreground">Status</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-card border-border text-foreground">
+                            <SelectTrigger className="bg-background border-input text-foreground">
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
@@ -734,7 +734,7 @@ const AdminEvents: React.FC = () => {
                         <FormLabel className="text-foreground">Pricing Type</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-card border-border text-foreground">
+                            <SelectTrigger className="bg-background border-input text-foreground">
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
@@ -758,7 +758,7 @@ const AdminEvents: React.FC = () => {
                             <Input
                               type="number"
                               step="0.01"
-                              className="bg-card border-border text-foreground"
+                              className="bg-background border-input text-foreground"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
@@ -777,7 +777,7 @@ const AdminEvents: React.FC = () => {
                         <FormControl>
                           <Input
                             type="number"
-                            className="bg-card border-border text-foreground"
+                            className="bg-background border-input text-foreground"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value))}
                           />
@@ -795,7 +795,7 @@ const AdminEvents: React.FC = () => {
                         <FormControl>
                           <Input
                             placeholder="Event location"
-                            className="bg-card border-border text-foreground placeholder:text-muted-foreground"
+                            className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                             {...field}
                             value={field.value || ""}
                           />
@@ -816,7 +816,7 @@ const AdminEvents: React.FC = () => {
                         <FormControl>
                           <Input
                             type="datetime-local"
-                            className="bg-card border-border text-foreground"
+                            className="bg-background border-input text-foreground"
                             {...field}
                             value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ""}
                             onChange={(e) => {
@@ -838,7 +838,7 @@ const AdminEvents: React.FC = () => {
                         <FormControl>
                           <Input
                             type="datetime-local"
-                            className="bg-card border-border text-foreground"
+                            className="bg-background border-input text-foreground"
                             {...field}
                             value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ""}
                             onChange={(e) => {
@@ -863,7 +863,7 @@ const AdminEvents: React.FC = () => {
                         <FormControl>
                           <Input
                             type="datetime-local"
-                            className="bg-card border-border text-foreground"
+                            className="bg-background border-input text-foreground"
                             {...field}
                             value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ""}
                             onChange={(e) => {
@@ -885,7 +885,7 @@ const AdminEvents: React.FC = () => {
                         <FormControl>
                           <Input
                             type="datetime-local"
-                            className="bg-card border-border text-foreground"
+                            className="bg-background border-input text-foreground"
                             {...field}
                             value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ""}
                             onChange={(e) => {

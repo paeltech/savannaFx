@@ -197,17 +197,17 @@ const AdminUsers: React.FC = () => {
     const variants: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
       admin: { 
         label: "Admin", 
-        className: "bg-loss/90 hover:bg-loss/90 text-loss-foreground border-loss/50 shadow-sm",
+        className: "rounded-sm bg-primary-muted text-primary hover:bg-primary-muted",
         icon: <Shield className="h-3 w-3 mr-1" />
       },
       moderator: { 
         label: "Moderator", 
-        className: "bg-info/90 hover:bg-info/90 text-info-foreground border-info/50 shadow-sm",
+        className: "rounded-sm bg-info-muted text-info hover:bg-info-muted",
         icon: <UserCheck className="h-3 w-3 mr-1" />
       },
       user: { 
         label: "User", 
-        className: "bg-muted/90 hover:bg-muted text-foreground border-border-strong/50 shadow-sm",
+        className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted",
         icon: <Users className="h-3 w-3 mr-1" />
       },
     };
@@ -229,7 +229,7 @@ const AdminUsers: React.FC = () => {
               <div className="flex items-center gap-3">
                 <Users className="text-primary" size={24} />
                 <div>
-                  <h1 className="text-2xl font-semibold text-foreground">User Management</h1>
+                  <h1 className="type-h2 text-foreground">User Management</h1>
                   <p className="text-muted-foreground text-sm mt-1">
                     Manage user roles and permissions
                   </p>
@@ -247,28 +247,28 @@ const AdminUsers: React.FC = () => {
             {/* Statistics Grid */}
             {users && users.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                <div className="bg-card border border-border rounded-lg p-4">
+                <div className="bg-background border border-border rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <Users className="text-primary" size={18} />
                     <span className="text-muted-foreground text-sm">Total Users</span>
                   </div>
                   <div className="text-2xl font-bold text-foreground">{stats.total}</div>
                 </div>
-                <div className="bg-card border border-border rounded-lg p-4">
+                <div className="bg-background border border-border rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <Shield className="text-loss" size={18} />
                     <span className="text-muted-foreground text-sm">Admins</span>
                   </div>
                   <div className="text-2xl font-bold text-foreground">{stats.admins}</div>
                 </div>
-                <div className="bg-card border border-border rounded-lg p-4">
+                <div className="bg-background border border-border rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <UserCheck className="text-info" size={18} />
                     <span className="text-muted-foreground text-sm">Moderators</span>
                   </div>
                   <div className="text-2xl font-bold text-foreground">{stats.moderators}</div>
                 </div>
-                <div className="bg-card border border-border rounded-lg p-4">
+                <div className="bg-background border border-border rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <Users className="text-muted-foreground" size={18} />
                     <span className="text-muted-foreground text-sm">Regular Users</span>
@@ -285,11 +285,11 @@ const AdminUsers: React.FC = () => {
                   placeholder="Search by name, email, or phone..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  className="pl-10 bg-background border-input text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
+                <SelectTrigger className="w-full sm:w-[200px] bg-background border-input text-foreground">
                   <Shield className="mr-2 h-4 w-4" />
                   <SelectValue placeholder="Filter by role" />
                 </SelectTrigger>
@@ -422,7 +422,7 @@ const AdminUsers: React.FC = () => {
                                   })
                                 }
                               >
-                                <SelectTrigger className="w-[140px] bg-card border-border text-foreground text-xs h-8 hover:border-primary/50">
+                                <SelectTrigger className="w-[140px] bg-background border-input text-foreground text-xs h-8 hover:border-primary/50">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>

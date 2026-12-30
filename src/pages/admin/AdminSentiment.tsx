@@ -8,7 +8,7 @@ import { BarChart3, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import supabase from "@/integrations/supabase/client";
 import { PageTransition } from "@/lib/animations";
-import { Colors } from "@shared/constants/colors";
+import { Colors, withAlpha } from "@shared/constants/colors";
 import {
   BarChart,
   Bar,
@@ -45,6 +45,13 @@ const COLORS = {
   bullish: Colors.gain,
   bearish: Colors.loss,
   neutral: Colors.foregroundSubtle,
+};
+
+const tooltipStyle = {
+  backgroundColor: Colors.surfaceRaised,
+  border: `1px solid ${Colors.border}`,
+  borderRadius: 8,
+  color: Colors.foreground,
 };
 
 const AdminSentiment: React.FC = () => {
@@ -115,7 +122,7 @@ const AdminSentiment: React.FC = () => {
             <div className="flex items-center gap-3 mb-4">
               <BarChart3 className="text-primary" size={24} />
               <div>
-                <h1 className="text-2xl font-semibold text-foreground">Sentiment Analytics</h1>
+                <h1 className="type-h2 text-foreground">Sentiment Analytics</h1>
                 <p className="text-muted-foreground text-sm mt-1">
                   View community sentiment voting data and analytics
                 </p>
@@ -182,20 +189,14 @@ const AdminSentiment: React.FC = () => {
               ) : (
                 <ResponsiveContainer width="100%" height={400}>
                   <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={Colors.border} />
-                    <XAxis dataKey="pair" stroke={Colors.mutedForeground} />
-                    <YAxis stroke={Colors.mutedForeground} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: Colors.surfaceRaised,
-                        border: `1px solid ${Colors.border}`,
-                        color: Colors.foreground,
-                      }}
-                    />
+                    <CartesianGrid vertical={false} stroke={Colors.border} />
+                    <XAxis dataKey="pair" stroke={Colors.mutedForeground} tickLine={false} axisLine={{ stroke: Colors.border }} fontSize={12} />
+                    <YAxis stroke={Colors.mutedForeground} tickLine={false} axisLine={{ stroke: Colors.border }} fontSize={12} />
+                    <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: Colors.foreground }} cursor={{ fill: withAlpha(Colors.foreground, 0.05) }} />
                     <Legend />
-                    <Bar dataKey="Bullish" fill={COLORS.bullish} />
-                    <Bar dataKey="Bearish" fill={COLORS.bearish} />
-                    <Bar dataKey="Neutral" fill={COLORS.neutral} />
+                    <Bar dataKey="Bullish" fill={COLORS.bullish} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Bearish" fill={COLORS.bearish} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Neutral" fill={COLORS.neutral} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -220,19 +221,15 @@ const AdminSentiment: React.FC = () => {
                       label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                       outerRadius={120}
                       fill={Colors.primary}
+                      stroke={Colors.card}
+                      strokeWidth={2}
                       dataKey="value"
                     >
                       {pieData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: Colors.surfaceRaised,
-                        border: `1px solid ${Colors.border}`,
-                        color: Colors.foreground,
-                      }}
-                    />
+                    <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: Colors.foreground }} cursor={{ fill: withAlpha(Colors.foreground, 0.05) }} />
                   </PieChart>
                 </ResponsiveContainer>
               )}
@@ -250,7 +247,7 @@ const AdminSentiment: React.FC = () => {
                 {sentimentData.map((item) => (
                   <div
                     key={item.pair}
-                    className="bg-card p-4 rounded-lg border border-border"
+                    className="bg-background p-4 rounded-lg border border-border"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="text-foreground font-medium">{item.pair}</h3>

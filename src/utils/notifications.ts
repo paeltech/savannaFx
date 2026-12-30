@@ -1,5 +1,6 @@
 import supabase from "@/integrations/supabase/client";
-import { TrendingUp, Calendar, Megaphone, Settings, Lightbulb } from "lucide-react";
+import { Signal, CalendarDays, Megaphone, Settings, Lightbulb } from "lucide-react";
+import { formatDate } from "./dashboard";
 
 export type NotificationType = 'signal' | 'event' | 'announcement' | 'system' | 'tip';
 
@@ -68,9 +69,9 @@ export async function createNotificationForUsers(
 export function getNotificationIcon(type: NotificationType) {
   switch (type) {
     case 'signal':
-      return TrendingUp;
+      return Signal;
     case 'event':
-      return Calendar;
+      return CalendarDays;
     case 'announcement':
       return Megaphone;
     case 'system':
@@ -83,23 +84,10 @@ export function getNotificationIcon(type: NotificationType) {
 }
 
 /**
- * Get notification type color
+ * Get notification type color. The icon identifies the type, so only signals take the accent.
  */
 export function getNotificationColor(type: NotificationType): string {
-  switch (type) {
-    case 'signal':
-      return 'text-primary';
-    case 'event':
-      return 'text-info';
-    case 'announcement':
-      return 'text-warning';
-    case 'system':
-      return 'text-muted-foreground';
-    case 'tip':
-      return 'text-foreground';
-    default:
-      return 'text-muted-foreground';
-  }
+  return type === 'signal' ? 'text-primary' : 'text-foreground-secondary';
 }
 
 /**
@@ -146,10 +134,10 @@ export function formatSignalNotification(signal: {
   signal_type: string;
   entry_price: string;
 }) {
-  const emoji = signal.signal_type === 'buy' ? '📈' : '📉';
+  const direction = signal.signal_type === 'buy' ? 'Buy' : 'Sell';
   return {
-    title: `${emoji} New Signal: ${signal.trading_pair}`,
-    message: `${signal.title} - Entry at ${signal.entry_price}`,
+    title: `New signal: ${signal.trading_pair}`,
+    message: `${signal.title}. ${direction} entry at ${signal.entry_price}.`,
   };
 }
 
@@ -162,7 +150,7 @@ export function formatEventNotification(event: {
   start_date: string;
 }) {
   return {
-    title: `📅 New Event: ${event.title}`,
-    message: `${event.event_type} starting ${new Date(event.start_date).toLocaleDateString()}`,
+    title: `New event: ${event.title}`,
+    message: `${event.event_type} event starting ${formatDate(event.start_date)}.`,
   };
 }

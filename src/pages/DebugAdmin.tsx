@@ -82,9 +82,9 @@ const DebugAdmin: React.FC = () => {
     <DashboardLayout>
       <SavannaCard>
         <CardContent className="p-6">
-          <h1 className="text-2xl font-semibold text-foreground mb-4">Admin Debug Information</h1>
+          <h1 className="type-h2 text-foreground mb-4">Admin Debug Information</h1>
           <div className="space-y-4">
-            <div className="bg-card p-4 rounded-lg">
+            <div className="bg-background p-4 rounded-lg">
               <h2 className="text-foreground font-semibold mb-2">Your User Information</h2>
               <pre className="text-muted-foreground text-sm overflow-auto">
                 {JSON.stringify(
@@ -98,7 +98,7 @@ const DebugAdmin: React.FC = () => {
               </pre>
             </div>
 
-            <div className="bg-card p-4 rounded-lg">
+            <div className="bg-background p-4 rounded-lg">
               <h2 className="text-foreground font-semibold mb-2">Your Role Data</h2>
               <pre className="text-muted-foreground text-sm overflow-auto">
                 {JSON.stringify(
@@ -112,7 +112,7 @@ const DebugAdmin: React.FC = () => {
               </pre>
             </div>
 
-            <div className="bg-card p-4 rounded-lg">
+            <div className="bg-background p-4 rounded-lg">
               <h2 className="text-foreground font-semibold mb-2">All Roles (First 5)</h2>
               <pre className="text-muted-foreground text-sm overflow-auto">
                 {JSON.stringify(
@@ -127,7 +127,7 @@ const DebugAdmin: React.FC = () => {
             </div>
 
             {debugInfo?.error && (
-              <div className="bg-loss/10 border border-loss p-4 rounded-lg">
+              <div className="bg-loss-muted border border-loss/40 p-4 rounded-lg">
                 <h2 className="text-loss font-semibold mb-2">Error</h2>
                 <pre className="text-loss text-sm overflow-auto">
                   {JSON.stringify(debugInfo.error, null, 2)}
@@ -135,7 +135,7 @@ const DebugAdmin: React.FC = () => {
               </div>
             )}
 
-            <div className="bg-primary/20 border border-primary p-4 rounded-lg">
+            <div className="bg-primary-muted border border-primary/30 p-4 rounded-lg">
               <h2 className="text-primary font-semibold mb-2">Instructions</h2>
               <ol className="text-muted-foreground text-sm space-y-2 list-decimal list-inside">
                 <li>Check your <code className="bg-background px-1 rounded">userId</code> above</li>

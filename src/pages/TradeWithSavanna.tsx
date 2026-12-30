@@ -1,230 +1,98 @@
-"use client";
-
 import React from "react";
-import DashboardLayout from "../components/dashboard/DashboardLayout.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
+import { Link } from "react-router-dom";
+import { CalendarClock, LifeBuoy, MessageSquare, ShieldCheck, Trophy, Wrench } from "lucide-react";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { FeatureList } from "@/components/dashboard/ui";
+import PageHeader from "@/components/common/PageHeader";
+import RiskNote from "@/components/common/RiskNote";
 import { Button } from "@/components/ui/button";
-import {
-  Handshake,
-  Gift,
-  MessageSquare,
-  Trophy,
-  Wrench,
-  Phone,
-  CalendarClock,
-  CheckCircle2,
-  ShieldCheck,
-  Wallet,
-} from "lucide-react";
-import { showSuccess } from "@/utils/toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import BrokerVerificationForm from "@/components/forms/BrokerVerificationForm.tsx";
-import { PageTransition, ScrollReveal, StaggerChildren, fadeInUp, HoverScale } from "@/lib/animations";
-import { motion } from "framer-motion";
+import { enquiryHref } from "@/utils/dashboard";
 
-const BenefitItem = ({
-  icon: Icon,
-  title,
-  desc,
-}: {
-  icon: React.ComponentType<any>;
-  title: string;
-  desc: string;
-}) => (
-  <motion.div
-    whileHover={{ scale: 1.02, y: -2 }}
-    transition={{ duration: 0.2 }}
-    variants={fadeInUp}
-  >
-    <Card className="bg-card border-0 transition-all duration-300 hover:border hover:border-primary/40">
-      <CardHeader className="pb-2">
-        <div className="flex items-center gap-2">
-          <motion.div
-            whileHover={{ rotate: 360 }}
-            transition={{ duration: 0.5 }}
-            className="w-8 h-8 rounded-md bg-card flex items-center justify-center"
-          >
-            <Icon className="text-primary" size={18} />
-          </motion.div>
-          <CardTitle className="text-foreground text-base">{title}</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="text-muted-foreground text-sm">{desc}</CardContent>
-    </Card>
-  </motion.div>
-);
+const benefits = [
+  { icon: ShieldCheck, title: "VIP signal group", description: "Lifetime access to the VIP signal group." },
+  { icon: MessageSquare, title: "Private Telegram group", description: "A smaller community for verified members." },
+  { icon: CalendarClock, title: "Monthly live recaps", description: "Sessions that review trading performance with verified members." },
+  { icon: Trophy, title: "Trading competitions", description: "Priority entry to SavannaFX trading competitions." },
+  { icon: Wrench, title: "Early access to tools", description: "Try new SavannaFX tools as they are released." },
+  { icon: LifeBuoy, title: "Support line", description: "Help with verification and getting set up." },
+];
+
+const steps = [
+  "Ask our team for the current broker details and referral link.",
+  "Open and fund a live trading account through that link.",
+  "Send us your account email so we can verify it.",
+];
 
 const TradeWithSavanna: React.FC = () => {
-  const handleRegister = () => {
-    showSuccess("Redirecting to broker registration…");
-    // In a real app, replace with your broker referral link
-    window.open("https://www.example.com/", "_blank", "noopener,noreferrer");
-  };
-
   const [verifyOpen, setVerifyOpen] = React.useState(false);
 
   return (
-    <PageTransition>
-      <DashboardLayout>
-        {/* Header banner */}
-        <ScrollReveal>
-          <SavannaCard className="mb-6">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3">
-                <motion.div
-                  whileHover={{ rotate: 360 }}
-                  transition={{ duration: 0.5 }}
-                  className="w-9 h-9 rounded-md bg-primary-muted flex items-center justify-center"
-                >
-                  <Handshake className="text-primary" size={18} />
-                </motion.div>
-                <h1 className="text-xl md:text-2xl font-semibold text-foreground">
-                  Trade With Savanna
-                </h1>
-              </div>
-              <p className="text-muted-foreground mt-2">
-                Open a real broker account with SavannaFX's referral link and get lifetime access to free signals.
-              </p>
-            </CardContent>
-          </SavannaCard>
-        </ScrollReveal>
+    <DashboardLayout>
+      <PageHeader
+        eyebrow="Tools"
+        title="Trade With Savanna"
+        description="Our broker partnership program for traders who open a live account through a SavannaFX referral."
+      />
 
-        {/* Main content: 2-column layout */}
-        <div className="grid lg:grid-cols-[1fr_360px] gap-6">
-        {/* Left: Info and benefits */}
-        <SavannaCard>
-          <CardContent className="p-6">
-            <div className="rounded-lg border border-border bg-card/50 p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Gift className="text-primary" size={18} />
-                <h2 className="text-foreground text-lg font-semibold">
-                  Trade with Savanna — Free (Lifetime Access)
-                </h2>
-              </div>
-              <div className="bg-card rounded-md p-4">
-                <h3 className="text-foreground font-medium mb-1">Who this is for:</h3>
-                <p className="text-muted-foreground">
-                  Traders who want to join the SavannaFX ecosystem without paying upfront, and still get access to the full signal
-                  experience — simply by funding their own live trading account.
-                </p>
-              </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-6">
+          <section className="rounded-xl border border-border bg-card p-5 sm:p-7">
+            <h2 className="type-h3 mb-6">What members receive</h2>
+            <FeatureList items={benefits} />
+          </section>
+          <section className="rounded-xl border border-border bg-card p-5 sm:p-7">
+            <h2 className="type-h3 mb-5">How it works</h2>
+            <ol className="space-y-4">
+              {steps.map((step, index) => (
+                <li key={step} className="flex items-start gap-4 text-foreground-secondary">
+                  <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary text-sm font-bold text-primary">
+                    {index + 1}
+                  </span>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <RiskNote tone="warning" title="Before you join">
+            There is no separate SavannaFX fee, but the program requires a funded live account. Money you deposit stays in
+            your broker account and can be lost through trading.
+          </RiskNote>
+        </div>
 
-              <div className="mt-6">
-                <h3 className="text-foreground font-medium mb-3">What You Get:</h3>
-                <StaggerChildren className="grid md:grid-cols-2 gap-4">
-                  <BenefitItem
-                    icon={ShieldCheck}
-                    title="Lifetime Access to VIP Signal Group"
-                    desc="Normally $50/month — you save $600+ yearly."
-                  />
-                  <BenefitItem
-                    icon={MessageSquare}
-                    title="Private Telegram Group"
-                    desc="Verified traders — tighter community, faster updates."
-                  />
-                  <BenefitItem
-                    icon={Trophy}
-                    title="Priority Trading Competitions"
-                    desc="Win real money and funded accounts."
-                  />
-                  <BenefitItem
-                    icon={Wrench}
-                    title="Early Access to Tools"
-                    desc="Future bots, EAs, and strategy tools by SavannaFX."
-                  />
-                  <BenefitItem
-                    icon={Phone}
-                    title="Customer Support Line"
-                    desc="Fast verification — get onboarded in less than 24hrs."
-                  />
-                  <BenefitItem
-                    icon={CalendarClock}
-                    title="Monthly Live Recaps"
-                    desc="Verified traders performance analysis sessions."
-                  />
-                </StaggerChildren>
-              </div>
-            </div>
-          </CardContent>
-        </SavannaCard>
-
-        {/* Right: Signup panel */}
-        <ScrollReveal>
-          <HoverScale>
-            <SavannaCard>
-              <CardContent className="p-6">
-                <div className="text-center">
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    whileInView={{ scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ type: "spring" }}
-                    className="text-primary text-2xl font-bold"
-                  >
-                    FREE
-                  </motion.div>
-                  <div className="text-muted-foreground">Lifetime Access</div>
-
-              <div className="mt-6 text-muted-foreground">Don't have an account?</div>
-              <Button
-                className="mt-3 w-full bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold h-11 rounded-md"
-                onClick={handleRegister}
-                disabled
-              >
-                REGISTER WITH BROKER
-              </Button>
-
-              <div className="mt-4 text-muted-foreground">OR</div>
-
-              <div className="mt-3 text-muted-foreground">Already have an account with our referral link?</div>
-              <Button
-                variant="outline"
-                className="mt-2 w-full h-11 rounded-md border-border text-muted-foreground hover:bg-surface-raised/50 hover:border-primary/40"
-                onClick={() => setVerifyOpen(true)}
-              >
-                SUBMIT EMAIL FOR VERIFICATION
-              </Button>
-
-              <p className="text-muted-foreground text-xs mt-2">Get instant access to signals</p>
-
-              <div className="mt-6 text-left">
-                <p className="text-foreground font-medium mb-2">Why This Is a Steal:</p>
-                <ul className="space-y-2">
-                  <li className="flex items-start gap-2 text-muted-foreground">
-                    <CheckCircle2 className="text-primary mt-0.5" size={16} />
-                    <span>
-                      Zero Cost to Join — just deposit your trading funds — you keep <span className="text-foreground">100%</span> of your money
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2 text-muted-foreground">
-                    <Wallet className="text-primary mt-0.5" size={16} />
-                    <span>Stay 100% Liquid — premium access while staying risk-free from SavannaFX's side</span>
-                  </li>
-                  <li className="flex items-start gap-2 text-muted-foreground">
-                    <Gift className="text-primary mt-0.5" size={16} />
-                    <span>Premium Experience — full SavannaFX ecosystem access without subscription fees</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </CardContent>
-            </SavannaCard>
-          </HoverScale>
-        </ScrollReveal>
+        <aside className="space-y-6 rounded-xl border border-border bg-card p-6 lg:sticky lg:top-24">
+          <div>
+            <h2 className="type-h4">New to the program</h2>
+            <p className="type-body-small mb-4 mt-1.5 text-muted-foreground">
+              Contact us to check availability and get the broker referral details.
+            </p>
+            <Button asChild size="lg" className="w-full px-4 font-bold">
+              <Link to={enquiryHref("Trade With Savanna broker registration", "trading")}>Ask about joining</Link>
+            </Button>
+          </div>
+          <div className="border-t border-border pt-6">
+            <h2 className="type-h4">Already joined</h2>
+            <p className="type-body-small mb-4 mt-1.5 text-muted-foreground">
+              If you opened an account with our referral link, send your details for verification.
+            </p>
+            <Button variant="outline" size="lg" className="w-full px-4" onClick={() => setVerifyOpen(true)}>
+              Verify my account
+            </Button>
+          </div>
+        </aside>
       </div>
 
       <Dialog open={verifyOpen} onOpenChange={setVerifyOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Submit Verification</DialogTitle>
-            <DialogDescription>Provide your email and optional details to request access.</DialogDescription>
+        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto rounded-xl bg-card">
+          <DialogHeader className="text-left">
+            <DialogTitle>Verify your broker account</DialogTitle>
+            <DialogDescription>Enter the email on your broker account. The other details are optional.</DialogDescription>
           </DialogHeader>
           <BrokerVerificationForm onSubmitted={() => setVerifyOpen(false)} />
         </DialogContent>
       </Dialog>
-      </DashboardLayout>
-    </PageTransition>
+    </DashboardLayout>
   );
 };
 
