@@ -113,9 +113,10 @@ Use Chrome DevTools to verify your PWA:
 - **HTTP caching**: `public/_headers` caches hashed build output in `/assets/` for a year and `/scenes/` and `/brand/` for a week.
 
 ### ✅ Auto-Update
-- New versions downloaded in background
-- Users get updates automatically
-- No manual update required
+- Page loads fetch `index.html` from the network first (`public/sw-navigation.js`), so a new deploy shows on the first visit after it. The precached copy is used offline or when the network takes longer than 3 seconds.
+- New versions of the static assets download in the background. Open tabs check for an update when they return to the foreground or change page.
+- `src/lib/service-worker.ts` compares the `build` meta tag in the page with the deployed one. An open tab is never reloaded in place. The update waits until the visitor follows a link to another page or goes back, so form input is kept. It also waits while a save is in progress.
+- Browsers still running a service worker from before this change need one extra reload, or a hard refresh, to pick it up.
 
 ### ✅ App Shortcuts
 Pre-configured shortcuts for Android:

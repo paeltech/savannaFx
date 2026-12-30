@@ -136,9 +136,11 @@ export default defineConfig({
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
-        // Deletes runtime caches left by earlier versions of the site.
-        importScripts: ['sw-cleanup.js'],
+        // sw-cleanup.js deletes runtime caches left by earlier versions of the
+        // site. sw-navigation.js loads pages from the network first.
+        importScripts: ['sw-cleanup.js', 'sw-navigation.js'],
         // A request for a missing icon should fail, not receive the app shell.
+        // Keep sw-navigation.js in step with this list.
         navigateFallbackDenylist: [/^\/brand\//, /\.(?:ico|png|svg|webmanifest)$/],
         // Cache strategy for assets
         runtimeCaching: [
@@ -184,6 +186,7 @@ export default defineConfig({
           'favicon.ico',
           'apple-touch-icon*.png',
           'sw-cleanup.js',
+          'sw-navigation.js',
           // Legacy files no page loads.
           'assets/*.png',
           'assets/*.svg'

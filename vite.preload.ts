@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin, Rollup } from 'vite'
@@ -102,7 +103,10 @@ export function preloadRoute(): Plugin {
           .map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`)
         // Ahead of the stylesheet, which would otherwise hold the script back.
         const at = html.includes('<script type="module"') ? '<script type="module"' : '</head>'
-        return html.replace(at, () => `${[script, ...fonts, at].join('\n    ')}`)
+        // Lets an open tab tell that a newer build has been deployed.
+        const build = createHash('sha256').update([html, script, ...Object.keys(ctx.bundle).sort()].join()).digest('hex').slice(0, 12)
+        const stamp = `<meta name="build" content="${build}">`
+        return html.replace(at, () => `${[stamp, script, ...fonts, at].join('\n    ')}`)
       },
     },
   }

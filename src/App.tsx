@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import PageLoadError from "@/components/common/PageLoadError";
 import SupabaseSessionProvider, { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
+import { applyUpdateOnNavigation } from "@/lib/service-worker";
 import { findRoute, loadRouteOrReload, prefetchGroup, prefetchRouteData, routes, watchLinks, type RouteEntry } from "@/lib/routes";
 
 const Page = ({ entry, path }: { entry: RouteEntry; path: string }) => {
@@ -15,6 +16,8 @@ const elements = routes.map(({ path, entry }) => <Route key={path} path={path} e
 /** Keeps the current page on screen until the next one's code has arrived. */
 const AppRoutes = () => {
   const location = useLocation();
+  const action = useNavigationType();
+  const lastPath = useRef(location.pathname);
   const { session } = useSupabaseSession();
   const shown = useRef(location);
   const [, refresh] = useState(0);
@@ -23,6 +26,15 @@ const AppRoutes = () => {
   if (entry.loaded) shown.current = location;
   const current = shown.current;
   const kind = findRoute(current.pathname).entry.kind;
+
+  useLayoutEffect(() => {
+    const left = lastPath.current;
+    if (left === location.pathname) return;
+    lastPath.current = location.pathname;
+    // Leaving a page is a safe moment to pick up a newer build. Runs before
+    // the next page's own effects, and skips moves within one page.
+    if (findRoute(left).entry !== entry) applyUpdateOnNavigation(action);
+  }, [location.pathname, action, entry]);
 
   useEffect(() => {
     if (entry.loaded) return;
