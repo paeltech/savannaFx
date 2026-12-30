@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Href } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { getLogoLayout } from '../../../shared/brand/logo';
-import { Colors, withAlpha } from '../../constants/Colors';
+import { Colors, Palette, withAlpha } from '../../constants/Colors';
 import BrandLogo from '../brand/BrandLogo';
 import { DrawnCheck, haptic, PressableScale, Reveal, tween, useReduceMotion, useShake } from '../motion';
 import { Button, FieldError, goBack, IconButton, Layout, Radius, Row, Space, Text, type IconType } from '../ui';
@@ -129,10 +129,12 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
   const fits = free / LOGO_BOX;
   // On short screens the logo gives way so the fields stay in view.
   const logoWidth = branded && fits >= LOGO_MIN ? Math.round(Math.min(LOGO_MAX, windowHeight * 0.18, fits)) : 0;
-  // Share spare height so a short form sits closer to the logo.
-  const box = Math.ceil(logoWidth * LOGO_BOX);
-  const brandHeight = logoWidth > 0 ? Math.min(free, Math.floor(box + (free - box) * 0.7)) : 0;
+  // The logo sits a little below centre, nearer the form it introduces.
+  const drop = logoWidth > 0 ? Math.max(0, Math.floor((free - logoWidth * LOGO_BOX) * 0.25)) : 0;
   const top = insets.top + BAR_HEIGHT;
+  const centerY = logoWidth > 0 ? top + (free + drop) / 2 : centered ? windowHeight * 0.3 : top;
+  const horizon = logoWidth > 0 ? top + free : top;
+  const washEnd = logoWidth > 0 ? horizon + 180 : centered ? windowHeight * 0.65 : top + 240;
 
   const showSecondary = Boolean(secondary) && !keyboard;
   // Text links carry their own padding.
@@ -140,7 +142,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
-      <AuthBackdrop centerY={logoWidth > 0 ? top + brandHeight / 2 : centered ? windowHeight * 0.4 : top} />
+      <AuthBackdrop centerY={centerY} logoWidth={keyboard ? 0 : logoWidth} horizon={horizon} end={washEnd} />
       <View style={styles.bar}>
         {back === false ? (
           logoWidth > 0 && !keyboard ? null : <BrandLogo variant="standalone" width={30} style={styles.mark} />
@@ -175,7 +177,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
             onContentSizeChange={schedule}
           >
             <RevealFieldContext.Provider value={reveal}>
-              {logoWidth > 0 ? <AuthBrand width={logoWidth} height={brandHeight} collapsed={keyboard} /> : null}
+              {logoWidth > 0 ? <AuthBrand width={logoWidth} height={free} drop={drop} collapsed={keyboard} /> : null}
               <View key={contentKey} style={styles.stack} onLayout={(e) => setFormHeight(e.nativeEvent.layout.height)}>
                 {title ? (
                   <Reveal distance={10} style={styles.heading}>
@@ -210,7 +212,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
 }
 
 /** Stacked logo filling the space above a form. Folds away while typing. */
-function AuthBrand({ width, height, collapsed }: { width: number; height: number; collapsed: boolean }) {
+function AuthBrand({ width, height, drop, collapsed }: { width: number; height: number; drop: number; collapsed: boolean }) {
   const reduce = useReduceMotion();
   const open = useSharedValue(collapsed ? 0 : 1);
   useEffect(() => {
@@ -230,7 +232,7 @@ function AuthBrand({ width, height, collapsed }: { width: number; height: number
       importantForAccessibility={collapsed ? 'no-hide-descendants' : 'auto'}
       aria-hidden={collapsed}
     >
-      <Animated.View style={mark}>
+      <Animated.View style={[{ marginTop: drop }, mark]}>
         <Reveal distance={0} scale>
           <BrandLogo variant="stacked" width={width} />
         </Reveal>
@@ -259,7 +261,7 @@ function StepProgress({ current, total }: { current: number; total: number }) {
       <View style={styles.track}>
         <Animated.View style={[styles.trackFill, fill]} />
       </View>
-      <Text variant="caption" tone="muted" tabular>
+      <Text variant="caption" tabular>
         {current} of {total}
       </Text>
     </View>
@@ -362,8 +364,8 @@ const styles = StyleSheet.create({
   bar: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', height: BAR_HEIGHT, paddingHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', gap: Space.lg },
   mark: { marginLeft: -8 },
   progress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Space.md },
-  track: { flex: 1, height: 4, borderRadius: 2, backgroundColor: Colors.muted, overflow: 'hidden' },
-  trackFill: { height: 4, borderRadius: 2, backgroundColor: Colors.primary },
+  track: { flex: 1, height: 4, borderRadius: 2, backgroundColor: withAlpha(Palette.softWhite, 0.2), overflow: 'hidden' },
+  trackFill: { height: 4, borderRadius: 2, backgroundColor: Colors.foreground },
   content: { flexGrow: 1, width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: GUTTER, paddingBottom: Space.md },
   plain: { paddingTop: Space.lg, paddingBottom: Space.xxl },
   brand: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
@@ -371,7 +373,7 @@ const styles = StyleSheet.create({
   stack: { gap: Space.xxl },
   heading: { gap: Space.sm },
   body: { gap: Space.md },
-  dock: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: GUTTER, paddingTop: Space.md, gap: Space.sm, backgroundColor: Colors.background },
+  dock: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: GUTTER, paddingTop: Space.md, gap: Space.sm },
   error: {
     paddingHorizontal: Space.lg,
     paddingVertical: Space.md,
