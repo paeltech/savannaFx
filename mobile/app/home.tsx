@@ -1,47 +1,45 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import { Colors, Palette, withAlpha } from '../../shared/constants/colors';
-import { 
-  User, 
-  Bell, 
-  TrendingUp, 
-  BarChart3, 
-  GraduationCap, 
-  Users, 
-  UserRound,
-  Calendar as CalendarIcon,
-  Calculator,
-  TrendingDown,
-  FolderOpen,
-  Edit3,
-  Lightbulb,
-  Lock,
-  ChevronRight
-} from 'lucide-react-native';
-import { router } from 'expo-router';
+import { View, StyleSheet, Platform } from 'react-native';
+import type { User } from '@supabase/supabase-js';
+import { ArrowRight, Calculator, CalendarDays, ChartCandlestick, Gauge, LifeBuoy, Lightbulb, Lock, UserRound, Users } from 'lucide-react-native';
+import { router, type Href } from 'expo-router';
 import { supabase } from '../lib/supabase';
+import { capitalize } from '../lib/format';
 import type { Signal } from '../../shared/types/signal';
+import type { TradeAnalysis } from '../../shared/types/analysis';
 import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
-import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
-import { Fonts, tabularNums } from '../constants/Typography';
+import { getLogoLayout } from '../../shared/brand/logo';
+import { Colors } from '../constants/Colors';
+import { Images } from '../images';
+import { LESSONS, type Lesson } from '../content/learning';
+import BrandLogo from '../components/brand/BrandLogo';
+import ShieldContour from '../components/brand/ShieldContour';
+import NotificationBell from '../components/app/NotificationBell';
+import SignalCard from '../components/app/SignalCard';
+import EventCard, { type EventItem } from '../components/app/EventCard';
+import { LessonCard, LessonSheet } from '../components/app/Learning';
+import { PressableScale, Reveal } from '../components/motion';
+import { BrandPanel, Card, Carousel, EmptyState, Fade, IconTile, Layout, ListGroup, ListItem, RiskNote, Row, Screen, Section, Skeleton, SkeletonCard, Space, Text, type IconType } from '../components/ui';
+
+const LOGO_WIDTH = 132;
+const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
+
+const TOOLS: { label: string; icon: IconType; href: Href }[] = [
+  { label: 'Calculator', icon: Calculator, href: '/calculator' },
+  { label: 'Calendar', icon: CalendarDays, href: '/calendar' },
+  { label: 'Sentiment', icon: Gauge, href: '/sentiment' },
+  { label: 'Help', icon: LifeBuoy, href: '/help' },
+];
 
 export default function HomeScreen() {
   const [latestSignal, setLatestSignal] = useState<Signal | null>(null);
   const [latestSignalUpdateCount, setLatestSignalUpdateCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
-  const { unreadCount: unreadNotificationsCount, refreshCount } = useUnreadNotificationsCount();
-
-  // Refresh unread count when screen gains focus (e.g. after marking as read on notifications screen)
-  useFocusEffect(
-    useCallback(() => {
-      refreshCount();
-    }, [refreshCount])
-  );
+  const [events, setEvents] = useState<EventItem[] | null>(null);
+  const [latestAnalysis, setLatestAnalysis] = useState<Pick<TradeAnalysis, 'id' | 'title' | 'trading_pair'> | null>(null);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
 
   const checkAuth = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -141,646 +139,156 @@ export default function HomeScreen() {
     };
   }, [hasAccess]);
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await Promise.all([
-      fetchLatestSignal(true),
-      refreshCount()
+  const fetchHighlights = useCallback(async () => {
+    const [eventsRes, analysisRes] = await Promise.all([
+      supabase.from('events').select('*').eq('status', 'published').gte('start_date', new Date().toISOString()).order('start_date', { ascending: true }).limit(6),
+      supabase.from('trade_analyses').select('id, title, trading_pair').order('analysis_date', { ascending: false }).limit(1),
     ]);
-    setRefreshing(false);
-  };
+    setEvents(eventsRes.error ? [] : eventsRes.data || []);
+    setLatestAnalysis(analysisRes.data?.[0] ?? null);
+  }, []);
+
+  useEffect(() => {
+    fetchHighlights();
+  }, [fetchHighlights]);
+
+  const onRefresh = () => Promise.all([fetchLatestSignal(true), fetchHighlights()]);
+  const firstName = capitalize(String(user?.user_metadata?.full_name || '').trim().split(/\s+/)[0]);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false as boolean}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={Colors.primary}
-            colors={[Colors.primary]}
-          />
-        }
-      >
-        {/* Header Section */}
-        <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.headerLeft}
-            onPress={() => router.push('/profile')}
-          >
-            <View style={styles.profileIcon}>
-              <User size={24} color={Colors.primary} strokeWidth={2} />
-            </View>
-            <View style={{ marginLeft: 12 }}>
-              <Text style={styles.welcomeText}>Welcome back,</Text>
-              <Text style={styles.userName}>
-                {(() => {
-                  const name = user?.user_metadata?.full_name || 'Trader';
-                  return name.charAt(0).toUpperCase() + name.slice(1);
-                })()}
-              </Text>
-            </View>
-          </TouchableOpacity>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity 
-              style={styles.notificationIcon}
-              onPress={() => router.push('/notifications')}
-            >
-              <Bell size={20} color={Colors.primary} strokeWidth={2} />
-              {unreadNotificationsCount > 0 && (
-                <View style={styles.notificationBadge}>
-                  <Text style={{ 
-                    color: Colors.statusForeground, 
-                    fontSize: 11, 
-                    fontFamily: Fonts.bold,
-                    lineHeight: 13
-                  }}>
-                    {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
-                  </Text>
-                </View>
-              )}
-            </TouchableOpacity>
-          </View>
+    <Screen
+      tab
+      header="large"
+      title="Home"
+      headerLeft={
+        <View style={{ flex: 1 }}>
+          <BrandLogo width={LOGO_WIDTH} style={{ alignSelf: 'flex-start', marginLeft: -logoClear }} />
         </View>
-
-        {/* Trading Signal Card */}
+      }
+      headerRight={<NotificationBell />}
+      onRefresh={onRefresh}
+      contentStyle={{ paddingTop: 0 }}
+      hero={
+      <View style={styles.hero}>
+        <View style={styles.heroArt} pointerEvents="none">
+          <ShieldContour centerX={0.92} centerY={0.5} innerSize={60} spacing={34} strokeWidth={1.1} maxRings={7} opacityRange={[0.6, 0.04]} reveal />
+          <Fade start={0.55} />
+          <Fade direction="up" start={0.8} />
+        </View>
+        <Reveal>
+          <Text variant="overline" tone="brand">
+            {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
+          </Text>
+          <Text variant="h1" style={{ marginTop: Space.xs, maxWidth: 280 }}>
+            Clarity before action.
+          </Text>
+        </Reveal>
+      </View>
+      }
+    >
+      <Reveal index={1}>
         {hasAccess === false ? (
-          <TouchableOpacity
-            style={styles.paywallCard}
-            onPress={() => router.push('/signals')}
-            activeOpacity={0.88}
-            accessibilityRole="button"
-            accessibilityLabel="Pay for signals"
-          >
-            <View style={styles.paywallHeader}>
-              <View style={styles.paywallIcon}>
-                <Lock size={18} color={Colors.primary} strokeWidth={2.2} />
-              </View>
-              <View style={styles.paywallCopy}>
-                <Text style={styles.paywallEyebrow}>Signals locked</Text>
-                <Text style={styles.paywallTitle}>Pay for signals</Text>
-              </View>
-            </View>
-            <Text style={styles.paywallBody}>
-              {Platform.OS === 'android'
-                ? 'Unlock live entries, stop loss, and take profit with a daily, weekly, or monthly pass. Google Play handles the payment.'
-                : 'Unlock live entries, stop loss, and take profit with a daily, weekly, or monthly pass. Pay with mobile money.'}
-            </Text>
-            <View style={styles.paywallCta}>
-              <Text style={styles.paywallCtaText}>Choose a pass</Text>
-              <ChevronRight size={18} color={Colors.primaryForeground} strokeWidth={2.4} />
-            </View>
-          </TouchableOpacity>
-        ) : isLoading ? (
-          <View style={styles.signalCard}>
-            <ActivityIndicator size="large" color={Colors.primary} />
-          </View>
-        ) : latestSignal ? (
-          <TouchableOpacity
-            style={styles.signalCard}
-            onPress={() => router.push(`/signals/${latestSignal.id}`)}
-            activeOpacity={0.85}
-          >
-            <View style={styles.signalHeader}>
-               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                 <Text style={styles.signalPair}>{latestSignal.trading_pair}</Text>
-                 {latestSignal.entry_price != null && (
-                   <Text style={{ 
-                     marginLeft: 8,
-                     color: Colors.mutedForeground,
-                     fontSize: 14,
-                     fontFamily: Fonts.regular
-                   }}>
-                     Entry: {String(latestSignal.entry_price)}
-                   </Text>
-                 )}
-               </View>
-              <View style={[
-                styles.sellButton,
-                latestSignal.signal_type === 'buy' && styles.buyButton
-              ]}>
-                <Text style={styles.sellButtonText}>
-                  {latestSignal.signal_type.toUpperCase()}
+          <Card onPress={() => router.navigate('/signals')} accessibilityLabel="Signals are locked. Choose a pass" padding={Space.xl} gap={Space.md}>
+            <Row gap={Space.md}>
+              <IconTile icon={Lock} />
+              <View style={{ flex: 1 }}>
+                <Text variant="overline" tone="brand">
+                  Signals locked
                 </Text>
+                <Text variant="h3">Access trade signals</Text>
               </View>
+            </Row>
+            <Text variant="bodySmall" tone="muted">
+              {Platform.OS === 'android'
+                ? 'See entry, stop loss and take profit levels with a daily, weekly or monthly pass. Google Play handles the payment.'
+                : 'See entry, stop loss and take profit levels with a daily, weekly or monthly pass. Pay with mobile money.'}
+            </Text>
+            <View style={styles.cta}>
+              <Text variant="label" tone="onBrand">
+                Choose a pass
+              </Text>
+              <ArrowRight size={18} color={Colors.primaryForeground} />
             </View>
-            <View style={styles.signalInfo}>
-              <View style={styles.signalInfoItem}>
-                <Text style={styles.signalInfoLabel}>SL:</Text>
-                <Text style={styles.signalInfoValue}>{String(latestSignal.stop_loss)}</Text>
-              </View>
-              {latestSignal.take_profit_1 != null && (
-                <View style={styles.signalInfoItem}>
-                  <Text style={styles.signalInfoLabel}>TP1:</Text>
-                  <Text style={styles.signalInfoValue}>{String(latestSignal.take_profit_1)}</Text>
-                </View>
-              )}
-              {latestSignal.take_profit_2 != null && (
-                <View style={styles.signalInfoItem}>
-                  <Text style={styles.signalInfoLabel}>TP2:</Text>
-                  <Text style={styles.signalInfoValue}>{String(latestSignal.take_profit_2)}</Text>
-                </View>
-              )}
-            </View>
-             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-               <Text style={styles.signalTimestamp}>
-                 {(() => {
-                   const now = new Date();
-                   const createdAt = new Date(latestSignal.created_at);
-                   const diffMs = now.getTime() - createdAt.getTime();
-                   const diffSec = Math.floor(diffMs / 1000);
-                   if (diffSec < 60) return `${diffSec} sec${diffSec === 1 ? '' : 's'} ago`;
-                   const diffMin = Math.floor(diffSec / 60);
-                   if (diffMin < 60) return `${diffMin} min${diffMin === 1 ? '' : 's'} ago`;
-                   const diffHr = Math.floor(diffMin / 60);
-                   if (diffHr < 24) return `${diffHr} hour${diffHr === 1 ? '' : 's'} ago`;
-                   const diffDay = Math.floor(diffHr / 24);
-                   return `${diffDay} day${diffDay === 1 ? '' : 's'} ago`;
-                 })()}
-               </Text>
-               {latestSignal.confidence_level && (
-                 <View style={{ 
-                   backgroundColor: Colors.card, 
-                   borderRadius: 8, 
-                   paddingVertical: 4, 
-                   paddingHorizontal: 10,
-                   marginLeft: 8
-                 }}>
-                   <Text style={{ 
-                     color: Colors.mutedForeground, 
-                     fontFamily: Fonts.bold, 
-                     fontSize: 12, 
-                     letterSpacing: 0.5
-                   }}>
-                     Confidence: {latestSignal.confidence_level.toUpperCase()}
-                   </Text>
-                 </View>
-               )}
-             </View>
-             {latestSignalUpdateCount > 0 && (
-               <View style={styles.signalUpdateBadge}>
-                 <Edit3 size={12} color={Colors.statusForeground} strokeWidth={2.5} />
-                 <Text style={styles.signalUpdateBadgeText}>{latestSignalUpdateCount} update{latestSignalUpdateCount === 1 ? '' : 's'}</Text>
-               </View>
-             )}
-          </TouchableOpacity>
+          </Card>
+        ) : isLoading ? (
+          <SkeletonCard lines={4} />
+        ) : latestSignal ? (
+          <SignalCard signal={latestSignal} updates={latestSignalUpdateCount} featured />
         ) : (
-          <View style={styles.signalCard}>
-            <Text style={styles.noSignalText}>No active signals at the moment</Text>
-          </View>
+          <EmptyState compact icon={ChartCandlestick} title="No active signals right now" description="New signals appear here when they are published." action={{ label: 'See past signals', onPress: () => router.navigate('/signals') }} />
         )}
+      </Reveal>
 
-        {/* Trade with Savanna Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Trade with Savanna</Text>
-          <Text style={styles.sectionSubtitle}>PIPS HUNTING</Text>
-          <View style={styles.cardRow}>
-            <TouchableOpacity 
-              style={[styles.featureCard, { marginRight: 6 }]}
-              onPress={() => router.push('/signals')}
-            >
-              <View style={styles.featureIcon}>
-                <TrendingUp size={16} color={Colors.primary} strokeWidth={2.5} />
-              </View>
-              <Text style={styles.featureTitle}>Signals</Text>
-              <Text style={styles.featureDescription}>Real-time trade signals</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={[styles.featureCard, { marginLeft: 6 }]}
-              onPress={() => router.push('/analysis')}
-            >
-              <View style={styles.featureIcon}>
-                <BarChart3 size={16} color={Colors.primary} strokeWidth={2.5} />
-              </View>
-              <Text style={styles.featureTitle}>Analysis</Text>
-              <Text style={styles.featureDescription}>Daily trade pair analysis</Text>
-            </TouchableOpacity>
-          </View>
-          <TouchableOpacity
-            style={styles.tipsWideCard}
-            onPress={() => router.push('/tips')}
-            activeOpacity={0.85}
-          >
-            <View style={[styles.featureIcon, styles.tipsWideIcon]}>
-              <Lightbulb size={16} color={Colors.primary} strokeWidth={2.5} />
-            </View>
-            <View style={{ flex: 1, marginLeft: 4 }}>
-              <Text style={[styles.featureTitle, { textAlign: 'left' }]}>Tips & Quotes</Text>
-              <Text style={[styles.featureDescription, { textAlign: 'left' }]}>Daily trading wisdom and inspiration</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
+      <Reveal index={2}>
+        <Section title="Learning" action={{ label: 'Academy', onPress: () => router.navigate('/academy') }}>
+          <Carousel label="Short lessons" data={LESSONS} keyExtractor={(l) => l.id} renderItem={(l, i) => <LessonCard lesson={l} index={i} onPress={() => setLesson(l)} />} />
+          <ListGroup style={{ marginTop: Space.xs }}>
+            <ListItem icon={Users} tone="brand" title="Mentorship" subtitle="Learn alongside a group and a mentor" onPress={() => router.push('/mentorship')} />
+            <ListItem icon={UserRound} tone="brand" title="One-on-one coaching" subtitle="Personal guidance on your process" onPress={() => router.push('/one-on-one')} />
+            <ListItem icon={Lightbulb} tone="brand" title="Tips and quotes" subtitle="A short thought for each day" onPress={() => router.push('/tips')} />
+          </ListGroup>
+        </Section>
+      </Reveal>
 
-        {/* Learn the Craft Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionSubtitle}>LEARN THE CRAFT</Text>
-          <View style={styles.iconRow}>
-            <TouchableOpacity style={styles.learnIcon} onPress={() => router.push('/academy')}>
-              <View style={{ alignItems: 'center' }}>
-                <View style={styles.learnIconCircle}>
-                  <GraduationCap size={30} color={Colors.primaryForeground} strokeWidth={2} />
-                </View>
-                <Text style={styles.learnIconLabel}>Academy</Text>
-              </View>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.learnIcon, { marginLeft: 8 }]} onPress={() => router.push('/mentorship')}>
-              <View style={{ alignItems: 'center' }}>
-                <View style={styles.learnIconCircle}>
-                  <Users size={30} color={Colors.primaryForeground} strokeWidth={2} />
-                </View>
-                <Text style={styles.learnIconLabel}>Mentorship</Text>
-              </View>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.learnIcon, { marginLeft: 8 }]} onPress={() => router.push('/events')}>
-              <View style={{ alignItems: 'center' }}>
-                <View style={styles.learnIconCircle}>
-                  <CalendarIcon size={30} color={Colors.primaryForeground} strokeWidth={2} />
-                </View>
-                <Text style={styles.learnIconLabel}>Events</Text>
-              </View>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.learnIcon, { marginLeft: 8 }]} onPress={() => router.push('/one-on-one')}>
-              <View style={{ alignItems: 'center' }}>
-                <View style={styles.learnIconCircle}>
-                  <UserRound size={30} color={Colors.primaryForeground} strokeWidth={2} />
-                </View>
-                <Text style={styles.learnIconLabel}>1 on 1</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-        </View>
+      <Reveal index={3}>
+        <Section title="Upcoming events" action={{ label: 'See all', onPress: () => router.push('/events') }}>
+          {events === null ? (
+            <Skeleton height={200} radius={16} />
+          ) : events.length === 0 ? (
+            <ListGroup>
+              <ListItem icon={CalendarDays} title="No upcoming events" subtitle="Browse past and unscheduled events" onPress={() => router.push('/events')} />
+            </ListGroup>
+          ) : (
+            <Carousel label="Upcoming events" data={events} keyExtractor={(e) => e.id} renderItem={(e, i) => <EventCard event={e} index={i} compact />} />
+          )}
+        </Section>
+      </Reveal>
 
-        {/* Tools of the game Section */}
-        <View style={styles.toolsSection}>
-          <Text style={styles.toolsTitle}>Tools of the game</Text>
-          <View style={styles.iconRow}>
-            <TouchableOpacity style={styles.toolIcon} onPress={() => router.push('/calculator')}>
-              <View style={styles.toolIconCircle}>
-                <Calculator size={22} color={Colors.primary} strokeWidth={2} />
-              </View>
-              <Text style={styles.toolIconLabel}>Calculator</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.toolIcon, { marginLeft: 8 }]} onPress={() => router.push('/calendar')}>
-              <View style={styles.toolIconCircle}>
-                <CalendarIcon size={22} color={Colors.primary} strokeWidth={2} />
-              </View>
-              <Text style={styles.toolIconLabel}>Calendar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.toolIcon, { marginLeft: 8 }]} onPress={() => router.push('/sentiment')}>
-              <View style={styles.toolIconCircle}>
-                <TrendingDown size={22} color={Colors.primary} strokeWidth={2} />
-              </View>
-              <Text style={styles.toolIconLabel}>Sentiment</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.toolIcon, { marginLeft: 8 }]} onPress={() => router.push('/help')}>
-              <View style={styles.toolIconCircle}>
-                <FolderOpen size={22} color={Colors.primary} strokeWidth={2} />
-              </View>
-              <Text style={styles.toolIconLabel}>Help</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      <Reveal index={4}>
+        <Section title="Markets">
+          <BrandPanel image={Images.landscape} onPress={() => router.navigate('/analysis')} accessibilityLabel="Open market analysis" style={styles.markets}>
+            <Text variant="overline" tone="brand">
+              {latestAnalysis ? `Latest analysis · ${latestAnalysis.trading_pair}` : 'Market analysis'}
+            </Text>
+            <Text variant="h3" numberOfLines={2}>
+              {latestAnalysis?.title ?? 'Read the terrain before you trade.'}
+            </Text>
+            <Row gap={6}>
+              <Text variant="label">Open analysis</Text>
+              <ArrowRight size={16} color={Colors.foreground} />
+            </Row>
+          </BrandPanel>
+          <ListGroup>
+            <ListItem icon={ChartCandlestick} title="All signals" subtitle="Current and past trade ideas" onPress={() => router.navigate('/signals')} />
+          </ListGroup>
+        </Section>
+      </Reveal>
+
+      <Reveal index={5}>
+        <Section title="Tools">
+          <Row gap={Space.sm} align="stretch">
+            {TOOLS.map(({ label, icon: Icon, href }) => (
+              <PressableScale key={label} onPress={() => router.push(href)} accessibilityLabel={label} scaleTo={0.94} style={styles.tool}>
+                <Icon size={22} color={Colors.primary} strokeWidth={1.8} />
+                <Text variant="caption" weight="bold" numberOfLines={1} adjustsFontSizeToFit>
+                  {label}
+                </Text>
+              </PressableScale>
+            ))}
+          </Row>
+        </Section>
+      </Reveal>
+
+      <RiskNote variant="inline" style={{ marginTop: Space.md }} />
+      <LessonSheet lesson={lesson} onClose={() => setLesson(null)} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  profileIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-  },
-  welcomeText: {
-    color: Colors.mutedForeground,
-    fontSize: 13,
-    fontFamily: Fonts.regular,
-  },
-  userName: {
-    color: Colors.foreground,
-    fontSize: 20,
-    fontFamily: Fonts.bold,
-  },
-  notificationIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    position: 'relative',
-    overflow: 'visible',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    minWidth: 20,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: Colors.loss,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 5,
-  },
-  signalCard: {
-    backgroundColor: Colors.muted,
-    borderRadius: 20,
-    padding: 24,
-    marginBottom: 48,
-    marginTop: 24,
-    position: 'relative',
-  },
-  paywallCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 48,
-    marginTop: 24,
-    borderWidth: 1,
-    borderColor: withAlpha(Colors.primary, 0.35),
-  },
-  paywallHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  paywallIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: Colors.primary,
-    backgroundColor: withAlpha(Colors.primary, 0.1),
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  paywallCopy: {
-    flex: 1,
-  },
-  paywallEyebrow: {
-    color: Colors.primary,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-    marginBottom: 2,
-  },
-  paywallTitle: {
-    color: Colors.foreground,
-    fontSize: 22,
-    fontFamily: Fonts.bold,
-  },
-  paywallBody: {
-    color: Colors.foregroundSecondary,
-    fontSize: 14,
-    lineHeight: 21,
-    fontFamily: Fonts.regular,
-    marginBottom: 18,
-  },
-  paywallCta: {
-    backgroundColor: Colors.primary,
-    borderRadius: 14,
-    minHeight: 48,
-    paddingHorizontal: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  paywallCtaText: {
-    color: Colors.primaryForeground,
-    fontSize: 15,
-    fontFamily: Fonts.bold,
-  },
-  signalUpdateBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: Colors.loss,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 12,
-    marginTop: 12,
-    alignSelf: 'flex-end',
-  },
-  signalUpdateBadgeText: {
-    color: Colors.statusForeground,
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-  },
-  signalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  signalPair: {
-    color: Colors.foreground,
-    fontSize: 24,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
-  },
-  sellButton: {
-    backgroundColor: Colors.loss,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 30,
-  },
-  buyButton: {
-    backgroundColor: Colors.gain,
-  },
-  sellButtonText: {
-    color: Colors.statusForeground,
-    fontSize: 12,
-    fontFamily: Fonts.bold,
-    letterSpacing: 1,
-  },
-  noSignalText: {
-    color: Colors.mutedForeground,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    textAlign: 'center',
-    paddingVertical: 20,
-  },
-  signalInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-    paddingRight: 8,
-  },
-  signalInfoItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  signalInfoLabel: {
-    color: Colors.foreground,
-    fontSize: 16,
-    fontFamily: Fonts.regular,
-    marginRight: 2,
-  },
-  signalInfoValue: {
-    ...tabularNums,
-    color: Colors.foreground,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-  },
-  signalTimestamp: {
-    color: Colors.mutedForeground,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    marginTop: 0,
-  },
-  section: {
-    marginBottom: 28,
-  },
-  sectionTitle: {
-    color: Colors.foreground,
-    fontSize: 18,
-    fontFamily: Fonts.bold,
-    marginBottom: 2,
-  },
-  sectionSubtitle: {
-    color: Colors.primary,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 14,
-    marginTop: 4,
-  },
-  cardRow: {
-    flexDirection: 'row',
-  },
-  featureCard: {
-    flex: 1,
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: 18,
-    alignItems: 'flex-start',
-  },
-  tipsWideCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: 18,
-    marginTop: 12,
-  },
-  tipsWideIcon: {
-    marginBottom: 0,
-  },
-  featureIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 12,
-    backgroundColor: withAlpha(Colors.primary, 0.08),
-  },
-  featureTitle: {
-    color: Colors.foreground,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-    marginBottom: 4,
-  },
-  featureDescription: {
-    color: Colors.mutedForeground,
-    fontSize: 10,
-    fontFamily: Fonts.regular,
-    textAlign: 'center',
-    lineHeight: 15,
-  },
-  iconRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 4,
-    paddingHorizontal: 0,
-  },
-  learnIcon: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  learnIconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: Palette.softWhite,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  learnIconLabel: {
-    color: Colors.foreground,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-    textAlign: 'center',
-  },
-  toolsSection: {
-    backgroundColor: Palette.softWhite,
-    borderRadius: 16,
-    padding: 20,
-    marginTop: 4,
-  },
-  toolsTitle: {
-    color: Colors.primaryForeground,
-    fontSize: 18,
-    fontFamily: Fonts.bold,
-    marginBottom: 8,
-  },
-  toolIcon: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  toolIconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: Colors.card,
-    borderWidth: 0,
-    borderColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  toolIconLabel: {
-    color: Colors.primaryForeground,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-    textAlign: 'center',
-  },
+  hero: { paddingTop: Space.lg, paddingBottom: Space.sm },
+  heroArt: { position: 'absolute', top: 0, bottom: -Space.lg, left: -Layout.gutter, right: -Layout.gutter },
+  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm, minHeight: 44, borderRadius: 12, backgroundColor: Colors.primary },
+  markets: { minHeight: 190, justifyContent: 'flex-end', gap: Space.sm, padding: Space.xl },
+  tool: { flex: 1, alignItems: 'center', gap: Space.sm, paddingVertical: Space.lg, paddingHorizontal: 2, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card },
 });
