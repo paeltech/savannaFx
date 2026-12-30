@@ -2,7 +2,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Info, ShieldAlert, TriangleAlert } from 'lucide-react-native';
 import { withAlpha } from '../../constants/Colors';
 import Text from './Text';
-import { Radius, Space, toneColors, useTheme } from './theme';
+import { Radius, Space, Spacing, toneColors, useTheme } from './theme';
 
 /** Wording taken from the site's existing risk disclaimer. */
 const DEFAULT_RISK_TEXT =
@@ -61,7 +61,7 @@ export default function RiskNote({ title = 'Risk note', children = DEFAULT_RISK_
 }
 
 const styles = StyleSheet.create({
-  inline: { flexDirection: 'row', gap: Space.sm, alignItems: 'flex-start' },
-  panel: { flexDirection: 'row', gap: Space.md, alignItems: 'flex-start', padding: Space.lg, borderRadius: Radius.md, borderWidth: 1 },
-  copy: { flex: 1, gap: 2 },
+  inline: { flexDirection: 'row', gap: Spacing.related, alignItems: 'flex-start' },
+  panel: { flexDirection: 'row', gap: Spacing.item, alignItems: 'flex-start', padding: Spacing.card, borderRadius: Radius.lg, borderWidth: 1 },
+  copy: { flex: 1, gap: Space.xxs },
 });

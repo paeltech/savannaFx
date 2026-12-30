@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Platform } from 'react-native';
 import { router } from 'expo-router';
 import { Reveal } from '../components/motion';
-import { Accordion, Button, Card, ChipGroup, ListGroup, Screen, Section, Space, Text } from '../components/ui';
+import { Accordion, Button, Card, ChipGroup, ListGroup, Screen, Section, Spacing, Text } from '../components/ui';
 
 const PAYMENT =
   Platform.OS === 'android'
@@ -115,7 +115,7 @@ export default function FAQScreen() {
           </Section>
         </Reveal>
       ))}
-      <Card variant="light" padding={Space.xl} gap={Space.md} style={{ marginTop: Space.md }}>
+      <Card variant="light" gap={Spacing.item}>
         <Text variant="h3">Still have a question?</Text>
         <Text tone="secondary">Our support team is here to help you 24/7.</Text>
         <Button label="Contact support" onPress={() => router.push('/help')} style={{ alignSelf: 'flex-start' }} />

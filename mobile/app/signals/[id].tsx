@@ -12,7 +12,7 @@ import NotificationBell from '../../components/app/NotificationBell';
 import PriceLadder from '../../components/app/PriceLadder';
 import { DirectionBadge, StatusBadge } from '../../components/app/SignalCard';
 import { Reveal } from '../../components/motion';
-import { Accordion, Card, Column, EmptyState, goBack, KeyValue, RiskNote, Row, Screen, Section, SkeletonDetail, Space, Text } from '../../components/ui';
+import { Accordion, Card, Column, EmptyState, goBack, KeyValue, List, RiskNote, Row, Screen, Section, SkeletonDetail, Spacing, Text } from '../../components/ui';
 
 const FIELD_LABELS: Record<string, string> = {
   trading_pair: 'Trading pair',
@@ -163,7 +163,7 @@ export default function SignalDetailScreen() {
   return (
     <Screen {...frame} headerRight={<NotificationBell />} onRefresh={onRefresh}>
       <Reveal>
-        <Column gap={Space.sm}>
+        <Column gap={Spacing.related}>
           <Row wrap>
             <DirectionBadge type={signal.signal_type} />
             <StatusBadge status={signal.status} />
@@ -178,27 +178,29 @@ export default function SignalDetailScreen() {
         </Column>
       </Reveal>
 
-      <Reveal index={1}>
-        <Card padding={Space.xl}>
-          <PriceLadder signal={signal} changed={currentChangedFields} />
-        </Card>
-      </Reveal>
+      <List>
+        <Reveal index={1}>
+          <Card>
+            <PriceLadder signal={signal} changed={currentChangedFields} />
+          </Card>
+        </Reveal>
 
-      <Reveal index={2}>
-        <Card gap={0}>
-          {signal.confidence_level && <KeyValue label="Confidence" value={capitalize(signal.confidence_level)} highlight={currentChangedFields.has('confidence_level')} />}
-          <KeyValue label="Status" value={capitalize(signal.status)} highlight={currentChangedFields.has('status')} />
-          <KeyValue label="Published" value={formatDateTime(signal.created_at)} />
-          {currentChangedFields.size > 0 && (
-            <Row gap={6} style={{ marginTop: Space.sm }}>
-              <PencilLine size={13} color={Colors.primary} />
-              <Text variant="caption" tone="muted">
-                Highlighted values have changed since publication.
-              </Text>
-            </Row>
-          )}
-        </Card>
-      </Reveal>
+        <Reveal index={2}>
+          <Card>
+            {signal.confidence_level && <KeyValue label="Confidence" value={capitalize(signal.confidence_level)} highlight={currentChangedFields.has('confidence_level')} />}
+            <KeyValue label="Status" value={capitalize(signal.status)} highlight={currentChangedFields.has('status')} />
+            <KeyValue label="Published" value={formatDateTime(signal.created_at)} />
+            {currentChangedFields.size > 0 && (
+              <Row gap={Spacing.tight} style={{ marginTop: Spacing.related }}>
+                <PencilLine size={13} color={Colors.primary} />
+                <Text variant="caption" tone="muted">
+                  Highlighted values have changed since publication.
+                </Text>
+              </Row>
+            )}
+          </Card>
+        </Reveal>
+      </List>
 
       {signal.analysis ? (
         <Reveal index={3}>
@@ -212,7 +214,7 @@ export default function SignalDetailScreen() {
         <Section title="Updates">
           {updates.length === 0 && <Text tone="muted">No updates for this signal.</Text>}
           {[...updateRevisions].reverse().map((rev) => (
-            <Card key={rev.id} gap={Space.sm}>
+            <Card key={rev.id} gap={Spacing.related}>
               <Row>
                 <PencilLine size={14} color={Colors.primary} />
                 <Text variant="caption" tone="muted">
@@ -226,7 +228,7 @@ export default function SignalDetailScreen() {
                     <Text variant="bodySmall" tone="muted">
                       {FIELD_LABELS[field] || field}
                     </Text>
-                    <Row gap={6} style={{ flexShrink: 1 }}>
+                    <Row gap={Spacing.tight} style={{ flexShrink: 1 }}>
                       <Text variant="bodySmall" tone="subtle" tabular style={{ textDecorationLine: 'line-through', flexShrink: 1 }}>
                         {renderValue(field, change?.old)}
                       </Text>
@@ -254,7 +256,7 @@ export default function SignalDetailScreen() {
         </Section>
       </Reveal>
 
-      <RiskNote style={{ marginTop: Space.md }} />
+      <RiskNote />
     </Screen>
   );
 }

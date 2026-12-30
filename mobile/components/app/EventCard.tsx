@@ -5,7 +5,7 @@ import { Colors } from '../../constants/Colors';
 import { formatDate, formatTime, parseDate } from '../../lib/format';
 import CrestRepeat from '../brand/CrestRepeat';
 import ShieldContour from '../brand/ShieldContour';
-import { Badge, Card, Column, Meta, Radius, Row, Space, Text } from '../ui';
+import { Badge, Card, Column, Meta, Radius, Row, Space, Spacing, Text } from '../ui';
 
 export interface EventItem {
   id: string;
@@ -59,7 +59,7 @@ export default function EventCard({ event, index = 0, compact = false }: { event
   return (
     <Card padding={0} onPress={() => router.push(`/events/${event.id}`)} accessibilityLabel={`${event.title}, ${formatDate(event.start_date)}`} style={compact && { flex: 1 }}>
       <EventCover event={event} index={index} height={compact ? 112 : 150} />
-      <Column gap={Space.sm} style={{ padding: Space.lg }}>
+      <Column style={{ padding: Spacing.card }}>
         {event.category && !compact ? (
           <Text variant="overline" tone="brand">
             {event.category}
@@ -78,7 +78,7 @@ export default function EventCard({ event, index = 0, compact = false }: { event
             {event.description}
           </Text>
         ) : null}
-        <Row gap={Space.lg} wrap style={{ rowGap: 6, marginTop: Space.xs }}>
+        <Row gap={Spacing.item} wrap style={{ rowGap: Spacing.tight }}>
           <Meta icon={Clock} label={when} />
           {place ? <Meta icon={event.type === 'Virtual' ? Video : MapPin} label={place} /> : null}
           {!compact && event.capacity ? (
@@ -93,6 +93,6 @@ export default function EventCard({ event, index = 0, compact = false }: { event
 const styles = StyleSheet.create({
   cover: { backgroundColor: Colors.surfaceRaised, overflow: 'hidden' },
   image: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
-  date: { position: 'absolute', left: Space.md, bottom: Space.md, minWidth: 56, paddingVertical: 6, paddingHorizontal: Space.sm, borderRadius: Radius.md, backgroundColor: Colors.background, alignItems: 'center' },
+  date: { position: 'absolute', left: Space.md, bottom: Space.md, minWidth: 56, paddingVertical: Space.xs, paddingHorizontal: Space.sm, borderRadius: Radius.md, backgroundColor: Colors.background, alignItems: 'center' },
   type: { position: 'absolute', right: Space.md, top: Space.md, backgroundColor: Colors.background },
 });

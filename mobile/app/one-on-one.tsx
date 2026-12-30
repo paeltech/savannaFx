@@ -5,7 +5,7 @@ import NotificationBell from '../components/app/NotificationBell';
 import { CheckList, FeatureGrid, ProgramHero, type ProgramFeature } from '../components/app/Program';
 import { PassPicker } from '../components/paywall/PaywallParts';
 import { Reveal, Swap } from '../components/motion';
-import { Button, Card, openEnquiry, RiskNote, Screen, Section, Space, Text } from '../components/ui';
+import { Button, Card, openEnquiry, RiskNote, Screen, Section, Spacing, Text } from '../components/ui';
 
 const FEATURES: ProgramFeature[] = [
   { icon: Target, title: 'Personalized goals', description: 'Set and achieve your trading objectives' },
@@ -66,18 +66,17 @@ export default function OneOnOneScreen() {
       <Reveal index={1}>
         <Section title="Program options">
           <PassPicker options={OPTIONS} value={selected.name} onChange={setSelectedName} />
-          <Card variant="outline" padding={Space.xl}>
-            <Swap swapKey={selected.name} style={{ gap: Space.lg }}>
+          <Card variant="outline">
+            <Swap swapKey={selected.name} style={{ gap: Spacing.item }}>
               <Text variant="overline" tone="brand">{`Included in ${selected.name}`}</Text>
               <CheckList items={selected.features} />
             </Swap>
           </Card>
+          <Text variant="bodySmall" tone="muted">
+            Send an enquiry and our team will follow up. The app does not collect payment for coaching.
+          </Text>
         </Section>
       </Reveal>
-
-      <Text variant="bodySmall" tone="muted">
-        Send an enquiry and our team will follow up. The app does not collect payment for coaching.
-      </Text>
 
       <Section title="What coaching covers">
         <FeatureGrid features={FEATURES} />

@@ -1,6 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Text from './Text';
-import { Radius, toneColors, useTheme, type IconType, type Tone } from './theme';
+import { Radius, Space, Spacing, toneColors, useTheme, type IconType, type Tone } from './theme';
 
 export interface BadgeProps {
   /** Status colors always carry a text label. */
@@ -27,9 +27,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    gap: Spacing.tight,
+    paddingHorizontal: Space.sm,
+    paddingVertical: Space.xs,
     borderRadius: Radius.pill,
   },
 });

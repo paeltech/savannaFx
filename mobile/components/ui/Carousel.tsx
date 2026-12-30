@@ -5,9 +5,9 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Colors } from '../../constants/Colors';
 import { haptic } from '../motion/haptics';
 import { useReduceMotion } from '../motion/useMotion';
-import { Layout, Space } from './theme';
+import { Layout, Spacing } from './theme';
 
-const GAP = Space.md;
+const GAP = Spacing.item;
 const webSnap = Platform.OS === 'web' ? ({ scrollSnapType: 'x mandatory', scrollPaddingLeft: Layout.gutter } as unknown as ViewStyle) : null;
 const webItem = Platform.OS === 'web' ? ({ scrollSnapAlign: 'start' } as unknown as ViewStyle) : null;
 
@@ -101,9 +101,9 @@ export default function Carousel<T>({ data, renderItem, keyExtractor, itemRatio 
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: Space.md },
+  wrap: { gap: Spacing.item },
   scroller: { marginHorizontal: -Layout.gutter, flexGrow: 0 },
   content: { paddingLeft: Layout.gutter, gap: GAP },
-  dots: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  dots: { flexDirection: 'row', gap: Spacing.related, alignItems: 'center' },
   dot: { height: 6, borderRadius: 3 },
 });

@@ -5,7 +5,7 @@ import { Colors } from '../../constants/Colors';
 import PressableScale from '../motion/PressableScale';
 import Reveal from '../motion/Reveal';
 import Text from './Text';
-import { Layout, Radius, Space, toneColors } from './theme';
+import { Layout, Radius, Space, Spacing, toneColors } from './theme';
 import { dismissToast, useToast } from './toast';
 
 const look = {
@@ -37,5 +37,5 @@ export default function ToastHost() {
 const styles = StyleSheet.create({
   host: { position: 'absolute', left: Layout.gutter, right: Layout.gutter, alignItems: 'center', zIndex: 100 },
   inner: { width: '100%', maxWidth: Layout.formWidth },
-  toast: { flexDirection: 'row', alignItems: 'center', gap: Space.md, padding: Space.lg, borderRadius: Radius.md, borderWidth: 1 },
+  toast: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item, padding: Space.lg, borderRadius: Radius.md, borderWidth: 1 },
 });

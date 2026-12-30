@@ -9,7 +9,7 @@ import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
 import { Colors } from '../constants/Colors';
 import NotificationBell from '../components/app/NotificationBell';
 import { Reveal } from '../components/motion';
-import { Badge, BottomSheet, BrandPanel, Button, Card, Column, FieldError, Input, ListGroup, ListItem, Meta, resetTo, Row, Screen, Section, showAlert, SkeletonList, Space, Text, toast, type IconType } from '../components/ui';
+import { Badge, BottomSheet, BrandPanel, Button, Card, Column, FieldError, Input, List, ListGroup, ListItem, Meta, resetTo, Row, Screen, Section, showAlert, SkeletonList, Spacing, Text, toast, type IconType } from '../components/ui';
 
 interface Profile {
   full_name: string | null;
@@ -205,48 +205,50 @@ export default function ProfileScreen() {
         <SkeletonList count={3} lines={3} />
       ) : (
         <>
-          <Reveal>
-            <BrandPanel style={{ padding: Space.xl, gap: Space.lg }}>
-              <Row gap={Space.lg}>
-                <View style={styles.avatar}>
-                  {mark ? (
-                    <Text variant="h3" tone="onBrand">
-                      {mark}
+          <List>
+            <Reveal>
+              <BrandPanel>
+                <Row gap={Spacing.item}>
+                  <View style={styles.avatar}>
+                    {mark ? (
+                      <Text variant="h3" tone="onBrand">
+                        {mark}
+                      </Text>
+                    ) : (
+                      <UserRound size={28} color={Colors.primaryForeground} />
+                    )}
+                  </View>
+                  <Column gap={Spacing.tight} style={{ flex: 1 }}>
+                    <Text variant="h3" numberOfLines={2}>
+                      {savedName || 'Your account'}
                     </Text>
-                  ) : (
-                    <UserRound size={28} color={Colors.primaryForeground} />
-                  )}
-                </View>
-                <Column gap={Space.xs} style={{ flex: 1 }}>
-                  <Text variant="h3" numberOfLines={2}>
-                    {savedName || 'Your account'}
-                  </Text>
-                  <Meta icon={Mail} label={user?.email || 'Not available'} />
-                  {savedPhone ? <Meta icon={Phone} label={savedPhone} /> : null}
-                </Column>
-              </Row>
-              <Button label="Edit profile" icon={Pencil} variant="secondary" size="sm" onPress={startEditing} style={{ alignSelf: 'flex-start' }} />
-            </BrandPanel>
-          </Reveal>
-
-          <Reveal index={1}>
-            <Card onPress={() => router.navigate('/signals')} accessibilityLabel={isPaidMember ? 'Signal access active. Open signals' : 'No active signal pass. Choose a pass'} gap={Space.sm}>
-              <Row justify="space-between" wrap>
-                <Row gap={Space.sm}>
-                  <ChartCandlestick size={18} color={Colors.primary} />
-                  <Text variant="h4">Signal access</Text>
+                    <Meta icon={Mail} label={user?.email || 'Not available'} />
+                    {savedPhone ? <Meta icon={Phone} label={savedPhone} /> : null}
+                  </Column>
                 </Row>
-                {isPaidMember ? <Badge label="Active" tone="gain" icon={CircleCheck} style={styles.badge} /> : <Badge label="No pass" icon={Lock} style={styles.badge} />}
-              </Row>
-              <Text variant="bodySmall" tone="muted">
-                {isPaidMember
-                  ? 'Your signal subscription is active.'
-                  : Platform.OS === 'android'
-                    ? 'Choose a pass and pay with Google Play to see signals.'
-                    : 'Choose a pass and pay with mobile money to see signals.'}
-              </Text>
-            </Card>
-          </Reveal>
+                <Button label="Edit profile" icon={Pencil} variant="secondary" size="sm" onPress={startEditing} style={{ alignSelf: 'flex-start' }} />
+              </BrandPanel>
+            </Reveal>
+
+            <Reveal index={1}>
+              <Card onPress={() => router.navigate('/signals')} accessibilityLabel={isPaidMember ? 'Signal access active. Open signals' : 'No active signal pass. Choose a pass'} gap={Spacing.related}>
+                <Row justify="space-between" wrap>
+                  <Row gap={Spacing.related}>
+                    <ChartCandlestick size={18} color={Colors.primary} />
+                    <Text variant="h4">Signal access</Text>
+                  </Row>
+                  {isPaidMember ? <Badge label="Active" tone="gain" icon={CircleCheck} style={styles.badge} /> : <Badge label="No pass" icon={Lock} style={styles.badge} />}
+                </Row>
+                <Text variant="bodySmall" tone="muted">
+                  {isPaidMember
+                    ? 'Your signal subscription is active.'
+                    : Platform.OS === 'android'
+                      ? 'Choose a pass and pay with Google Play to see signals.'
+                      : 'Choose a pass and pay with mobile money to see signals.'}
+                </Text>
+              </Card>
+            </Reveal>
+          </List>
 
           {MENU.map((group, i) => (
             <Reveal key={group.title} index={i + 2}>
@@ -260,15 +262,17 @@ export default function ProfileScreen() {
             </Reveal>
           ))}
 
-          <Button label="Log out" icon={LogOut} variant="outline" onPress={handleLogout} style={{ marginTop: Space.md }} />
-          <ListGroup>
-            <ListItem icon={Trash2} destructive title="Delete account" subtitle="Permanently delete your account and data" onPress={() => router.push('/delete-account')} />
-          </ListGroup>
+          <List>
+            <Button label="Log out" icon={LogOut} variant="outline" onPress={handleLogout} />
+            <ListGroup>
+              <ListItem icon={Trash2} destructive title="Delete account" subtitle="Permanently delete your account and data" onPress={() => router.push('/delete-account')} />
+            </ListGroup>
+          </List>
         </>
       )}
 
       {appVersionLabel && (
-        <Text variant="caption" tone="subtle" align="center" style={{ marginTop: Space.sm }}>
+        <Text variant="caption" tone="subtle" align="center">
           {appVersionLabel}
         </Text>
       )}

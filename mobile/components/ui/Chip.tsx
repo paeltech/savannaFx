@@ -5,7 +5,7 @@ import PressableScale from '../motion/PressableScale';
 import { spring } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
 import Text from './Text';
-import { Layout, Radius, Space, useTheme, type IconType } from './theme';
+import { Layout, Radius, Space, Spacing, useTheme, type IconType } from './theme';
 
 export interface ChipProps {
   label: string;
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: Spacing.tight,
     minHeight: 38,
     paddingHorizontal: Space.lg,
     borderRadius: Radius.pill,
@@ -159,10 +159,10 @@ const styles = StyleSheet.create({
   },
   clear: { borderColor: 'transparent', backgroundColor: 'transparent' },
   scroller: { flexGrow: 0, flexShrink: 0 },
-  row: { flexDirection: 'row', gap: Space.sm },
+  row: { flexDirection: 'row', gap: Spacing.related },
   track: { position: 'absolute', top: 0, bottom: 0, borderRadius: Radius.pill, borderWidth: 1 },
   indicator: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: Radius.pill },
-  segmented: { borderRadius: Radius.md, borderWidth: 1, padding: 4 },
+  segmented: { borderRadius: Radius.md, borderWidth: 1, padding: Space.xs },
   segments: { flexDirection: 'row' },
   segment: { flex: 1 },
   segmentPress: { minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Space.sm },

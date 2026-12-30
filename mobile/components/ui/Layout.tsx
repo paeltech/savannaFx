@@ -3,7 +3,7 @@ import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from
 import { ChevronRight } from 'lucide-react-native';
 import PressableScale from '../motion/PressableScale';
 import Text from './Text';
-import { Radius, Space, toneColors, useTheme, type IconType, type Tone } from './theme';
+import { Radius, Space, Spacing, toneColors, useTheme, type IconType, type Tone } from './theme';
 
 interface StackProps extends ViewProps {
   gap?: number;
@@ -12,11 +12,11 @@ interface StackProps extends ViewProps {
   wrap?: boolean;
 }
 
-export function Row({ gap = Space.sm, align = 'center', justify, wrap, style, ...rest }: StackProps) {
+export function Row({ gap = Spacing.related, align = 'center', justify, wrap, style, ...rest }: StackProps) {
   return <View {...rest} style={[{ flexDirection: 'row', gap, alignItems: align, justifyContent: justify, flexWrap: wrap ? 'wrap' : 'nowrap' }, style]} />;
 }
 
-export function Column({ gap = Space.sm, align, justify, style, ...rest }: StackProps) {
+export function Column({ gap = Spacing.related, align, justify, style, ...rest }: StackProps) {
   return <View {...rest} style={[{ gap, alignItems: align, justifyContent: justify }, style]} />;
 }
 
@@ -44,11 +44,35 @@ function SectionHeader({ title, action, style }: { title: string; action?: { lab
   );
 }
 
-/** Titled group of content. */
-export function Section({ title, action, children, gap = Space.md, style }: { title?: string; action?: { label: string; onPress: () => void }; children: ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
+/** Stack of related items, such as cards in a list. */
+export function List({ label, children, style }: { label?: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[{ gap, marginTop: Space.md }, style]}>
-      {title && <SectionHeader title={title} action={action} />}
+    <View style={[styles.list, style]}>
+      {label ? (
+        <Text variant="overline" tone="subtle">
+          {label}
+        </Text>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+/** Titled group of content. The screen sets the space between sections. */
+export function Section({ title, subtitle, action, children, gap = Spacing.item, style }: { title?: string; subtitle?: string; action?: { label: string; onPress: () => void }; children: ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
+  const header = title && <SectionHeader title={title} action={action} />;
+  return (
+    <View style={[{ gap }, style]}>
+      {header && subtitle ? (
+        <View style={{ gap: Spacing.tight }}>
+          {header}
+          <Text variant="bodySmall" tone="muted">
+            {subtitle}
+          </Text>
+        </View>
+      ) : (
+        header
+      )}
       {children}
     </View>
   );
@@ -132,7 +156,7 @@ export function ListGroup({ children, style }: { children: ReactNode; style?: St
 /** Label and value on one line. */
 export function KeyValue({ label, value, highlight }: { label: string; value: ReactNode; highlight?: boolean }) {
   return (
-    <Row justify="space-between" align="flex-start" gap={Space.lg} style={{ paddingVertical: 6 }}>
+    <Row justify="space-between" align="flex-start" gap={Space.lg} style={{ paddingVertical: Space.xs }}>
       <Text variant="bodySmall" tone="muted" style={{ flexShrink: 0, maxWidth: '50%' }}>
         {label}
       </Text>
@@ -148,9 +172,10 @@ export function KeyValue({ label, value, highlight }: { label: string; value: Re
 }
 
 const styles = StyleSheet.create({
-  action: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, paddingVertical: 14, minHeight: 60 },
-  itemCopy: { flex: 1, gap: 2 },
+  list: { gap: Spacing.item },
+  action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.tight, flexShrink: 1 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item, paddingHorizontal: Spacing.card, paddingVertical: Spacing.item, minHeight: 64 },
+  itemCopy: { flex: 1, gap: Space.xxs },
   group: { borderRadius: Radius.lg, borderWidth: 1, overflow: 'hidden' },
 });

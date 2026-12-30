@@ -3,7 +3,7 @@ import { Check, Circle } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
 import { Bounce } from '../motion/Swap';
 import Text from '../ui/Text';
-import { Space } from '../ui/theme';
+import { Space, Spacing } from '../ui/theme';
 import type { PasswordRule } from './useAuthForm';
 
 /** Live checklist of password requirements. */
@@ -29,7 +29,7 @@ export default function PasswordRules({ rules, value, invalid = false }: { rules
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 6, paddingHorizontal: Space.xs, paddingBottom: Space.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  list: { gap: Spacing.related, paddingHorizontal: Space.xs, paddingBottom: Space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.related },
   icon: { width: 16, alignItems: 'center' },
 });

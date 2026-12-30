@@ -4,7 +4,7 @@ import ShieldContour from '../brand/ShieldContour';
 import Reveal from '../motion/Reveal';
 import Button from './Button';
 import Text from './Text';
-import { Radius, Space, useTheme, useThemeName, type IconType } from './theme';
+import { Radius, Space, Spacing, useTheme, useThemeName, type IconType } from './theme';
 
 export interface EmptyStateProps {
   title: string;
@@ -21,7 +21,7 @@ export default function EmptyState({ title, description, icon, action, tone = 'd
   const theme = useThemeName();
   const Icon = icon ?? (tone === 'error' ? CircleAlert : Inbox);
   return (
-    <Reveal style={[styles.wrap, { backgroundColor: c.card, borderColor: c.border, paddingVertical: compact ? Space.xxl : Space.huge }, style]}>
+    <Reveal style={[styles.wrap, { backgroundColor: c.card, borderColor: c.border, paddingVertical: compact ? Spacing.panel : Space.xxxl }, style]}>
       <ShieldContour background={theme} centerY={0} innerSize={140} spacing={56} strokeWidth={1} opacityRange={[0.18, 0.04]} maxRings={8} />
       <View style={[styles.icon, { backgroundColor: tone === 'error' ? c.lossMuted : c.primaryMuted }]}>
         <Icon size={24} color={tone === 'error' ? c.loss : c.primary} strokeWidth={1.8} />
@@ -42,7 +42,7 @@ export default function EmptyState({ title, description, icon, action, tone = 'd
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', gap: Space.lg, paddingHorizontal: Space.xxl, borderRadius: Radius.lg, borderWidth: 1, overflow: 'hidden' },
+  wrap: { alignItems: 'center', gap: Spacing.field, paddingHorizontal: Spacing.panel, borderRadius: Radius.lg, borderWidth: 1, overflow: 'hidden' },
   icon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  copy: { gap: Space.xs, maxWidth: 360 },
+  copy: { gap: Spacing.tight, maxWidth: 360 },
 });

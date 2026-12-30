@@ -7,7 +7,7 @@ import PressableScale from '../motion/PressableScale';
 import { tween } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
 import Text from './Text';
-import { Radius, Space, useTheme, type IconType } from './theme';
+import { Radius, Spacing, useTheme, type IconType } from './theme';
 
 export interface AccordionProps {
   title: string;
@@ -64,7 +64,7 @@ export default function Accordion({ title, children, icon: Icon, open, onToggle,
 
 const styles = StyleSheet.create({
   box: { borderRadius: Radius.lg, borderWidth: 1, overflow: 'hidden' },
-  head: { flexDirection: 'row', alignItems: 'center', gap: Space.md, padding: Space.lg },
+  head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item, padding: Spacing.card },
   title: { flex: 1, fontSize: 15, lineHeight: 22 },
-  body: { paddingHorizontal: Space.lg, paddingBottom: Space.lg, gap: Space.sm },
+  body: { paddingHorizontal: Spacing.card, paddingBottom: Spacing.card, gap: Spacing.related },
 });

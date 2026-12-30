@@ -11,7 +11,7 @@ import { timing } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
 import { IconButton } from './Button';
 import Text from './Text';
-import { Layout, Radius, Space } from './theme';
+import { dockInset, Layout, Radius, Space, Spacing } from './theme';
 
 export interface BottomSheetProps {
   visible: boolean;
@@ -73,7 +73,7 @@ export default function BottomSheet({ visible, onClose, title, children, footer 
           <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdrop]}>
             <Pressable style={styles.fill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Dismiss" />
           </Animated.View>
-          <Animated.View accessibilityViewIsModal onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)} style={[styles.sheet, { maxHeight: height - insets.top - Space.xxxl, paddingBottom: Math.max(insets.bottom, Space.lg) }, sheet]}>
+          <Animated.View accessibilityViewIsModal onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)} style={[styles.sheet, { maxHeight: height - insets.top - Space.xxxl, paddingBottom: dockInset(insets.bottom) }, sheet]}>
             <GestureDetector gesture={pan}>
               <View style={styles.grab} testID="sheet-handle">
                 <View style={styles.handle} />
@@ -111,10 +111,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
     borderColor: Colors.border,
   },
-  grab: { paddingHorizontal: Layout.gutter, paddingTop: Space.md, paddingBottom: Space.md, gap: Space.md },
+  grab: { paddingHorizontal: Layout.gutter, paddingTop: Space.md, paddingBottom: Space.md, gap: Spacing.item },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.borderStrong },
-  head: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
   scroll: { flexGrow: 0 },
-  content: { paddingHorizontal: Layout.gutter, paddingBottom: Space.sm, gap: Space.lg },
-  footer: { paddingHorizontal: Layout.gutter, paddingTop: Space.md, gap: Space.sm },
+  content: { paddingHorizontal: Layout.gutter, paddingBottom: Space.xs, gap: Spacing.field },
+  footer: { paddingHorizontal: Layout.gutter, paddingTop: Space.md, gap: Spacing.related },
 });

@@ -125,7 +125,7 @@ export default function BottomBar({ stack, children }: { stack: string[]; childr
   const shown = useSharedValue(visible ? 1 : 0);
 
   const available = windowWidth - insets.left - insets.right;
-  const width = Math.min(MAX_WIDTH, available - 2 * (available < 360 ? Space.md : Space.lg));
+  const width = Math.min(MAX_WIDTH, available - 2 * Layout.gutter);
   const inner = width - 2 * (PAD + BORDER);
   const others = TABS.length - 1;
   const activeWidth = Math.min(ACTIVE_MAX, inner - others * IDLE_MIN);

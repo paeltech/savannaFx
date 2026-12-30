@@ -9,7 +9,7 @@ import { useReduceMotion } from '../motion/useMotion';
 import { useShake } from '../motion/useShake';
 import { FieldError } from '../ui/Input';
 import Text from '../ui/Text';
-import { Radius, Space } from '../ui/theme';
+import { Radius, Space, Spacing } from '../ui/theme';
 import { RevealFieldContext } from './useAuthForm';
 
 export interface AuthFieldProps extends Omit<TextInputProps, 'style'> {
@@ -148,7 +148,7 @@ export default function AuthField({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
+  wrap: { gap: Spacing.related },
   field: { flexDirection: 'row', alignItems: 'center', minHeight: 60, borderRadius: Radius.lg, borderWidth: 1.5 },
   locked: { opacity: 0.6 },
   body: { flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center' },
@@ -157,8 +157,8 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     paddingHorizontal: Space.lg,
-    paddingTop: 24,
-    paddingBottom: 8,
+    paddingTop: Space.xxl,
+    paddingBottom: Space.sm,
     fontFamily: Fonts.regular,
     fontSize: 17,
     color: Colors.foreground,

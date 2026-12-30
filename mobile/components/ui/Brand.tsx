@@ -5,7 +5,7 @@ import { Colors, Themes, type ThemeName } from '../../constants/Colors';
 import CrestRepeat from '../brand/CrestRepeat';
 import ShieldContour from '../brand/ShieldContour';
 import PressableScale from '../motion/PressableScale';
-import { Radius, Space, ThemeContext } from './theme';
+import { Radius, Spacing, ThemeContext } from './theme';
 
 /** Linear fade from transparent to `color`, filling its parent. */
 export function Fade({ color = Colors.background, direction = 'down', from = 0, to = 1, start = 0, style }: {
@@ -82,6 +82,6 @@ export function BrandPanel({ children, theme = 'dark', pattern = 'contour', imag
 }
 
 const styles = StyleSheet.create({
-  panel: { borderRadius: Radius.xl, borderWidth: 1, overflow: 'hidden', padding: Space.xxl, gap: Space.md },
+  panel: { borderRadius: Radius.xl, borderWidth: 1, overflow: 'hidden', padding: Spacing.card, gap: Spacing.item },
   image: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
 });

@@ -1,10 +1,6 @@
 import { createContext, useCallback, useRef, useState } from 'react';
 import { Keyboard, type TextInputInstance, type TextInputProps } from 'react-native';
 import { haptic } from '../motion/haptics';
-import { Space } from '../ui/theme';
-
-/** Bottom padding for docked actions. */
-export const dockInset = (bottom: number) => (bottom > 0 ? bottom + Space.xs : Space.xxl);
 
 /** Lets the surrounding layout scroll a focused field into view. */
 export const RevealFieldContext = createContext<(input: TextInputInstance | null) => void>(() => {});

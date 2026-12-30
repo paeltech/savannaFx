@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import PressableScale, { type PressableScaleProps } from '../motion/PressableScale';
 import Text from './Text';
-import { Radius, Space, useTheme, type IconType } from './theme';
+import { Radius, Space, Spacing, useTheme, type IconType } from './theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Space.sm,
+    gap: Spacing.related,
     borderRadius: Radius.md,
     borderWidth: 1,
     paddingVertical: Space.sm,
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     right: -2,
     minWidth: 20,
     height: 20,
-    paddingHorizontal: 4,
+    paddingHorizontal: Space.xs,
     borderRadius: 10,
     borderWidth: 2,
     alignItems: 'center',

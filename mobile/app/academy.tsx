@@ -6,7 +6,7 @@ import { COURSES, LESSONS, type Course, type CourseLevel, type Lesson } from '..
 import NotificationBell from '../components/app/NotificationBell';
 import { CourseCover, CourseMeta, LessonCard, LessonSheet } from '../components/app/Learning';
 import { Reveal } from '../components/motion';
-import { BottomSheet, Button, Card, Carousel, Column, EmptyState, Input, ListGroup, ListItem, openEnquiry, Row, Screen, Section, SegmentedControl, Space, Text } from '../components/ui';
+import { BottomSheet, Button, Card, Carousel, Column, EmptyState, Input, List, ListGroup, ListItem, openEnquiry, Row, Screen, Section, SegmentedControl, Spacing, Text } from '../components/ui';
 
 const LEVELS = [
   { value: 'all', label: 'All' },
@@ -38,26 +38,32 @@ export default function AcademyScreen() {
 
   return (
     <Screen tab title="Academy" subtitle="Trading education, made clear." headerRight={<NotificationBell />}>
-      <Input icon={Search} placeholder="Search courses" value={searchQuery} onChangeText={setSearchQuery} returnKeyType="search" clearButtonMode="while-editing" />
-      <SegmentedControl options={LEVELS} value={selectedLevel} onChange={setSelectedLevel} />
+      <List>
+        <Input icon={Search} placeholder="Search courses" value={searchQuery} onChangeText={setSearchQuery} returnKeyType="search" clearButtonMode="while-editing" />
+        <SegmentedControl options={LEVELS} value={selectedLevel} onChange={setSelectedLevel} />
+      </List>
 
-      {filteredCourses.map((c, i) => (
-        <Reveal key={c.id} index={i}>
-          <Card padding={0} onPress={() => open(c)} accessibilityLabel={`${c.title}, ${c.level} course`}>
-            <CourseCover course={c} height={112} />
-            <Column gap={Space.sm} style={{ padding: Space.lg }}>
-              <Text variant="h3">{c.title}</Text>
-              <Text variant="bodySmall" tone="muted" numberOfLines={3}>
-                {c.description}
-              </Text>
-              <Row justify="space-between" style={{ marginTop: Space.xs }}>
-                <CourseMeta course={c} />
-                <ArrowRight size={18} color={Colors.primary} />
-              </Row>
-            </Column>
-          </Card>
-        </Reveal>
-      ))}
+      {filteredCourses.length > 0 && (
+        <List>
+        {filteredCourses.map((c, i) => (
+            <Reveal key={c.id} index={i}>
+              <Card padding={0} onPress={() => open(c)} accessibilityLabel={`${c.title}, ${c.level} course`}>
+                <CourseCover course={c} height={112} />
+                <Column style={{ padding: Spacing.card }}>
+                  <Text variant="h3">{c.title}</Text>
+                  <Text variant="bodySmall" tone="muted" numberOfLines={3}>
+                    {c.description}
+                  </Text>
+                  <Row justify="space-between">
+                    <CourseMeta course={c} />
+                    <ArrowRight size={18} color={Colors.primary} />
+                  </Row>
+                </Column>
+              </Card>
+            </Reveal>
+          ))}
+        </List>
+      )}
 
       {filteredCourses.length === 0 && (
         <EmptyState

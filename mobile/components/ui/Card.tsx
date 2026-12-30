@@ -3,7 +3,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Themes, type ThemeName } from '../../constants/Colors';
 import type { HapticKind } from '../motion/haptics';
 import PressableScale from '../motion/PressableScale';
-import { Radius, Space, ThemeContext, useThemeName } from './theme';
+import { Radius, Spacing, ThemeContext, useThemeName } from './theme';
 
 export interface CardProps {
   children?: ReactNode;
@@ -21,7 +21,7 @@ export interface CardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export default function Card({ children, onPress, variant = 'default', padding = Space.lg, gap, selected, disabled, feedback, accessibilityLabel, testID, style }: CardProps) {
+export default function Card({ children, onPress, variant = 'default', padding = Spacing.card, gap, selected, disabled, feedback, accessibilityLabel, testID, style }: CardProps) {
   const parent = useThemeName();
   const name: ThemeName = variant === 'light' || variant === 'copper' ? variant : parent;
   const c = Themes[name];

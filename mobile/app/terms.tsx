@@ -3,11 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { FileText } from 'lucide-react-native';
 import { Colors, withAlpha } from '../constants/Colors';
 import { Reveal } from '../components/motion';
-import { Card, IconTile, Screen, Space, Text } from '../components/ui';
+import { Card, IconTile, Screen, Space, Spacing, Text } from '../components/ui';
 
 export default function TermsScreen() {
   return (
-    <Screen title="Terms & Conditions" contentStyle={styles.content}>
+    <Screen title="Terms & Conditions" back="/profile">
       <Reveal>
         <Card style={styles.hero}>
           <IconTile icon={FileText} size={44} />
@@ -123,7 +123,7 @@ export default function TermsScreen() {
           <Text tone="secondary">
             If you have any questions about these Terms, please contact us at:
           </Text>
-          <Card gap={Space.sm}>
+          <Card gap={Spacing.related}>
             <Text variant="bodySmall" weight="bold" tone="brand" selectable>Email: info@savannafx.co</Text>
             <Text variant="bodySmall" weight="bold" tone="brand" selectable>Phone: +255716885996</Text>
             <Text variant="bodySmall" weight="bold" tone="brand" selectable>Location: Dar es salaam, Tanzania</Text>
@@ -132,7 +132,7 @@ export default function TermsScreen() {
         </View>
       </Reveal>
 
-      <Card variant="outline" style={styles.footer}>
+      <Card variant="outline">
         <Text variant="bodySmall" tone="muted">
           By using SavannaFX, you acknowledge that you have read, understood, and agree to be bound by these Terms & Conditions.
         </Text>
@@ -142,10 +142,8 @@ export default function TermsScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: Space.xxl },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: Space.lg, padding: Space.lg },
-  section: { gap: Space.md },
-  list: { gap: Space.sm, paddingLeft: Space.md, borderLeftWidth: 2, borderLeftColor: Colors.border },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
+  section: { gap: Spacing.item },
+  list: { gap: Spacing.related, paddingLeft: Space.md, borderLeftWidth: 2, borderLeftColor: Colors.border },
   note: { backgroundColor: Colors.warningMuted, borderColor: withAlpha(Colors.warning, 0.35) },
-  footer: { marginTop: Space.sm },
 });

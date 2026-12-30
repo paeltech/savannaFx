@@ -7,7 +7,7 @@ import { useShake } from '../motion/useShake';
 import { tween } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
 import Text from './Text';
-import { Radius, Space, useTheme, type IconType } from './theme';
+import { Radius, Space, Spacing, useTheme, type IconType } from './theme';
 
 export interface InputProps extends Omit<TextInputProps, 'style'> {
   label?: string;
@@ -113,11 +113,11 @@ export function FieldError({ message }: { message: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: Space.sm },
+  wrap: { gap: Spacing.related },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Space.md,
+    gap: Spacing.item,
     minHeight: 52,
     paddingHorizontal: Space.lg,
     borderRadius: Radius.md,
@@ -126,5 +126,5 @@ const styles = StyleSheet.create({
   multiline: { alignItems: 'flex-start', paddingVertical: Space.md },
   input: { flex: 1, minWidth: 0, fontFamily: Fonts.regular, fontSize: 16, paddingVertical: Space.md },
   inputMultiline: { minHeight: 110, paddingVertical: 0, textAlignVertical: 'top', lineHeight: 22 },
-  error: { flexDirection: 'row', gap: 6, alignItems: 'flex-start' },
+  error: { flexDirection: 'row', gap: Spacing.tight, alignItems: 'flex-start' },
 });

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Image, StyleSheet, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
-import { Card, Fade, IconTile, Radius, Row, Space, Text, type IconType } from '../ui';
+import { Card, Fade, IconTile, Radius, Row, Space, Spacing, Text, type IconType } from '../ui';
 
 export interface ProgramFeature {
   icon: IconType;
@@ -42,7 +42,7 @@ export function FeatureGrid({ features }: { features: ProgramFeature[] }) {
   return (
     <View style={styles.grid}>
       {features.map((f) => (
-        <Card key={f.title} gap={Space.sm} style={styles.cell}>
+        <Card key={f.title} gap={Spacing.related} style={styles.cell}>
           <IconTile icon={f.icon} size={36} />
           <Text variant="h4" style={{ marginTop: Space.xs }}>
             {f.title}
@@ -58,9 +58,9 @@ export function FeatureGrid({ features }: { features: ProgramFeature[] }) {
 
 export function CheckList({ items }: { items: string[] }) {
   return (
-    <View style={{ gap: Space.md }}>
+    <View style={{ gap: Spacing.item }}>
       {items.map((item) => (
-        <Row key={item} gap={Space.md} align="flex-start">
+        <Row key={item} gap={Spacing.item} align="flex-start">
           <Check size={18} color={Colors.primary} strokeWidth={2.2} style={{ marginTop: 3 }} />
           <Text tone="secondary" style={{ flex: 1 }}>
             {item}
@@ -72,15 +72,15 @@ export function CheckList({ items }: { items: string[] }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.border },
+  hero: { borderRadius: Radius.lg, overflow: 'hidden', backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.border },
   top: { minHeight: 190, justifyContent: 'center' },
   art: { position: 'absolute', top: 0, bottom: 0, right: 0, width: 180, overflow: 'hidden' },
   image: { position: 'absolute', width: 240, height: 320, top: -22, right: -30 },
-  heading: { padding: Space.xl, paddingRight: 150, gap: Space.sm },
+  heading: { padding: Spacing.card, paddingRight: 150, gap: Spacing.related },
   title: { fontSize: 28, lineHeight: 33 },
   headingNarrow: { paddingRight: 120 },
   titleNarrow: { fontSize: 24, lineHeight: 29 },
-  copy: { paddingHorizontal: Space.xl, paddingBottom: Space.xl },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.md },
+  copy: { paddingHorizontal: Spacing.card, paddingBottom: Spacing.card },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.item },
   cell: { flexGrow: 1, flexBasis: '45%' },
 });

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CalendarDays, ChartCandlestick, ChartLine, GraduationCap, Lightbulb, Mail } from 'lucide-react-native';
 import { supabase } from '../lib/supabase';
 import { Reveal } from '../components/motion';
-import { ListGroup, ListItem, RiskNote, Screen, Section, SkeletonList, Space, Text, toast, Toggle, type IconType } from '../components/ui';
+import { ListGroup, ListItem, RiskNote, Screen, Section, SkeletonList, Text, toast, Toggle, type IconType } from '../components/ui';
 
 export default function NotificationPreferencesScreen() {
   const [preferences, setPreferences] = useState({
@@ -116,10 +116,7 @@ export default function NotificationPreferencesScreen() {
         <>
           {preferenceGroups.map((group, i) => (
             <Reveal key={group.title} index={i}>
-              <Section title={group.title}>
-                <Text variant="bodySmall" tone="muted" style={{ marginTop: -Space.sm }}>
-                  {group.subtitle}
-                </Text>
+              <Section title={group.title} subtitle={group.subtitle}>
                 <ListGroup>
                   {group.items.map((item) => (
                     <ListItem

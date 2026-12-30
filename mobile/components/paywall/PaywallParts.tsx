@@ -4,7 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 're
 import { Check, Smartphone } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
 import { DrawnCheck, PressableScale, Reveal, spring, Swap, tween, useAmbientLoop, useReduceMotion } from '../motion';
-import { Badge, Button, Card, Column, Radius, Row, Space, Text } from '../ui';
+import { Badge, Button, Card, Column, Radius, Row, Space, Spacing, Text } from '../ui';
 
 export interface PassOption {
   id: string;
@@ -16,7 +16,7 @@ export interface PassOption {
   accessibilityLabel?: string;
 }
 
-const GAP = Space.md;
+const GAP = Spacing.item;
 
 function PassRow({ option, selected, disabled, onPress, onLayout }: { option: PassOption; selected: boolean; disabled?: boolean; onPress: () => void; onLayout: (y: number, h: number) => void }) {
   const reduce = useReduceMotion();
@@ -48,8 +48,8 @@ function PassRow({ option, selected, disabled, onPress, onLayout }: { option: Pa
             <Check size={14} color={Colors.primaryForeground} strokeWidth={3} />
           </Animated.View>
         </Animated.View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Row wrap gap={Space.sm}>
+        <View style={{ flex: 1, gap: Space.xxs }}>
+          <Row wrap gap={Spacing.related}>
             <Text variant="h4">{option.label}</Text>
             {option.badge ? <Badge label={option.badge} tone="brand" style={{ alignSelf: 'center', backgroundColor: Colors.background }} /> : null}
           </Row>
@@ -57,7 +57,7 @@ function PassRow({ option, selected, disabled, onPress, onLayout }: { option: Pa
             {option.detail}
           </Text>
         </View>
-        <View style={{ alignItems: 'flex-end', gap: 2 }}>
+        <View style={{ alignItems: 'flex-end', gap: Space.xxs }}>
           <Text variant="numeric" weight="bold" tone={selected ? 'brand' : 'default'}>
             {option.price}
           </Text>
@@ -122,7 +122,7 @@ export function PayButton({ label, price, loading, loadingLabel, disabled, onPre
   const shown = loading ? null : price;
   return (
     <Button label={shown ? `${text}, ${shown}` : text} size="lg" fullWidth loading={loading} disabled={disabled} onPress={onPress}>
-      <Row gap={6} wrap justify="center" style={{ flexShrink: 1, overflow: 'hidden', rowGap: 0 }}>
+      <Row wrap justify="center" style={{ flexShrink: 1, overflow: 'hidden', rowGap: 0 }}>
         <Text variant="label" tone="onBrand" style={styles.cta} numberOfLines={1}>
           {text}
         </Text>
@@ -146,7 +146,7 @@ export function PayButton({ label, price, loading, loadingLabel, disabled, onPre
 export function PaywallIntro({ title, body }: { title: string; body: string }) {
   return (
     <Reveal>
-      <Column gap={Space.sm}>
+      <Column gap={Spacing.related}>
         <Text variant="overline" tone="brand">
           Signal access
         </Text>
@@ -162,7 +162,7 @@ export function PaymentPending({ title, body }: { title: string; body: string })
   const pulse = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - loop.value), transform: [{ scale: 1 + loop.value * 0.7 }] }));
   return (
     <Reveal>
-      <Card padding={Space.xxl} gap={Space.lg} style={{ alignItems: 'center' }}>
+      <Card padding={Spacing.panel} gap={Spacing.field} style={{ alignItems: 'center' }}>
         <View style={styles.pendingIcon}>
           <Animated.View style={[StyleSheet.absoluteFill, styles.pulse, pulse]} />
           <Smartphone size={28} color={Colors.primary} />
@@ -187,7 +187,7 @@ export function PaymentConfirmed() {
   const fade = useAnimatedStyle(() => ({ opacity: t.value }));
   return (
     <Animated.View style={fade} accessibilityLiveRegion="polite">
-      <Card padding={Space.xxxl} gap={Space.lg} style={{ alignItems: 'center' }}>
+      <Card padding={Spacing.panel} gap={Spacing.field} style={{ alignItems: 'center' }}>
         <DrawnCheck />
         <Text variant="h2" align="center">
           Payment confirmed
@@ -201,7 +201,7 @@ export function PaymentConfirmed() {
 }
 
 const styles = StyleSheet.create({
-  pass: { flexDirection: 'row', alignItems: 'center', gap: Space.md, padding: Space.lg, minHeight: 76 },
+  pass: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item, padding: Spacing.card, minHeight: 76 },
   backdrop: { position: 'absolute', left: 0, right: 0, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card },
   highlight: { position: 'absolute', left: 0, right: 0, top: 0, borderRadius: Radius.lg, borderWidth: 1.5, borderColor: Colors.primary, backgroundColor: Colors.primaryMuted },
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

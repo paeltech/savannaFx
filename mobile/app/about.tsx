@@ -11,7 +11,7 @@ import BrandLogo from '../components/brand/BrandLogo';
 import ContactList from '../components/app/ContactList';
 import { LessonSheet } from '../components/app/Learning';
 import { Reveal } from '../components/motion';
-import { Card, Column, Divider, Fade, Layout, ListGroup, ListItem, Radius, RiskNote, Row, Screen, Section, Space, Text } from '../components/ui';
+import { Card, Column, Divider, Fade, Layout, ListGroup, ListItem, Radius, RiskNote, Row, Screen, Section, Space, Spacing, Text } from '../components/ui';
 
 const LOGO_WIDTH = 160;
 const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
@@ -31,6 +31,7 @@ export default function AboutScreen() {
   return (
     <Screen
       title="About SavannaFX"
+      back="/profile"
       contentStyle={{ paddingTop: 0 }}
       hero={
         <View>
@@ -47,7 +48,7 @@ export default function AboutScreen() {
           </View>
           <Reveal style={styles.hero}>
             <BrandLogo width={LOGO_WIDTH} style={{ alignSelf: 'flex-start', marginLeft: -logoClear }} />
-            <Text variant="h1" style={{ marginTop: Space.sm }}>
+            <Text variant="h1">
               {'Rooted in the savanna.\nBuilt for the markets.'}
             </Text>
           </Reveal>
@@ -55,7 +56,7 @@ export default function AboutScreen() {
       }
     >
       <Reveal index={1}>
-        <Column gap={Space.md}>
+        <Column gap={Spacing.item}>
           <Text variant="overline" tone="brand">
             Our purpose
           </Text>
@@ -65,8 +66,8 @@ export default function AboutScreen() {
           </Text>
           <Text tone="muted">SavannaFX teaches traders to navigate market uncertainties with knowledge, preparation and self-control.</Text>
           <Text tone="muted">SavannaFX is dedicated to empowering traders across Africa and beyond with world-class forex education, trading signals, and comprehensive market analysis.</Text>
-          <Card variant="copper" style={{ marginTop: Space.sm }}>
-            <Row gap={Space.lg}>
+          <Card variant="copper">
+            <Row gap={Spacing.item}>
               <Text variant="h1" tone="brand" tabular>
                 5+
               </Text>
@@ -82,9 +83,9 @@ export default function AboutScreen() {
         <Section title="Four principles">
           <View style={styles.grid}>
             {PRINCIPLES.map((p, i) => (
-              <Card key={p.id} variant={i === 0 ? 'copper' : 'default'} onPress={() => setLesson(p)} accessibilityLabel={`${p.principle}. ${p.summary} Read the lesson`} gap={Space.sm} style={styles.cell}>
+              <Card key={p.id} variant={i === 0 ? 'copper' : 'default'} onPress={() => setLesson(p)} accessibilityLabel={`${p.principle}. ${p.summary} Read the lesson`} gap={Spacing.related} style={styles.cell}>
                 <Text variant="overline" tone="brand" tabular>{`0${i + 1}`}</Text>
-                <View style={{ gap: Space.xs }}>
+                <View style={{ gap: Spacing.tight }}>
                   <Text variant="h4">{p.principle}</Text>
                   <Text variant="bodySmall" tone="secondary">
                     {p.summary}
@@ -109,12 +110,12 @@ export default function AboutScreen() {
             </View>
             <Fade color={Colors.card} start={0.72} />
           </View>
-          <Column gap={Space.lg} style={styles.kuduBody}>
+          <Column gap={Spacing.item} style={styles.kuduBody}>
             <Text tone="secondary">Our symbol draws on the greater kudu (Tragelaphus strepsiceros).</Text>
             {TRAITS.map((t) => (
-              <Column key={t.trait} gap={Space.lg}>
+              <Column key={t.trait} gap={Spacing.item}>
                 <Divider />
-                <Column gap={Space.xs}>
+                <Column gap={Spacing.tight}>
                   <Text variant="overline" tone="brand">
                     {t.trait}
                   </Text>
@@ -145,13 +146,13 @@ export default function AboutScreen() {
         <ContactList />
       </Section>
 
-      <Card variant="light" padding={Space.xxl} style={{ marginTop: Space.md, borderRadius: Radius.xl }}>
+      <Card variant="light" padding={Spacing.panel}>
         <Text variant="h2">Knowledge changes everything.</Text>
       </Card>
 
       <RiskNote variant="inline" />
 
-      <Column gap={2} align="center" style={{ marginTop: Space.md }}>
+      <Column gap={Space.xxs} align="center">
         <Text variant="caption" tone="subtle">
           © 2026 SavannaFX. All rights reserved.
         </Text>
@@ -168,13 +169,13 @@ export default function AboutScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { marginTop: -Space.xxxl, paddingBottom: Space.md },
+  hero: { marginTop: -Space.xxxl, gap: Spacing.related },
   heroArt: { height: 230, marginHorizontal: -Layout.gutter },
   fill: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.item },
   cell: { flexGrow: 1, flexBasis: '45%', minHeight: 140, justifyContent: 'space-between' },
-  kudu: { borderRadius: Radius.xl, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' },
+  kudu: { borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' },
   kuduArt: { height: 280, overflow: 'hidden', alignItems: 'center', backgroundColor: Colors.background },
   kuduImage: { width: 300, height: 400, marginTop: -30 },
-  kuduBody: { padding: Space.xl, paddingTop: Space.sm },
+  kuduBody: { padding: Spacing.card, paddingTop: Space.sm },
 });

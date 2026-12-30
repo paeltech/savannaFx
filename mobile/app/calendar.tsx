@@ -5,7 +5,7 @@ import { WebView } from 'react-native-webview';
 import { Colors } from '../constants/Colors';
 import NotificationBell from '../components/app/NotificationBell';
 import { Reveal } from '../components/motion';
-import { Button, Card, Column, IconTile, ListGroup, ListItem, Screen, Section, Space, Text, toast } from '../components/ui';
+import { Button, Card, Column, IconTile, Layout, ListGroup, ListItem, Screen, Section, Spacing, Text, toast } from '../components/ui';
 
 const CALENDAR_URL = 'https://www.forexfactory.com/calendar';
 const isWeb = Platform.OS === 'web';
@@ -39,9 +39,9 @@ export default function CalendarScreen() {
   return (
     <Screen {...frame} header="large" subtitle="Upcoming economic releases that can move the markets.">
       <Reveal>
-        <Card padding={Space.xl} gap={Space.lg}>
+        <Card gap={Spacing.field}>
           <IconTile icon={CalendarDays} size={48} />
-          <Column gap={Space.xs}>
+          <Column gap={Spacing.tight}>
             <Text variant="h3">{isWeb ? 'View the calendar on Forex Factory' : 'The calendar could not be loaded'}</Text>
             <Text tone="muted">
               {isWeb
@@ -71,6 +71,6 @@ export default function CalendarScreen() {
 }
 
 const styles = StyleSheet.create({
-  intro: { paddingHorizontal: Space.xl, paddingVertical: Space.md },
+  intro: { paddingHorizontal: Layout.gutter, paddingVertical: Spacing.item },
   webView: { flex: 1, backgroundColor: Colors.background },
 });

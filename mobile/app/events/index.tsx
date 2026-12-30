@@ -5,7 +5,7 @@ import { parseDate } from '../../lib/format';
 import EventCard, { type EventItem } from '../../components/app/EventCard';
 import NotificationBell from '../../components/app/NotificationBell';
 import { Reveal } from '../../components/motion';
-import { ChipGroup, Column, EmptyState, Screen, SkeletonList, Space, Text } from '../../components/ui';
+import { ChipGroup, EmptyState, List, Screen, SkeletonList } from '../../components/ui';
 
 type TypeFilter = 'all' | EventItem['type'];
 
@@ -77,12 +77,7 @@ export default function EventsScreen() {
             <EmptyState compact icon={CalendarDays} title={`No ${type.toLowerCase()} events`} description="Try another format or see every event." action={{ label: 'Show all events', onPress: () => setType('all') }} />
           )}
           {groups.map((group) => (
-            <Column key={group.title} gap={Space.lg}>
-              {past.length > 0 && (
-                <Text variant="overline" tone="subtle">
-                  {group.title}
-                </Text>
-              )}
+            <List key={group.title} label={past.length > 0 ? group.title : undefined}>
               {group.items.map((event) => {
                 const i = index++;
                 return (
@@ -91,7 +86,7 @@ export default function EventsScreen() {
                   </Reveal>
                 );
               })}
-            </Column>
+            </List>
           ))}
         </>
       )}
