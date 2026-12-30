@@ -202,7 +202,7 @@ const NotificationPreferences: React.FC = () => {
               <div>
                 <h2 className="type-h4">Delete account</h2>
                 <p className="type-body-small mt-1 text-muted-foreground">
-                  You can ask us to delete your account and its data, as described in our{" "}
+                  You have the right to request deletion of your account and all associated data in accordance with our{" "}
                   <Link to="/privacy" className="text-foreground underline underline-offset-4">Privacy Policy</Link>.
                 </p>
               </div>

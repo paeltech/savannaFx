@@ -30,6 +30,27 @@ The same agent wrote the brief and the page, so this check was not truly cold.
 
 Act 3 has the most scroll room and the largest visual change, act 2 is quiet before it, and act 8 holds.
 
+## Integration pass
+
+Repeated on the combined build with the redesigned dashboard and new icons. All four capture runs above gave the same results.
+
+A second agent, who did not build the page but had read the brief, scrolled it again:
+
+| Act | Intended | Felt |
+|---|---|---|
+| 1 | Curiosity | Curiosity |
+| 2 | Unease | Candour |
+| 3 | Clarity | Clarity |
+| 4 | Recognition | Warmth |
+| 5 | Control | Control |
+| 6 | Appetite | Interest |
+| 7 | Reassurance | Reassurance |
+| 8 | Resolve | Resolve |
+
+- Act 3 is the longest act on desktop (3.0 viewport heights, against 2.4 for act 6) and on a 390 × 844 phone (3.0 against 2.1 for act 4). Act 2 stays quiet before it and act 8 holds.
+- The copper field in act 4 is the strongest colour change on the contact sheet. The pace response keeps act 3 the memorable moment.
+- In act 6 the dark product screens sit on a dark ground, so the rail reads calmer than "appetite" suggests. Nothing was changed.
+
 ## Not covered
 
 A real phone, including touch momentum and the feel of the pace thresholds under a thumb.

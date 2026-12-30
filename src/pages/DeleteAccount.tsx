@@ -159,10 +159,19 @@ const DeleteAccount: React.FC = () => {
           <section className="overflow-hidden rounded-xl border border-loss/40 bg-card">
             <div className="type-body-small flex gap-3 bg-loss-muted p-5 sm:px-6">
               <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-loss" />
-              <p className="text-foreground-secondary">
-                <strong className="font-bold text-loss">This action cannot be undone.</strong> All your data will be
-                permanently deleted, including the items below and all other account data.
-              </p>
+              <div className="text-foreground-secondary">
+                <p>
+                  <strong className="font-bold text-loss">Warning:</strong> This action cannot be undone. All your
+                  data will be permanently deleted, including:
+                </p>
+                <ul className="mt-2 list-inside list-disc space-y-1">
+                  <li>Your profile information</li>
+                  <li>All trading signals and subscriptions</li>
+                  <li>Purchase history and trade analyses</li>
+                  <li>Notification preferences</li>
+                  <li>All other account data</li>
+                </ul>
+              </div>
             </div>
             <h2 className="sr-only">What will be deleted</h2>
             <dl className="divide-y divide-border">

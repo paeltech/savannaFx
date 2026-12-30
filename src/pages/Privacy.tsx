@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Lock } from "lucide-react";
 import PageFooter from "@/components/PageFooter";
@@ -41,6 +41,13 @@ const Contents = () => (
 );
 
 const Privacy: React.FC = () => {
+  // Links here often sit in a footer, so start at the top unless a section is addressed.
+  useLayoutEffect(() => {
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView({ behavior: "instant" as ScrollBehavior });
+    else window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
