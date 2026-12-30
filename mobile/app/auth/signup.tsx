@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useRef, useState } from 'react';
+import type { TextInput } from 'react-native';
 import { router } from 'expo-router';
+import { Lock, Mail, Phone, UserRound } from 'lucide-react-native';
 import { formatAuthErrorMessage } from '../../lib/auth-errors';
 import { supabase, canReachSupabase } from '../../lib/supabase';
-import { Colors } from '../../../shared/constants/colors';
-import { Mail, Lock, User as UserIcon, Phone, Eye, EyeOff, ChevronLeft } from 'lucide-react-native';
-import { Fonts } from '../../constants/Typography';
+import AuthLayout, { AuthLink, AuthSuccess, FormError } from '../../components/auth/AuthLayout';
+import { haptic } from '../../components/motion';
+import { Button, Input, Space } from '../../components/ui';
+
+type Field = 'fullName' | 'email' | 'phone' | 'password' | 'confirmPassword';
+type FieldErrors = Partial<Record<Field | 'form', string>>;
 
 export default function SignupScreen() {
   const [fullName, setFullName] = useState('');
@@ -14,34 +17,66 @@ export default function SignupScreen() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [created, setCreated] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [errorKey, setErrorKey] = useState(0);
+  const refs = useRef<Partial<Record<Field, TextInput | null>>>({});
+
+  const showError = (field: Field | 'form', message: string) => {
+    setErrors({ [field]: message });
+    setErrorKey((k) => k + 1);
+    if (field !== 'form') {
+      haptic('error');
+      refs.current[field]?.focus();
+    }
+  };
+
+  /** Binds an input to its state and clears its error as the user types. */
+  const bind = (field: Field, value: string, setValue: (value: string) => void, next?: Field) => ({
+    ref: (input: TextInput | null) => {
+      refs.current[field] = input;
+    },
+    value,
+    onChangeText: (text: string) => {
+      setValue(text);
+      if (errors[field]) setErrors((e) => ({ ...e, [field]: undefined }));
+    },
+    error: errors[field],
+    errorKey,
+    editable: !loading,
+    returnKeyType: next ? ('next' as const) : ('go' as const),
+    submitBehavior: next ? ('submit' as const) : ('blurAndSubmit' as const),
+    onSubmitEditing: () => {
+      if (next) refs.current[next]?.focus();
+      else if (!loading) void handleSignup();
+    },
+  });
 
   const validateInputs = () => {
     if (!fullName.trim()) {
-      Alert.alert('Error', 'Please enter your full name');
+      showError('fullName', 'Please enter your full name');
       return false;
     }
     if (!email.trim()) {
-      Alert.alert('Error', 'Please enter your email');
+      showError('email', 'Please enter your email');
       return false;
     }
     const phoneTrimmed = phone.trim();
     if (phoneTrimmed.length > 0 && phoneTrimmed.length < 10) {
-      Alert.alert('Error', 'Please enter a valid phone number or leave it blank');
+      showError('phone', 'Please enter a valid phone number or leave it blank');
       return false;
     }
     if (!password) {
-      Alert.alert('Error', 'Please enter a password');
+      showError('password', 'Please enter a password');
       return false;
     }
     if (password.length < 8) {
-      Alert.alert('Error', 'Password must be at least 8 characters');
+      showError('password', 'Password must be at least 8 characters');
       return false;
     }
     if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
+      showError('confirmPassword', 'Passwords do not match');
       return false;
     }
     return true;
@@ -50,13 +85,14 @@ export default function SignupScreen() {
   const handleSignup = async () => {
     if (!validateInputs()) return;
 
+    setErrors({});
     try {
       setLoading(true);
 
       const reachable = await canReachSupabase();
       if (!reachable) {
-        Alert.alert(
-          'Connection problem',
+        showError(
+          'form',
           'SavannaFX could not reach the server. Check Wi‑Fi or cellular data, turn off VPN if you use one, then try again.'
         );
         return;
@@ -83,7 +119,7 @@ export default function SignupScreen() {
       });
 
       if (authError) {
-        Alert.alert('Signup Failed', formatAuthErrorMessage(authError));
+        showError('form', formatAuthErrorMessage(authError));
         return;
       }
 
@@ -102,280 +138,90 @@ export default function SignupScreen() {
           console.warn('Profile update after signup:', profileError.message);
         }
 
-        Alert.alert(
-          'Success',
-          'Account created successfully! Please check your email to verify your account.',
-          [
-            {
-              text: 'OK',
-              onPress: () => router.replace('/auth/login'),
-            },
-          ]
-        );
+        setCreated(true);
       }
     } catch (error: unknown) {
-      Alert.alert('Error', formatAuthErrorMessage(error));
+      showError('form', formatAuthErrorMessage(error));
     } finally {
       setLoading(false);
     }
   };
 
+  if (created) {
+    return (
+      <AuthSuccess
+        title="Check your email"
+        message="Your account has been created. Please check your email to verify your account."
+        actionLabel="Continue to log in"
+        onAction={() => router.replace('/auth/login')}
+      />
+    );
+  }
+
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
-      >
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Back Button */}
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-          >
-            <ChevronLeft size={28} color={Colors.primary} strokeWidth={2.5} />
-          </TouchableOpacity>
+    <AuthLayout
+      compact
+      back="/"
+      title="Create your account"
+      subtitle="Start building a disciplined process."
+      // Signup opens from both the welcome and login screens.
+      footer={<AuthLink prompt="Already have an account?" label="Log in" onPress={() => router.dismissTo('/auth/login')} />}
+    >
+      <Input label="Full name" icon={UserRound} placeholder="Your full name" autoComplete="name" autoCapitalize="words" {...bind('fullName', fullName, setFullName, 'email')} />
 
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Create Account</Text>
-            <Text style={styles.headerSubtitle}>Join SavannaFX and start trading</Text>
-          </View>
+      <Input
+        label="Email"
+        icon={Mail}
+        placeholder="you@example.com"
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        autoComplete="email"
+        {...bind('email', email, setEmail, 'phone')}
+      />
 
-          {/* Full Name Input */}
-          <View style={styles.inputContainer}>
-            <View style={styles.inputIconContainer}>
-              <UserIcon size={20} color={Colors.mutedForeground} strokeWidth={2} />
-            </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Full Name"
-              placeholderTextColor={Colors.foregroundSubtle}
-              value={fullName}
-              onChangeText={setFullName}
-              editable={!loading}
-              selectionColor={Colors.primary}
-              autoComplete="name"
-            />
-          </View>
+      <Input
+        label="Phone number (optional)"
+        icon={Phone}
+        placeholder="+255 700 000 000"
+        hint="Include your country code to get WhatsApp updates."
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        {...bind('phone', phone, setPhone, 'password')}
+      />
 
-          {/* Email Input */}
-          <View style={styles.inputContainer}>
-            <View style={styles.inputIconContainer}>
-              <Mail size={20} color={Colors.mutedForeground} strokeWidth={2} />
-            </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Email"
-              placeholderTextColor={Colors.foregroundSubtle}
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              editable={!loading}
-              selectionColor={Colors.primary}
-              autoComplete="email"
-            />
-          </View>
+      <Input
+        label="Password"
+        icon={Lock}
+        placeholder="At least 8 characters"
+        secureTextEntry
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="password-new"
+        {...bind('password', password, setPassword, 'confirmPassword')}
+      />
 
-          {/* Phone Number Input */}
-          <View style={styles.inputContainer}>
-            <View style={styles.inputIconContainer}>
-              <Phone size={20} color={Colors.mutedForeground} strokeWidth={2} />
-            </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Phone Number (optional)"
-              placeholderTextColor={Colors.foregroundSubtle}
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              editable={!loading}
-              selectionColor={Colors.primary}
-              autoComplete="tel"
-            />
-          </View>
+      <Input
+        label="Confirm password"
+        icon={Lock}
+        placeholder="Repeat your password"
+        secureTextEntry
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="password-new"
+        {...bind('confirmPassword', confirmPassword, setConfirmPassword)}
+      />
 
-          {/* Password Input */}
-          <View style={styles.inputContainer}>
-            <View style={styles.inputIconContainer}>
-              <Lock size={20} color={Colors.mutedForeground} strokeWidth={2} />
-            </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Password (min 8 characters)"
-              placeholderTextColor={Colors.foregroundSubtle}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
-              editable={!loading}
-              selectionColor={Colors.primary}
-              autoComplete="password-new"
-            />
-            <TouchableOpacity
-              style={styles.eyeIcon}
-              onPress={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? (
-                <EyeOff size={20} color={Colors.mutedForeground} strokeWidth={2} />
-              ) : (
-                <Eye size={20} color={Colors.mutedForeground} strokeWidth={2} />
-              )}
-            </TouchableOpacity>
-          </View>
+      <FormError message={errors.form} errorKey={errorKey} />
 
-          {/* Confirm Password Input */}
-          <View style={styles.inputContainer}>
-            <View style={styles.inputIconContainer}>
-              <Lock size={20} color={Colors.mutedForeground} strokeWidth={2} />
-            </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Confirm Password"
-              placeholderTextColor={Colors.foregroundSubtle}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              secureTextEntry={!showConfirmPassword}
-              editable={!loading}
-              selectionColor={Colors.primary}
-              autoComplete="password-new"
-            />
-            <TouchableOpacity
-              style={styles.eyeIcon}
-              onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-            >
-              {showConfirmPassword ? (
-                <EyeOff size={20} color={Colors.mutedForeground} strokeWidth={2} />
-              ) : (
-                <Eye size={20} color={Colors.mutedForeground} strokeWidth={2} />
-              )}
-            </TouchableOpacity>
-          </View>
-
-          {/* Required Field Note */}
-          <Text style={styles.requiredNote}>
-            Add a phone number for WhatsApp updates (optional).
-          </Text>
-
-          {/* Signup Button */}
-          <TouchableOpacity
-            style={[styles.signupButton, loading && styles.signupButtonDisabled]}
-            onPress={handleSignup}
-            disabled={loading}
-          >
-            <Text style={styles.signupButtonText}>
-              {loading ? 'Creating Account...' : 'Sign Up'}
-            </Text>
-          </TouchableOpacity>
-
-          {/* Login Link */}
-          <View style={styles.loginContainer}>
-            <Text style={styles.loginText}>Already have an account? </Text>
-            <TouchableOpacity onPress={() => router.back()}>
-              <Text style={styles.loginLink}>Sign In</Text>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <Button
+        label={loading ? 'Creating account...' : 'Create account'}
+        size="lg"
+        fullWidth
+        loading={loading}
+        onPress={handleSignup}
+        style={{ marginTop: Space.sm }}
+      />
+    </AuthLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    padding: 24,
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  header: {
-    marginBottom: 32,
-  },
-  headerTitle: {
-    fontSize: 32,
-    fontFamily: Fonts.bold,
-    color: Colors.foreground,
-    marginBottom: 8,
-  },
-  headerSubtitle: {
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    color: Colors.mutedForeground,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 12,
-    marginBottom: 16,
-    paddingHorizontal: 16,
-    height: 56,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  inputIconContainer: {
-    marginRight: 12,
-  },
-  input: {
-    flex: 1,
-    color: Colors.foreground,
-    fontSize: 16,
-    fontFamily: Fonts.regular,
-  },
-  eyeIcon: {
-    padding: 4,
-  },
-  requiredNote: {
-    color: Colors.mutedForeground,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-    marginBottom: 24,
-    fontStyle: 'italic',
-  },
-  signupButton: {
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    height: 56,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  signupButtonDisabled: {
-    opacity: 0.6,
-  },
-  signupButtonText: {
-    color: Colors.primaryForeground,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
-  },
-  loginContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingBottom: 24,
-  },
-  loginText: {
-    color: Colors.mutedForeground,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-  },
-  loginLink: {
-    color: Colors.primary,
-    fontSize: 14,
-    fontFamily: Fonts.bold,
-  },
-});

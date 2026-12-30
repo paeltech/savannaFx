@@ -42,6 +42,9 @@ const DETAIL_ROUTES = [
   'terms', 'privacy', 'about', 'faq', 'tips',
 ];
 
+/** Screens with their own horizontal scrolling keep only the edge swipe back. */
+const EDGE_SWIPE_ONLY = ['calendar', 'events/index', 'faq'];
+
 function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
     <View style={styles.errorContainer}>
@@ -74,7 +77,6 @@ export default function RootLayout() {
       if (cancelled) return;
 
       setBootstrapReady(true);
-      await SplashScreen.hideAsync();
     }
 
     void bootstrap();
@@ -82,6 +84,11 @@ export default function RootLayout() {
       cancelled = true;
     };
   }, [fontsLoaded, fontError]);
+
+  // Keep the native splash up until the first screen has mounted beneath it.
+  useEffect(() => {
+    if (bootstrapReady) SplashScreen.hideAsync().catch(() => {});
+  }, [bootstrapReady]);
 
   if (!fontsLoaded && !fontError) {
     return null;
@@ -108,7 +115,7 @@ export default function RootLayout() {
                     <Stack.Screen key={tab.name} name={tab.name} options={reduceMotion ? { ...tabOptions, animation: 'none' } : tabOptions} />
                   ))}
                   {DETAIL_ROUTES.map((name) => (
-                    <Stack.Screen key={name} name={name} options={name === 'calendar' ? { fullScreenGestureEnabled: false } : undefined} />
+                    <Stack.Screen key={name} name={name} options={EDGE_SWIPE_ONLY.includes(name) ? { fullScreenGestureEnabled: false } : undefined} />
                   ))}
                 </Stack>
                 <ToastHost />

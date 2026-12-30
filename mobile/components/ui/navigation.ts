@@ -18,8 +18,6 @@ export const TABS: Tab[] = [
   { name: 'profile', href: '/profile', label: 'Profile', icon: UserRound },
 ];
 
-export const isTabRoute = (name: string | undefined) => TABS.some((t) => t.name === name);
-
 /**
  * Switches tabs inside the single root stack. Home stays at the bottom so
  * Android back returns there, and other tabs replace one another.
@@ -41,4 +39,10 @@ export function goBack(fallback: Href = '/home') {
 /** Opens the help form with the subject, and optionally the enquiry type, filled in. */
 export function openEnquiry(subject: string, type?: 'course' | 'mentorship' | 'general' | 'signals' | 'billing') {
   router.push({ pathname: '/help', params: type ? { subject, type } : { subject } });
+}
+
+/** Replaces the whole stack, e.g. when signing in or out. */
+export function resetTo(href: Href) {
+  if (router.canDismiss()) router.dismissAll();
+  router.replace(href);
 }

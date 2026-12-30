@@ -41,20 +41,6 @@ export function Toggle({ value, onChange, label, disabled }: ToggleProps) {
   );
 }
 
-export function Checkbox({ value, onChange, label, disabled }: ToggleProps) {
-  const c = useTheme();
-  return (
-    <PressableScale accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: value, disabled }} aria-checked={value} disabled={disabled} feedback="toggle" onPress={() => onChange(!value)} style={styles.check}>
-      <View style={[styles.box, { borderColor: value ? c.primary : c.borderStrong, backgroundColor: value ? c.primary : 'transparent' }]}>
-        {value && <Check size={14} color={c.primaryForeground} strokeWidth={3} />}
-      </View>
-      <Text variant="bodySmall" tone="secondary" style={{ flex: 1 }}>
-        {label}
-      </Text>
-    </PressableScale>
-  );
-}
-
 export interface SelectProps<T extends string> {
   label?: string;
   placeholder?: string;
@@ -121,8 +107,6 @@ export function Select<T extends string>({ label, placeholder = 'Select', value,
 const styles = StyleSheet.create({
   track: { width: 48, height: 28, borderRadius: 14, padding: 3 },
   knob: { width: 22, height: 22, borderRadius: 11 },
-  check: { flexDirection: 'row', alignItems: 'flex-start', gap: Space.md, paddingVertical: Space.xs },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   field: { gap: Space.sm },
   select: { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 52, paddingHorizontal: Space.lg, borderRadius: Radius.md, borderWidth: 1 },
   option: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: Space.md, borderRadius: Radius.md },

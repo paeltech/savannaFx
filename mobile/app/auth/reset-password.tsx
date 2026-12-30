@@ -1,23 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState, useEffect, useRef } from 'react';
+import type { TextInput } from 'react-native';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
+import { Link2Off, Lock } from 'lucide-react-native';
 import { supabase } from '../../lib/supabase';
-import { Colors } from '../../../shared/constants/colors';
-import { Lock, Eye, EyeOff } from 'lucide-react-native';
-import { Fonts } from '../../constants/Typography';
+import AuthLayout, { AuthLink, AuthSuccess, FormError } from '../../components/auth/AuthLayout';
+import { haptic } from '../../components/motion';
+import { Button, Input, SkeletonDetail, Space, Text } from '../../components/ui';
+
+type Errors = { password?: string; confirmPassword?: string; form?: string };
 
 function parseHashFragment(url: string | null): Record<string, string> {
   if (!url || !url.includes('#')) return {};
@@ -34,12 +25,20 @@ function parseHashFragment(url: string | null): Record<string, string> {
 export default function ResetPasswordScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [tokenValid, setTokenValid] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [errorKey, setErrorKey] = useState(0);
+  const confirmRef = useRef<TextInput>(null);
+
+  const showErrors = (next: Errors) => {
+    if (!next.form) haptic('error');
+    setErrors(next);
+    setErrorKey((k) => k + 1);
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -103,18 +102,17 @@ export default function ResetPasswordScreen() {
 
   const validatePassword = (): boolean => {
     if (password.length < 8) {
-      Alert.alert('Invalid password', 'Password must be at least 8 characters.');
+      showErrors({ password: 'Password must be at least 8 characters.' });
       return false;
     }
     if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) {
-      Alert.alert(
-        'Invalid password',
-        'Password must contain at least one uppercase letter, one lowercase letter, and one number.'
-      );
+      showErrors({
+        password: 'Password must contain at least one uppercase letter, one lowercase letter, and one number.',
+      });
       return false;
     }
     if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match.');
+      showErrors({ confirmPassword: 'Passwords do not match.' });
       return false;
     }
     return true;
@@ -123,25 +121,22 @@ export default function ResetPasswordScreen() {
   const handleSubmit = async () => {
     if (!validatePassword()) return;
 
+    setErrors({});
     try {
       setSubmitting(true);
       const { error } = await supabase.auth.updateUser({ password });
 
       if (error) {
-        Alert.alert('Error', error.message);
+        showErrors({ form: error.message || 'An error occurred' });
         return;
       }
 
       await supabase.auth.signOut();
 
-      Alert.alert(
-        'Password reset',
-        'Your password has been updated. Sign in with your new password.',
-        [{ text: 'OK', onPress: () => router.replace('/auth/login') }]
-      );
+      setDone(true);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'An error occurred';
-      Alert.alert('Error', message);
+      showErrors({ form: message || 'An error occurred' });
     } finally {
       setSubmitting(false);
     }
@@ -149,246 +144,95 @@ export default function ResetPasswordScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
-        <View style={styles.centered}>
-          <ActivityIndicator size="large" color={Colors.primary} />
-          <Text style={styles.loadingText}>Validating reset link...</Text>
-        </View>
-      </SafeAreaView>
+      <AuthLayout back={false}>
+        <Text variant="bodySmall" tone="muted" style={{ marginTop: Space.lg }}>
+          Validating reset link...
+        </Text>
+        <SkeletonDetail />
+      </AuthLayout>
     );
   }
 
   if (!tokenValid) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
-        <View style={styles.centered}>
-          <Text style={styles.errorTitle}>Invalid or expired link</Text>
-          <Text style={styles.errorMessage}>
-            {errorMessage ||
-              'Open the reset link from your email to set a new password.'}
-          </Text>
-          <TouchableOpacity
-            style={styles.primaryButton}
-            onPress={() => router.replace('/auth/forgot-password')}
-          >
-            <Text style={styles.primaryButtonText}>Request new link</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.secondaryButton}
-            onPress={() => router.replace('/auth/login')}
-          >
-            <Text style={styles.secondaryButtonText}>Back to sign in</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+      <AuthLayout
+        back={false}
+        icon={Link2Off}
+        title="Invalid or expired link"
+        subtitle={errorMessage || 'Open the reset link from your email to set a new password.'}
+        footer={<AuthLink label="Back to log in" onPress={() => router.replace('/auth/login')} />}
+      >
+        <Button label="Request new link" size="lg" fullWidth onPress={() => router.replace('/auth/forgot-password')} />
+      </AuthLayout>
+    );
+  }
+
+  if (done) {
+    return (
+      <AuthSuccess
+        title="Password updated"
+        message="Your password has been updated. Log in with your new password."
+        actionLabel="Continue to log in"
+        onAction={() => router.replace('/auth/login')}
+      />
     );
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
-      >
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={styles.header}>
-            <Text style={styles.title}>Set new password</Text>
-            <Text style={styles.subtitle}>
-              Enter your new password below.
-            </Text>
-          </View>
+    <AuthLayout
+      back={false}
+      title="Set new password"
+      subtitle="Choose a new password for your SavannaFX account."
+      footer={<AuthLink label="Back to log in" disabled={submitting} onPress={() => router.replace('/auth/login')} />}
+    >
+      <Input
+        label="New password"
+        icon={Lock}
+        placeholder="Create a new password"
+        hint="At least 8 characters, with an uppercase letter, a lowercase letter and a number."
+        value={password}
+        onChangeText={(value) => {
+          setPassword(value);
+          if (errors.password) setErrors({});
+        }}
+        error={errors.password}
+        errorKey={errorKey}
+        secureTextEntry
+        editable={!submitting}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="new-password"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => confirmRef.current?.focus()}
+      />
 
-          <View style={styles.inputContainer}>
-            <View style={styles.inputIconContainer}>
-              <Lock size={20} color={Colors.mutedForeground} strokeWidth={2} />
-            </View>
-            <TextInput
-              style={styles.input}
-              placeholder="New password"
-              placeholderTextColor={Colors.foregroundSubtle}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
-              editable={!submitting}
-              selectionColor={Colors.primary}
-              autoCapitalize="none"
-              autoComplete="new-password"
-            />
-            <TouchableOpacity
-              style={styles.eyeIcon}
-              onPress={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? (
-                <EyeOff size={20} color={Colors.mutedForeground} strokeWidth={2} />
-              ) : (
-                <Eye size={20} color={Colors.mutedForeground} strokeWidth={2} />
-              )}
-            </TouchableOpacity>
-          </View>
+      <Input
+        ref={confirmRef}
+        label="Confirm password"
+        icon={Lock}
+        placeholder="Repeat your new password"
+        value={confirmPassword}
+        onChangeText={(value) => {
+          setConfirmPassword(value);
+          if (errors.confirmPassword) setErrors({});
+        }}
+        error={errors.confirmPassword}
+        errorKey={errorKey}
+        secureTextEntry
+        editable={!submitting}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="new-password"
+        returnKeyType="go"
+        onSubmitEditing={() => {
+          if (!submitting) void handleSubmit();
+        }}
+      />
 
-          <View style={styles.inputContainer}>
-            <View style={styles.inputIconContainer}>
-              <Lock size={20} color={Colors.mutedForeground} strokeWidth={2} />
-            </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Confirm password"
-              placeholderTextColor={Colors.foregroundSubtle}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              secureTextEntry={!showConfirmPassword}
-              editable={!submitting}
-              selectionColor={Colors.primary}
-              autoCapitalize="none"
-              autoComplete="new-password"
-            />
-            <TouchableOpacity
-              style={styles.eyeIcon}
-              onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-            >
-              {showConfirmPassword ? (
-                <EyeOff size={20} color={Colors.mutedForeground} strokeWidth={2} />
-              ) : (
-                <Eye size={20} color={Colors.mutedForeground} strokeWidth={2} />
-              )}
-            </TouchableOpacity>
-          </View>
+      <FormError message={errors.form} errorKey={errorKey} />
 
-          <TouchableOpacity
-            style={[styles.primaryButton, submitting && styles.primaryButtonDisabled]}
-            onPress={handleSubmit}
-            disabled={submitting}
-          >
-            <Text style={styles.primaryButtonText}>
-              {submitting ? 'Updating...' : 'Reset password'}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.backLink}
-            onPress={() => router.replace('/auth/login')}
-            disabled={submitting}
-          >
-            <Text style={styles.backLinkText}>Back to sign in</Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <Button label={submitting ? 'Updating...' : 'Reset password'} size="lg" fullWidth loading={submitting} onPress={handleSubmit} style={{ marginTop: Space.sm }} />
+    </AuthLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    padding: 24,
-    paddingTop: 48,
-  },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  loadingText: {
-    marginTop: 16,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    color: Colors.mutedForeground,
-  },
-  errorTitle: {
-    fontSize: 22,
-    fontFamily: Fonts.bold,
-    color: Colors.foreground,
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  errorMessage: {
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    color: Colors.mutedForeground,
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  header: {
-    marginBottom: 32,
-  },
-  title: {
-    fontSize: 24,
-    fontFamily: Fonts.bold,
-    color: Colors.foreground,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    color: Colors.mutedForeground,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 12,
-    marginBottom: 16,
-    paddingHorizontal: 16,
-    height: 56,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  inputIconContainer: {
-    marginRight: 12,
-  },
-  input: {
-    flex: 1,
-    color: Colors.foreground,
-    fontSize: 16,
-    fontFamily: Fonts.regular,
-  },
-  eyeIcon: {
-    padding: 4,
-  },
-  primaryButton: {
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    height: 56,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 24,
-  },
-  primaryButtonDisabled: {
-    opacity: 0.6,
-  },
-  primaryButtonText: {
-    color: Colors.primaryForeground,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.5,
-  },
-  secondaryButton: {
-    marginTop: 8,
-  },
-  secondaryButtonText: {
-    color: Colors.primary,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-  },
-  backLink: {
-    alignSelf: 'center',
-  },
-  backLinkText: {
-    color: Colors.primary,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-  },
-});

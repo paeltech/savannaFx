@@ -9,7 +9,7 @@ import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
 import { Colors } from '../constants/Colors';
 import NotificationBell from '../components/app/NotificationBell';
 import { Reveal } from '../components/motion';
-import { Badge, BottomSheet, BrandPanel, Button, Card, Column, FieldError, Input, ListGroup, ListItem, Meta, Row, Screen, Section, showAlert, SkeletonList, Space, Text, toast, type IconType } from '../components/ui';
+import { Badge, BottomSheet, BrandPanel, Button, Card, Column, FieldError, Input, ListGroup, ListItem, Meta, resetTo, Row, Screen, Section, showAlert, SkeletonList, Space, Text, toast, type IconType } from '../components/ui';
 
 interface Profile {
   full_name: string | null;
@@ -190,9 +190,7 @@ export default function ProfileScreen() {
                 // Still leave the signed-in screens below.
               }
             }
-            // Clear the signed-in screens so back cannot return to them.
-            if (router.canDismiss()) router.dismissAll();
-            router.replace('/auth/login');
+            resetTo('/auth/login');
           },
         },
       ]
