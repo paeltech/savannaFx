@@ -2,7 +2,7 @@ import { useCallback, useContext, useEffect, useRef, useState, type Ref } from '
 import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps, type TextStyle } from 'react-native';
 import Animated, { interpolate, interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { CircleCheck, Eye, EyeOff } from 'lucide-react-native';
-import { Colors } from '../../constants/Colors';
+import { Colors, Palette, withAlpha } from '../../constants/Colors';
 import { Fonts } from '../../constants/Typography';
 import { tween } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
@@ -23,6 +23,8 @@ export interface AuthFieldProps extends Omit<TextInputProps, 'style'> {
 }
 
 const noOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null;
+
+const FIELD_EDGE = withAlpha(Palette.copper, 0.3);
 
 /** Filled text field whose label rises when the field is active. */
 export default function AuthField({
@@ -72,7 +74,7 @@ export default function AuthField({
 
   const hasError = Boolean(error);
   const frame = useAnimatedStyle(() => ({
-    borderColor: hasError ? Colors.loss : interpolateColor(focus.value, [0, 1], [Colors.surfaceRaised, Colors.ring]),
+    borderColor: hasError ? Colors.loss : interpolateColor(focus.value, [0, 1], [FIELD_EDGE, Colors.ring]),
     backgroundColor: interpolateColor(focus.value, [0, 1], [Colors.card, Colors.surfaceRaised]),
   }));
   const floating = useAnimatedStyle(() => ({
