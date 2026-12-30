@@ -21,6 +21,8 @@ const ICON = 22;
 const GAP = 8;
 const ACTIVE_MAX = 132;
 const IDLE_MIN = 40;
+// Computed here because withAlpha cannot run inside a worklet on the UI thread.
+const IDLE_FILL = withAlpha(Colors.primary, 0);
 
 /**
  * Real blur on iOS and web. Android keeps a denser translucent fill, as does
@@ -59,7 +61,7 @@ function TabItem({ tab, active, idleWidth, activeWidth, animate, onPress }: TabI
 
   const item = useAnimatedStyle(() => ({
     width: idleWidth + (activeWidth - idleWidth) * on.value,
-    backgroundColor: interpolateColor(on.value, [0, 1], [withAlpha(Colors.primary, 0), Colors.primary]),
+    backgroundColor: interpolateColor(on.value, [0, 1], [IDLE_FILL, Colors.primary]),
   }));
   const icon = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   const lit = useAnimatedStyle(() => ({ opacity: on.value }));

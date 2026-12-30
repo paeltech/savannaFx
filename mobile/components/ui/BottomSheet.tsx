@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { Colors, withAlpha } from '../../constants/Colors';
 import { Springs } from '../../constants/Motion';
-import { tween } from '../motion/tokens';
+import { timing } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
 import { IconButton } from './Button';
 import Text from './Text';
@@ -43,7 +43,7 @@ export default function BottomSheet({ visible, onClose, title, children, footer 
       y.value = height;
       setMounted(false);
     } else {
-      y.value = tween(height, 'base', 'exit', (done) => {
+      y.value = withTiming(height, timing('base', 'exit'), (done) => {
         if (done) scheduleOnRN(setMounted, false);
       });
     }
