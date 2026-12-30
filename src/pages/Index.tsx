@@ -11,7 +11,7 @@ import MethodAct from "@/components/landing/MethodAct";
 import SolutionsAct from "@/components/landing/SolutionsAct";
 import { SavannaAct, WhyAct } from "@/components/landing/ApproachActs";
 import { enter, SceneContext, useScrollCraft } from "@/components/landing/motion";
-import { BrokerBand, PrinciplesSection, RiskSection, TraderClose } from "@/components/landing/sections";
+import { BrokerCard, PrinciplesSection, RiskSection, TraderClose } from "@/components/landing/sections";
 import { ACTS, LEGACY_ACTS, offering, type StartId } from "@/components/landing/content";
 import { clearDestination, restoreDestination } from "@/components/landing/learning-path";
 import { jumpTo, useSceneMode, type SceneMode } from "@/components/landing/scroll";
@@ -76,7 +76,7 @@ const Landing = ({ mode }: { mode: SceneMode }) => {
           <MethodAct mode={mode} />
           <RiskSection />
           <PrinciplesSection />
-          <BrokerBand />
+          <BrokerCard />
           <FAQ />
           <TraderClose />
         </main>

@@ -36,7 +36,8 @@ export const META = {
 
 export type ActId = "begin" | "start" | "solutions" | "approach" | "savanna" | "method" | "risk" | "principles" | "partners" | "answers" | "next";
 
-export const ACTS: { id: ActId; theme: ThemeName }[] = [
+/** `seam` splits an act's ground: `theme` holds above that fraction of its height. */
+export const ACTS: { id: ActId; theme: ThemeName; seam?: { at: number; below: ThemeName } }[] = [
   { id: "begin", theme: "dark" },
   { id: "start", theme: "light" },
   { id: "solutions", theme: "dark" },
@@ -45,7 +46,7 @@ export const ACTS: { id: ActId; theme: ThemeName }[] = [
   { id: "method", theme: "dark" },
   { id: "risk", theme: "dark" },
   { id: "principles", theme: "copper" },
-  { id: "partners", theme: "dark" },
+  { id: "partners", theme: "copper", seam: { at: 0.55, below: "light" } },
   { id: "answers", theme: "light" },
   { id: "next", theme: "dark" },
 ];

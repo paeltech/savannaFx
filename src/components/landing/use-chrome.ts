@@ -31,10 +31,12 @@ export function useChrome(): ChromeState {
       if (!rects.length) return;
       const at = (y: number) => rects.find(({ r }) => r.top <= y && r.bottom > y)?.act;
       const top = at(36);
+      const under = rects.find((a) => a.act === top)?.r;
+      const pastSeam = top?.seam && under && 36 - under.top > (under.bottom - under.top) * top.seam.at;
       const mid = at(vh / 2);
       const next: ChromeState = {
         current: mid?.id ?? (window.scrollY > 0 ? "next" : "begin"),
-        headerTheme: top?.theme ?? "dark",
+        headerTheme: (pastSeam ? top.seam.below : top?.theme) ?? "dark",
         headerGround: top?.id === "solutions" ? "inside" : "default",
         solid: top?.id !== "begin" || window.scrollY > vh * 0.3,
       };

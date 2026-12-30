@@ -91,34 +91,41 @@ export const PrinciplesSection = () => {
   );
 };
 
-export const BrokerBand = () => (
-  <section id="partners" className="lp-band" data-sc-act="flow" data-sc-spotlight="" data-track="pass">
-    <div className="lp-band__field">
-      <ShieldContour
-        className="lp-band__rings"
-        centerX={0.82}
-        centerY={0.5}
-        innerSize={220}
-        spacing={64}
-        strokeWidth={1.25}
-        opacityRange={[0.7, 0.12]}
-      />
-    </div>
-    <div className="lp-wrap lp-band__grid">
-      <div>
-        <p className="lp-label" {...enter()}>
-          For brokers
-        </p>
-        <Headline className="lp-h2" lines={["More than leads.", "Better-equipped traders."]} delay={80} />
-      </div>
-      <div {...enter(220)}>
-        <p className="lp-body">
-          Reach traders in Tanzania and East Africa with a partner that goes beyond referrals. SavannaFX combines local market
-          knowledge, trader education, community and technology to support customer acquisition, engagement and long-term
-          relationships.
-        </p>
-        <div className="lp-actions mt-8">
-          <PrimaryAction to={BROKERS_PATH}>Explore broker partnerships</PrimaryAction>
+/** A dark card floating across the seam between the copper and light sections. */
+export const BrokerCard = () => (
+  <section id="partners" className="lp-brokercard" data-sc-act="flow" data-track="pass">
+    <div className="lp-wrap">
+      <div className="lp-brokercard__lift">
+        <div className="lp-brokercard__card theme-dark" data-sc-spotlight="">
+          <div className="lp-brokercard__field">
+            <ShieldContour
+              className="lp-brokercard__rings"
+              centerX={0.82}
+              centerY={0.5}
+              innerSize={200}
+              spacing={60}
+              strokeWidth={1.25}
+              opacityRange={[0.7, 0.12]}
+            />
+          </div>
+          <div className="lp-brokercard__grid">
+            <div>
+              <p className="lp-label" {...enter()}>
+                For brokers
+              </p>
+              <Headline className="lp-h2" lines={["More than leads.", "Better-equipped traders."]} delay={80} />
+            </div>
+            <div {...enter(220)}>
+              <p className="lp-body">
+                Reach traders in Tanzania and East Africa with a partner that goes beyond referrals. SavannaFX combines local market
+                knowledge, trader education, community and technology to support customer acquisition, engagement and long-term
+                relationships.
+              </p>
+              <div className="lp-actions mt-8">
+                <PrimaryAction to={BROKERS_PATH}>Explore broker partnerships</PrimaryAction>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
