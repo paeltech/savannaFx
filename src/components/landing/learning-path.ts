@@ -1,18 +1,6 @@
-import { useCallback, useState } from "react";
-import { DEFAULT_START, PRINCIPLES, STARTS, type PrincipleId, type StartId } from "./content";
-
-export interface LearningPath {
-  principle: PrincipleId | null;
-  risk: number | null;
-  start: StartId | null;
-}
-
-const PATH_KEY = "savannafx.learningPath";
 const PENDING_KEY = "savannafx.pendingRedirect";
 const REDIRECT_KEY = "redirectAfterLogin";
 const PENDING_TTL = 7 * 24 * 60 * 60 * 1000;
-
-const EMPTY: LearningPath = { principle: null, risk: null, start: null };
 
 const ALLOWED = [
   "/dashboard",
@@ -41,31 +29,6 @@ function write(key: string, value: unknown) {
     /* ignore */
   }
 }
-
-export function loadPath(): LearningPath {
-  const raw = read(PATH_KEY);
-  if (!raw) return EMPTY;
-  const risk = Number(raw.risk);
-  return {
-    principle: PRINCIPLES.find((p) => p.id === raw.principle)?.id ?? null,
-    risk: raw.risk != null && risk > 0 && risk <= 100 ? risk : null,
-    start: STARTS.find((s) => s.id === raw.start)?.id ?? null,
-  };
-}
-
-export function useLearningPath() {
-  const [path, setPath] = useState(loadPath);
-  const update = useCallback((patch: Partial<LearningPath>) => {
-    setPath((prev) => {
-      const next = { ...prev, ...patch };
-      write(PATH_KEY, next);
-      return next;
-    });
-  }, []);
-  return [path, update] as const;
-}
-
-export const startFor = (path: LearningPath) => STARTS.find((s) => s.id === (path.start ?? DEFAULT_START))!;
 
 function readPending(): string | null {
   const raw = read(PENDING_KEY);

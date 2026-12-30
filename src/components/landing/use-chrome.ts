@@ -9,18 +9,9 @@ export interface ChromeState {
   headerTheme: ThemeName;
   headerGround: "inside" | "default";
   solid: boolean;
-  ctaVisible: boolean;
-  railTheme: ThemeName;
 }
 
-const INITIAL: ChromeState = {
-  current: "begin",
-  headerTheme: "dark",
-  headerGround: "default",
-  solid: false,
-  ctaVisible: true,
-  railTheme: "dark",
-};
+const INITIAL: ChromeState = { current: "begin", headerTheme: "dark", headerGround: "default", solid: false };
 
 export function useChrome(): ChromeState {
   const [state, setState] = useState(INITIAL);
@@ -35,17 +26,11 @@ export function useChrome(): ChromeState {
       const at = (y: number) => rects.find(({ r }) => r.top <= y && r.bottom > y)?.act;
       const top = at(36);
       const mid = at(vh / 2);
-      const ctaVisible = Array.from(document.querySelectorAll("[data-cta]")).some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.bottom > 72 && r.top < vh;
-      });
       const next: ChromeState = {
-        current: mid?.id ?? (window.scrollY > 0 ? "path" : "begin"),
+        current: mid?.id ?? (window.scrollY > 0 ? "next" : "begin"),
         headerTheme: top?.theme ?? "dark",
-        headerGround: top?.id === "inside" ? "inside" : "default",
-        solid: top?.id !== "begin",
-        ctaVisible,
-        railTheme: mid?.theme ?? "dark",
+        headerGround: top?.id === "solutions" ? "inside" : "default",
+        solid: top?.id !== "begin" || window.scrollY > vh * 0.15,
       };
       setState((prev) => ((Object.keys(next) as (keyof ChromeState)[]).every((k) => prev[k] === next[k]) ? prev : next));
     };

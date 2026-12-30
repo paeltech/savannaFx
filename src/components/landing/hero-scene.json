@@ -4,7 +4,7 @@
     "origin": [70, 62],
     "anchorY": 0.5,
     "floor": 14,
-    "scrim": "linear-gradient(90deg, rgba(22,22,22,.72) 0%, rgba(22,22,22,.45) 30%, rgba(22,22,22,0) 50%)",
+    "scrim": "linear-gradient(90deg, rgba(22,22,22,.86) 0%, rgba(22,22,22,.7) 34%, rgba(22,22,22,.3) 50%, rgba(22,22,22,0) 62%)",
     "layers": [
       { "id": "sky", "src": "hero-sky.webp", "x": -4, "y": -4, "w": 108, "h": 108, "from": [0, 1.0, 1], "to": [1.5, 1.04, 1] },
       { "id": "far", "src": "hero-far.webp", "x": -4, "y": 42, "w": 110, "from": [0, 1.0, 1], "to": [0.5, 1.07, 1] },
@@ -20,7 +20,7 @@
     "anchorY": 0.8,
     "compact": { "below": 1.9, "shiftY": 6 },
     "floor": 10,
-    "scrim": "linear-gradient(180deg, rgba(22,22,22,.92) 0%, rgba(22,22,22,.85) 38%, rgba(22,22,22,0) 56%)",
+    "scrim": "linear-gradient(180deg, rgba(22,22,22,.92) 0%, rgba(22,22,22,.86) 46%, rgba(22,22,22,0) 64%)",
     "layers": [
       { "id": "sky", "src": "hero-sky-portrait.webp", "x": -4, "y": -4, "w": 108, "h": 108, "from": [0, 1.0, 1], "to": [1, 1.03, 1] },
       { "id": "far", "src": "hero-far-portrait.webp", "x": -24, "y": 58, "w": 140, "from": [0, 1.0, 1], "to": [0.5, 1.05, 1] },

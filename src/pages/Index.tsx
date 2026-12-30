@@ -1,89 +1,85 @@
-import { useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import "@/components/auth-layout/confirm-redirect";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import SiteHeader from "@/components/SiteHeader";
 import PageFooter from "@/components/PageFooter";
 import FAQ from "@/components/FAQ";
 import HeroAct from "@/components/landing/HeroAct";
-import RealityAct from "@/components/landing/RealityAct";
 import MethodAct from "@/components/landing/MethodAct";
-import PrinciplesAct from "@/components/landing/PrinciplesAct";
-import RiskAct from "@/components/landing/RiskAct";
-import InsideAct from "@/components/landing/InsideAct";
-import PathAct from "@/components/landing/PathAct";
-import LessonRail from "@/components/landing/LessonRail";
-import { ACTS, type ActId } from "@/components/landing/content";
-import {
-  clearDestination,
-  restoreDestination,
-  setDestination,
-  startFor,
-  useLearningPath,
-} from "@/components/landing/learning-path";
+import SolutionsAct from "@/components/landing/SolutionsAct";
+import { BrokerBand, PhilosophyBlock, PrinciplesSection, RiskSection, TraderClose, WhyBlock } from "@/components/landing/sections";
+import { ACTS, LEGACY_ACTS, offering, type StartId } from "@/components/landing/content";
+import { clearDestination, restoreDestination } from "@/components/landing/learning-path";
 import { jumpTo, useSceneMode, useScrollCraft, type SceneMode } from "@/components/landing/scroll";
 import { useChrome } from "@/components/landing/use-chrome";
+import { JumpLink } from "@/components/landing/ui";
 import "@/components/landing/landing.css";
 
 const Landing = ({ mode }: { mode: SceneMode }) => {
   const root = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
   const { hash } = useLocation();
-  const [path, update] = useLearningPath();
+  const [focus, setFocus] = useState<{ id: StartId } | null>(null);
   const chrome = useChrome();
   useScrollCraft(root);
 
   useEffect(() => {
     restoreDestination();
-    const id = hash.slice(1);
-    if (ACTS.some((a) => a.id === id)) jumpTo(id, true);
+    const raw = hash.slice(1);
+    const id = LEGACY_ACTS[raw] ?? raw;
+    if (ACTS.some((a) => a.id === id) || id === "contact" || id === "risk-disclosure") jumpTo(id, true);
     else window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     // Only on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const start = () => {
-    setDestination(startFor(path).to);
-    navigate("/signup");
-  };
-  const login = () => {
-    // Without a chosen start, members keep their usual destination.
-    if (path.start) setDestination(startFor(path).to);
-    navigate("/login");
-  };
-
-  const marked: ActId[] = [];
-  if (path.principle) marked.push("principles");
-  if (path.risk != null) marked.push("risk");
-  if (path.start) marked.push("inside");
-
   return (
     <div ref={root} className="lp">
-      <a href="#lesson" className="lp-skip">
+      <a href="#content" className="lp-skip">
         Skip to content
       </a>
-      <SiteHeader
-        landing={{
-          theme: chrome.headerTheme,
-          ground: chrome.headerGround,
-          solid: chrome.solid,
-          hideCta: chrome.ctaVisible,
-          current: chrome.current,
-          marked,
-          onStart: start,
-          onLogin: login,
-        }}
-      />
-      <LessonRail current={chrome.current} theme={chrome.railTheme} marked={marked} />
-      <main id="lesson" tabIndex={-1}>
-        <HeroAct mode={mode} onStart={start} />
-        <RealityAct />
+      <SiteHeader landing={chrome} />
+      <main id="content" tabIndex={-1}>
+        <HeroAct mode={mode} />
+
+        <section id="start" className="lp-start theme-light" data-sc-act="flow">
+          <div className="lp-wrap lp-start__grid">
+            <h2 className="lp-h2 lp-h2--mid">Start where you are.</h2>
+            <article className="lp-path">
+              <h3>New to trading?</h3>
+              <p>Learn how forex works, what moves currency prices and how to understand risk before deciding whether trading is right for you.</p>
+              <Link to={offering("courses").page} className="lp-path__cta">
+                Start learning
+                <ArrowRight aria-hidden="true" size={18} />
+              </Link>
+            </article>
+            <article className="lp-path">
+              <h3>Already trading?</h3>
+              <p>Get market analysis, explore potential trade ideas, use risk tools and refine your approach with guidance from experienced traders.</p>
+              <JumpLink to="solutions" className="lp-path__cta" onJump={() => setFocus({ id: "analysis" })}>
+                Explore trading solutions
+                <ArrowRight aria-hidden="true" size={18} />
+              </JumpLink>
+            </article>
+          </div>
+        </section>
+
+        <SolutionsAct compact={mode.portrait} focus={focus} />
+
+        <section id="approach" className="lp-section lp-approach theme-light" data-sc-act="flow">
+          <div className="lp-wrap">
+            <WhyBlock compact />
+            <PhilosophyBlock />
+          </div>
+        </section>
+
         <MethodAct mode={mode} />
-        <PrinciplesAct mode={mode} value={path.principle} onChange={(principle) => update({ principle })} />
-        <RiskAct value={path.risk} onChange={(risk) => update({ risk })} />
-        <InsideAct mode={mode} value={path.start} onChange={(s) => update({ start: s })} />
-        <FAQ start={path.start} />
-        <PathAct mode={mode} path={path} onStart={start} onLogin={login} />
+        <RiskSection />
+        <PrinciplesSection mode={mode} />
+        <BrokerBand />
+        <FAQ />
+        <TraderClose />
       </main>
       <PageFooter />
     </div>

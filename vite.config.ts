@@ -20,9 +20,9 @@ export default defineConfig({
       includeAssets: ['robots.txt'],
       manifest: {
         id: '/',
-        name: 'SavannaFX | Trading education built on discipline',
+        name: 'SavannaFX — Forex Education, Analysis, Signals & Trading Tools',
         short_name: 'SavannaFX',
-        description: 'Learn to read the market and build a disciplined trading process. Forex education, analysis, signals and mentorship from SavannaFX.',
+        description: 'New to forex or already trading? Explore courses, market analysis, signals, risk tools and mentorship in one place.',
         lang: 'en',
         dir: 'ltr',
         theme_color: Palette.obsidian,

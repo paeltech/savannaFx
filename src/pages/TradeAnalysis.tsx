@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { format, isValid, parseISO } from "date-fns";
 import { BookOpen, CalendarIcon, CheckCircle2, LineChart, Loader2, Lock, X } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { offering } from "@/components/landing/content";
 import AnalysisDetail from "@/components/dashboard/AnalysisDetail";
 import AnalysisPage, { AnalysisTags } from "@/components/dashboard/AnalysisPage";
 import { DetailState } from "@/components/dashboard/detail";
@@ -52,6 +53,8 @@ interface Purchase {
   purchased_at: string;
   trade_analysis: TradeAnalysis;
 }
+
+const { hero } = offering("analysis");
 
 const TRADING_PAIRS: { value: TradingPair; label: string }[] = [
   { value: "XAUUSD", label: "XAU/USD (Gold)" },
@@ -377,9 +380,9 @@ const TradeAnalysis: React.FC = () => {
   return (
     <DashboardLayout>
       <PageHeader
-        eyebrow="Markets"
-        title="Trade analysis"
-        description="Daily context for the pairs you follow, to help you read conditions before you act."
+        eyebrow="Trade analysis"
+        title={hero.title}
+        description={hero.text}
       >
         <SlidingTabs
           label="Analysis views"

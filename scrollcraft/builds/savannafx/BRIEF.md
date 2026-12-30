@@ -1,5 +1,7 @@
 # SavannaFX landing page brief
 
+> **Superseded in part.** The live homepage follows the December 2026 conversion-focused copy. Sections were reordered, the hero and product carousel no longer pin, and the lesson rail, learning-path choices and pace notes were removed. `src/components/landing/content.ts` and `src/pages/Index.tsx` hold the current copy and order. This document records the original build.
+
 **Self-authored under explicit creative delegation.**
 
 No scroll-craft interview took place. The journey, peak and signature interaction come from the approved brand refresh plan, which a planning agent wrote. The instruction for this build was to write a self-authored brief and proceed without waiting for approval. Each answer below is labelled:

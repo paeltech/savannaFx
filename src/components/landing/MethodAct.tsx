@@ -1,27 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import ShieldContour from "@/components/brand/ShieldContour";
 import { buildField, drawField, PHASES, seriesPath, type Field } from "./pace-geometry";
 import { isJumping, pinnedProgress, reportState, smoothstep, type SceneMode } from "./scroll";
 
 const LABEL = "Illustrative sample. Not real market data.";
-const BODY = "SavannaFX teaches traders to navigate market uncertainty with knowledge, preparation and self-control.";
-const NOTES = {
-  fast: "Speed makes everything look urgent.",
-  line: "Look at the whole range before any single move.",
-  terrain: "Step back and the swings become a landscape.",
-  shield: "This is the pace to decide at.",
-};
-type NoteKey = keyof typeof NOTES;
-
-const REST_MS = 700;
-const noteFor = (p: number): NoteKey => (p < 0.3 ? "line" : p < 0.6 ? "terrain" : "shield");
+const STATES = [
+  { title: "Markets move.", caption: "Prices change. No one can predict every move.", cue: "0 0.24 0 0.25" },
+  { title: "Understand the market.", caption: "See what is behind the price movement.", cue: "0.24 0.54 0.2 0.2" },
+];
+const BODY = "You cannot control what the market does. You can learn to understand it, plan your risk and make informed decisions.";
 
 const LiveMethod = ({ compact }: { compact: boolean }) => {
   const actRef = useRef<HTMLElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const backdropRef = useRef<HTMLImageElement>(null);
-  const [note, setNote] = useState<{ key: NoteKey; shown: boolean }>({ key: "line", shown: false });
 
   useEffect(() => {
     const act = actRef.current;
@@ -32,27 +25,12 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
 
     let field: Field | null = null;
     let frame = 0;
-    let restTimer = 0;
     let last = performance.now();
     let lastY = window.scrollY;
     let speed = 0;
     let d = 0;
     let phase = 0;
     let visible = false;
-    let shown: NoteKey | null = null;
-
-    const show = (key: NoteKey | null) => {
-      if (key === shown) return;
-      shown = key;
-      setNote((prev) => ({ key: key ?? prev.key, shown: key !== null }));
-    };
-
-    const scheduleRest = () => {
-      clearTimeout(restTimer);
-      restTimer = window.setTimeout(() => {
-        if (visible) show(noteFor(pinnedProgress(act)));
-      }, REST_MS);
-    };
 
     const [lo, hi] = compact ? [0.6, 2.4] : [0.4, 1.8];
 
@@ -75,9 +53,6 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
       if (speed < 0.01) speed = 0;
       phase += dt * 5;
 
-      if (d > 0.5) show("fast");
-      else if (shown === "fast" && d < 0.3) show(null);
-
       const p = pinnedProgress(act);
       if (field) drawField(ctx, field, p, d, phase);
 
@@ -98,8 +73,6 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
 
     const onScroll = () => {
       if (!visible) return;
-      if (shown !== "fast") show(null);
-      scheduleRest();
       wake();
     };
 
@@ -123,14 +96,11 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
       visible = entry.isIntersecting;
       lastY = window.scrollY;
       if (visible) {
-        scheduleRest();
         wake();
       } else {
         cancelAnimationFrame(frame);
         frame = 0;
-        clearTimeout(restTimer);
         d = speed = 0;
-        show(null);
         reportState(act, false, "");
       }
     });
@@ -141,13 +111,12 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
       ro.disconnect();
       io.disconnect();
       cancelAnimationFrame(frame);
-      clearTimeout(restTimer);
       window.removeEventListener("scroll", onScroll);
     };
   }, [compact]);
 
   return (
-    <section ref={actRef} id="method" className="lp-method" data-sc-act="pin" data-sc-span={3} data-jump-at={0.78}>
+    <section ref={actRef} id="method" className="lp-method" data-sc-act="pin" data-sc-span={compact ? 2.2 : 2.6} data-jump-at={0.78}>
       <div className="lp-method__stage" data-sc-stage="">
         <div className="lp-method__field">
           <img ref={backdropRef} className="lp-method__backdrop" src="/scenes/terrain.webp" alt="" loading="lazy" />
@@ -155,24 +124,23 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
             <canvas ref={canvasRef} aria-hidden="true" />
           </div>
           <p className="lp-method__label">{LABEL}</p>
-          <p className="lp-method__note" data-shown={note.shown} data-note={note.key} aria-hidden="true">
-            {NOTES[note.key]}
-          </p>
         </div>
         <div className="lp-method__panel">
-          <p className="lp-h2 lp-method__greet" data-sc-cue="0 0.22 0 0.3">
-            Markets move.
-          </p>
-          <h2 className="lp-h2 lp-method__title">
-            <span data-sc-cue="0.22 1 0.12 0">Read the terrain.</span>{" "}
-            <span data-sc-cue="0.46 1 0.18 0">Master your response.</span>
-          </h2>
-          <p className="lp-body lp-method__body" data-sc-cue="0.62 1 0.25 0">
-            {BODY}
-          </p>
-          <p className="sr-only">
-            {NOTES.line} {NOTES.terrain} {NOTES.shield}
-          </p>
+          {STATES.map((s) => (
+            <div key={s.title} className="lp-method__state" data-sc-cue={s.cue}>
+              <h2 className="lp-h2 lp-method__title">{s.title}</h2>
+              <p className="lp-method__caption">{s.caption}</p>
+            </div>
+          ))}
+          <div className="lp-method__state">
+            <h2 className="lp-h2 lp-method__title">
+              <span data-sc-cue="0.54 1 0.13 0">Read the terrain.</span>{" "}
+              <span data-sc-cue="0.6 1 0.15 0">Master your response.</span>
+            </h2>
+            <p className="lp-body lp-method__body" data-sc-cue="0.66 1 0.2 0">
+              {BODY}
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -183,26 +151,27 @@ const StillMethod = () => (
   <section id="method" className="lp-method lp-method--still" data-sc-act="flow">
     <div className="lp-wrap lp-method__still">
       <div>
-        <p className="lp-lede text-primary">Markets move.</p>
-        <h2 className="lp-h2 lp-method__title mt-4"><span>Read the terrain.</span> <span>Master your response.</span></h2>
+        <dl className="lp-method__steps">
+          {STATES.map((s) => (
+            <div key={s.title}>
+              <dt>{s.title}</dt>
+              <dd>{s.caption}</dd>
+            </div>
+          ))}
+        </dl>
+        <h2 className="lp-h2 lp-method__title mt-10"><span>Read the terrain.</span> <span>Master your response.</span></h2>
         <p className="lp-body mt-6">{BODY}</p>
-        <figure className="lp-method__sample">
-          <svg viewBox="0 0 400 120" aria-hidden="true" preserveAspectRatio="none">
-            <path d={seriesPath(400, 120)} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-          </svg>
-          <figcaption>
-            <span className="block text-foreground-secondary">{NOTES.line}</span>
-            {LABEL}
-          </figcaption>
-        </figure>
       </div>
-      <div>
+      <figure>
         <div className="lp-method__stillfield">
           <img className="lp-method__backdrop" src="/scenes/terrain.webp" alt="" loading="lazy" />
           <ShieldContour className="absolute inset-0" innerSize={130} rings={14} strokeWidth={1.25} opacityRange={[0.95, 0.4]} />
+          <svg className="lp-method__sample" viewBox="0 0 400 120" aria-hidden="true" preserveAspectRatio="none">
+            <path d={seriesPath(400, 120)} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          </svg>
         </div>
-        <p className="lp-method__stillnote">{NOTES.shield}</p>
-      </div>
+        <figcaption className="lp-small mt-3">{LABEL}</figcaption>
+      </figure>
     </div>
   </section>
 );

@@ -1,5 +1,7 @@
 # SavannaFX scroll score
 
+> **Superseded in part.** The live homepage follows the December 2026 conversion-focused copy. Sections were reordered, the hero and product carousel no longer pin, and the lesson rail, learning-path choices and pace notes were removed. `src/components/landing/content.ts` and `src/pages/Index.tsx` hold the current copy and order. This document records the original build.
+
 Companion to [BRIEF.md](BRIEF.md) and [LAYERS.md](LAYERS.md).
 
 ## Grammar: guided lesson (new)

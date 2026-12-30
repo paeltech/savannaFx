@@ -12,7 +12,7 @@ export interface ScreenImage {
 }
 
 export interface ProductScreen {
-  /** 16:10 image for the desktop rail. */
+  /** 16:10 image for desktop. */
   wide: ScreenImage;
   /** Square image that stays legible on phones. Falls back to `wide`. */
   compact?: ScreenImage;
@@ -26,7 +26,7 @@ const screen = (id: StartId, alt: string, compactAlt: string): ProductScreen => 
 });
 
 /**
- * Screenshot slots for the "Inside" rail. A null slot shows a plain contour
+ * Screenshot slots for the product carousel and product pages. A null slot shows a plain contour
  * panel. Files in public/scenes/product/ are cut by
  * scrollcraft/builds/savannafx/tools/build_product_screens.py.
  * Screenshots must not show product prices.
@@ -47,11 +47,10 @@ export const PRODUCT_SCREENS: Record<StartId, ProductScreen | null> = {
     "Sample signal cards in the SavannaFX dashboard showing entries, stop losses and targets",
     "Sample signal cards in the SavannaFX app showing entries, stop losses and targets",
   ),
-  mentorship: screen(
-    "mentorship",
-    "The one-on-one mentorship page in the SavannaFX dashboard",
-    "The mentorship programme page in the SavannaFX app",
-  ),
+  mentorship: {
+    ...screen("mentorship", "The one-on-one mentorship page in the SavannaFX dashboard", "The mentorship programme page in the SavannaFX app"),
+    wide: { src: "/scenes/product/mentorship-wide-v2.webp", width: 1200, height: 750 },
+  },
   events: screen(
     "events",
     "Sample event cards in the SavannaFX dashboard with dates, formats and locations",

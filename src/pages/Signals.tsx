@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Calculator, Clock, ShieldCheck, Signal as SignalIcon } from "lucide-react";
 import { accessRemainingLabel, calendarDaysRemaining } from "@shared/utils/signal-payment";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { CALCULATOR_COPY, offering } from "@/components/landing/content";
 import SlidingTabs from "@/components/dashboard/SlidingTabs";
 import { Reveal } from "@/components/dashboard/motion";
 import { DetailCard, DetailState } from "@/components/dashboard/detail";
@@ -21,6 +22,8 @@ import { adminLinks } from "@/utils/admin";
 import { formatDate, formatPair } from "@/utils/dashboard";
 
 type Filter = "all" | "active" | "past";
+
+const { hero } = offering("signals");
 
 const normalize = (text: string) => text.toLowerCase().replace(/[\s/]/g, "");
 
@@ -97,7 +100,7 @@ const Signals: React.FC = () => {
                     <p className="type-body-small mb-4 text-muted-foreground">
                       Work out a position size that fits the risk you are willing to take.
                     </p>
-                    <ArrowLink to="/dashboard/lot-size">Size a position</ArrowLink>
+                    <ArrowLink to="/dashboard/lot-size">{CALCULATOR_COPY.cta}</ArrowLink>
                   </DetailCard>
                 }
               />
@@ -112,13 +115,9 @@ const Signals: React.FC = () => {
   return (
     <DashboardLayout>
       <PageHeader
-        eyebrow="Markets"
-        title="Signals"
-        description={
-          isPaidMember
-            ? "Trade ideas with a defined entry, stop loss and targets. Check each one against your own plan."
-            : "Trade ideas with a defined entry, stop loss and targets, available with a signal pass."
-        }
+        eyebrow="Signals"
+        title={hero.title}
+        description={isPaidMember ? hero.text : `${hero.text} Signals are available with a signal pass.`}
         actions={
           isPaidMember && (
             <>
@@ -130,7 +129,7 @@ const Signals: React.FC = () => {
               <Button asChild variant="outline" size="sm" className="border-border bg-card">
                 <Link to="/dashboard/lot-size">
                   <Calculator aria-hidden="true" />
-                  Size a position
+                  {CALCULATOR_COPY.cta}
                 </Link>
               </Button>
             </>

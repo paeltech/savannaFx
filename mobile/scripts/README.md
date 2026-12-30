@@ -11,6 +11,7 @@ npm run generate-icons              # mobile and web assets
 npm run generate-icons -- --mobile  # mobile assets only
 npm run generate-icons -- --web     # web assets only
 npm run generate-icons -- --favicon # web favicons only
+npm run generate-icons -- --share   # social share image only
 ```
 
 `sharp` and `playwright` are dev dependencies of the mobile app. The share image is rendered in a browser so it uses the font bound in `src/fonts.css`. The script uses Playwright's Chromium or an installed Google Chrome. Otherwise run `npx playwright install chromium` or set `CHROME_PATH`.
@@ -43,7 +44,7 @@ Written to `public/brand/` with a version suffix.
 | `savannafx-maskable-{192,512}-v2.png` | Maskable PWA icons |
 | `savannafx-icon-96-v2.png` | PWA shortcuts |
 | `savannafx-email-logo-v2.png` | Email logo, shown at 208 × 68 |
-| `savannafx-share-v2.jpg` | 1200 × 630 social share image |
+| `savannafx-share-v3.jpg` | 1200 × 630 social share image |
 
 The script also writes `public/favicon.ico`, `public/apple-touch-icon.png` and `public/apple-touch-icon-precomposed.png`, which browsers and crawlers request directly, and `public/assets/placeholder.svg`, the fallback cover for courses and events.
 
@@ -55,5 +56,5 @@ The favicon has its own version, `FAVICON_VERSION`. Safari keeps a cached favico
 
 - `BRAND_COLORS` mirrors `shared/constants/colors.ts`.
 - `ICON` sets the size of the mark in each icon. A `mark` of 0.66 or less keeps the full brand clear space. Favicons fill most of the tile because they render below the 24 px minimum.
-- `SHARE` holds the share image copy.
+- `SHARE` holds the share image copy. Bump `SHARE_VERSION` and update `index.html` when it changes.
 - `EMAIL_LOGO` sets the email logo size and is checked for clear space.

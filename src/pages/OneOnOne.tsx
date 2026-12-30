@@ -14,12 +14,15 @@ import {
   Video,
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { offering } from "@/components/landing/content";
 import { Reveal } from "@/components/dashboard/motion";
 import { FeatureList } from "@/components/dashboard/ui";
 import ShieldContour from "@/components/brand/ShieldContour";
 import RiskNote from "@/components/common/RiskNote";
 import { Button } from "@/components/ui/button";
 import { enquiryHref } from "@/utils/dashboard";
+
+const { hero } = offering("mentorship");
 
 const ENQUIRY = enquiryHref("One-on-One Mentorship enquiry", "mentorship");
 
@@ -62,10 +65,10 @@ const OneOnOne: React.FC = () => (
       <div className="max-w-xl p-6 sm:p-10">
         <p className="type-overline text-primary">One-on-One Mentorship</p>
         <h1 className="mt-4 text-3xl font-extrabold leading-[1.1] tracking-tight [text-wrap:balance] sm:text-[44px]">
-          Build your process with a mentor.
+          {hero.title}
         </h1>
         <p className="type-body-large mt-4 text-foreground-secondary">
-          Five private sessions on your strategy, risk and decision-making, shaped around how you trade.
+          {hero.text}
         </p>
         <Button asChild size="lg" className="mt-7 font-bold">
           <Link to={ENQUIRY}>Enquire about mentorship</Link>

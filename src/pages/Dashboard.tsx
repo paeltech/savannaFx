@@ -167,9 +167,9 @@ const DailyTip = () => {
       ) : (
         <>
           <div className="mt-5">
-            <h2 className="type-h2">{tip?.title ?? "Clarity before action."}</h2>
+            <h2 className="type-h2">{tip?.title ?? "Built for the prepared."}</h2>
             <p className="type-body-small mt-3 line-clamp-4 text-foreground-secondary">
-              {tip?.body ?? "Understand the context and the risk before you commit. A repeatable process matters more than any single trade."}
+              {tip?.body ?? "You cannot control what the market does. You can learn to understand it, plan your risk and make informed decisions."}
             </p>
           </div>
           {tip && (

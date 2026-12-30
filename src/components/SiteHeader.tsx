@@ -1,46 +1,34 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import type { ThemeName } from "@shared/constants/colors";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import NotificationDropdown from "@/components/notifications/NotificationDropdown";
-import { ACTS, HEADER_LINKS, type ActId } from "@/components/landing/content";
-import { loadPath, setDestination, startFor } from "@/components/landing/learning-path";
+import { BROKERS_PATH, HEADER_LINKS, OFFERINGS, type NavLink } from "@/components/landing/content";
 import { jumpTo, useMediaQuery } from "@/components/landing/scroll";
-import { ActLink, StartLearning } from "@/components/landing/ui";
+import { ActLink, GetStarted, SiteLink } from "@/components/landing/ui";
+import type { ChromeState } from "@/components/landing/use-chrome";
 import { cn } from "@/lib/utils";
 import "@/components/landing/chrome.css";
 
 type SiteHeaderProps = {
-  /** Landing page state. Other pages get the plain header. */
-  landing?: {
-    theme: ThemeName;
-    ground: "inside" | "default";
-    solid: boolean;
-    hideCta: boolean;
-    current: ActId;
-    marked: ActId[];
-    onStart: () => void;
-    onLogin: () => void;
-  };
+  /** Homepage state. Other pages get the plain header. */
+  landing?: ChromeState;
+  /** Keeps the trader signup action out of the bar, for pages with their own audience. */
+  quietCta?: boolean;
 };
 
-const SiteHeader = ({ landing }: SiteHeaderProps) => {
+const SiteHeader = ({ landing, quietCta }: SiteHeaderProps) => {
   const { session } = useSupabaseSession();
-  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const narrow = useMediaQuery("(max-width: 767px)");
   const [open, setOpen] = useState(false);
 
-  const owned = !!landing;
-  const theme = landing?.theme ?? "dark";
+  const theme = landing?.headerTheme ?? "dark";
+  const links = session ? HEADER_LINKS.filter((l) => !l.act) : HEADER_LINKS;
+  const close = () => setOpen(false);
 
-  const start = () => {
-    if (landing) return landing.onStart();
-    setDestination(startFor(loadPath()).to);
-    navigate("/signup");
-  };
-  const login = () => (landing ? landing.onLogin() : navigate("/login"));
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -49,13 +37,27 @@ const SiteHeader = ({ landing }: SiteHeaderProps) => {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const menuLinks = owned ? ACTS : HEADER_LINKS;
+  const renderLink = (l: NavLink) => {
+    const here = l.to === pathname;
+    const near =
+      (landing && l.covers?.includes(landing.current)) || (l.act === "start" && OFFERINGS.some((o) => o.page === pathname));
+    const current = here ? "page" : near ? "location" : undefined;
+    return l.act ? (
+      <ActLink key={l.label} to={l.act} onJump={close} aria-current={current}>
+        {l.label}
+      </ActLink>
+    ) : (
+      <SiteLink key={l.label} to={l.to} onJump={close} aria-current={current}>
+        {l.label}
+      </SiteLink>
+    );
+  };
 
   return (
     <header
       className={cn("site-header", `theme-${theme}`)}
       data-solid={!landing || landing.solid || open}
-      data-ground={landing?.ground ?? "default"}
+      data-ground={landing?.headerGround ?? "default"}
     >
       <div className="site-header__bar">
         <Link
@@ -63,23 +65,17 @@ const SiteHeader = ({ landing }: SiteHeaderProps) => {
           className="site-header__logo"
           aria-label="SavannaFX home"
           onClick={(e) => {
-            if (!owned) return;
+            if (!landing) return;
             e.preventDefault();
-            setOpen(false);
+            close();
             jumpTo("begin");
           }}
         >
-          <BrandLogo background={theme} width={narrow ? 132 : 164} label="" />
+          <BrandLogo background={theme} width={narrow ? 124 : 164} label="" />
         </Link>
 
         <nav className="site-header__nav" aria-label="Main">
-          {session
-            ? null
-            : HEADER_LINKS.map((l) => (
-                <ActLink key={l.id} to={l.id} aria-current={landing?.current === l.id ? "step" : undefined}>
-                  {l.label}
-                </ActLink>
-              ))}
+          {links.map(renderLink)}
         </nav>
 
         <div className="site-header__actions">
@@ -92,48 +88,49 @@ const SiteHeader = ({ landing }: SiteHeaderProps) => {
             </>
           ) : (
             <>
-              <button type="button" className="site-header__login" onClick={login}>
+              {pathname !== BROKERS_PATH && (
+                <Link to={BROKERS_PATH} className="site-header__brokers">
+                  For brokers
+                </Link>
+              )}
+              <Link to="/login" className="site-header__login site-header__login--bar">
                 Log in
-              </button>
-              <span className="site-header__cta" data-hidden={!!landing?.hideCta}>
-                <StartLearning onStart={start} size="sm" />
-              </span>
+              </Link>
+              {!quietCta && (
+                <span className="site-header__cta">
+                  <GetStarted size="sm" />
+                </span>
+              )}
             </>
           )}
-          {!session && (
-            <button
-              type="button"
-              className="site-header__menu"
-              aria-label={open ? "Close menu" : "Open menu"}
-              aria-expanded={open}
-              aria-controls="site-menu"
-              onClick={() => setOpen((o) => !o)}
-            >
-              {open ? <X size={22} /> : <Menu size={22} />}
-            </button>
-          )}
+          <button
+            type="button"
+            className="site-header__menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
       </div>
 
-      {owned && (
-        <div className="site-header__progress" aria-hidden="true">
-          <span data-sc-progress="" />
-        </div>
-      )}
-
       {open && (
-        <nav id="site-menu" className="site-menu" aria-label="Sections">
+        <nav id="site-menu" className="site-menu" aria-label="Menu">
           <ul>
-            {menuLinks.map((l) => (
-              <li key={l.id}>
-                <ActLink to={l.id} onJump={() => setOpen(false)} aria-current={landing?.current === l.id ? "step" : undefined}>
-                  {l.label}
-                  {landing?.marked.includes(l.id) && <span className="site-menu__mark">Chosen</span>}
-                </ActLink>
-              </li>
+            {links.map((l) => (
+              <li key={l.label}>{renderLink(l)}</li>
             ))}
+            {!session && (
+              <li>
+                <Link to="/login" onClick={close}>
+                  Log in
+                </Link>
+              </li>
+            )}
           </ul>
-          <StartLearning onStart={start} className="mt-6 w-full" />
+          {!session && <GetStarted className="mt-6 w-full" />}
         </nav>
       )}
     </header>

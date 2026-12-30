@@ -96,12 +96,11 @@ const Login: React.FC = () => {
     <AuthLayout
       title="Log in"
       description="Welcome back. Continue where you left off."
-      line="Clarity before action."
       footer={
         <>
           New to SavannaFX?{" "}
           <Link to="/signup" className={authLink}>
-            Start learning
+            Get started
           </Link>
         </>
       }

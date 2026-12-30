@@ -26,7 +26,7 @@ export interface SceneMode {
   motion: boolean;
   /** Portrait composition for phones. */
   portrait: boolean;
-  /** Wide layout with room for the sideways rail. */
+  /** Wide layout with room for side-by-side scenes. */
   wide: boolean;
 }
 
@@ -112,7 +112,9 @@ export function jumpTo(id: ActId | string, instant = false) {
   if (!el) return;
   const top = el.getBoundingClientRect().top + window.scrollY;
   const pinned = el.dataset.scAct === "pin" || el.dataset.scAct === "pan";
-  const at = pinned ? Number(el.dataset.jumpAt ?? 0) * (el.offsetHeight - window.innerHeight) : 0;
+  const at = pinned
+    ? Number(el.dataset.jumpAt ?? 0) * (el.offsetHeight - window.innerHeight)
+    : -(parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
   const smooth = !instant && !prefersReducedMotion();
   jumpUntil = performance.now() + (smooth ? 2200 : 200);
   window.scrollTo({ top: top + at, behavior: smooth ? "smooth" : ("instant" as ScrollBehavior) });

@@ -13,6 +13,7 @@
  *   npm run generate-icons -- --mobile  mobile assets only
  *   npm run generate-icons -- --web     web assets only
  *   npm run generate-icons -- --favicon web favicons only
+ *   npm run generate-icons -- --share   social share image only
  *
  * See scripts/README.md.
  */
@@ -43,13 +44,15 @@ const WEB_VERSION = 'v2';
 // Browsers, Safari above all, keep a favicon for as long as its URL stays the
 // same. Bump this whenever the favicon changes and update index.html.
 const FAVICON_VERSION = 'v3';
+// Bump this when the share copy changes and update index.html.
+const SHARE_VERSION = 'v3';
 
 // Share image copy. Keep it in step with the landing page hero.
 const SHARE = {
   width: 1200,
   height: 630,
-  headline: ['Read the', 'market.'],
-  subline: ['Learn the fundamentals.', 'Build a disciplined process.'],
+  headline: ['Become a', 'better trader.'],
+  subline: ['One place to learn, prepare', 'and grow as a trader.'],
 };
 
 // Display size of the email logo. Must match the <img> in
@@ -292,7 +295,7 @@ function shareHtml() {
     linear-gradient(90deg, ${obsidian} 0%, ${obsidian} 36%, rgba(22,22,22,0.82) 46%, rgba(22,22,22,0.25) 62%, rgba(22,22,22,0) 74%),
     linear-gradient(0deg, rgba(22,22,22,0.7) 0%, rgba(22,22,22,0) 30%); }
   .copy { position: absolute; left: ${margin}px; top: 72px; bottom: 76px; display: flex; flex-direction: column; justify-content: space-between; }
-  h1 { font-size: 124px; line-height: 0.98; font-weight: 800; letter-spacing: -0.03em; margin-left: -5px; }
+  h1 { font-size: 104px; line-height: 0.98; font-weight: 800; letter-spacing: -0.03em; margin-left: -5px; }
   p { margin-top: 30px; font-size: 31px; line-height: 1.3; font-weight: 400; color: ${copper}; }
   svg { display: block; }
 </style></head><body>
@@ -336,7 +339,7 @@ async function generateShareImage() {
     if (!loaded) throw new Error('The brand font from src/fonts.css did not load.');
 
     const shot = await page.screenshot({ type: 'png' });
-    const file = webFile('share', 'jpg');
+    const file = webFile('share', 'jpg', SHARE_VERSION);
     ensureDir(file);
     // JPEG keeps the file well under the 300 KB limit some messengers apply.
     await sharp(shot)
@@ -396,7 +399,7 @@ async function generateWeb() {
 
 async function main() {
   const args = process.argv.slice(2);
-  const targets = { '--mobile': generateMobile, '--web': generateWeb, '--favicon': generateFavicons };
+  const targets = { '--mobile': generateMobile, '--web': generateWeb, '--favicon': generateFavicons, '--share': generateShareImage };
   const unknown = args.filter((arg) => !targets[arg]);
   if (unknown.length) throw new Error(`Unknown option ${unknown.join(' ')}. Use ${Object.keys(targets).join(', ')}.`);
   for (const arg of args.length ? args : ['--mobile', '--web']) await targets[arg]();

@@ -26,6 +26,10 @@ import Notifications from "./pages/Notifications";
 import Login from "./pages/Login";
 import SignupPage from "@/components/auth-layout/SignupPage";
 import Privacy from "./pages/Privacy";
+import About from "./pages/About";
+import Brokers from "./pages/Brokers";
+import OfferingPage from "./pages/Offering";
+import { ABOUT_PATH, BROKERS_PATH, OFFERINGS } from "@/components/landing/content";
 import DeleteAccount from "./pages/DeleteAccount";
 import SupabaseSessionProvider from "@/components/auth/SupabaseSessionProvider";
 import RequireAuth from "@/components/auth/RequireAuth";
@@ -59,6 +63,11 @@ const App = () => (
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path={ABOUT_PATH} element={<About />} />
+            <Route path={BROKERS_PATH} element={<Brokers />} />
+            {OFFERINGS.map((o) => (
+              <Route key={o.id} path={o.page} element={<OfferingPage key={o.id} id={o.id} />} />
+            ))}
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="/dashboard" element={<RequireAuth><DashboardOrRedirectAdmin /></RequireAuth>} />
             <Route path="/dashboard/trade-with-savanna" element={<RequireAuth><TradeWithSavanna /></RequireAuth>} />

@@ -434,7 +434,7 @@ const PaywallFrame = ({ step, children }: { step: 1 | 2; children: React.ReactNo
         reveal
       />
       <p className="type-overline text-primary">Signal pass</p>
-      <p className="mt-3 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">Clarity before action.</p>
+      <p className="mt-3 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">Find trade ideas worth evaluating.</p>
       <ul className="mt-6 space-y-3">
         {included.map((item) => (
           <li key={item} className="type-body-small flex gap-3 text-foreground-secondary">

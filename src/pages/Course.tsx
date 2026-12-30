@@ -1,7 +1,8 @@
 import React from "react";
 import { useSearchParams } from "react-router-dom";
-import { Compass, Eye, GraduationCap, Hourglass, Repeat } from "lucide-react";
+import { BookOpen, Compass, GraduationCap, Hourglass, Repeat } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { offering, PRINCIPLES, PRINCIPLES_TITLE } from "@/components/landing/content";
 import SlidingTabs from "@/components/dashboard/SlidingTabs";
 import { Reveal } from "@/components/dashboard/motion";
 import { ArrowLink, FeatureList, SearchField } from "@/components/dashboard/ui";
@@ -15,12 +16,10 @@ import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import FilterSaveBar from "@/components/forms/FilterSaveBar.tsx";
 
-const principles = [
-  { icon: Repeat, title: "Discipline", description: "Develop a repeatable process." },
-  { icon: Compass, title: "Adaptability", description: "Respond to changing conditions." },
-  { icon: Hourglass, title: "Patience", description: "Wait for the right moment." },
-  { icon: Eye, title: "Awareness", description: "Understand context and risk." },
-];
+const { hero } = offering("courses");
+
+const principleIcons = { knowledge: BookOpen, discipline: Repeat, patience: Hourglass, adaptability: Compass };
+const principles = PRINCIPLES.map((p) => ({ icon: principleIcons[p.id], title: p.name, description: p.text }));
 
 const CoursePage: React.FC = () => {
   const { session } = useSupabaseSession();
@@ -69,7 +68,7 @@ const CoursePage: React.FC = () => {
 
   return (
     <DashboardLayout>
-      <PageHeader eyebrow="Learn" title="Courses" description="Learn the fundamentals. Build a disciplined process.">
+      <PageHeader eyebrow="Courses" title={hero.title} description={hero.text}>
         <SlidingTabs
           label="Course views"
           value={tab}
@@ -133,10 +132,7 @@ const CoursePage: React.FC = () => {
 
       <section className="mt-10 border-t border-border pt-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="type-h3">What our teaching is built on</h2>
-            <p className="type-body-small mt-1 text-muted-foreground">Four principles for making informed, disciplined decisions.</p>
-          </div>
+          <h2 className="type-h3">{PRINCIPLES_TITLE.join(" ")}</h2>
           <ArrowLink to="/dashboard/one-on-one">Learn one-on-one</ArrowLink>
         </div>
         <FeatureList items={principles} className="xl:grid-cols-4" />

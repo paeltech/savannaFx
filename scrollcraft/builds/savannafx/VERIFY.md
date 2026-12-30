@@ -1,5 +1,7 @@
 # SavannaFX verification
 
+> **Superseded in part.** The live homepage follows the December 2026 conversion-focused copy. Sections were reordered, the hero and product carousel no longer pin, and the lesson rail, learning-path choices and pace notes were removed. `src/components/landing/content.ts` and `src/pages/Index.tsx` hold the current copy and order. This document records the original build.
+
 ## Capture checks
 
 `scrollcraft/vendor/scripts/shoot.mjs`, six samples per act, in headless Chrome.

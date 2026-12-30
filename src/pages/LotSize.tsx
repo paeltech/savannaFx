@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { Calculator, RotateCcw } from "lucide-react";
 import { accountCurrencies, calculateLotSize, currencyPairs } from "@shared/utils/lot-size";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { CALCULATOR_COPY, offering } from "@/components/landing/content";
 import { AnimatedBar, AnimatedNumber } from "@/components/dashboard/motion";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -11,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+
+const { hero } = offering("tools");
 
 const fieldClass = "h-11 tabular-nums [appearance:textfield] md:text-base [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 const twoDp = (value: number) => value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -52,9 +55,9 @@ const LotSize: React.FC = () => {
   return (
     <DashboardLayout>
       <PageHeader
-        eyebrow="Tools"
-        title="Lot size calculator"
-        description="Decide how much you are prepared to lose, then size the position to match."
+        eyebrow="Lot size calculator"
+        title={hero.title}
+        description={hero.text}
         actions={
           <Button type="button" onClick={handleReset} variant="outline" size="sm" className="border-border bg-card">
             <RotateCcw aria-hidden="true" />
@@ -86,9 +89,9 @@ const LotSize: React.FC = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="pair" className="type-label">Currency pair</Label>
+            <Label htmlFor="pair" className="type-label">Trading instrument</Label>
             <Select value={currencyPair} onValueChange={setCurrencyPair}>
-              <SelectTrigger id="pair" className="h-11"><SelectValue placeholder="Select currency pair" /></SelectTrigger>
+              <SelectTrigger id="pair" className="h-11"><SelectValue placeholder="Select instrument" /></SelectTrigger>
               <SelectContent>
                 {currencyPairs.map((pair) => (
                   <SelectItem key={pair.value} value={pair.value}>{pair.label}</SelectItem>
@@ -98,11 +101,11 @@ const LotSize: React.FC = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="risk" className="type-label">Risk per trade</Label>
+            <Label htmlFor="risk" className="type-label">Planned risk</Label>
             <Affix suffix="%">
-              <Input id="risk" type="number" inputMode="decimal" value={riskPercentage} onChange={(e) => setRiskPercentage(e.target.value)} placeholder="2" className={cn(fieldClass, "pr-10")} min="0" max="100" step="0.1" aria-describedby="risk-hint" />
+              <Input id="risk" type="number" inputMode="decimal" value={riskPercentage} onChange={(e) => setRiskPercentage(e.target.value)} placeholder="2" className={cn(fieldClass, "pr-10")} min="0" max="100" step="0.1" />
             </Affix>
-            <div className="flex flex-wrap gap-2 pt-1" role="group" aria-label="Common risk levels">
+            <div className="flex flex-wrap gap-2 pt-1" role="group" aria-label="Example risk levels">
               {["0.5", "1", "1.5", "2"].map((preset) => (
                 <button
                   key={preset}
@@ -118,15 +121,16 @@ const LotSize: React.FC = () => {
                 </button>
               ))}
             </div>
-            <p id="risk-hint" className="type-caption text-muted-foreground">Many traders keep risk at 1–2% of their balance per trade.</p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="stopLoss" className="type-label">Stop loss distance</Label>
+            <Label htmlFor="stopLoss" className="type-label">Stop-loss distance</Label>
             <Affix suffix="pips">
               <Input id="stopLoss" type="number" inputMode="decimal" value={stopLossPips} onChange={(e) => setStopLossPips(e.target.value)} placeholder="50" className={cn(fieldClass, "pr-14")} min="0" step="0.1" />
             </Affix>
           </div>
+
+          <p className="type-body-small border-l-2 border-primary pl-4 text-foreground-secondary">{CALCULATOR_COPY.helper}</p>
         </section>
 
         <div className="space-y-5 lg:sticky lg:top-24">
@@ -134,24 +138,31 @@ const LotSize: React.FC = () => {
             {calculation ? (
               <>
                 <div className="p-5 sm:p-7">
-                  <h2 className="type-overline text-primary">Position size</h2>
+                  <h2 className="type-overline text-primary">Estimated position size</h2>
                   <p className="mt-3 flex items-baseline gap-3">
                     <AnimatedNumber value={calculation.standardLots} format={twoDp} className="text-5xl font-extrabold leading-none tracking-tight sm:text-6xl" />
-                    <span className="text-foreground-secondary">standard lots</span>
+                    <span className="text-foreground-secondary">Lots</span>
                   </p>
                   <p className="type-body-small mt-3 text-muted-foreground">on {currencyPair} with a {stopLossPips}-pip stop</p>
                 </div>
 
                 <div className="border-t border-border p-5 sm:px-7">
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="type-body-small text-muted-foreground">Amount at risk</span>
+                    <span className="type-body-small text-muted-foreground">Estimated amount at risk</span>
                     <span className="text-xl font-bold">
                       <span className="mr-1.5 text-sm font-normal text-muted-foreground">{accountCurrency}</span>
                       <AnimatedNumber value={calculation.riskAmount} format={twoDp} />
                     </span>
                   </div>
-                  <AnimatedBar className="mt-3" segments={[{ key: "risk", value: risk, className: risk > 2 ? "bg-warning" : "bg-primary" }]} />
-                  <p className="type-caption mt-2 text-foreground-subtle">{risk}% of your account balance</p>
+                  <AnimatedBar className="mt-3" segments={[{ key: "risk", value: risk, className: "bg-primary" }]} />
+                  <p className="type-caption mt-2 text-muted-foreground">{risk}% of your account balance</p>
+                  <div className="mt-4 flex items-baseline justify-between gap-4">
+                    <span className="type-body-small text-muted-foreground">Value per pip</span>
+                    <span className="font-bold">
+                      <span className="mr-1.5 text-sm font-normal text-muted-foreground">{accountCurrency}</span>
+                      <AnimatedNumber value={calculation.standardLots * calculation.pipValuePerStandardLot} format={twoDp} />
+                    </span>
+                  </div>
                 </div>
 
                 <dl className="grid grid-cols-3 divide-x divide-border border-t border-border bg-background/40">
@@ -175,14 +186,14 @@ const LotSize: React.FC = () => {
                 icon={Calculator}
                 className="py-20"
                 title="Enter your trade details"
-                description="Balance, risk and stop loss each need a value above zero."
+                description="Account balance, planned risk and stop-loss distance each need a value above zero."
               />
             )}
           </section>
 
-          {calculation && risk > 2 && (
-            <RiskNote tone="warning" title="Higher risk per trade">
-              Risking more than 2% on one trade means a short run of losses takes a larger share of your account.
+          {calculation && (
+            <RiskNote variant="inline" title={null} className="text-sm [&_div]:text-foreground-secondary">
+              {CALCULATOR_COPY.note}
             </RiskNote>
           )}
           {calculation && !isExact && (
@@ -198,11 +209,10 @@ const LotSize: React.FC = () => {
         <div>
           <h2 className="type-h4">How it is calculated</h2>
           <p className="mt-3 rounded-lg bg-card px-4 py-3 text-sm text-foreground-secondary">
-            Lots = (Balance × Risk %) ÷ (Stop loss in pips × Pip value)
+            Lots = (Balance × Risk %) ÷ (Stop-loss distance in pips × Pip value)
           </p>
           <p className="type-body-small mt-3 text-muted-foreground">
-            Pip value is taken as ${(calculation?.pipValuePerStandardLot ?? 10).toFixed(2)} per standard lot. Spreads, commission and
-            slippage are not included.
+            Pip value is taken as ${(calculation?.pipValuePerStandardLot ?? 10).toFixed(2)} per standard lot.
           </p>
         </div>
         <div>

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import BrandLogo from "@/components/brand/BrandLogo";
 import ShieldContour from "@/components/brand/ShieldContour";
 import RiskNote from "@/components/common/RiskNote";
+import { BRAND_SIGNATURE, TRADER_PROPOSITION } from "@/components/landing/content";
 import { cn } from "@/lib/utils";
 
 interface AuthLayoutProps {
@@ -21,7 +22,7 @@ interface AuthLayoutProps {
 const AuthLayout = ({
   title,
   description,
-  line = "Read the terrain. Master your response.",
+  line = BRAND_SIGNATURE,
   back = { to: "/", label: "Back to home" },
   wide,
   footer,
@@ -37,7 +38,7 @@ const AuthLayout = ({
         <div className="relative px-14 pb-12 pt-12 xl:px-20">
           <BrandLogo width={176} label="" className="-ml-2.5" />
           <p className="mt-[6vh] max-w-[12ch] text-[clamp(2.5rem,min(3.8vw,6.5vh),3.75rem)] font-extrabold leading-[1.04] tracking-[-0.03em]">{line}</p>
-          <p className="mt-6 max-w-[34ch] text-lg text-primary">Rooted in the savanna. Built for the markets.</p>
+          <p className="mt-6 max-w-[34ch] text-lg text-primary">{TRADER_PROPOSITION}</p>
         </div>
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <img src="/scenes/terrain.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />

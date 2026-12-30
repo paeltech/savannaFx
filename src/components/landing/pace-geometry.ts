@@ -4,7 +4,7 @@ import { clamp01, lerp, smoothstep } from "./scroll";
 
 const N = 160;
 
-export const PHASES = { terrain: [0.16, 0.45], shield: [0.45, 0.7], release: 0.86 } as const;
+export const PHASES = { terrain: [0.16, 0.4], shield: [0.5, 0.72], release: 0.86 } as const;
 
 function seeded(seed: number) {
   let s = seed;

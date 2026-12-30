@@ -26,9 +26,12 @@ CROPS = {
     "courses": ((214, 210, 902, 640), (0, 230, 390, 582), (222, 262, 614, 640)),
     "analysis": ((218, 152, 1010, 622), (0, 180, 390, 516), (494, 228, 990, 588)),
     "signals": ((214, 182, 922, 624), (0, 160, 390, 550), (222, 186, 616, 580)),
-    "mentorship": ((214, 62, 900, 491), (0, 74, 390, 372), (246, 100, 634, 344)),
+    "mentorship": ((214, 66, 1004, 560), (0, 74, 390, 372), (246, 100, 634, 344)),
     "events": ((220, 252, 748, 582), (0, 240, 390, 592), (222, 316, 484, 578)),
 }
+
+# The service worker caches images by URL, so a replaced capture gets a new name.
+RENAMED = {"mentorship-wide": "mentorship-wide-v2"}
 
 
 def save(img, frame, box, size, name):
@@ -44,7 +47,7 @@ def save(img, frame, box, size, name):
     region = region.resize((w, h), Image.LANCZOS)
     canvas = Image.new("RGB", size, region.getpixel((2, 2)))
     canvas.paste(region, ((size[0] - w) // 2, (size[1] - h) // 2))
-    path = OUT / f"{name}.webp"
+    path = OUT / f"{RENAMED.get(name, name)}.webp"
     canvas.save(path, "WEBP", quality=84, method=6)
     print(f"{path.name} {canvas.width}x{canvas.height} {path.stat().st_size // 1024} KB")
 

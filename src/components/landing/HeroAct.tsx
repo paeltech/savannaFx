@@ -3,8 +3,9 @@ import { SHIELD_BOX } from "@shared/brand/patterns";
 import ShieldContour from "@/components/brand/ShieldContour";
 import { useElementSize } from "@/components/brand/use-element-size";
 import scenes from "./hero-scene.json";
-import { lerp, onScrollFrame, pinnedProgress, reportState, type SceneMode } from "./scroll";
-import { StartLearning } from "./ui";
+import { BROKERS_PATH } from "./content";
+import { clamp01, lerp, onScrollFrame, reportState, type SceneMode } from "./scroll";
+import { PrimaryAction, TextAction } from "./ui";
 
 interface Layer {
   id: string;
@@ -92,8 +93,10 @@ const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTMLElement
       return;
     }
     return onScrollFrame(act, (visible) => {
-      const p = pinnedProgress(act);
-      draw(p);
+      // The planes drift as the hero scrolls away. The page itself never locks here.
+      const r = act.getBoundingClientRect();
+      const p = clamp01(-r.top / Math.max(r.height, 1));
+      draw(0.2 + p * 0.8);
       reportState(act, visible, `hero-${p.toFixed(2)}`);
     });
   }, [actRef, scene, H, motion, sized]);
@@ -138,29 +141,25 @@ const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTMLElement
   );
 };
 
-const HeroAct = ({ mode, onStart }: { mode: SceneMode; onStart: () => void }) => {
+const HeroAct = ({ mode }: { mode: SceneMode }) => {
   const ref = useRef<HTMLElement>(null);
-  const cue = mode.motion ? "0 1 0 0" : undefined;
   return (
-    <section
-      ref={ref}
-      id="begin"
-      className={`lp-hero ${mode.portrait ? "lp-hero--portrait" : ""}`}
-      data-sc-act={mode.motion ? "pin" : "flow"}
-      data-sc-span={mode.motion ? 1.7 : undefined}
-    >
-      <div className="lp-hero__stage" data-sc-stage={mode.motion ? "" : undefined}>
+    <section ref={ref} id="begin" className={`lp-hero ${mode.portrait ? "lp-hero--portrait" : ""}`} data-sc-act="flow">
+      <div className="lp-hero__stage">
         <HeroScene key={String(mode.portrait)} actRef={ref} portrait={mode.portrait} motion={mode.motion} />
         <div className="lp-hero__copy">
-          <h1 className="type-hero lp-hero__title" data-sc-cue={cue}>
-            Read the <br />
-            market.
+          <h1 className="type-hero lp-hero__title">
+            Become a <br />
+            better trader.
           </h1>
-          <p className="lp-hero__sub" data-sc-cue={cue}>
-            Learn the fundamentals. Build a disciplined process.
+          <p className="lp-hero__sub">
+            {mode.portrait
+              ? "Forex education, market analysis, trading signals, risk tools and mentorship. One place to grow as a trader."
+              : "Learn forex, understand the markets, explore trade ideas and plan your risk. SavannaFX brings courses, market analysis, signals, trading tools and mentorship together in one place."}
           </p>
-          <div data-cta="hero">
-            <StartLearning onStart={onStart} />
+          <div className="lp-actions">
+            <PrimaryAction to="#solutions">Explore our solutions</PrimaryAction>
+            <TextAction to={BROKERS_PATH}>For brokers — Partner with us</TextAction>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React from "react";
 import { CalendarDays } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { offering } from "@/components/landing/content";
 import SlidingTabs from "@/components/dashboard/SlidingTabs";
 import { Reveal } from "@/components/dashboard/motion";
 import { GridSkeleton, LoadError, SearchField } from "@/components/dashboard/ui";
@@ -12,6 +13,8 @@ import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@
 import FilterSaveBar from "@/components/forms/FilterSaveBar.tsx";
 import { useEvents } from "@/hooks/use-member-data";
 import { pluralize } from "@/utils/dashboard";
+
+const { hero } = offering("events");
 
 const CATEGORIES = ["Networking", "Workshop", "Webinar", "Conference", "Seminar", "Other"] as const;
 
@@ -48,9 +51,9 @@ const EventsPage: React.FC = () => {
   return (
     <DashboardLayout>
       <PageHeader
-        eyebrow="Community"
-        title="Events"
-        description="Workshops, webinars and meetups for learning alongside other traders."
+        eyebrow="Events"
+        title={hero.title}
+        description={hero.text}
       />
 
       <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center">
