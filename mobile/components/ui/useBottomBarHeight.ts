@@ -1,8 +1,13 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Layout } from './theme';
+import { Layout, Space } from './theme';
 
-/** Total height the bar covers, including the bottom safe area. */
-export function useBottomBarHeight() {
+/** Gap between the floating bar and the bottom edge of the screen. */
+export function useBottomBarOffset() {
   const insets = useSafeAreaInsets();
-  return Layout.tabBarHeight + Math.max(insets.bottom, 8);
+  return Math.max(insets.bottom, Space.lg);
+}
+
+/** Total height the bar covers, including the gap below it. */
+export function useBottomBarHeight() {
+  return Layout.tabBarHeight + useBottomBarOffset();
 }
