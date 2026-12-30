@@ -627,6 +627,7 @@ All tables have RLS enabled with policies that:
 
 #### **Admin Features**:
 - **User Management** (`/admin/users`): View and manage all users
+- **User Activity** (`/admin/activity`): Feed of member activity built from existing records, filterable by user, type and date
 - **Event Management** (`/admin/events`): Create, edit, publish events
 - **Enquiry Management** (`/admin/enquiries`): Review and respond to enquiries
 - **Collaboration Management** (`/admin/collaborations`): Review partnership requests
@@ -796,6 +797,7 @@ All `/admin/*` routes require admin role:
 | `/admin/purchases` | AdminPurchases.tsx | View purchases |
 | `/admin/sentiment` | AdminSentiment.tsx | Sentiment analytics |
 | `/admin/users` | AdminUsers.tsx | User management |
+| `/admin/activity` | AdminActivity.tsx | User activity feed |
 | `/admin/events` | AdminEvents.tsx | Event management |
 
 ### Debug Routes

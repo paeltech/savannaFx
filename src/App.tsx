@@ -37,6 +37,7 @@ import AdminTradeAnalyses from "./pages/admin/AdminTradeAnalyses";
 import AdminPurchases from "./pages/admin/AdminPurchases";
 import AdminSentiment from "./pages/admin/AdminSentiment";
 import AdminUsers from "./pages/admin/AdminUsers";
+import AdminActivity from "./pages/admin/AdminActivity";
 import AdminEvents from "./pages/admin/AdminEvents";
 import AdminSignals from "./pages/admin/AdminSignals";
 import AdminTips from "./pages/admin/AdminTips";
@@ -87,6 +88,7 @@ const App = () => (
             <Route path="/admin/purchases" element={<RequireAdmin><AdminPurchases /></RequireAdmin>} />
             <Route path="/admin/sentiment" element={<RequireAdmin><AdminSentiment /></RequireAdmin>} />
             <Route path="/admin/users" element={<RequireAdmin><AdminUsers /></RequireAdmin>} />
+            <Route path="/admin/activity" element={<RequireAdmin><AdminActivity /></RequireAdmin>} />
             <Route path="/admin/events" element={<RequireAdmin><AdminEvents /></RequireAdmin>} />
             <Route path="/admin/events/:eventId" element={<RequireAdmin><AdminEvents /></RequireAdmin>} />
             <Route path="/admin/signals" element={<RequireAdmin><AdminSignals /></RequireAdmin>} />

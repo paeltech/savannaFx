@@ -5,6 +5,7 @@ import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
 import { ArrowLink, SearchField, Tag, type Tone } from "@/components/dashboard/ui";
 import { AdminDialog, AdminPage, AdminSelect, CellStack, DataTable, DetailList, FilterTabs, Initials, ListState, RowAction, RowLink, StatStrip, Toolbar } from "@/components/admin/ui";
+import { UserTimeline } from "@/components/admin/activity";
 import { useLinkedRecord } from "@/hooks/use-linked-record";
 import { adminLinks, shortId, toOptions, withAll } from "@/utils/admin";
 import { formatDate, pluralize } from "@/utils/dashboard";
@@ -273,6 +274,7 @@ const AdminUsers: React.FC = () => {
       </ListState>
 
       <AdminDialog
+        wide
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         title={viewed ? nameOf(viewed) : "User"}
@@ -293,6 +295,10 @@ const AdminUsers: React.FC = () => {
               <ArrowLink to={adminLinks.access(viewed.user_id)}>Signal access</ArrowLink>
               <ArrowLink to={adminLinks.purchases(viewed.user_id)}>Analysis purchases</ArrowLink>
             </div>
+            <UserTimeline
+              key={viewed.user_id}
+              user={{ id: viewed.user_id, full_name: viewed.full_name, email: viewed.email, phone_number: viewed.phone_number, created_at: viewed.created_at }}
+            />
           </>
         )}
       </AdminDialog>

@@ -20,6 +20,7 @@ import {
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { AnimatedBar, AnimatedNumber, Reveal } from "@/components/dashboard/motion";
 import { ArrowLink, DirectionTag, ListSkeleton, LoadError, Panel, RiskTag, Tag } from "@/components/dashboard/ui";
+import { RecentActivityPanel } from "@/components/admin/activity";
 import { Initials, QuietNote, StatusTag } from "@/components/admin/ui";
 import ShieldContour from "@/components/brand/ShieldContour";
 import EmptyState from "@/components/common/EmptyState";
@@ -285,7 +286,7 @@ const PaymentOutcomes = ({ payments }: { payments: PaymentRow[] }) => {
 };
 
 const PaymentsPanel = ({ data, onRetry }: { data?: Overview; onRetry: () => void }) => (
-  <Panel title="Latest payments" action={<ArrowLink to={PAYMENTS_HREF}>All payments</ArrowLink>} className="flex-1 overflow-hidden">
+  <Panel title="Latest payments" action={<ArrowLink to={PAYMENTS_HREF}>All payments</ArrowLink>} className="overflow-hidden">
     {!data ? (
       <ListSkeleton className="px-5 pb-5" />
     ) : data.paymentsError ? (
@@ -605,7 +606,12 @@ const AdminDashboard: React.FC = () => {
         </Reveal>
         <Reveal index={2} className="flex min-w-0 flex-col gap-5 xl:col-span-2">
           <PaymentsPanel data={data} onRetry={() => refetch()} />
-          <nav aria-label="Shortcuts" className="grid overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0 divide-y divide-border">
+          <RecentActivityPanel className="flex-1" />
+        </Reveal>
+        <Reveal index={3} className="flex min-w-0 flex-col gap-5">
+          <EnquiriesPanel data={data} />
+          <SignalsPanel data={data} />
+          <nav aria-label="Shortcuts" className="grid overflow-hidden rounded-xl border border-border bg-card divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0 xl:grid-cols-1 xl:divide-x-0 xl:divide-y divide-border">
             {shortcuts.map(({ to, icon: Icon, label, detail }) => (
               <Link key={to} to={to} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-surface-raised focus-visible:outline-offset-[-2px]">
                 <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
@@ -617,10 +623,6 @@ const AdminDashboard: React.FC = () => {
               </Link>
             ))}
           </nav>
-        </Reveal>
-        <Reveal index={3} className="flex min-w-0 flex-col gap-5">
-          <EnquiriesPanel data={data} />
-          <SignalsPanel data={data} />
         </Reveal>
         <Reveal index={4} className="min-w-0 xl:col-span-3">
           <AnalysesPanel />

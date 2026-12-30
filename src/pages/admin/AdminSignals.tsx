@@ -831,7 +831,27 @@ const AdminSignals: React.FC = () => {
     setViewedPayment(payment);
     setIsPaymentOpen(true);
   };
-  useLinkedRecord("payment", paymentsResult && !paymentsResult.error ? paymentsResult.rows : undefined, (payment) => payment.id, openPayment, "payment");
+  // The list holds only the latest payments, so an older linked one is fetched by itself.
+  const linkedPayment = searchParams.get("payment");
+  const needsLinkedPayment = !!linkedPayment && !!paymentsResult && !paymentsResult.error && !payments.some((payment) => payment.id === linkedPayment);
+  const olderPayment = useQuery({
+    queryKey: ["signal-payment-admin", linkedPayment],
+    enabled: needsLinkedPayment,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("signal_payments")
+        .select("id, user_id, phone_number, provider, subscription_type, amount, currency, status, failure_reason, snippe_reference, created_at")
+        .eq("id", linkedPayment)
+        .maybeSingle();
+      return (data ?? null) as Payment | null;
+    },
+  });
+  const linkablePayments = !paymentsResult || paymentsResult.error
+    ? undefined
+    : !needsLinkedPayment
+      ? paymentsResult.rows
+      : olderPayment.isPending ? undefined : olderPayment.data ? [olderPayment.data] : [];
+  useLinkedRecord("payment", linkablePayments, (payment) => payment.id, openPayment, "payment");
 
   // Linked sections sit below the plans, so bring them into view once loaded.
   const [linkedSection] = useState(() => (searchParams.get("member") ? "member-access" : searchParams.get("section")));

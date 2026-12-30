@@ -67,6 +67,9 @@ export const adminLinks = {
   user: (id: string) => `/admin/users?id=${segment(id)}`,
   purchases: (id: string) => `/admin/purchases?q=${segment(id)}`,
   access: (id: string) => `/admin/signals?tab=subscriptions&member=${segment(id)}`,
+  collaboration: (id: string) => `/admin/collaborations?id=${segment(id)}`,
+  sentiment: (pair: string) => `/admin/sentiment?pair=${segment(pair)}`,
+  activity: (userId?: string) => (userId ? `/admin/activity?user=${segment(userId)}` : "/admin/activity"),
 };
 
 export const personName = (person: { full_name?: string | null; email?: string | null; phone_number?: string | null } | null | undefined, id: string) =>

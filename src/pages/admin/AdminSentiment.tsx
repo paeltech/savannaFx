@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useReducedMotion } from "framer-motion";
 import { BarChart3 } from "lucide-react";
@@ -48,6 +49,8 @@ const tooltipStyle = {
 };
 
 const AdminSentiment: React.FC = () => {
+  const [params] = useSearchParams();
+  const linkedPair = params.get("pair");
   const { data: votes, isLoading, isError, refetch } = useQuery<SentimentVote[]>({
     queryKey: ["admin-sentiment-votes"],
     queryFn: async () => {
@@ -93,6 +96,11 @@ const AdminSentiment: React.FC = () => {
       neutral: votes.filter((v) => v.sentiment === "neutral").length,
     };
   }, [votes]);
+
+  const hasVotes = overallStats.total > 0;
+  useEffect(() => {
+    if (linkedPair && hasVotes) document.getElementById(`pair-${linkedPair}`)?.scrollIntoView({ block: "center" });
+  }, [linkedPair, hasVotes]);
 
   const reduceMotion = useReducedMotion();
   const share = (count: number) => (overallStats.total ? (count / overallStats.total) * 100 : 0);
@@ -206,7 +214,12 @@ const AdminSentiment: React.FC = () => {
               {sentimentData.map((item) => {
                 const percent = { bullish: item.bullishPercent, neutral: item.neutralPercent, bearish: item.bearishPercent };
                 return (
-                  <li key={item.pair} className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 px-5 py-4 lg:grid-cols-[120px_1fr_340px]">
+                  <li
+                    key={item.pair}
+                    id={`pair-${item.pair}`}
+                    aria-current={item.pair === linkedPair ? "true" : undefined}
+                    className={`grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 px-5 py-4 lg:grid-cols-[120px_1fr_340px] ${item.pair === linkedPair ? "bg-primary-muted" : ""}`}
+                  >
                     <div className="flex items-baseline justify-between gap-3 max-lg:col-span-2 lg:block">
                       <h3 className="type-label">{item.pair}</h3>
                       <p className="type-caption text-muted-foreground">{item.total ? pluralize(item.total, "vote") : "No votes"}</p>

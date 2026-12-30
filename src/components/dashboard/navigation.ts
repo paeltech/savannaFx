@@ -1,4 +1,5 @@
 import {
+  Activity,
   BarChart3,
   Calculator,
   CalendarDays,
@@ -79,7 +80,7 @@ export const adminNav: NavGroup[] = [
   },
   {
     label: "Members",
-    items: [adminUsers, adminEnquiries, { label: "Purchases", icon: ShoppingCart, to: "/admin/purchases" }],
+    items: [adminUsers, { label: "Activity", icon: Activity, to: "/admin/activity" }, adminEnquiries, { label: "Purchases", icon: ShoppingCart, to: "/admin/purchases" }],
   },
   {
     label: "Community",

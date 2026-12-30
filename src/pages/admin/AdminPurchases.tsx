@@ -89,6 +89,7 @@ const AdminPurchases: React.FC = () => {
       purchase.trade_analysis?.trading_pair.toLowerCase().includes(query) ||
       purchase.trade_analysis?.title.toLowerCase().includes(query) ||
       purchase.trade_analysis_id.toLowerCase() === query ||
+      purchase.id.toLowerCase() === query ||
       purchase.payment_reference?.toLowerCase().includes(query) ||
       purchase.user_id.toLowerCase().includes(query)
     );
