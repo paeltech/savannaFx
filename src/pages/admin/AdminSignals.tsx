@@ -4,6 +4,8 @@ import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/r
 import { queryClient as cache } from "@/lib/query-client";
 import { observedFetch } from "@/lib/data-writes";
 import { useForm } from "react-hook-form";
+import type { Signal } from "@shared/types/signal";
+import { orderTypeLabel, signalPips } from "@shared/utils/signal-setup";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Check, Eye, MessageCircle, PauseCircle, Pencil, Plus, Receipt, RefreshCw, Signal as SignalIcon, Tag as TagIcon, UsersRound } from "lucide-react";
@@ -38,7 +40,9 @@ import {
 } from "@/components/admin/ui";
 import { UserLink } from "@/components/admin/details";
 import SignalDetail, { SignalTags } from "@/components/signals/SignalDetail";
-import { AdminForm, AreaField, ChoiceField, Columns, FormSection, InputField, NumberField, ToggleField } from "@/components/admin/fields";
+import { AdminForm, AreaField, ChoiceField, Columns, InputField, NumberField, ToggleField } from "@/components/admin/fields";
+import { SignalFormFields } from "@/components/admin/signal-form";
+import { emptySignal, ORDER_TYPE_SUPPORT_KEY, resolveOrderType, signalSchema, signalToForm, writeSignal, type SignalFormValues } from "@/utils/signal-form";
 import { useCreateShortcut } from "@/hooks/use-create-shortcut";
 import { useLinkedRecord } from "@/hooks/use-linked-record";
 import { cn } from "@/lib/utils";
@@ -56,6 +60,17 @@ const SectionHeading = ({ title, description, children }: { title: string; descr
 );
 
 const BACK = { to: "/admin/signals", label: "All signals" };
+
+const LevelCell = ({ signal, level }: { signal: Signal; level: number | null }) => {
+  if (!level) return <>—</>;
+  const pips = signalPips(signal, level);
+  return (
+    <div className="whitespace-nowrap tabular-nums">
+      <div>{formatPrice(level)}</div>
+      {pips && <div className="type-caption text-muted-foreground">{pips}</div>}
+    </div>
+  );
+};
 
 interface Payment {
   id: string;
@@ -102,23 +117,6 @@ interface SignalSubscription {
   };
 }
 
-interface Signal {
-  id: string;
-  trading_pair: string;
-  signal_type: "buy" | "sell";
-  entry_price: number;
-  stop_loss: number;
-  take_profit_1: number | null;
-  take_profit_2: number | null;
-  take_profit_3: number | null;
-  title: string;
-  analysis: string | null;
-  confidence_level: "low" | "medium" | "high" | null;
-  status: "active" | "closed" | "cancelled" | "inactive";
-  created_at: string;
-  updated_at: string;
-}
-
 interface WhatsAppGroup {
   id: string;
   group_name: string;
@@ -140,21 +138,6 @@ const pricingSchema = z.object({
 });
 
 type PricingFormValues = z.infer<typeof pricingSchema>;
-
-const signalSchema = z.object({
-  trading_pair: z.string().min(1, "Trading pair is required"),
-  signal_type: z.enum(["buy", "sell"]),
-  entry_price: z.number().min(0, "Entry price must be positive"),
-  stop_loss: z.number().min(0, "Stop loss must be positive"),
-  take_profit_1: z.number().min(0).optional(),
-  take_profit_2: z.number().min(0).optional(),
-  take_profit_3: z.number().min(0).optional(),
-  title: z.string().min(1, "Title is required"),
-  analysis: z.string().optional(),
-  confidence_level: z.enum(["low", "medium", "high"]).optional(),
-});
-
-type SignalFormValues = z.infer<typeof signalSchema>;
 
 const subscriptionSchema = z.object({
   status: z.enum(["active", "cancelled", "expired", "pending"]),
@@ -325,18 +308,7 @@ const AdminSignals: React.FC = () => {
 
   const signalForm = useForm<SignalFormValues>({
     resolver: zodResolver(signalSchema),
-    defaultValues: {
-      trading_pair: "",
-      signal_type: "buy",
-      entry_price: 0,
-      stop_loss: 0,
-      take_profit_1: undefined,
-      take_profit_2: undefined,
-      take_profit_3: undefined,
-      title: "",
-      analysis: "",
-      confidence_level: "medium",
-    },
+    defaultValues: emptySignal,
   });
 
   const subscriptionForm = useForm<SubscriptionFormValues>({
@@ -491,9 +463,8 @@ const AdminSignals: React.FC = () => {
   // Create signal mutation
   const createSignalMutation = useMutation({
     mutationFn: async (values: SignalFormValues) => {
-      const { data, error } = await supabase
-        .from("signals")
-        .insert({
+      return writeSignal(
+        {
           trading_pair: values.trading_pair,
           signal_type: values.signal_type,
           entry_price: values.entry_price,
@@ -505,14 +476,13 @@ const AdminSignals: React.FC = () => {
           analysis: values.analysis || null,
           confidence_level: values.confidence_level || null,
           status: "active",
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data;
+        },
+        resolveOrderType(values),
+        (row) => supabase.from("signals").insert(row).select().single(),
+      );
     },
     onSuccess: async (signal) => {
+      queryClient.invalidateQueries({ queryKey: ["signals"] });
       showSuccess("Signal created successfully!");
 
       // Call Edge Function to send WhatsApp notifications
@@ -545,7 +515,7 @@ const AdminSignals: React.FC = () => {
         if (!responseText) {
           showError('Signal created but Edge Function returned empty response. Check if function is deployed.');
           setIsSignalDialogOpen(false);
-          signalForm.reset();
+          signalForm.reset(emptySignal);
           return;
         }
 
@@ -556,7 +526,7 @@ const AdminSignals: React.FC = () => {
           console.error('Failed to parse response:', parseError);
           showError(`Signal created but Edge Function returned invalid response: ${responseText.substring(0, 100)}`);
           setIsSignalDialogOpen(false);
-          signalForm.reset();
+          signalForm.reset(emptySignal);
           return;
         }
 
@@ -603,6 +573,7 @@ const AdminSignals: React.FC = () => {
             trading_pair: signal.trading_pair,
             signal_type: signal.signal_type,
             entry_price: signal.entry_price,
+            order_type: signal.order_type,
           });
 
           await createNotificationForUsers(userIds, {
@@ -627,9 +598,10 @@ const AdminSignals: React.FC = () => {
       }
 
       setIsSignalDialogOpen(false);
-      signalForm.reset();
+      signalForm.reset(emptySignal);
     },
     onError: (error: any) => {
+      queryClient.invalidateQueries({ queryKey: ORDER_TYPE_SUPPORT_KEY });
       showError(error.message || "Failed to create signal");
     },
   });
@@ -677,12 +649,7 @@ const AdminSignals: React.FC = () => {
         analysis: values.analysis || null,
         confidence_level: values.confidence_level || null,
       };
-      const { error } = await supabase
-        .from("signals")
-        .update(payload)
-        .eq("id", id);
-
-      if (error) throw error;
+      await writeSignal(payload, resolveOrderType(values), (row) => supabase.from("signals").update(row).eq("id", id));
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["signals"] });
@@ -691,27 +658,17 @@ const AdminSignals: React.FC = () => {
       showSuccess("Signal updated successfully. Changes are stored and notifications sent.");
       setIsSignalDialogOpen(false);
       setSelectedSignal(null);
-      signalForm.reset();
+      signalForm.reset(emptySignal);
     },
     onError: (error: any) => {
+      queryClient.invalidateQueries({ queryKey: ORDER_TYPE_SUPPORT_KEY });
       showError(error.message || "Failed to update signal");
     },
   });
 
   const handleEditSignal = (signal: Signal) => {
     setSelectedSignal(signal);
-    signalForm.reset({
-      trading_pair: signal.trading_pair,
-      signal_type: signal.signal_type,
-      entry_price: signal.entry_price,
-      stop_loss: signal.stop_loss,
-      take_profit_1: signal.take_profit_1 || undefined,
-      take_profit_2: signal.take_profit_2 || undefined,
-      take_profit_3: signal.take_profit_3 || undefined,
-      title: signal.title,
-      analysis: signal.analysis || "",
-      confidence_level: signal.confidence_level || "medium",
-    });
+    signalForm.reset(signalToForm(signal));
     setIsSignalDialogOpen(true);
   };
 
@@ -820,7 +777,7 @@ const AdminSignals: React.FC = () => {
 
   const openCreateSignal = () => {
     setSelectedSignal(null);
-    signalForm.reset();
+    signalForm.reset(emptySignal);
     setIsSignalDialogOpen(true);
   };
   useCreateShortcut(openCreateSignal);
@@ -943,14 +900,17 @@ const AdminSignals: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <span className="type-label font-medium text-foreground">{formatPair(signal.trading_pair)}</span>
                         <DirectionTag direction={signal.signal_type} />
+                        {orderTypeLabel(signal.order_type) && (
+                          <span className="type-caption truncate text-muted-foreground">{orderTypeLabel(signal.order_type, signal.signal_type)}</span>
+                        )}
                       </div>
                       <p className="type-caption mt-1 truncate text-muted-foreground">{signal.title}</p>
                     </RowLink>
                   ),
                 },
                 { header: "Entry", align: "right", className: "text-foreground", cell: (signal) => formatPrice(signal.entry_price) },
-                { header: "Stop loss", align: "right", cell: (signal) => formatPrice(signal.stop_loss) },
-                { header: "TP1", align: "right", cell: (signal) => (signal.take_profit_1 ? formatPrice(signal.take_profit_1) : "—") },
+                { header: "Stop loss", align: "right", cell: (signal) => <LevelCell signal={signal} level={signal.stop_loss} /> },
+                { header: "TP1", align: "right", cell: (signal) => <LevelCell signal={signal} level={signal.take_profit_1} /> },
                 { header: "Confidence", cell: (signal) => humanize(signal.confidence_level) || "—" },
                 {
                   header: "Published",
@@ -1337,31 +1297,10 @@ const AdminSignals: React.FC = () => {
           onCancel={() => {
             setSelectedSignal(null);
             setIsSignalDialogOpen(false);
-            signalForm.reset();
+            signalForm.reset(emptySignal);
           }}
         >
-          <FormSection title="Setup">
-            <Columns three>
-              <InputField name="trading_pair" label="Instrument" placeholder="EUR/USD" />
-              <ChoiceField name="signal_type" label="Direction" options={toOptions(["buy", "sell"])} />
-              <ChoiceField name="confidence_level" label="Confidence" options={toOptions(["low", "medium", "high"])} />
-            </Columns>
-            <InputField name="title" label="Title" placeholder="EUR/USD rejection at resistance" />
-          </FormSection>
-          <FormSection title="Levels">
-            <Columns>
-              <NumberField name="entry_price" label="Entry price" step="0.00001" placeholder="1.08500" />
-              <NumberField name="stop_loss" label="Stop loss" step="0.00001" placeholder="1.08200" />
-            </Columns>
-            <Columns three>
-              <NumberField name="take_profit_1" label="TP1" optional step="0.00001" placeholder="1.09000" emptyAs="undefined" />
-              <NumberField name="take_profit_2" label="TP2" optional step="0.00001" placeholder="1.09500" emptyAs="undefined" />
-              <NumberField name="take_profit_3" label="TP3" optional step="0.00001" placeholder="1.10000" emptyAs="undefined" />
-            </Columns>
-          </FormSection>
-          <FormSection title="Reasoning">
-            <AreaField name="analysis" label="Analysis" optional placeholder="The context behind this setup and what would invalidate it" />
-          </FormSection>
+          <SignalFormFields original={selectedSignal?.trading_pair} />
         </AdminForm>
       </AdminDialog>
 

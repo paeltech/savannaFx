@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight, History } from "lucide-react";
 import type { Signal, SignalUpdate } from "@shared/types/signal";
+import { orderTypeDescription, orderTypeLabel, pipConvention } from "@shared/utils/signal-setup";
 import { DetailCard, DetailLayout, FactList } from "@/components/dashboard/detail";
 import { DirectionTag, ListSkeleton, LoadError, Tag } from "@/components/dashboard/ui";
 import { SignalLevels, SignalStatusTag } from "@/components/signals/SignalCard";
@@ -12,6 +13,7 @@ import { formatDate, formatPair, formatPrice } from "@/utils/dashboard";
 const fields: Record<string, string> = {
   trading_pair: "Instrument",
   signal_type: "Direction",
+  order_type: "Order type",
   entry_price: "Entry",
   stop_loss: "Stop loss",
   take_profit_1: "Target 1",
@@ -31,6 +33,7 @@ function showValue(field: string, value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
   if (isPrice(field)) return formatPrice(Number(value));
   if (field === "trading_pair") return formatPair(String(value));
+  if (field === "order_type") return orderTypeLabel(value) ?? humanize(String(value));
   return isText(field) ? String(value) : humanize(String(value));
 }
 
@@ -85,12 +88,16 @@ const SignalHistory = ({ updates }: { updates: SignalUpdate[] }) => (
   </ol>
 );
 
-export const SignalTags = ({ signal }: { signal: Signal }) => (
-  <div className="flex flex-wrap items-center gap-2">
-    <DirectionTag direction={signal.signal_type} />
-    <SignalStatusTag status={signal.status} />
-  </div>
-);
+export const SignalTags = ({ signal }: { signal: Signal }) => {
+  const order = orderTypeLabel(signal.order_type, signal.signal_type);
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <DirectionTag direction={signal.signal_type} />
+      {order && <Tag>{order === "Market" ? "Market order" : order}</Tag>}
+      <SignalStatusTag status={signal.status} />
+    </div>
+  );
+};
 
 /** Full view of one signal with its update history. */
 const SignalDetail = ({ signal, aside }: { signal: Signal; aside?: ReactNode }) => {
@@ -107,6 +114,7 @@ const SignalDetail = ({ signal, aside }: { signal: Signal; aside?: ReactNode }) 
               items={[
                 ["Instrument", formatPair(signal.trading_pair)],
                 ["Direction", humanize(signal.signal_type)],
+                ["Order type", orderTypeDescription(signal.order_type, signal.signal_type)],
                 ["Status", humanize(signal.status)],
                 ["Confidence", humanize(signal.confidence_level)],
                 ["Published", formatDate(signal.created_at, "d MMM yyyy, HH:mm")],
@@ -120,6 +128,9 @@ const SignalDetail = ({ signal, aside }: { signal: Signal; aside?: ReactNode }) 
     >
       <DetailCard title="Levels">
         <SignalLevels signal={signal} large />
+        {pipConvention(signal.trading_pair) && (
+          <p className="type-caption mt-3 text-muted-foreground">Distances are measured from the entry. On {formatPair(signal.trading_pair)}, {pipConvention(signal.trading_pair)}.</p>
+        )}
       </DetailCard>
       <DetailCard title="Analysis">
         {signal.analysis ? (

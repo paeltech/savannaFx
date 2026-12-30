@@ -1,3 +1,4 @@
+import { orderTypeLabel, signalPips } from "@shared/utils/signal-setup";
 import React from "react";
 import { Link } from "react-router-dom";
 import { format, isSameDay, parseISO } from "date-fns";
@@ -127,10 +128,12 @@ const SignalAccessPanel = () => {
                     <div>
                       <dt className="type-caption text-foreground-subtle">Entry</dt>
                       <dd className="type-body-small tabular-nums">{formatPrice(signal.entry_price)}</dd>
+                      {orderTypeLabel(signal.order_type) && <dd className="type-caption text-primary">{orderTypeLabel(signal.order_type, signal.signal_type)}</dd>}
                     </div>
-                    <div className="hidden w-20 sm:block">
+                    <div className="hidden min-w-20 sm:block">
                       <dt className="type-caption text-foreground-subtle">Stop loss</dt>
                       <dd className="type-body-small tabular-nums text-foreground-secondary">{formatPrice(signal.stop_loss)}</dd>
+                      {signalPips(signal, signal.stop_loss) && <dd className="type-caption tabular-nums text-muted-foreground">{signalPips(signal, signal.stop_loss)}</dd>}
                     </div>
                   </dl>
                 </Link>

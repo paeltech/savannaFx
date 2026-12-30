@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Activity, ArrowRight, Ban, CheckCircle2, PauseCircle, ShieldAlert, Target } from "lucide-react";
 import type { Signal } from "@shared/types/signal";
+import { orderTypeLabel, signalPips } from "@shared/utils/signal-setup";
 import { DirectionTag, Tag, type Tone } from "@/components/dashboard/ui";
 import { cn } from "@/lib/utils";
 import { formatDate, formatPair, formatPrice, signalHref, stretchedLink } from "@/utils/dashboard";
@@ -35,13 +36,14 @@ const Confidence = ({ level }: { level: Signal["confidence_level"] }) => {
   );
 };
 
-const Level = ({ label, value, icon, large }: { label: string; value: number; icon?: ReactNode; large?: boolean }) => (
+const Level = ({ label, value, icon, large, note, noteClass }: { label: string; value: number; icon?: ReactNode; large?: boolean; note?: string | null; noteClass?: string }) => (
   <div className="min-w-0">
     <dt className="type-caption flex items-center gap-1 text-muted-foreground">
       {icon}
       {label}
     </dt>
     <dd className={cn("mt-0.5 truncate font-bold tabular-nums text-foreground", large ? "text-lg sm:text-2xl" : "text-[15px]")}>{formatPrice(value)}</dd>
+    {note && <dd className={cn("truncate tabular-nums", large ? "type-body-small mt-0.5" : "type-caption", noteClass ?? "text-muted-foreground")}>{note}</dd>}
   </div>
 );
 
@@ -52,13 +54,13 @@ export const SignalLevels = ({ signal, large = false, className }: { signal: Sig
   return (
     <div className={cn("space-y-4 rounded-lg bg-background", large ? "p-4 sm:p-6" : "p-4", className)}>
       <dl className="grid grid-cols-2 gap-4">
-        <Level label="Entry" value={signal.entry_price} large={large} />
-        <Level label="Stop loss" value={signal.stop_loss} large={large} icon={<ShieldAlert aria-hidden="true" className="h-3.5 w-3.5 text-loss" />} />
+        <Level label="Entry" value={signal.entry_price} large={large} note={large ? null : orderTypeLabel(signal.order_type, signal.signal_type)} noteClass="font-medium text-primary" />
+        <Level label="Stop loss" value={signal.stop_loss} large={large} note={signalPips(signal, signal.stop_loss)} noteClass="text-loss" icon={<ShieldAlert aria-hidden="true" className="h-3.5 w-3.5 text-loss" />} />
       </dl>
       {targets.length > 0 && (
         <dl className={cn("grid gap-3 border-t border-border", large ? "grid-cols-2 pt-4 sm:grid-cols-3" : "grid-cols-3 pt-3")}>
           {targets.map((target) => (
-            <Level key={target.label} label={target.label} value={target.value} large={large} icon={<Target aria-hidden="true" className="hidden h-3.5 w-3.5 text-gain min-[400px]:block" />} />
+            <Level key={target.label} label={target.label} value={target.value} large={large} note={signalPips(signal, target.value)} noteClass="text-gain" icon={<Target aria-hidden="true" className="hidden h-3.5 w-3.5 text-gain min-[400px]:block" />} />
           ))}
         </dl>
       )}

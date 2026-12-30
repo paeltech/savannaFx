@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay } from 'react-native-reanimated';
 import { ArrowDownRight, ArrowUpRight, CircleDot, PencilLine, ShieldX, Target } from 'lucide-react-native';
 import type { Signal } from '../../../shared/types/signal';
+import { orderTypeLabel, pipConvention, signalPips } from '../../../shared/utils/signal-setup';
 import { Colors } from '../../constants/Colors';
 import { price } from '../../lib/format';
 import { spring, tween, useReduceMotion } from '../motion';
@@ -14,6 +15,8 @@ interface Rung {
   label: string;
   value: number;
   kind: Kind;
+  /** Order type for the entry, distance in pips for the rest. */
+  note: string | null;
 }
 
 const ROW = 52;
@@ -44,15 +47,22 @@ function RungRow({ rung, order, distance, entry, risk, changed, last }: { rung: 
   const multiple = rung.kind === 'target' && risk > 0 ? `${(Math.abs(rung.value - entry) / risk).toFixed(1)}R` : rung.kind === 'stop' ? '1R risk' : null;
 
   return (
-    <View style={[styles.row, { top: order * ROW }]} accessible accessibilityLabel={`${rung.label} ${price(rung.value)}${multiple ? `, ${multiple}` : ''}${changed ? ', updated' : ''}`}>
+    <View style={[styles.row, { top: order * ROW }]} accessible accessibilityLabel={`${rung.label} ${price(rung.value)}${rung.note ? `, ${rung.note}` : ''}${multiple ? `, ${multiple}` : ''}${changed ? ', updated' : ''}`}>
       <View style={styles.rail}>
         <Animated.View style={[styles.dot, { borderColor: color, backgroundColor: rung.kind === 'entry' ? color : Colors.card }, marker]} />
       </View>
       <Animated.View style={[styles.body, !last && styles.rule, row]}>
         <Icon size={16} color={color} strokeWidth={2} />
-        <Text variant="bodySmall" tone={rung.kind === 'entry' ? 'default' : 'secondary'} weight={rung.kind === 'entry' ? 'bold' : 'regular'}>
-          {rung.label}
-        </Text>
+        <View>
+          <Text variant="bodySmall" tone={rung.kind === 'entry' ? 'default' : 'secondary'} weight={rung.kind === 'entry' ? 'bold' : 'regular'}>
+            {rung.label}
+          </Text>
+          {rung.note && (
+            <Text variant="caption" tabular style={{ color }}>
+              {rung.note}
+            </Text>
+          )}
+        </View>
         {changed && <PencilLine size={13} color={Colors.primary} />}
         <View style={{ flex: 1 }} />
         {multiple && (
@@ -85,7 +95,13 @@ export default function PriceLadder({ signal, changed }: { signal: Signal; chang
   ];
   const rungs: Rung[] = candidates
     .filter(([key]) => signal[key] != null && Number.isFinite(Number(signal[key])))
-    .map(([key, label, kind]) => ({ key, label, kind, value: Number(signal[key]) }))
+    .map(([key, label, kind]) => ({
+      key,
+      label,
+      kind,
+      value: Number(signal[key]),
+      note: kind === 'entry' ? orderTypeLabel(signal.order_type, signal.signal_type) : signalPips(signal, Number(signal[key])),
+    }))
     .sort((a, b) => b.value - a.value);
 
   const entryIndex = Math.max(0, rungs.findIndex((r) => r.kind === 'entry'));
@@ -96,6 +112,8 @@ export default function PriceLadder({ signal, changed }: { signal: Signal; chang
   const buy = signal.signal_type === 'buy';
   const up = useAnimatedStyle(() => ({ height: above * grow.value }));
   const down = useAnimatedStyle(() => ({ height: below * grow.value }));
+  const convention = pipConvention(signal.trading_pair);
+  const hasR = risk > 0 && rungs.some((r) => r.kind === 'target');
   const Arrow = buy ? ArrowUpRight : ArrowDownRight;
 
   if (rungs.length === 0) return <Text tone="muted">No price levels were provided.</Text>;
@@ -118,9 +136,9 @@ export default function PriceLadder({ signal, changed }: { signal: Signal; chang
           <RungRow key={rung.key} rung={rung} order={i} distance={Math.abs(i - entryIndex)} entry={entry} risk={risk} changed={changed?.has(rung.key) ?? false} last={i === rungs.length - 1} />
         ))}
       </View>
-      {risk > 0 && rungs.some((r) => r.kind === 'target') && (
+      {(hasR || convention) && (
         <Text variant="caption" tone="subtle">
-          R compares each target with the distance from entry to stop loss.
+          {[convention && `On ${signal.trading_pair}, ${convention}.`, hasR && 'R compares each target with the distance from entry to stop loss.'].filter(Boolean).join(' ')}
         </Text>
       )}
     </View>

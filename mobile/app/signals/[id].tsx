@@ -6,16 +6,18 @@ import { signalQuery, usePaidQuery, useUserId } from '../../lib/queries';
 import { capitalize, formatDateTime, price } from '../../lib/format';
 import { Colors } from '../../constants/Colors';
 import type { Signal, SignalUpdate } from '../../../shared/types/signal';
+import { orderTypeDescription } from '../../../shared/utils/signal-setup';
 import SignalPaywall from '../../components/SignalPaywall';
 import NotificationBell from '../../components/app/NotificationBell';
 import PriceLadder from '../../components/app/PriceLadder';
-import { DirectionBadge, StatusBadge } from '../../components/app/SignalCard';
+import { DirectionBadge, OrderTypeBadge, StatusBadge } from '../../components/app/SignalCard';
 import { Reveal } from '../../components/motion';
 import { Accordion, Card, Column, EmptyState, goBack, Intro, KeyValue, List, RiskNote, Row, Screen, Section, SkeletonCard, SkeletonDetail, Spacing, Text } from '../../components/ui';
 
 const FIELD_LABELS: Record<string, string> = {
   trading_pair: 'Trading pair',
   signal_type: 'Direction',
+  order_type: 'Order type',
   entry_price: 'Entry',
   stop_loss: 'Stop loss',
   take_profit_1: 'Target 1',
@@ -27,7 +29,7 @@ const FIELD_LABELS: Record<string, string> = {
   status: 'Status',
 };
 
-const WORD_FIELDS = ['signal_type', 'confidence_level', 'status'];
+const WORD_FIELDS = ['signal_type', 'order_type', 'confidence_level', 'status'];
 const renderValue = (field: string, v: unknown) => {
   if (v == null) return '—';
   return WORD_FIELDS.includes(field) ? capitalize(String(v)) : price(String(v));
@@ -51,7 +53,7 @@ export default function SignalDetailScreen() {
     if (!signal || !base || typeof base !== 'object') return new Set<string>();
     const changed = new Set<string>();
     const keys: (keyof Signal)[] = [
-      'trading_pair', 'signal_type', 'entry_price', 'stop_loss',
+      'trading_pair', 'signal_type', 'order_type', 'entry_price', 'stop_loss',
       'take_profit_1', 'take_profit_2', 'take_profit_3',
       'confidence_level', 'status',
     ];
@@ -92,6 +94,8 @@ export default function SignalDetailScreen() {
 
   const snapshot = initialSnapshot?.snapshot && typeof initialSnapshot.snapshot === 'object' ? initialSnapshot.snapshot : null;
 
+  const orderType = orderTypeDescription(signal.order_type, signal.signal_type);
+
   return (
     <Screen {...frame} headerRight={<NotificationBell />} onRefresh={onRefresh}>
       <Intro>
@@ -99,6 +103,7 @@ export default function SignalDetailScreen() {
           <Column gap={Spacing.related}>
             <Row wrap>
               <DirectionBadge type={signal.signal_type} />
+              <OrderTypeBadge signal={signal} />
               <StatusBadge status={signal.status} />
             </Row>
             <Text variant="display" tone={currentChangedFields.has('trading_pair') ? 'brand' : 'default'}>
@@ -121,6 +126,7 @@ export default function SignalDetailScreen() {
 
         <Reveal index={2}>
           <Card>
+            {orderType && <KeyValue label="Order type" value={orderType} highlight={currentChangedFields.has('order_type')} />}
             {signal.confidence_level && <KeyValue label="Confidence" value={capitalize(signal.confidence_level)} highlight={currentChangedFields.has('confidence_level')} />}
             <KeyValue label="Status" value={capitalize(signal.status)} highlight={currentChangedFields.has('status')} />
             <KeyValue label="Published" value={formatDateTime(signal.created_at)} />
@@ -181,7 +187,7 @@ export default function SignalDetailScreen() {
                 Recorded {formatDateTime(initialSnapshot.created_at)}
               </Text>
               <View>
-                {Object.entries(snapshot).map(([key, val]) => (
+                {Object.entries(snapshot).filter(([key, val]) => key !== 'order_type' || val != null).map(([key, val]) => (
                   <KeyValue key={key} label={FIELD_LABELS[key] || key} value={renderValue(key, val)} />
                 ))}
               </View>

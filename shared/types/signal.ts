@@ -2,10 +2,15 @@
  * Shared Signal types
  * Used by both web and mobile apps
  */
+/** "market" is direct execution. "limit" and "stop" are pending orders, read with `signal_type`. */
+export type SignalOrderType = "market" | "limit" | "stop";
+
 export interface Signal {
   id: string;
   trading_pair: string;
   signal_type: "buy" | "sell";
+  /** Absent on older signals and before the order type migration is applied. */
+  order_type?: SignalOrderType | null;
   entry_price: number;
   stop_loss: number;
   take_profit_1: number | null;

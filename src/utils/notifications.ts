@@ -133,11 +133,13 @@ export function formatSignalNotification(signal: {
   trading_pair: string;
   signal_type: string;
   entry_price: string;
+  order_type?: string | null;
 }) {
   const direction = signal.signal_type === 'buy' ? 'Buy' : 'Sell';
+  const order = signal.order_type === 'limit' || signal.order_type === 'stop' ? `${direction} ${signal.order_type}` : `${direction} entry`;
   return {
     title: `New signal: ${signal.trading_pair}`,
-    message: `${signal.title}. ${direction} entry at ${signal.entry_price}.`,
+    message: `${signal.title}. ${order} at ${signal.entry_price}.`,
   };
 }
 
