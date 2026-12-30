@@ -1,113 +1,111 @@
-"use client";
-
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import Sidebar from "@/components/Sidebar";
-import SiteHeader from "@/components/SiteHeader";
-import Hero from "@/components/Hero";
-import FeatureSystem from "@/components/FeatureSystem";
-import ChoiceSection from "@/components/ChoiceSection";
-import Roadmap from "@/components/Roadmap";
-import BusinessSection from "@/components/BusinessSection";
-import FAQ from "@/components/FAQ";
-import PageFooter from "@/components/PageFooter";
-import LoginForm from "@/components/LoginForm";
-import SignupForm from "@/components/SignupForm";
-import ForgotPasswordForm from "@/components/ForgotPasswordForm";
+import { useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import "@/components/auth-layout/confirm-redirect";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
+import SiteHeader from "@/components/SiteHeader";
+import PageFooter from "@/components/PageFooter";
+import FAQ from "@/components/FAQ";
+import HeroAct from "@/components/landing/HeroAct";
+import RealityAct from "@/components/landing/RealityAct";
+import MethodAct from "@/components/landing/MethodAct";
+import PrinciplesAct from "@/components/landing/PrinciplesAct";
+import RiskAct from "@/components/landing/RiskAct";
+import InsideAct from "@/components/landing/InsideAct";
+import PathAct from "@/components/landing/PathAct";
+import LessonRail from "@/components/landing/LessonRail";
+import { ACTS, type ActId } from "@/components/landing/content";
+import {
+  clearDestination,
+  restoreDestination,
+  setDestination,
+  startFor,
+  useLearningPath,
+} from "@/components/landing/learning-path";
+import { jumpTo, useSceneMode, useScrollCraft, type SceneMode } from "@/components/landing/scroll";
+import { useChrome } from "@/components/landing/use-chrome";
+import "@/components/landing/landing.css";
 
-const Index: React.FC = () => {
+const Landing = ({ mode }: { mode: SceneMode }) => {
+  const root = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const { hash } = useLocation();
+  const [path, update] = useLearningPath();
+  const chrome = useChrome();
+  useScrollCraft(root);
+
+  useEffect(() => {
+    restoreDestination();
+    const id = hash.slice(1);
+    if (ACTS.some((a) => a.id === id)) jumpTo(id, true);
+    else window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    // Only on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const start = () => {
+    setDestination(startFor(path).to);
+    navigate("/signup");
+  };
+  const login = () => {
+    // Without a chosen start, members keep their usual destination.
+    if (path.start) setDestination(startFor(path).to);
+    navigate("/login");
+  };
+
+  const marked: ActId[] = [];
+  if (path.principle) marked.push("principles");
+  if (path.risk != null) marked.push("risk");
+  if (path.start) marked.push("inside");
+
+  return (
+    <div ref={root} className="lp">
+      <a href="#lesson" className="lp-skip">
+        Skip to content
+      </a>
+      <SiteHeader
+        onOpenSignup={start}
+        onOpenLogin={login}
+        landing={{
+          theme: chrome.headerTheme,
+          ground: chrome.headerGround,
+          solid: chrome.solid,
+          hideCta: chrome.ctaVisible,
+          current: chrome.current,
+          marked,
+        }}
+      />
+      <LessonRail current={chrome.current} theme={chrome.railTheme} marked={marked} />
+      <main id="lesson" tabIndex={-1}>
+        <HeroAct mode={mode} onStart={start} />
+        <RealityAct />
+        <MethodAct mode={mode} />
+        <PrinciplesAct mode={mode} value={path.principle} onChange={(principle) => update({ principle })} />
+        <RiskAct value={path.risk} onChange={(risk) => update({ risk })} />
+        <InsideAct mode={mode} value={path.start} onChange={(s) => update({ start: s })} />
+        <FAQ start={path.start} />
+        <PathAct mode={mode} path={path} onStart={start} onLogin={login} />
+      </main>
+      <PageFooter />
+    </div>
+  );
+};
+
+const Index = () => {
   const { session, loading } = useSupabaseSession();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [signupOpen, setSignupOpen] = useState(false);
-  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+  const mode = useSceneMode();
 
   useEffect(() => {
     if (!loading && session) {
+      clearDestination();
       navigate("/dashboard", { replace: true });
     }
   }, [session, loading, navigate]);
 
-  const handleSwitchToSignup = () => {
-    setLoginOpen(false);
-    setSignupOpen(true);
-  };
+  if (loading || session) return null;
 
-  const handleSwitchToLogin = () => {
-    setSignupOpen(false);
-    setForgotPasswordOpen(false);
-    setLoginOpen(true);
-  };
-
-  const handleSwitchToForgotPassword = () => {
-    setLoginOpen(false);
-    setForgotPasswordOpen(true);
-  };
-
-  // Show loading state or nothing while checking auth
-  if (loading) {
-    return null;
-  }
-
-  // If authenticated, don't render (redirect will happen)
-  if (session) {
-    return null;
-  }
-
-  return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader 
-        onOpenMenu={() => setMenuOpen(true)}
-        onOpenSignup={() => setSignupOpen(true)}
-        onOpenLogin={() => setLoginOpen(true)}
-      />
-      <Sidebar 
-        open={menuOpen} 
-        onClose={() => setMenuOpen(false)}
-        onOpenLogin={() => {
-          setMenuOpen(false);
-          setLoginOpen(true);
-        }}
-        onOpenSignup={() => {
-          setMenuOpen(false);
-          setSignupOpen(true);
-        }}
-      />
-
-      <main className="pt-14 sm:pt-16">
-        <Hero 
-          onOpenMenu={() => setMenuOpen(true)}
-          onOpenSignup={() => setSignupOpen(true)}
-        />
-        <FeatureSystem />
-        <ChoiceSection onOpenSignup={() => setSignupOpen(true)} />
-        <Roadmap onOpenSignup={() => setSignupOpen(true)} />
-        <BusinessSection />
-        <FAQ />
-      </main>
-
-      <PageFooter />
-      
-      <LoginForm
-        open={loginOpen}
-        onOpenChange={setLoginOpen}
-        onSwitchToSignup={handleSwitchToSignup}
-        onSwitchToForgotPassword={handleSwitchToForgotPassword}
-      />
-      <SignupForm
-        open={signupOpen}
-        onOpenChange={setSignupOpen}
-        onSwitchToLogin={handleSwitchToLogin}
-      />
-      <ForgotPasswordForm
-        open={forgotPasswordOpen}
-        onOpenChange={setForgotPasswordOpen}
-        onSwitchToLogin={handleSwitchToLogin}
-      />
-    </div>
-  );
+  // The engine reads act types once, so a change of layout remounts the page.
+  return <Landing key={`${mode.motion}-${mode.portrait}-${mode.wide}`} mode={mode} />;
 };
 
 export default Index;

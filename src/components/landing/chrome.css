@@ -1,0 +1,230 @@
+/* Header and lesson rail. Loaded wherever SiteHeader is used. */
+.site-header {
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color var(--duration-base) var(--ease-standard), border-color var(--duration-base);
+}
+.site-header[data-solid="true"] {
+  background-color: hsl(var(--background));
+  border-bottom-color: hsl(var(--border));
+}
+.site-header[data-solid="true"][data-ground="inside"] {
+  background-color: #373737;
+  border-bottom-color: #4a4a4a;
+}
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 76px;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.site-header__logo {
+  display: inline-flex;
+  margin-left: -9px;
+}
+.site-header__nav {
+  display: flex;
+  gap: 2.25rem;
+  margin-left: auto;
+  margin-right: 1.25rem;
+}
+.site-header__nav a,
+.site-header__login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--duration-fast);
+}
+.site-header__nav a:hover,
+.site-header__nav a[aria-current],
+.site-header__login {
+  text-decoration-color: hsl(var(--primary));
+}
+.site-header__login:hover {
+  color: hsl(var(--primary));
+}
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.site-header__cta {
+  display: inline-flex;
+  transition: opacity var(--duration-base), visibility var(--duration-base);
+}
+.site-header__cta[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+.site-header__menu {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+}
+.site-header__progress {
+  display: none;
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+}
+.site-header__progress [data-sc-progress] {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  background: hsl(var(--primary));
+}
+.site-menu {
+  position: absolute;
+  inset: 100% 0 auto 0;
+  max-height: calc(100svh - 64px);
+  overflow-y: auto;
+  padding: 0.5rem var(--gutter) 1.5rem;
+  background: hsl(var(--background));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.site-menu a:not([href="/signup"]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-size: 1.125rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.site-menu a[aria-current] {
+  font-weight: 700;
+  color: hsl(var(--primary));
+}
+.site-menu__mark {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: hsl(var(--muted-foreground));
+}
+
+@media (max-width: 860px) {
+  .site-header__bar {
+    height: 64px;
+  }
+  .site-header__nav,
+  .site-header__cta {
+    display: none;
+  }
+  .site-header__menu {
+    display: inline-flex;
+  }
+  .site-header__actions {
+    gap: 1rem;
+  }
+  .site-header__progress {
+    display: block;
+  }
+}
+@media (min-width: 861px) {
+  .site-menu {
+    display: none;
+  }
+}
+
+/* Lesson rail */
+.lesson-rail {
+  display: none;
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 40;
+  background: transparent;
+  transition: opacity var(--duration-slow), visibility var(--duration-slow);
+}
+.lesson-rail[data-ground="principles"] {
+  padding-block: 6px;
+  border-radius: 14px;
+  background: rgb(22 22 22 / 0.72);
+}
+.lesson-rail[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (min-width: 1100px) and (min-height: 560px) {
+  .lesson-rail {
+    display: block;
+  }
+}
+.lesson-rail ul {
+  position: relative;
+}
+.lesson-rail ul::before {
+  content: "";
+  position: absolute;
+  right: 13px;
+  top: 14px;
+  bottom: 14px;
+  width: 1px;
+  background: hsl(var(--foreground) / 0.25);
+}
+.lesson-rail a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 30px;
+  width: 28px;
+  margin-left: auto;
+}
+.lesson-rail__dot {
+  position: absolute;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: hsl(var(--background));
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.7);
+  transition: transform var(--duration-base) var(--ease-enter), background-color var(--duration-base);
+}
+.lesson-rail a[data-marked="true"] .lesson-rail__dot {
+  background: hsl(var(--foreground));
+  border-radius: 1px;
+  rotate: 45deg;
+}
+.lesson-rail a[aria-current] .lesson-rail__dot {
+  background: hsl(var(--primary));
+  box-shadow: 0 0 0 4px hsl(var(--background));
+  transform: scale(1.5);
+}
+.lesson-rail__label {
+  position: absolute;
+  right: 30px;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast);
+}
+.lesson-rail a[aria-current] .lesson-rail__label {
+  font-weight: 700;
+}
+.lesson-rail:hover .lesson-rail__label,
+.lesson-rail:focus-within .lesson-rail__label {
+  opacity: 1;
+  pointer-events: auto;
+}
