@@ -1,20 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { View, StyleSheet, Platform } from 'react-native';
-import type { User } from '@supabase/supabase-js';
 import { Bell, ChartCandlestick, CircleCheck, CircleHelp, FileText, Info, LifeBuoy, Lightbulb, Lock, LogOut, Mail, Pencil, Phone, Shield, SlidersHorizontal, Trash2, UserRound } from 'lucide-react-native';
 import { router, type Href } from 'expo-router';
 import { supabase } from '../lib/supabase';
+import { queryClient, useUser } from '../lib/cache';
+import { membershipQuery, profileQuery, usePaidQuery, type Profile } from '../lib/queries';
 import { appVersionLabel } from '../lib/app-version';
-import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
 import { Colors } from '../constants/Colors';
+import { BRAND, TIPS } from '../content/brand';
 import NotificationBell from '../components/app/NotificationBell';
 import { Reveal } from '../components/motion';
 import { Badge, BottomSheet, BrandPanel, Button, Card, Column, FieldError, Input, List, ListGroup, ListItem, Meta, resetTo, Row, Screen, Section, showAlert, SkeletonList, Spacing, Text, toast, type IconType } from '../components/ui';
-
-interface Profile {
-  full_name: string | null;
-  phone_number: string | null;
-}
 
 interface MenuItem {
   icon: IconType;
@@ -29,7 +26,7 @@ const MENU: { title: string; items: MenuItem[] }[] = [
     items: [
       { icon: Bell, title: 'Notifications', subtitle: 'Updates sent to you', route: '/notifications' },
       { icon: SlidersHorizontal, title: 'Notification preferences', subtitle: 'Choose what you receive', route: '/notification-preferences' },
-      { icon: Lightbulb, title: 'Tips and quotes', subtitle: 'Daily trading tips and inspiration', route: '/tips' },
+      { icon: Lightbulb, title: TIPS.name, subtitle: TIPS.headline, route: '/tips' },
     ],
   },
   {
@@ -37,7 +34,7 @@ const MENU: { title: string; items: MenuItem[] }[] = [
     items: [
       { icon: LifeBuoy, title: 'Help and enquiries', subtitle: 'Send our team a message', route: '/help' },
       { icon: CircleHelp, title: 'FAQ', subtitle: 'Answers to common questions', route: '/faq' },
-      { icon: Info, title: 'About SavannaFX', subtitle: 'Our purpose and principles', route: '/about' },
+      { icon: Info, title: 'About SavannaFX', subtitle: BRAND.signature, route: '/about' },
     ],
   },
   {
@@ -59,52 +56,19 @@ const initials = (name: string) =>
     .join('');
 
 export default function ProfileScreen() {
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const user = useUser();
+  const profileRes = useQuery(profileQuery(user?.id));
+  const membership = usePaidQuery(membershipQuery(user?.id));
+  const profile = profileRes.data ?? null;
+  const isPaidMember = membership.access === true;
+  const isLoading = Boolean(user) && (profileRes.isLoading || membership.access === null);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [isPaidMember, setIsPaidMember] = useState(false);
 
-  useEffect(() => {
-    fetchUserProfile();
-  }, []);
-
-  const fetchUserProfile = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (session?.user) {
-      setUser(session.user);
-      
-      // Fetch additional profile data
-      const { data: profileData, error } = await supabase
-        .from('user_profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .single();
-
-      if (!error && profileData) {
-        setProfile(profileData);
-        setFullName(profileData.full_name || '');
-        setPhoneNumber(profileData.phone_number || '');
-      } else {
-        // Use user metadata if profile doesn't exist
-        setFullName(session.user.user_metadata?.full_name || '');
-        setPhoneNumber(session.user.user_metadata?.phone_number || '');
-      }
-
-      try {
-        setIsPaidMember(await fetchPaidSignalAccess(supabase, session.user.id));
-      } catch (accessError) {
-        console.error('Error checking membership:', accessError);
-        setIsPaidMember(false);
-      }
-    }
-    setIsLoading(false);
-  };
+  const fetchUserProfile = () => (user ? Promise.all([profileRes.refetch(), membership.refresh()]) : undefined);
 
   const handleSaveProfile = async () => {
     if (!user) return;
@@ -136,7 +100,7 @@ export default function ProfileScreen() {
         },
       });
 
-      setProfile({ full_name: fullName, phone_number: phoneNumber });
+      queryClient.setQueryData<Profile>(profileQuery(user.id).queryKey, { full_name: fullName, phone_number: phoneNumber });
       toast('Profile updated');
       setIsSaving(false);
       setIsEditing(false);
@@ -231,7 +195,7 @@ export default function ProfileScreen() {
             </Reveal>
 
             <Reveal index={1}>
-              <Card onPress={() => router.navigate('/signals')} accessibilityLabel={isPaidMember ? 'Signal access active. Open signals' : 'No active signal pass. Choose a pass'} gap={Spacing.related}>
+              <Card onPress={() => router.navigate('/signals')} accessibilityLabel={isPaidMember ? 'Signal access active. View signals' : 'No active signal pass. View passes'} gap={Spacing.related}>
                 <Row justify="space-between" wrap>
                   <Row gap={Spacing.related}>
                     <ChartCandlestick size={18} color={Colors.primary} />

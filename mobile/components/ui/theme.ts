@@ -13,6 +13,8 @@ export const Spacing = {
   related: Space.sm,
   /** Between items in a list or section, and between blocks inside a card. */
   item: Space.md,
+  /** Between distinct blocks in one section, such as a carousel and the list below it. */
+  group: Space.xl,
   /** Inside cards, panels and list rows. */
   card: Space.lg,
   /** Between form fields. */

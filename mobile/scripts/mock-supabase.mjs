@@ -268,7 +268,12 @@ export async function mockSupabase(context, options = {}) {
 
     if (method === "POST") {
       const added = (Array.isArray(body) ? body : [body]).map((r, i) => ({ id: `${table}-${rows.length + i}`, ...r }));
-      rows.push(...added);
+      const upsert = (req.headers().prefer || "").includes("resolution=merge-duplicates");
+      for (const r of added) {
+        const existing = upsert && rows.find((row) => row.id === r.id);
+        if (existing) Object.assign(existing, r);
+        else rows.push(r);
+      }
       return reply(added, 201);
     }
     if (method === "PATCH") {
@@ -284,6 +289,13 @@ export async function mockSupabase(context, options = {}) {
     if (order) {
       const [key, dir] = order;
       found = [...found].sort((a, b) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) * (dir === "desc" ? -1 : 1));
+    }
+    if (table === "signals" && url.searchParams.get("select")?.includes("signal_updates(")) {
+      const kind = url.searchParams.get("signal_updates.revision_type")?.replace("eq.", "");
+      found = found.map((s) => ({
+        ...s,
+        signal_updates: (db.signal_updates ?? []).filter((u) => u.signal_id === s.id && (!kind || u.revision_type === kind)).map((u) => ({ id: u.id })),
+      }));
     }
     const limit = Number(url.searchParams.get("limit"));
     return reply(limit ? found.slice(0, limit) : found);

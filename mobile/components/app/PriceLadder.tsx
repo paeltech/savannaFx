@@ -33,8 +33,8 @@ function RungRow({ rung, order, distance, entry, risk, changed, last }: { rung: 
       dot.value = 1;
       return;
     }
-    const delay = 120 + distance * 140;
-    t.value = withDelay(delay, tween(1, 'slow', 'enter'));
+    const delay = 40 + distance * 70;
+    t.value = withDelay(delay, tween(1, 'base', 'enter'));
     dot.value = withDelay(delay, spring(1, 'bouncy'));
   }, [reduce, distance, t, dot]);
 
@@ -73,7 +73,7 @@ export default function PriceLadder({ signal, changed }: { signal: Signal; chang
   const reduce = useReduceMotion();
   const grow = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {
-    grow.value = reduce ? 1 : withDelay(120, tween(1, 'slower', 'enter'));
+    grow.value = reduce ? 1 : withDelay(60, tween(1, 'slow', 'enter'));
   }, [reduce, grow]);
 
   const candidates: [keyof Signal, string, Kind][] = [

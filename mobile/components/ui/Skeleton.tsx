@@ -1,7 +1,6 @@
-import { useId, useState } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useAmbientLoop } from '../motion/useMotion';
 import { Radius, Spacing, useTheme } from './theme';
 
@@ -12,31 +11,28 @@ export interface SkeletonProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Placeholder block with a moving shimmer. */
-export default function Skeleton({ width = '100%', height = 16, radius = Radius.sm, style }: SkeletonProps) {
-  const c = useTheme();
-  const id = `shimmer${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const [w, setW] = useState(0);
-  const loop = useAmbientLoop({ duration: 1400, reverse: false });
-  const band = useAnimatedStyle(() => ({ transform: [{ translateX: -w + loop.value * w * 2 }] }));
-
+/** One gentle pulse for a whole group of placeholders. */
+function Pulse({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const loop = useAmbientLoop({ duration: 700 });
+  const pulse = useAnimatedStyle(() => ({ opacity: 1 - 0.45 * loop.value }));
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[styles.block, { width, height, borderRadius: radius, backgroundColor: c.surfaceRaised }, style]}>
-      {w > 0 && (
-        <Animated.View style={[{ width: w, height }, band]}>
-          <Svg width={w} height={height}>
-            <Defs>
-              <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-                <Stop offset="0" stopColor={c.foreground} stopOpacity={0} />
-                <Stop offset="0.5" stopColor={c.foreground} stopOpacity={0.08} />
-                <Stop offset="1" stopColor={c.foreground} stopOpacity={0} />
-              </LinearGradient>
-            </Defs>
-            <Rect width={w} height={height} fill={`url(#${id})`} />
-          </Svg>
-        </Animated.View>
-      )}
-    </View>
+    <Animated.View style={[style, pulse]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+function Block({ width = '100%', height = 16, radius = Radius.sm, style }: SkeletonProps) {
+  const c = useTheme();
+  return <View style={[{ width, height, borderRadius: radius, backgroundColor: c.surfaceRaised }, style]} />;
+}
+
+/** Placeholder block. */
+export default function Skeleton({ width = '100%', style, ...rest }: SkeletonProps) {
+  return (
+    <Pulse style={[{ width }, style]}>
+      <Block {...rest} />
+    </Pulse>
   );
 }
 
@@ -45,13 +41,15 @@ export function SkeletonCard({ lines = 2, height }: { lines?: number; height?: n
   const c = useTheme();
   return (
     <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border, minHeight: height }]}>
-      <View style={styles.row}>
-        <Skeleton width="40%" height={20} />
-        <Skeleton width={56} height={22} radius={Radius.pill} />
-      </View>
-      {Array.from({ length: lines }, (_, i) => (
-        <Skeleton key={i} width={i === lines - 1 ? '65%' : '100%'} height={14} />
-      ))}
+      <Pulse style={styles.lines}>
+        <View style={styles.row}>
+          <Block width="40%" height={20} />
+          <Block width={56} height={22} radius={Radius.pill} />
+        </View>
+        {Array.from({ length: lines }, (_, i) => (
+          <Block key={i} width={i === lines - 1 ? '65%' : '100%'} height={14} />
+        ))}
+      </Pulse>
     </View>
   );
 }
@@ -71,17 +69,19 @@ export function SkeletonList({ count = 4, lines = 2 }: { count?: number; lines?:
 export function SkeletonDetail() {
   return (
     <View style={styles.list} accessible accessibilityRole="progressbar" accessibilityLabel="Loading" testID="skeleton">
-      <Skeleton width="60%" height={32} />
-      <Skeleton width="35%" height={14} />
-      <Skeleton height={200} radius={Radius.lg} />
+      <Pulse style={styles.list}>
+        <Block width="60%" height={32} />
+        <Block width="35%" height={14} />
+        <Block height={200} radius={Radius.lg} />
+      </Pulse>
       <SkeletonCard lines={3} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  block: { overflow: 'hidden' },
-  card: { borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.card, gap: Spacing.item },
+  card: { borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.card },
+  lines: { gap: Spacing.item },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   list: { gap: Spacing.item },
 });

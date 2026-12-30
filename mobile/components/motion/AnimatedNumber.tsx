@@ -5,7 +5,7 @@ import { Durations } from './tokens';
 import { useReduceMotion } from './useMotion';
 
 /** Returns a number that eases toward `target`. */
-function useCountUp(target: number, duration: number = Durations.slower, from = 0): number {
+function useCountUp(target: number, duration: number = Durations.slow, from = 0): number {
   const reduce = useReduceMotion();
   const [value, setValue] = useState(reduce ? target : from);
   const current = useRef(value);

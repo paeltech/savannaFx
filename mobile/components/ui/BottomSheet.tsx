@@ -23,7 +23,16 @@ export interface BottomSheetProps {
 }
 
 /** Sheet that slides up from the bottom. Drag the handle down or tap outside to close. */
-export default function BottomSheet({ visible, onClose, title, children, footer }: BottomSheetProps) {
+export default function BottomSheet(props: BottomSheetProps) {
+  // Closed sheets cost nothing until first opened.
+  const [opened, setOpened] = useState(props.visible);
+  if (props.visible && !opened) setOpened(true);
+  return opened ? <Sheet {...props} /> : null;
+}
+
+const OPEN_SPRING = { ...Springs.gentle, stiffness: 320, damping: 32, overshootClamping: true };
+
+function Sheet({ visible, onClose, title, children, footer }: BottomSheetProps) {
   const reduce = useReduceMotion();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -31,19 +40,17 @@ export default function BottomSheet({ visible, onClose, title, children, footer 
   const [sheetHeight, setSheetHeight] = useState(height);
   const y = useSharedValue(height);
 
-  useEffect(() => {
-    if (visible) setMounted(true);
-  }, [visible]);
+  if (visible && !mounted) setMounted(true);
 
   useEffect(() => {
     if (!mounted) return;
     if (visible) {
-      y.value = reduce ? 0 : withSpring(0, { ...Springs.gentle, overshootClamping: true });
+      y.value = reduce ? 0 : withSpring(0, OPEN_SPRING);
     } else if (reduce) {
       y.value = height;
       setMounted(false);
     } else {
-      y.value = withTiming(height, timing('base', 'exit'), (done) => {
+      y.value = withTiming(height, timing('fast', 'exit'), (done) => {
         if (done) scheduleOnRN(setMounted, false);
       });
     }

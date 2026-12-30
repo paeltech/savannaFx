@@ -1,34 +1,23 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { memo } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Clock, MapPin, Users, Video } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
 import { formatDate, formatTime, parseDate } from '../../lib/format';
+import { remoteImage } from '../../lib/images';
+import type { EventItem } from '../../lib/queries';
 import CrestRepeat from '../brand/CrestRepeat';
 import ShieldContour from '../brand/ShieldContour';
-import { Badge, Card, Column, Meta, Radius, Row, Space, Spacing, Text } from '../ui';
+import { Badge, Card, Column, Meta, Photo, Radius, Row, Space, Spacing, Text } from '../ui';
 
-export interface EventItem {
-  id: string;
-  title: string;
-  organizer: string;
-  description: string;
-  category: string;
-  type: 'Physical' | 'Virtual' | 'Hybrid';
-  location: string | null;
-  capacity: number;
-  cover_image_url: string | null;
-  start_date: string | null;
-  end_date: string | null;
-  status: string;
-  registration_count?: number;
-}
+export type { EventItem };
 
 export function EventCover({ event, height = 150, index = 0 }: { event: Pick<EventItem, 'cover_image_url' | 'start_date' | 'type'>; height?: number; index?: number }) {
   const date = event.start_date ? parseDate(event.start_date) : null;
   return (
     <View style={[styles.cover, { height }]}>
       {event.cover_image_url ? (
-        <Image source={{ uri: event.cover_image_url }} resizeMode="cover" style={styles.image} />
+        <Photo source={remoteImage(event.cover_image_url)} style={styles.image} />
       ) : index % 2 === 0 ? (
         <ShieldContour centerX={0.8} centerY={0.5} innerSize={60} spacing={34} strokeWidth={1.1} opacityRange={[0.7, 0.15]} maxRings={14} />
       ) : (
@@ -53,11 +42,11 @@ export function EventCover({ event, height = 150, index = 0 }: { event: Pick<Eve
   );
 }
 
-export default function EventCard({ event, index = 0, compact = false }: { event: EventItem; index?: number; compact?: boolean }) {
+function EventCard({ event, index = 0, compact = false }: { event: EventItem; index?: number; compact?: boolean }) {
   const when = event.start_date ? `${formatDate(event.start_date, { weekday: 'short' })}, ${formatTime(event.start_date)}` : 'Date to be announced';
   const place = event.location || (event.type === 'Virtual' ? 'Online' : null);
   return (
-    <Card padding={0} onPress={() => router.push(`/events/${event.id}`)} accessibilityLabel={`${event.title}, ${formatDate(event.start_date)}`} style={compact && { flex: 1 }}>
+    <Card padding={0} onPress={() => router.push(`/events/${event.id}`)} accessibilityLabel={`${event.title}, ${formatDate(event.start_date)}`} style={compact ? styles.fill : undefined}>
       <EventCover event={event} index={index} height={compact ? 112 : 150} />
       <Column style={{ padding: Spacing.card }}>
         {event.category && !compact ? (
@@ -90,7 +79,10 @@ export default function EventCard({ event, index = 0, compact = false }: { event
   );
 }
 
+export default memo(EventCard);
+
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   cover: { backgroundColor: Colors.surfaceRaised, overflow: 'hidden' },
   image: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   date: { position: 'absolute', left: Space.md, bottom: Space.md, minWidth: 56, paddingVertical: Space.xs, paddingHorizontal: Space.sm, borderRadius: Radius.md, backgroundColor: Colors.background, alignItems: 'center' },

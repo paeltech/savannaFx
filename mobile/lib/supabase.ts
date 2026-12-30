@@ -5,27 +5,51 @@ import { Platform } from 'react-native';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../../shared/constants/supabase';
 import { isNetworkError } from './auth-errors';
 
+// Supabase reads the session before every request, so native reads are served
+// from memory after the first. Only this adapter writes these keys.
+const memory = new Map<string, Promise<string | null>>();
+
 // SecureStore is native-only. Expo web needs browser storage for the auth session.
 const AuthStorageAdapter = {
   getItem: async (key: string) => {
     if (Platform.OS === 'web') {
       return globalThis.localStorage?.getItem(key) ?? null;
     }
-    return await SecureStore.getItemAsync(key);
+    let value = memory.get(key);
+    if (!value) {
+      value = SecureStore.getItemAsync(key);
+      memory.set(key, value);
+      value.catch(() => {
+        if (memory.get(key) === value) memory.delete(key);
+      });
+    }
+    return value;
   },
   setItem: async (key: string, value: string) => {
     if (Platform.OS === 'web') {
       globalThis.localStorage?.setItem(key, value);
       return;
     }
-    await SecureStore.setItemAsync(key, value);
+    memory.set(key, Promise.resolve(value));
+    try {
+      await SecureStore.setItemAsync(key, value);
+    } catch (error) {
+      memory.delete(key);
+      throw error;
+    }
   },
   removeItem: async (key: string) => {
     if (Platform.OS === 'web') {
       globalThis.localStorage?.removeItem(key);
       return;
     }
-    await SecureStore.deleteItemAsync(key);
+    memory.set(key, Promise.resolve(null));
+    try {
+      await SecureStore.deleteItemAsync(key);
+    } catch (error) {
+      memory.delete(key);
+      throw error;
+    }
   },
 };
 
@@ -56,7 +80,7 @@ export function isInvalidRefreshTokenError(err: unknown): boolean {
 
 /**
  * Clears local session when refresh fails so the app stops retrying and the user can sign in again.
- * Call once early in startup (e.g. root layout after fonts load).
+ * Call once early in startup (e.g. root layout, alongside font loading).
  */
 export async function recoverFromInvalidRefreshToken(): Promise<void> {
   try {

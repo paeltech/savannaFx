@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
-import { Card, Fade, IconTile, Radius, Row, Space, Spacing, Text, type IconType } from '../ui';
+import { Card, Fade, IconTile, Photo, Radius, Row, Space, Spacing, Text, type IconType } from '../ui';
 
 export interface ProgramFeature {
   icon: IconType;
@@ -17,7 +17,7 @@ export function ProgramHero({ image, eyebrow, title, children }: { image: ImageS
     <View style={styles.hero}>
       <View style={styles.top}>
         <View style={styles.art} pointerEvents="none">
-          <Image source={image} resizeMode="cover" style={styles.image} accessibilityIgnoresInvertColors />
+          <Photo source={image} style={styles.image} />
           <Fade direction="left" start={0.7} />
           <Fade start={0.7} />
         </View>

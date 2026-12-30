@@ -75,11 +75,17 @@ export interface AuthLayoutProps {
   children?: ReactNode;
 }
 
+/** Shrinks a long heading so it holds one line on narrow phones. */
+function fitTitle(title: string, width: number) {
+  const size = Math.floor(width / (title.length * 0.52));
+  return size < 32 ? { fontSize: Math.max(24, size), lineHeight: Math.max(24, size) + 6 } : undefined;
+}
+
 /** Frame for the sign-in and account screens. */
 export default function AuthLayout({ title, subtitle, back = '/', onBack, step, contentKey, centered = false, action, secondary, children }: AuthLayoutProps) {
   const insets = useSafeAreaInsets();
   const [keyboard, keyboardNow] = useKeyboardVisible();
-  const { height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
   // Resting sizes, held while the keyboard is open so the logo returns unchanged.
   const [room, setRoom] = useState(windowHeight - insets.top - insets.bottom - Layout.headerHeight - 140);
   const [formHeight, setFormHeight] = useState(280);
@@ -179,7 +185,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
               <View key={contentKey} style={styles.stack} onLayout={(e) => setFormHeight(e.nativeEvent.layout.height)}>
                 {title ? (
                   <Reveal distance={10} style={styles.heading}>
-                    <Text variant="h1" align="center" maxFontSizeMultiplier={1.4}>
+                    <Text variant="h1" align="center" maxFontSizeMultiplier={1.4} style={fitTitle(title, Math.min(windowWidth, Layout.formWidth) - 2 * Layout.gutter)}>
                       {title}
                     </Text>
                     {subtitle ? (

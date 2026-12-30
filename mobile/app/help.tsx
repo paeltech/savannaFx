@@ -12,7 +12,7 @@ const enquiryTypes = [
   { value: 'trading', label: 'Trading support' },
   { value: 'signals', label: 'Trading signals' },
   { value: 'course', label: 'Course information' },
-  { value: 'mentorship', label: 'Mentorship program' },
+  { value: 'mentorship', label: 'Mentorship programme' },
   { value: 'technical', label: 'Technical support' },
   { value: 'billing', label: 'Account and access' },
   { value: 'partnership', label: 'Partnership opportunities' },

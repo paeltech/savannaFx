@@ -1,58 +1,18 @@
-import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../lib/supabase';
+import { useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { queryClient, useLive } from '../lib/cache';
+import { notificationsLive, unreadQuery, useUserId } from '../lib/queries';
 
+/** One shared count and realtime channel for every mounted bell. */
 export function useUnreadNotificationsCount() {
-  const [unreadCount, setUnreadCount] = useState(0);
+  const userId = useUserId();
+  const { data } = useQuery(unreadQuery(userId));
+  useLive(notificationsLive);
 
-  const fetchUnreadCount = useCallback(async () => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) {
-        setUnreadCount(0);
-        return;
-      }
+  /** Refetches only when the shared count is out of date. */
+  const refreshCount = useCallback(() => {
+    if (userId) queryClient.prefetchQuery(unreadQuery(userId));
+  }, [userId]);
 
-      const { count, error } = await supabase
-        .from('notifications')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', session.user.id)
-        .eq('read', false)
-        .eq('deleted', false);
-
-      if (error) {
-        console.error('Error fetching unread notifications count:', error);
-        return;
-      }
-
-      setUnreadCount(count || 0);
-    } catch (error) {
-      console.error('Error fetching unread notifications count:', error);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchUnreadCount();
-
-    // Subscribe to real-time updates for notifications
-    const channel = supabase
-      .channel('notifications-count-updates')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'notifications'
-        },
-        () => {
-          fetchUnreadCount();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [fetchUnreadCount]);
-
-  return { unreadCount, refreshCount: fetchUnreadCount };
+  return { unreadCount: userId ? data ?? 0 : 0, refreshCount };
 }

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Calculator as CalculatorIcon } from 'lucide-react-native';
 import { Colors } from '../constants/Colors';
 import { Fonts, Typography } from '../constants/Typography';
+import { CALCULATOR_NOTE, OFFERINGS } from '../content/brand';
 import NotificationBell from '../components/app/NotificationBell';
 import { AnimatedNumber, Reveal } from '../components/motion';
 import { Card, Chip, Column, Divider, EmptyState, Input, KeyValue, RiskNote, Row, Screen, Section, Select, Spacing, Text } from '../components/ui';
@@ -58,6 +59,7 @@ export default function CalculatorScreen() {
 
     return {
       riskAmount,
+      pipValue: standardLots * pipValuePerStandardLot,
       standardLots,
       miniLots,
       microLots,
@@ -66,48 +68,40 @@ export default function CalculatorScreen() {
   }, [accountBalance, riskPercentage, stopLossPips]);
 
   return (
-    <Screen title="Position size calculator" headerRight={<NotificationBell />} keyboard>
-      <Text tone="muted">Estimate a lot size from your balance, the share you are willing to risk and your stop loss.</Text>
+    <Screen title="Risk calculator" headerRight={<NotificationBell />} keyboard>
+      <Column gap={Spacing.tight}>
+        <Text variant="h2">{OFFERINGS.tools.title}</Text>
+        <Text tone="muted">{OFFERINGS.tools.text}</Text>
+      </Column>
 
       <Reveal style={styles.form}>
-        <Select label="Currency pair" value={currencyPair} options={currencyPairs} onChange={setCurrencyPair} />
-
-        <Row gap={Spacing.item} align="flex-start">
-          <Input
-            label="Account balance"
-            value={accountBalance}
-            onChangeText={setAccountBalance}
-            keyboardType="decimal-pad"
-            placeholder="10000"
-            right="USD"
-            tabular
-            error={fieldError(accountBalance)}
-            style={styles.half}
-          />
-          <Input
-            label="Stop loss"
-            value={stopLossPips}
-            onChangeText={setStopLossPips}
-            keyboardType="decimal-pad"
-            placeholder="50"
-            right="pips"
-            tabular
-            error={fieldError(stopLossPips)}
-            style={styles.half}
-          />
-        </Row>
+        <Select label="Trading instrument" value={currencyPair} options={currencyPairs} onChange={setCurrencyPair} />
 
         <Column gap={Spacing.item}>
-          <Input
-            label="Risk per trade"
-            value={riskPercentage}
-            onChangeText={setRiskPercentage}
-            keyboardType="decimal-pad"
-            placeholder="2"
-            right="%"
-            tabular
-            error={fieldError(riskPercentage)}
-          />
+          <Row gap={Spacing.item} align="flex-start">
+            <Input
+              label="Account balance"
+              value={accountBalance}
+              onChangeText={setAccountBalance}
+              keyboardType="decimal-pad"
+              placeholder="10000"
+              right="USD"
+              tabular
+              error={fieldError(accountBalance)}
+              style={styles.half}
+            />
+            <Input
+              label="Planned risk"
+              value={riskPercentage}
+              onChangeText={setRiskPercentage}
+              keyboardType="decimal-pad"
+              placeholder="2"
+              right="%"
+              tabular
+              error={fieldError(riskPercentage)}
+              style={styles.half}
+            />
+          </Row>
           <Row>
             {RISK_PRESETS.map((preset) => (
               <Chip
@@ -120,42 +114,50 @@ export default function CalculatorScreen() {
             ))}
           </Row>
         </Column>
+
+        <Input
+          label="Stop-loss distance"
+          value={stopLossPips}
+          onChangeText={setStopLossPips}
+          keyboardType="decimal-pad"
+          placeholder="50"
+          right="pips"
+          tabular
+          error={fieldError(stopLossPips)}
+        />
       </Reveal>
 
       <Reveal index={1}>
         <Section title="Estimate">
           {calculation != null ? (
             <Card gap={Spacing.item}>
-              <Row justify="space-between" align="flex-end" wrap gap={Spacing.item}>
-                <View>
-                  <Text variant="bodySmall" tone="muted">
-                    Standard lots
-                  </Text>
+              <View>
+                <Text variant="bodySmall" tone="muted">
+                  Estimated position size
+                </Text>
+                <Row align="baseline">
                   <AnimatedNumber value={calculation.standardLots} format={formatStandard} style={styles.headline} />
-                </View>
-                <View>
-                  <Text variant="bodySmall" tone="muted">
-                    Amount at risk
-                  </Text>
-                  <AnimatedNumber value={calculation.riskAmount} format={formatMoney} style={styles.amount} />
-                </View>
-              </Row>
+                  <Text tone="muted">lots</Text>
+                </Row>
+              </View>
               <Divider />
               <View>
+                <ResultRow label="Estimated amount at risk" value={calculation.riskAmount} format={formatMoney} />
+                <ResultRow label="Value per pip" value={calculation.pipValue} format={formatMoney} />
                 <ResultRow label="Mini lots" value={calculation.miniLots} format={formatMini} />
                 <ResultRow label="Micro lots" value={calculation.microLots} format={formatMicro} />
                 <ResultRow label="Units" value={calculation.positionValue} format={formatUnits} />
               </View>
             </Card>
           ) : (
-            <EmptyState compact icon={CalculatorIcon} title="Enter your trade details" description="Add a balance, risk and stop loss above zero to see an estimate." />
+            <EmptyState compact icon={CalculatorIcon} title="Enter your trade details" description="Enter a number above zero in each field." />
           )}
         </Section>
       </Reveal>
 
       <Reveal index={2}>
         <RiskNote title="About this estimate">
-          This estimate assumes $10 per pip per standard lot for every pair, and 100,000 units per standard lot. Actual values differ by pair and broker, especially for gold. Check them before you trade, and only risk what you can afford to lose.
+          {`${CALCULATOR_NOTE} It assumes $10 per pip per standard lot for every instrument, and 100,000 units per standard lot. Actual values differ by instrument and broker, especially for gold.`}
         </RiskNote>
       </Reveal>
     </Screen>
@@ -166,6 +168,5 @@ const styles = StyleSheet.create({
   form: { gap: Spacing.field },
   half: { flex: 1 },
   headline: { ...Typography.numericLarge, color: Colors.foreground },
-  amount: { ...Typography.h3, color: Colors.foreground },
   rowValue: { ...Typography.bodySmall, fontFamily: Fonts.bold, color: Colors.foreground, flex: 1, textAlign: 'right' },
 });

@@ -1,7 +1,7 @@
 import { Easing, withSpring, withTiming, type WithTimingConfig } from 'react-native-reanimated';
 import { Durations, Easings, Springs, type DurationName, type EasingName, type SpringName } from '../../constants/Motion';
 
-export { Durations, MotionValues, Stagger, staggerDelay } from '../../constants/Motion';
+export { Durations, MotionValues } from '../../constants/Motion';
 
 /** Shared easing curves, ready for Reanimated. */
 export const Curves = {

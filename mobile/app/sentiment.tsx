@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { Check, Minus, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
+import { getUser, queryClient } from '../lib/cache';
 import { plural } from '../lib/format';
 import { Colors } from '../constants/Colors';
 import NotificationBell from '../components/app/NotificationBell';
@@ -37,17 +38,20 @@ const SENTIMENTS: { key: SentimentType; label: string; icon: IconType; color: st
   { key: 'neutral', label: 'Neutral', icon: Minus, color: Colors.mutedForeground },
 ];
 
+const CACHE_KEY = ['sentiment'];
+
 export default function SentimentScreen() {
-  const [pairStats, setPairStats] = useState<PairStats[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [userId, setUserId] = useState<string | null>(null);
+  const [cached] = useState(() => queryClient.getQueryData<PairStats[]>(CACHE_KEY));
+  const [pairStats, setPairStats] = useState<PairStats[]>(cached ?? []);
+  const [isLoading, setIsLoading] = useState(!cached);
+  const [userId, setUserId] = useState<string | null>(cached ? getUser()?.id ?? null : null);
 
   const fetchSentimentData = useCallback(async (currentUserId: string, showLoading = true) => {
     if (showLoading) setIsLoading(true);
 
     const { data: votes, error } = await supabase
       .from('sentiment_votes')
-      .select('*');
+      .select('currency_pair, sentiment, user_id');
 
     if (error) {
       console.error('Error fetching sentiment data:', error);
@@ -72,6 +76,7 @@ export default function SentimentScreen() {
         };
       });
 
+      queryClient.setQueryData(CACHE_KEY, stats);
       setPairStats(stats);
     }
 
@@ -85,8 +90,8 @@ export default function SentimentScreen() {
       return;
     }
     setUserId(session.user.id);
-    await fetchSentimentData(session.user.id);
-  }, [fetchSentimentData]);
+    await fetchSentimentData(session.user.id, !cached);
+  }, [fetchSentimentData, cached]);
 
   useEffect(() => {
     fetchUserAndSentiment();
@@ -150,7 +155,7 @@ export default function SentimentScreen() {
     <Screen
       header="large"
       title="Sentiment"
-      subtitle="Share your view on each market and see how other members lean."
+      subtitle="Share your outlook on each pair and see how other members read the market."
       headerRight={<NotificationBell />}
       onRefresh={onRefresh}
     >
@@ -209,7 +214,7 @@ export default function SentimentScreen() {
                                 {label}
                               </Text>
                             </Row>
-                            <FillBar value={percent / 100} color={color} delay={j * 80} style={styles.bar} />
+                            <FillBar value={percent / 100} color={color} delay={j * 40} style={styles.bar} />
                             <Text variant="label" tabular align="right" style={styles.percent}>
                               {percent}%
                             </Text>

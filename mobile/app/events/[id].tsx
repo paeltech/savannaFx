@@ -1,19 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Linking, StyleSheet, View } from 'react-native';
 import { CalendarDays, CircleCheck, Clock, ExternalLink, LifeBuoy, MapPin, Users, Video } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { supabase } from '../../lib/supabase';
+import { eventQuery, registrationQuery, useUserId } from '../../lib/queries';
 import { formatDate, formatTime, parseDate, plural } from '../../lib/format';
 import { Colors } from '../../constants/Colors';
-import { EventCover, type EventItem } from '../../components/app/EventCard';
+import { EventCover } from '../../components/app/EventCard';
 import NotificationBell from '../../components/app/NotificationBell';
 import { FillBar, Reveal } from '../../components/motion';
 import { Button, Card, Column, Divider, EmptyState, goBack, IconTile, List, ListGroup, ListItem, Radius, Row, Screen, Section, showAlert, SkeletonDetail, Space, Spacing, Text, toast } from '../../components/ui';
-
-interface EventDetail extends EventItem {
-  registration_start_date: string | null;
-  registration_end_date: string | null;
-}
 
 const formatDay = (value: string | null) => formatDate(value, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
@@ -36,85 +33,17 @@ function registrationWindow(start: string | null, end: string | null) {
 
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [event, setEvent] = useState<EventDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [regCount, setRegCount] = useState<number | null>(null);
-  const [userRegistration, setUserRegistration] = useState<{ registration_status: string } | null>(null);
+  const userId = useUserId();
+  const sessionUserId = userId ?? null;
+  const eventRes = useQuery({ ...eventQuery(id), enabled: Boolean(id) });
+  const regRes = useQuery({ ...registrationQuery(userId, id), enabled: Boolean(id) });
+  const event = eventRes.data ?? null;
+  const loading = eventRes.isLoading;
+  const regCount = regRes.data?.count ?? null;
+  const userRegistration = regRes.data?.status ? { registration_status: regRes.data.status } : null;
   const [submittingReg, setSubmittingReg] = useState(false);
-  const [sessionUserId, setSessionUserId] = useState<string | null>(null);
 
-  const fetchEventData = useCallback(async () => {
-    if (!id) return;
-
-    const { data: { session } } = await supabase.auth.getSession();
-    setSessionUserId(session?.user?.id ?? null);
-
-    const { data: evt, error } = await supabase
-      .from('events')
-      .select(
-        [
-          'id',
-          'title',
-          'organizer',
-          'description',
-          'category',
-          'type',
-          'location',
-          'capacity',
-          'cover_image_url',
-          'start_date',
-          'end_date',
-          'status',
-          'registration_start_date',
-          'registration_end_date',
-        ].join(', ')
-      )
-      .eq('id', id)
-      .eq('status', 'published')
-      .single();
-
-    if (error || !evt) {
-      setEvent(null);
-      setRegCount(null);
-      setUserRegistration(null);
-      return;
-    }
-
-    setEvent(evt as unknown as EventDetail);
-
-    const { data: rpcData, error: rpcError } = await supabase.rpc('get_event_registration_count', {
-      event_uuid: id,
-    });
-    if (!rpcError && typeof rpcData === 'number') {
-      setRegCount(rpcData);
-    } else {
-      setRegCount(null);
-    }
-
-    if (session?.user?.id) {
-      const { data: reg } = await supabase
-        .from('event_registrations')
-        .select('registration_status')
-        .eq('event_id', id)
-        .eq('user_id', session.user.id)
-        .maybeSingle();
-      setUserRegistration(reg ?? null);
-    } else {
-      setUserRegistration(null);
-    }
-  }, [id]);
-
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      setLoading(true);
-      await fetchEventData();
-      if (alive) setLoading(false);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [fetchEventData]);
+  const fetchEventData = () => Promise.all([eventRes.refetch(), regRes.refetch()]);
 
   const openMaps = (address: string) => {
     const q = encodeURIComponent(address);
@@ -234,7 +163,7 @@ export default function EventDetailScreen() {
     </View>
   ) : (
     <>
-      <Button label={ctaLabel} size="lg" loading={submittingReg} disabled={ctaDisabled} onPress={handleRegister} />
+      <Button label={ctaLabel} size="lg" loading={submittingReg || regRes.isLoading} disabled={ctaDisabled} onPress={handleRegister} />
       {!sessionUserId && (
         <Text variant="caption" tone="muted" align="center">
           Log in to reserve your place at this event.
@@ -304,7 +233,7 @@ export default function EventDetailScreen() {
                 </Text>
               )}
             </Row>
-            {regCount != null && event.capacity > 0 && <FillBar value={regCount / event.capacity} delay={200} />}
+            {regCount != null && event.capacity > 0 && <FillBar value={regCount / event.capacity} delay={80} />}
             {(event.registration_start_date != null || event.registration_end_date != null) && (
               <>
                 <Divider />

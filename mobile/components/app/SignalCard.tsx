@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowDownRight, ArrowUpRight, ChevronRight, PencilLine } from 'lucide-react-native';
@@ -30,7 +31,7 @@ function Level({ label, value, featured }: { label: string; value: number | null
   );
 }
 
-export default function SignalCard({ signal, updates = 0, featured = false }: { signal: Signal; updates?: number; featured?: boolean }) {
+function SignalCard({ signal, updates = 0, featured = false }: { signal: Signal; updates?: number; featured?: boolean }) {
   const levels = [
     { label: 'Entry', value: signal.entry_price },
     { label: 'Stop loss', value: signal.stop_loss },
@@ -88,6 +89,8 @@ export default function SignalCard({ signal, updates = 0, featured = false }: { 
     </Card>
   );
 }
+
+export default memo(SignalCard);
 
 const styles = StyleSheet.create({
   levels: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.sm, rowGap: Space.md },

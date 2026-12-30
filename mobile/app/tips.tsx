@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Lightbulb, Quote } from 'lucide-react-native';
-import { supabase } from '../lib/supabase';
+import { tipsQuery } from '../lib/queries';
 import { pickDailyTip, type TradingTipRow } from '../../shared/utils/trading-tips';
+import { TIPS } from '../content/brand';
 import NotificationBell from '../components/app/NotificationBell';
 import { Reveal } from '../components/motion';
 import { Badge, BrandPanel, Card, Column, EmptyState, List, Screen, Section, SegmentedControl, SkeletonList, Spacing, Text } from '../components/ui';
@@ -14,33 +16,13 @@ const FILTERS = [
   { value: 'quote', label: 'Quotes' },
 ] as const;
 
+const NO_TIPS: TradingTipRow[] = [];
+
 export default function TipsScreen() {
-  const [tips, setTips] = useState<TradingTipRow[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const { data: tips = NO_TIPS, isLoading, isError, refetch } = useQuery(tipsQuery);
+  const loadFailed = isError && tips.length === 0;
   const [filter, setFilter] = useState<FilterKind>('all');
-
-  const fetchTips = useCallback(async (isRefresh = false) => {
-    if (!isRefresh) setIsLoading(true);
-    const { data, error } = await supabase
-      .from('trading_tips')
-      .select('id, title, body, content_kind, sort_order, active')
-      .eq('active', true)
-      .order('sort_order', { ascending: true })
-      .order('id', { ascending: true });
-
-    setLoadFailed(Boolean(error));
-    if (!error && data) {
-      setTips(data as TradingTipRow[]);
-    }
-    if (!isRefresh) setIsLoading(false);
-  }, []);
-
-  useEffect(() => {
-    fetchTips(false);
-  }, [fetchTips]);
-
-  const onRefresh = () => fetchTips(true);
+  const onRefresh = () => refetch();
 
   const dailyPick = useMemo(() => pickDailyTip(tips, new Date()), [tips]);
 
@@ -50,14 +32,14 @@ export default function TipsScreen() {
   }, [tips, filter]);
 
   return (
-    <Screen header="large" title="Tips and quotes" subtitle="Daily trading wisdom and inspiration." headerRight={<NotificationBell />} onRefresh={onRefresh}>
+    <Screen header="large" title={TIPS.name} subtitle={TIPS.text} headerRight={<NotificationBell />} onRefresh={onRefresh}>
       {isLoading ? (
         <SkeletonList count={4} />
       ) : tips.length === 0 ? (
         loadFailed ? (
-          <EmptyState tone="error" title="Tips could not be loaded" description="Check your connection and try again." action={{ label: 'Try again', onPress: () => fetchTips(false) }} />
+          <EmptyState tone="error" title="Tips could not be loaded" description="Check your connection and try again." action={{ label: 'Try again', onPress: onRefresh }} />
         ) : (
-          <EmptyState icon={Lightbulb} title="No tips yet" description="New tips and quotes will appear here when they are published." action={{ label: 'Refresh', onPress: onRefresh }} />
+          <EmptyState icon={Lightbulb} title="No tips yet" description="Trading tips and quotes will appear here." action={{ label: 'Refresh', onPress: onRefresh }} />
         )
       ) : (
         <>
@@ -65,7 +47,7 @@ export default function TipsScreen() {
             <Reveal>
               <BrandPanel>
                 <Text variant="overline" tone="brand">
-                  Tip of the day
+                  {dailyPick.content_kind === 'quote' ? 'Quote of the day' : 'Tip of the day'}
                 </Text>
                 <Text variant="h2">{dailyPick.title}</Text>
                 <Text variant="bodyLarge" tone="secondary">

@@ -53,7 +53,7 @@ function TabItem({ tab, active, idleWidth, activeWidth, animate, onPress }: TabI
     }
     if (active && on.value < 0.5) pop.value = withSequence(withTiming(1.15, { duration: Durations.instant }), spring(1, 'bouncy'));
     // Every item shares one curve, so the widths always add up to the bar.
-    on.value = tween(to, 'slow', 'enter');
+    on.value = tween(to, 'base', 'enter');
   }, [active, animate, on, pop]);
 
   const labelMax = Math.max(0, activeWidth - ICON - GAP - 2 * Space.md);

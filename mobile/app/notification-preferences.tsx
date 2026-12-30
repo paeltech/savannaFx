@@ -81,7 +81,7 @@ export default function NotificationPreferencesScreen() {
       channel: 'email',
       items: [
         { icon: ChartCandlestick, label: 'Trading signals', description: 'New signal alerts', key: 'email_signals' },
-        { icon: ChartLine, label: 'Trade analysis', description: 'New market analysis', key: 'email_analyses' },
+        { icon: ChartLine, label: 'Market analysis', description: 'New market analysis', key: 'email_analyses' },
         { icon: CalendarDays, label: 'Events', description: 'Upcoming webinars and workshops', key: 'email_events' },
         { icon: GraduationCap, label: 'Courses', description: 'New courses and learning materials', key: 'email_courses' },
       ],
@@ -92,7 +92,7 @@ export default function NotificationPreferencesScreen() {
       channel: 'push',
       items: [
         { icon: ChartCandlestick, label: 'Trading signals', description: 'Instant signal notifications', key: 'push_signals' },
-        { icon: ChartLine, label: 'Trade analysis', description: 'New analysis alerts', key: 'push_analyses' },
+        { icon: ChartLine, label: 'Market analysis', description: 'New analysis alerts', key: 'push_analyses' },
         { icon: CalendarDays, label: 'Events', description: 'Event reminders', key: 'push_events' },
         { icon: GraduationCap, label: 'Courses', description: 'Course updates', key: 'push_courses' },
         { icon: Lightbulb, label: 'Daily tips and quotes', description: 'Tip of the day on your device', key: 'push_tips' },

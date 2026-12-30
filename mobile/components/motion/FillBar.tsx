@@ -22,7 +22,7 @@ export default function FillBar({ value, color = Colors.primary, trackColor = Co
   const fill = useSharedValue(reduce ? target : 0);
 
   useEffect(() => {
-    fill.value = reduce ? target : withDelay(delay, tween(target, 'slower', 'enter'));
+    fill.value = reduce ? target : withDelay(delay, tween(target, 'slow', 'enter'));
   }, [target, delay, reduce, fill]);
 
   const animated = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));

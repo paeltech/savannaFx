@@ -3,6 +3,7 @@ import { BackHandler, Keyboard } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { formatAuthErrorMessage } from '../../lib/auth-errors';
 import { supabase, canReachSupabase } from '../../lib/supabase';
+import { BRAND } from '../../content/brand';
 import AuthField from '../../components/auth/AuthField';
 import AuthLayout, { AuthLink, AuthStatus, FormError } from '../../components/auth/AuthLayout';
 import PasswordRules from '../../components/auth/PasswordRules';
@@ -137,8 +138,8 @@ export default function SignupScreen() {
         onBack={onPassword ? goToDetails : undefined}
         step={{ current: onPassword ? 2 : 1, total: 2 }}
         contentKey={step}
-        title={onPassword ? 'Create a password' : 'Create account'}
-        subtitle={onPassword ? email.trim() : undefined}
+        title={onPassword ? 'Create a password' : 'Create your account'}
+        subtitle={onPassword ? email.trim() : BRAND.hero.join(' ')}
         action={
           <>
             <FormError message={form.formError} errorKey={form.attempt} />

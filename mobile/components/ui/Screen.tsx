@@ -39,6 +39,8 @@ export interface ScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
 }
 
+const HEADER_RANGE = 80;
+
 /** Page frame: safe areas, header, scrolling, pull to refresh and a width cap. */
 export default function Screen({
   children,
@@ -63,7 +65,8 @@ export default function Screen({
   const scrollY = useSharedValue(0);
   const [refreshing, setRefreshing] = useState(false);
   const onScroll = useAnimatedScrollHandler((e) => {
-    scrollY.value = e.contentOffset.y;
+    // The header only reacts near the top, so deeper scrolling skips the updates.
+    scrollY.value = Math.min(HEADER_RANGE, Math.max(-120, e.contentOffset.y));
   });
 
   const refresh = useCallback(async () => {
@@ -82,7 +85,7 @@ export default function Screen({
   const body = scroll ? (
     <Animated.ScrollView
       style={styles.fill}
-      onScroll={onScroll}
+      onScroll={large ? onScroll : undefined}
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"

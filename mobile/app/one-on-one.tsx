@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, Brain, ChartColumn, ClipboardList, ShieldCheck, Target, Wrench } from 'lucide-react-native';
+import { ArrowRight, Brain, ChartColumn, ClipboardList, SlidersHorizontal } from 'lucide-react-native';
+import { OFFERINGS, ONE_ON_ONE } from '../content/brand';
 import { Images } from '../images';
 import NotificationBell from '../components/app/NotificationBell';
 import { CheckList, FeatureGrid, ProgramHero, type ProgramFeature } from '../components/app/Program';
@@ -8,12 +9,10 @@ import { Reveal, Swap } from '../components/motion';
 import { Button, Card, openEnquiry, RiskNote, Screen, Section, Spacing, Text } from '../components/ui';
 
 const FEATURES: ProgramFeature[] = [
-  { icon: Target, title: 'Personalized goals', description: 'Set and achieve your trading objectives' },
-  { icon: Wrench, title: 'Custom strategy', description: 'Tailored to your risk profile' },
-  { icon: ChartColumn, title: 'Performance review', description: 'Regular analysis of your progress' },
-  { icon: Brain, title: 'Mindset coaching', description: 'Master trading psychology' },
-  { icon: ClipboardList, title: 'Trade journal review', description: 'Learn from every trade' },
-  { icon: ShieldCheck, title: 'Risk management', description: 'Protect your capital effectively' },
+  { icon: SlidersHorizontal, title: 'Strategy refinement', description: 'Make the rules of your approach clearer' },
+  { icon: ChartColumn, title: 'Chart and journal reviews', description: 'See what to keep and what to change' },
+  { icon: Brain, title: 'Trading psychology', description: 'Build routines to manage emotions' },
+  { icon: ClipboardList, title: 'A personal trading plan', description: 'Write down your rules and risk limits' },
 ];
 
 const PACKAGES = [
@@ -55,16 +54,16 @@ export default function OneOnOneScreen() {
     <Screen
       title="One-on-one"
       headerRight={<NotificationBell />}
-      footer={<Button label={`Ask about ${selected.name}`} iconRight={ArrowRight} size="lg" onPress={() => openEnquiry(`One-on-one coaching: ${selected.name}`, 'mentorship')} />}
+      footer={<Button label={OFFERINGS.mentorship.cta} iconRight={ArrowRight} size="lg" onPress={() => openEnquiry(`${ONE_ON_ONE.name}: ${selected.name}`, 'mentorship')} />}
     >
       <Reveal>
-        <ProgramHero image={Images.kuduFront} eyebrow="Personal coaching" title="Guidance built around you.">
-          Get personalized guidance from experienced traders to accelerate your growth.
+        <ProgramHero image={Images.kuduFront} eyebrow="Private sessions" title={OFFERINGS.mentorship.title}>
+          {ONE_ON_ONE.text}
         </ProgramHero>
       </Reveal>
 
       <Reveal index={1}>
-        <Section title="Program options">
+        <Section title="Programme options">
           <PassPicker options={OPTIONS} value={selected.name} onChange={setSelectedName} />
           <Card variant="outline">
             <Swap swapKey={selected.name} style={{ gap: Spacing.item }}>
@@ -73,12 +72,12 @@ export default function OneOnOneScreen() {
             </Swap>
           </Card>
           <Text variant="bodySmall" tone="muted">
-            Send an enquiry and our team will follow up. The app does not collect payment for coaching.
+            Sending an enquiry lets you ask questions before you commit. The app does not collect payment for mentorship.
           </Text>
         </Section>
       </Reveal>
 
-      <Section title="What coaching covers">
+      <Section title="What the sessions cover">
         <FeatureGrid features={FEATURES} />
       </Section>
 

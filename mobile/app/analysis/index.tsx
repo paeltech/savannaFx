@@ -1,16 +1,21 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { memo, useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { ArrowRight, CalendarDays, ChartLine } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
-import { supabase } from '../../lib/supabase';
+import { useLive } from '../../lib/cache';
+import { analysesLive, analysesQuery } from '../../lib/queries';
 import { daysAgo, formatDate } from '../../lib/format';
 import type { TradeAnalysis } from '../../../shared/types/analysis';
+import { OFFERINGS } from '../../content/brand';
 import NotificationBell from '../../components/app/NotificationBell';
 import RiskBadge from '../../components/app/RiskBadge';
 import { Reveal } from '../../components/motion';
 import { Card, ChipGroup, Column, EmptyState, List, Meta, RiskNote, Row, Screen, SkeletonList, Spacing, Text } from '../../components/ui';
 
-function AnalysisCard({ analysis }: { analysis: TradeAnalysis }) {
+const NO_ANALYSES: TradeAnalysis[] = [];
+
+const AnalysisCard = memo(function AnalysisCard({ analysis }: { analysis: TradeAnalysis }) {
   return (
     <Card onPress={() => router.push(`/analysis/${analysis.id}`)} accessibilityLabel={`${analysis.trading_pair}: ${analysis.title}`} gap={Spacing.item}>
       <Row justify="space-between" wrap>
@@ -40,89 +45,41 @@ function AnalysisCard({ analysis }: { analysis: TradeAnalysis }) {
       </Row>
     </Card>
   );
-}
+});
 
 export default function AnalysisScreen() {
-  const [analyses, setAnalyses] = useState<TradeAnalysis[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: analyses = NO_ANALYSES, isLoading, refetch } = useQuery(analysesQuery);
   const [pair, setPair] = useState('all');
-
-  useEffect(() => {
-    fetchAnalyses();
-
-    // Subscribe to real-time updates for analyses
-    const channel = supabase
-      .channel('analyses-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'trade_analyses'
-        },
-        (payload) => {
-          console.log('Analysis update received:', payload);
-          fetchAnalyses(true);
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, []);
-
-  const fetchAnalyses = async (isRefreshing = false) => {
-    try {
-      if (!isRefreshing) {
-        setIsLoading(true);
-      }
-      const { data, error } = await supabase
-        .from('trade_analyses')
-        .select('*')
-        .order('analysis_date', { ascending: false })
-        .limit(20);
-
-      if (error) {
-        console.error('Error fetching analyses:', error);
-        return;
-      }
-
-      setAnalyses(data || []);
-    } catch (error) {
-      console.error('Error fetching analyses:', error);
-    } finally {
-      if (!isRefreshing) {
-        setIsLoading(false);
-      }
-    }
-  };
-
-  const onRefresh = () => fetchAnalyses(true);
+  useLive(analysesLive);
+  const onRefresh = () => refetch();
 
   const pairs = useMemo(() => Array.from(new Set(analyses.map((a) => a.trading_pair))), [analyses]);
   const active = pairs.includes(pair) ? pair : 'all';
-  const visible = active === 'all' ? analyses : analyses.filter((a) => a.trading_pair === active);
-  const groups = [
-    { title: 'Today', items: visible.filter((a) => daysAgo(a.analysis_date) <= 0) },
-    { title: 'This week', items: visible.filter((a) => daysAgo(a.analysis_date) > 0 && daysAgo(a.analysis_date) <= 7) },
-    { title: 'Earlier', items: visible.filter((a) => daysAgo(a.analysis_date) > 7) },
-  ].filter((g) => g.items.length > 0);
-  const order = groups.flatMap((g) => g.items);
+  const { groups, order } = useMemo(() => {
+    const visible = active === 'all' ? analyses : analyses.filter((a) => a.trading_pair === active);
+    const aged = visible.map((a) => ({ a, age: daysAgo(a.analysis_date) }));
+    const groups = [
+      { title: 'Today', items: aged.filter((x) => x.age <= 0).map((x) => x.a) },
+      { title: 'This week', items: aged.filter((x) => x.age > 0 && x.age <= 7).map((x) => x.a) },
+      { title: 'Earlier', items: aged.filter((x) => x.age > 7).map((x) => x.a) },
+    ].filter((g) => g.items.length > 0);
+    const order = new Map(groups.flatMap((g) => g.items).map((a, i) => [a.id, i]));
+    return { groups, order };
+  }, [analyses, active]);
 
   return (
-    <Screen tab title="Analysis" subtitle="Daily trading pair analysis with technical and fundamental insights." headerRight={<NotificationBell />} onRefresh={onRefresh}>
+    <Screen tab title="Analysis" subtitle={OFFERINGS.analysis.text} headerRight={<NotificationBell />} onRefresh={onRefresh}>
       {isLoading ? (
         <SkeletonList count={3} lines={3} />
       ) : analyses.length === 0 ? (
-        <EmptyState icon={ChartLine} title="No analysis yet" description="Check back soon for daily trading insights." action={{ label: 'Refresh', onPress: onRefresh }} />
+        <EmptyState icon={ChartLine} title="No analysis yet" description="New market analysis will appear here." action={{ label: 'Refresh', onPress: onRefresh }} />
       ) : (
         <>
           {pairs.length > 1 && <ChipGroup options={[{ value: 'all', label: 'All markets' }, ...pairs.map((p) => ({ value: p, label: p }))]} value={active} onChange={setPair} />}
           {groups.map((group) => (
             <List key={group.title} label={group.title}>
               {group.items.map((analysis) => (
-                <Reveal key={analysis.id} index={order.indexOf(analysis)}>
+                <Reveal key={analysis.id} index={order.get(analysis.id)}>
                   <AnalysisCard analysis={analysis} />
                 </Reveal>
               ))}

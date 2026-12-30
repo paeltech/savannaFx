@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { memo, useId, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { getContourPath, getContourRings } from '../../../shared/brand/patterns';
@@ -23,7 +23,7 @@ function falloff(color: string, strength: number) {
 }
 
 /** Copper wash falling from the top of the auth screens. */
-export default function AuthBackdrop({ centerY, logoWidth = 0, horizon, end }: AuthBackdropProps) {
+function AuthBackdrop({ centerY, logoWidth = 0, horizon, end }: AuthBackdropProps) {
   const { width, height } = useWindowDimensions();
   const id = `wash${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const canvas = Math.max(1, Math.min(height, end));
@@ -70,3 +70,5 @@ export default function AuthBackdrop({ centerY, logoWidth = 0, horizon, end }: A
     </View>
   );
 }
+
+export default memo(AuthBackdrop);

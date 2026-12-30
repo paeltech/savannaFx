@@ -1,14 +1,14 @@
-import { useId, type ReactNode } from 'react';
-import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
+import { memo, useId, type ReactNode } from 'react';
+import { Platform, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Colors, Themes, type ThemeName } from '../../constants/Colors';
+import { Colors, Themes, withAlpha, type ThemeName } from '../../constants/Colors';
 import CrestRepeat from '../brand/CrestRepeat';
 import ShieldContour from '../brand/ShieldContour';
 import PressableScale from '../motion/PressableScale';
+import Photo from './Photo';
 import { Radius, Spacing, ThemeContext } from './theme';
 
-/** Linear fade from transparent to `color`, filling its parent. */
-export function Fade({ color = Colors.background, direction = 'down', from = 0, to = 1, start = 0, style }: {
+interface FadeProps {
   color?: string;
   direction?: 'down' | 'up' | 'right' | 'left';
   from?: number;
@@ -16,9 +16,14 @@ export function Fade({ color = Colors.background, direction = 'down', from = 0, 
   /** Offset (0–1) where the fade begins. */
   start?: number;
   style?: StyleProp<ViewStyle>;
-}) {
+}
+
+const VECTORS = { down: [0, 0, 0, 1], up: [0, 1, 0, 0], right: [0, 0, 1, 0], left: [1, 0, 0, 0] } as const;
+const CSS_SIDES = { down: 'bottom', up: 'top', right: 'right', left: 'left' } as const;
+
+function SvgFade({ color = Colors.background, direction = 'down', from = 0, to = 1, start = 0, style }: FadeProps) {
   const id = `fade${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const [x1, y1, x2, y2] = { down: [0, 0, 0, 1], up: [0, 1, 0, 0], right: [0, 0, 1, 0], left: [1, 0, 0, 0] }[direction];
+  const [x1, y1, x2, y2] = VECTORS[direction];
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
       <Svg width="100%" height="100%" preserveAspectRatio="none">
@@ -33,6 +38,18 @@ export function Fade({ color = Colors.background, direction = 'down', from = 0, 
     </View>
   );
 }
+
+/** Browsers paint a CSS gradient far more cheaply than an SVG. */
+function CssFade({ color = Colors.background, direction = 'down', from = 0, to = 1, start = 0, style }: FadeProps) {
+  const backgroundImage = `linear-gradient(to ${CSS_SIDES[direction]}, ${withAlpha(color, from)} ${start * 100}%, ${withAlpha(color, to)} 100%)`;
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage } as ViewStyle, style]} />;
+}
+
+/** Linear fade from transparent to `color`, filling its parent. */
+export const Fade = memo(Platform.OS === 'web' ? CssFade : SvgFade);
+
+const DARK_RANGE: [number, number] = [0.4, 0.05];
+const LIGHT_RANGE: [number, number] = [0.3, 0.04];
 
 export interface BrandPanelProps {
   children?: ReactNode;
@@ -53,11 +70,11 @@ export function BrandPanel({ children, theme = 'dark', pattern = 'contour', imag
     <>
       {image ? (
         <>
-          <Image source={image} resizeMode="cover" style={styles.image} accessibilityIgnoresInvertColors />
+          <Photo source={image} style={styles.image} />
           <Fade color={Colors.background} from={0.15} to={0.95} />
         </>
       ) : pattern === 'contour' ? (
-        <ShieldContour background={theme} centerX={1} centerY={0.1} innerSize={90} spacing={44} strokeWidth={1.1} maxRings={9} opacityRange={theme === 'dark' ? [0.4, 0.05] : [0.3, 0.04]} />
+        <ShieldContour background={theme} centerX={1} centerY={0.1} innerSize={90} spacing={44} strokeWidth={1.1} maxRings={9} opacityRange={theme === 'dark' ? DARK_RANGE : LIGHT_RANGE} />
       ) : pattern === 'crest' ? (
         <>
           <CrestRepeat background={theme} scale={0.4} opacity={theme === 'dark' ? 0.22 : 0.18} />

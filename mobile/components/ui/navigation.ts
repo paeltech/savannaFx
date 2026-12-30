@@ -14,7 +14,7 @@ export const TABS: Tab[] = [
   { name: 'home', href: '/home', label: 'Home', icon: House },
   { name: 'signals', href: '/signals', label: 'Signals', icon: ChartCandlestick },
   { name: 'analysis/index', href: '/analysis', label: 'Analysis', icon: ChartLine },
-  { name: 'academy', href: '/academy', label: 'Academy', icon: GraduationCap },
+  { name: 'academy', href: '/academy', label: 'Courses', icon: GraduationCap },
   { name: 'profile', href: '/profile', label: 'Profile', icon: UserRound },
 ];
 
@@ -37,7 +37,7 @@ export function goBack(fallback: Href = '/home') {
 }
 
 /** Opens the help form with the subject, and optionally the enquiry type, filled in. */
-export function openEnquiry(subject: string, type?: 'course' | 'mentorship' | 'general' | 'signals' | 'billing') {
+export function openEnquiry(subject: string, type?: 'course' | 'mentorship' | 'general' | 'signals' | 'billing' | 'partnership') {
   router.push({ pathname: '/help', params: type ? { subject, type } : { subject } });
 }
 

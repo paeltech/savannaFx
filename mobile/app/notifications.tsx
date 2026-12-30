@@ -1,11 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { StyleSheet, View } from 'react-native';
 import { Bell, CalendarDays, ChartCandlestick, ChartLine, CheckCheck, CircleAlert, CircleCheck, Info, Lightbulb, Lock } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
+import { queryClient, useLive } from '../lib/cache';
+import { membershipQuery, notificationsLive, notificationsQuery, refreshNotifications, usePaidQuery, useUserId, type NotificationItem as Notification } from '../lib/queries';
 import { daysAgo, formatDate, timeAgo } from '../lib/format';
 import { Colors, withAlpha } from '../constants/Colors';
-import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
 import { Reveal } from '../components/motion';
 import { Button, Card, Column, EmptyState, IconTile, List, Row, Screen, SegmentedControl, SkeletonList, Space, Spacing, Text, toast, type IconType, type Tone } from '../components/ui';
 
@@ -22,72 +24,30 @@ const LOOKS: Record<string, { icon: IconType; tone?: Tone }> = {
 
 const when = (value: string) => (daysAgo(value) < 7 ? timeAgo(value) : formatDate(value, { month: 'short', day: 'numeric' }));
 
-interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  notification_type: string;
-  read: boolean;
-  created_at: string;
-  metadata?: { signal_id?: string; event_id?: string; analysis_id?: string } | null;
-}
+const NO_NOTIFICATIONS: Notification[] = [];
 
 export default function NotificationsScreen() {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const userId = useUserId();
+  const options = notificationsQuery(userId);
+  const list = useQuery(options);
+  const membership = usePaidQuery(membershipQuery(userId));
+  const notifications = list.data ?? NO_NOTIFICATIONS;
+  const hasAccess = membership.access === true;
+  // Wait for the access check so paid titles are neither shown early nor masked by mistake.
+  const isLoading = list.isLoading || (Boolean(userId) && membership.access === null);
+  const loadFailed = list.isError;
   const [filter, setFilter] = useState<Filter>('all');
-  const [hasAccess, setHasAccess] = useState(false);
-
-  const fetchNotifications = useCallback(async () => {
-    setIsLoading(true);
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (!session?.user) {
-      setHasAccess(false);
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      setHasAccess(await fetchPaidSignalAccess(supabase, session.user.id));
-    } catch (error) {
-      console.error('Error checking signal access:', error);
-      setHasAccess(false);
-    }
-
-    const { data, error } = await supabase
-      .from('notifications')
-      .select('*')
-      .eq('user_id', session.user.id)
-      .order('created_at', { ascending: false })
-      .limit(50);
-
-    setLoadFailed(Boolean(error));
-    if (error) {
-      console.error('Error fetching notifications:', error);
-      toast('Notifications could not be loaded.', 'error');
-    } else {
-      setNotifications(data || []);
-    }
-    setIsLoading(false);
-  }, []);
+  useLive(notificationsLive);
 
   useEffect(() => {
-    fetchNotifications();
+    if (list.errorUpdatedAt) toast('Notifications could not be loaded.', 'error');
+  }, [list.errorUpdatedAt]);
 
-    const channel = supabase
-      .channel('public:notifications-list')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, payload => {
-        console.log('Notification change received!', payload);
-        fetchNotifications();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [fetchNotifications]);
+  const fetchNotifications = () => (userId ? Promise.all([list.refetch(), membership.refresh()]) : undefined);
+  const setNotifications = (update: (prev: Notification[]) => Notification[]) => {
+    queryClient.setQueryData(options.queryKey, (prev) => prev && update(prev));
+    refreshNotifications();
+  };
 
   const markAsRead = async (notificationId: string) => {
     const { error } = await supabase
@@ -232,7 +192,7 @@ export default function NotificationsScreen() {
       headerRight={unread.length > 0 ? <Button label="Mark all as read" icon={CheckCheck} variant="ghost" size="sm" onPress={markAllAsRead} style={styles.markAll} /> : undefined}
       onRefresh={fetchNotifications}
     >
-      {isLoading && notifications.length === 0 ? (
+      {isLoading ? (
         <SkeletonList count={4} />
       ) : notifications.length === 0 ? (
         loadFailed ? (
