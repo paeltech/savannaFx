@@ -107,7 +107,8 @@ export default function Screen({
       {header !== 'none' && (
         <Header title={title} back={back} onBack={onBack} left={headerLeft} right={headerRight} scrollY={large ? scrollY : undefined} />
       )}
-      <KeyboardAvoidingView style={styles.fill} enabled={keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* Edge-to-edge Android needs avoidance too. */}
+      <KeyboardAvoidingView style={styles.fill} enabled={keyboard} behavior="padding">
         {body}
         {footer && (
           <View style={[styles.footer, { paddingBottom: bottom + Space.md }]}>

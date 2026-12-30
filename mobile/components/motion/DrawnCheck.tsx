@@ -38,7 +38,7 @@ export default function DrawnCheck({ size = 88, color = Colors.gain }: { size?: 
   return (
     <Animated.View style={[{ width: size, height: size }, wrap]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Svg width={size} height={size} viewBox="0 0 68 68" fill="none">
-        <AnimatedCircle cx={34} cy={34} r={30} stroke={color} strokeWidth={3} strokeLinecap="round" strokeDasharray={`${RING} ${RING}`} rotation={-90} origin="34, 34" animatedProps={ringProps} />
+        <AnimatedCircle cx={34} cy={34} r={30} stroke={color} strokeWidth={3} strokeLinecap="round" strokeDasharray={`${RING} ${RING}`} transform="rotate(-90 34 34)" animatedProps={ringProps} />
         <AnimatedPath d="M22 35 L30.5 43.5 L47 26" stroke={color} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${TICK} ${TICK}`} animatedProps={tickProps} />
       </Svg>
     </Animated.View>
