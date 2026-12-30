@@ -8,25 +8,32 @@ import { Colors } from '../../constants/Colors';
 import { Images } from '../../images';
 import { dockInset } from '../auth/useAuthForm';
 import BrandLogo from '../brand/BrandLogo';
-import { Reveal, tween, useReduceMotion } from '../motion';
-import { Button, Layout, Space, Text } from '../ui';
+import { Reveal, RippleContours, tween, useReduceMotion } from '../motion';
+import { Button, Fade, Layout, Space, Text } from '../ui';
 
 const LOGO_WIDTH = 132;
 const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
-/** The portrait fades into the app background on every edge and below the chest. */
-const PORTRAIT_RATIO = 800 / 1067;
+/** Cut-out portrait whose chest fades away at the bottom. */
+const PORTRAIT_RATIO = 480 / 770;
+/** Height of the kudu's face within the portrait. */
+const FACE_Y = 0.5;
+/** Share of the portrait that may tuck behind the headline. */
+const TUCK = 0.04;
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const reduce = useReduceMotion();
-  const [space, setSpace] = useState({ width: 0, height: 0 });
+  const [space, setSpace] = useState({ top: 0, width: 0, height: 0 });
   const compact = height < 700;
   const size = compact ? 40 : Math.min(52, Math.max(44, width * 0.125));
 
-  // Horn tips sit 13% down the portrait; the chest fades out just behind the headline.
-  const imageHeight = Math.max(space.height / 0.72, Math.min(space.width / PORTRAIT_RATIO, space.height / 0.6));
+  const imageHeight = Math.min(space.height / (1 - TUCK), (space.width * 0.74) / PORTRAIT_RATIO, 640);
   const imageWidth = imageHeight * PORTRAIT_RATIO;
+  const imageTop = space.top + space.height - imageHeight * (1 - TUCK);
+  // The contours stay clear of the logo above and the headline below.
+  const fieldTop = space.top - Space.sm;
+  const fieldHeight = space.height + Space.sm + Space.xxl;
 
   const settle = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {
@@ -36,7 +43,27 @@ export default function Welcome() {
 
   return (
     <View style={[styles.root, { paddingLeft: insets.left, paddingRight: insets.right }]}>
-      <View style={[styles.column, styles.top, { paddingTop: insets.top + Space.md }]}>
+      {space.height > 80 && (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <View style={[styles.field, { top: fieldTop, height: fieldHeight }]}>
+            <RippleContours
+              centerY={(imageTop - fieldTop + imageHeight * FACE_Y) / fieldHeight}
+              innerSize={imageWidth}
+              spacing={Math.max(imageWidth * 0.25, 56)}
+              opacityRange={[0.9, 0.35]}
+              strokeWidth={1.4}
+              maxRings={10}
+            />
+            <Fade direction="up" start={0.86} />
+            <Fade direction="down" start={0.74} />
+          </View>
+          <Animated.View style={[{ position: 'absolute', top: imageTop, left: (width - imageWidth) / 2, width: imageWidth, height: imageHeight }, portrait]}>
+            <Image source={Images.kuduWelcome} resizeMode="contain" style={styles.image} accessibilityIgnoresInvertColors />
+          </Animated.View>
+        </View>
+      )}
+
+      <View style={[styles.column, { paddingTop: insets.top + Space.md }]}>
         <Reveal distance={8}>
           <BrandLogo width={LOGO_WIDTH} style={{ alignSelf: 'flex-start', marginLeft: -logoClear }} />
         </Reveal>
@@ -45,16 +72,11 @@ export default function Welcome() {
       <View
         pointerEvents="none"
         style={styles.hero}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        onLayout={(e) => setSpace({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
-      >
-        {space.height > 80 && (
-          <Animated.View style={[{ position: 'absolute', top: -imageHeight * 0.1, left: (space.width - imageWidth) / 2, width: imageWidth, height: imageHeight }, portrait]}>
-            <Image source={Images.kuduWelcome} resizeMode="cover" style={styles.image} accessibilityIgnoresInvertColors />
-          </Animated.View>
-        )}
-      </View>
+        onLayout={(e) => {
+          const { y, width: w, height: h } = e.nativeEvent.layout;
+          setSpace({ top: y, width: w, height: h });
+        }}
+      />
 
       <View style={[styles.column, { paddingBottom: dockInset(insets.bottom) }]}>
         <Reveal delay={120} distance={20}>
@@ -78,7 +100,7 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background, overflow: 'hidden' },
-  top: { zIndex: 1 },
+  field: { position: 'absolute', left: 0, right: 0 },
   hero: { flex: 1, minHeight: 0 },
   image: { width: '100%', height: '100%' },
   column: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: Space.xxl },

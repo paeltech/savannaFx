@@ -17,18 +17,22 @@ interface FieldProps {
   minInner?: number;
   /** Growth between rings, as a fraction of the shorter side. */
   gap?: number;
+  /** Width of the innermost ring in dp. Overrides `inner` and `minInner`. */
+  innerSize?: number;
+  /** Growth between rings in dp. Overrides `gap`. */
+  spacing?: number;
   opacityRange?: [number, number];
   strokeWidth?: number;
   maxRings?: number;
 }
 
-function useField({ centerX = 0.5, centerY = 0.5, inner = 0.6, minInner = 0, gap = 0.2, opacityRange = [0.25, 0.75], strokeWidth = 1.25, maxRings = 24 }: FieldProps) {
+function useField({ centerX = 0.5, centerY = 0.5, inner = 0.6, minInner = 0, gap = 0.2, innerSize, spacing, opacityRange = [0.25, 0.75], strokeWidth = 1.25, maxRings = 24 }: FieldProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [a, b] = opacityRange;
   const rings = useMemo(() => {
     const side = Math.min(Math.min(size.width, size.height), 520);
-    return getContourRings({ ...size, centerX, centerY, innerSize: Math.max(side * inner, minInner), spacing: side * gap, strokeWidth, maxRings, opacityRange: [a, b] });
-  }, [size, centerX, centerY, inner, minInner, gap, strokeWidth, maxRings, a, b]);
+    return getContourRings({ ...size, centerX, centerY, innerSize: innerSize ?? Math.max(side * inner, minInner), spacing: spacing ?? side * gap, strokeWidth, maxRings, opacityRange: [a, b] });
+  }, [size, centerX, centerY, inner, minInner, gap, innerSize, spacing, strokeWidth, maxRings, a, b]);
   const onLayout = (e: { nativeEvent: { layout: { width: number; height: number } } }) => {
     const { width, height } = e.nativeEvent.layout;
     if (width !== size.width || height !== size.height) setSize({ width, height });

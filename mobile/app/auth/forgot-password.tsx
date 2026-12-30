@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { supabase } from '../../lib/supabase';
 import AuthField from '../../components/auth/AuthField';
 import AuthLayout, { AuthLink, AuthStatus, FormError } from '../../components/auth/AuthLayout';
-import { FieldPresets, useAuthForm, useAutoFocus, useSubmit, validateEmail } from '../../components/auth/useAuthForm';
+import { FieldPresets, useAuthForm, useSubmit, validateEmail } from '../../components/auth/useAuthForm';
 import { Button, Text } from '../../components/ui';
 
 // Redirect URL for password reset email. Add this exact URL to Supabase Auth > URL Configuration > Redirect URLs.
@@ -16,7 +16,6 @@ export default function ForgotPasswordScreen() {
   const { email } = form.values;
   const { loading, run } = useSubmit();
   const [sent, setSent] = useState(false);
-  useAutoFocus(form.focus, prefill ? null : 'email');
 
   const handleSendResetLink = () => {
     if (loading || !form.validate()) return;

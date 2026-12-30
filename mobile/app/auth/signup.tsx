@@ -6,7 +6,7 @@ import { supabase, canReachSupabase } from '../../lib/supabase';
 import AuthField from '../../components/auth/AuthField';
 import AuthLayout, { AuthLink, AuthStatus, FormError } from '../../components/auth/AuthLayout';
 import PasswordRules from '../../components/auth/PasswordRules';
-import { FieldPresets, isEmail, LENGTH_RULE, MIN_PASSWORD, useAuthForm, useAutoFocus, useSubmit, validateEmail } from '../../components/auth/useAuthForm';
+import { FieldPresets, isEmail, LENGTH_RULE, MIN_PASSWORD, useAuthForm, useSubmit, validateEmail } from '../../components/auth/useAuthForm';
 import { Button, Text } from '../../components/ui';
 
 type Field = 'fullName' | 'email' | 'phone' | 'password' | 'confirmPassword';
@@ -31,8 +31,6 @@ export default function SignupScreen() {
   const [step, setStep] = useState<Step>('details');
   const [created, setCreated] = useState(false);
   const onPassword = step === 'password';
-
-  useAutoFocus<Field>(form.focus, onPassword ? 'password' : null);
 
   const goToDetails = () => {
     if (loading) return;

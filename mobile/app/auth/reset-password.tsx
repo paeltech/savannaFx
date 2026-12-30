@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 import AuthField from '../../components/auth/AuthField';
 import AuthLayout, { AuthLink, AuthStatus, FormError } from '../../components/auth/AuthLayout';
 import PasswordRules from '../../components/auth/PasswordRules';
-import { FieldPresets, LENGTH_RULE, MIN_PASSWORD, type PasswordRule, useAuthForm, useAutoFocus, useSubmit } from '../../components/auth/useAuthForm';
+import { FieldPresets, LENGTH_RULE, MIN_PASSWORD, type PasswordRule, useAuthForm, useSubmit } from '../../components/auth/useAuthForm';
 import { Button, Skeleton, Text } from '../../components/ui';
 
 const RULES: PasswordRule[] = [
@@ -49,7 +49,6 @@ export default function ResetPasswordScreen() {
   const [tokenValid, setTokenValid] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  useAutoFocus(form.focus, tokenValid && !loading && !done ? 'password' : null);
 
   useEffect(() => {
     let mounted = true;

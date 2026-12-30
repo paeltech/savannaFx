@@ -61,7 +61,7 @@ export default function LoginScreen() {
     >
       <AuthField label="Email" placeholder="you@example.com" {...FieldPresets.username} {...form.field('email', 'password')} editable={!loading} />
       <AuthField label="Password" {...FieldPresets.password} {...form.field('password', handleLogin)} editable={!loading} />
-      <AuthLink label="Forgot password?" disabled={loading} onPress={forgotPassword} style={{ alignSelf: 'flex-start', marginTop: -Space.xs }} />
+      <AuthLink label="Forgot password?" disabled={loading} onPress={forgotPassword} style={{ alignSelf: 'flex-end', marginTop: -Space.xs }} />
     </AuthLayout>
   );
 }
