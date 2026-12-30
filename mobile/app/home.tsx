@@ -58,7 +58,7 @@ const Hero = memo(function Hero({ firstName }: { firstName: string }) {
           {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
         </Text>
         <Text variant="h1" style={{ maxWidth: 280 }}>
-          {BRAND.signature}
+          {BRAND.homeHeadline}
         </Text>
       </Reveal>
     </View>
