@@ -7,7 +7,7 @@ import { Colors } from '../../constants/Colors';
 import { haptic } from '../motion/haptics';
 import { useBottomBarHeight } from './useBottomBarHeight';
 import Header, { LargeTitle } from './Header';
-import { Layout, Space } from './theme';
+import { dockInset, Layout, Space, Spacing } from './theme';
 
 export interface ScreenProps {
   children?: ReactNode;
@@ -21,8 +21,9 @@ export interface ScreenProps {
   header?: 'large' | 'compact' | 'none';
   /** Replaces the default large title. */
   hero?: ReactNode;
-  /** Marks a bottom-bar destination: no back button and room for the bar. */
+  /** Marks a bottom-bar destination and leaves room for the bar. */
   tab?: boolean;
+  /** `false` hides the back button; a route is the fallback for deep links. */
   back?: boolean | Href;
   onBack?: () => void;
   headerLeft?: ReactNode;
@@ -35,7 +36,6 @@ export interface ScreenProps {
   footer?: ReactNode;
   /** Moves content above the keyboard. */
   keyboard?: boolean;
-  maxWidth?: number;
   contentStyle?: StyleProp<ViewStyle>;
 }
 
@@ -48,7 +48,7 @@ export default function Screen({
   hero,
   tab = false,
   header = tab ? 'large' : 'compact',
-  back = !tab,
+  back = '/home',
   onBack,
   headerLeft,
   headerRight,
@@ -56,7 +56,6 @@ export default function Screen({
   scroll = true,
   footer,
   keyboard = false,
-  maxWidth = Layout.maxWidth,
   contentStyle,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
@@ -88,7 +87,7 @@ export default function Screen({
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-      contentContainerStyle={[styles.content, { maxWidth, paddingBottom: (footer ? 0 : bottom) + Space.xxxl }, contentStyle]}
+      contentContainerStyle={[styles.content, { paddingBottom: (footer ? 0 : bottom) + Spacing.section }, contentStyle]}
       refreshControl={
         onRefresh ? (
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={Colors.primary} colors={[Colors.primary]} progressBackgroundColor={Colors.card} />
@@ -99,7 +98,7 @@ export default function Screen({
       {children}
     </Animated.ScrollView>
   ) : (
-    <View style={[styles.fill, styles.fixed, { maxWidth, paddingBottom: footer ? 0 : bottom }, contentStyle]}>{children}</View>
+    <View style={[styles.fill, styles.fixed, { paddingBottom: footer ? 0 : bottom }, contentStyle]}>{children}</View>
   );
 
   return (
@@ -111,8 +110,8 @@ export default function Screen({
       <KeyboardAvoidingView style={styles.fill} enabled={keyboard} behavior="padding">
         {body}
         {footer && (
-          <View style={[styles.footer, { paddingBottom: bottom + Space.md }]}>
-            <View style={[styles.footerInner, { maxWidth }]}>{footer}</View>
+          <View style={[styles.footer, { paddingBottom: tab ? bottom + Space.md : dockInset(bottom) }]}>
+            <View style={styles.footerInner}>{footer}</View>
           </View>
         )}
       </KeyboardAvoidingView>
@@ -123,8 +122,8 @@ export default function Screen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
   fill: { flex: 1 },
-  content: { width: '100%', alignSelf: 'center', paddingHorizontal: Layout.gutter, paddingTop: Space.lg, gap: Space.lg },
-  fixed: { width: '100%', alignSelf: 'center' },
+  content: { width: '100%', maxWidth: Layout.maxWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter, paddingTop: Space.lg, gap: Spacing.section },
+  fixed: { width: '100%', maxWidth: Layout.maxWidth, alignSelf: 'center' },
   footer: { borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.background, paddingTop: Space.md },
-  footerInner: { width: '100%', alignSelf: 'center', paddingHorizontal: Layout.gutter, gap: Space.sm },
+  footerInner: { width: '100%', maxWidth: Layout.maxWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter, gap: Spacing.related },
 });

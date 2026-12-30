@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { Reveal, useShake } from './motion';
 import { PassPicker, PayButton, PaymentConfirmed, PaywallIntro } from './paywall/PaywallParts';
 import { usePaymentConfirmation } from './paywall/usePaymentConfirmation';
-import { Button, FieldError, RiskNote, SkeletonList, Space, Text } from './ui';
+import { Button, FieldError, RiskNote, SkeletonList, Spacing, Text } from './ui';
 
 const PRODUCT_IDS = ['signals_daily', 'signals_weekly', 'signals_monthly'] as const;
 const PLAN_META: Record<(typeof PRODUCT_IDS)[number], { label: string; duration: string; detail: string; days: number; badge?: string }> = {
@@ -208,7 +208,7 @@ function PlayPaywall({ onPaid }: { onPaid: () => void }) {
   });
 
   return (
-    <View style={{ gap: Space.xl }}>
+    <View style={{ gap: Spacing.section }}>
       <PaywallIntro title="Choose a pass" body="One-time Google Play payment. Access lasts for the pass you choose and does not renew automatically." />
       {!connected ? <Text tone="muted">Connecting to Google Play…</Text> : null}
       {connected && !catalogLoaded ? <SkeletonList count={3} lines={1} /> : null}
@@ -230,7 +230,7 @@ function PlayPaywall({ onPaid }: { onPaid: () => void }) {
           <FieldError message={message} />
         </Animated.View>
       ) : null}
-      <View style={{ gap: Space.md }}>
+      <View style={{ gap: Spacing.item }}>
         <PayButton
           label={selectedProduct && selectedMeta ? `Continue with ${selectedMeta.label}` : 'Continue with Google Play'}
           loadingLabel="Processing…"

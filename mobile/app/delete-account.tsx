@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { deleteUserAccount } from '../lib/delete-account';
 import { FormError } from '../components/auth/AuthLayout';
 import { Reveal } from '../components/motion';
-import { Button, Card, Column, FieldError, goBack, IconTile, Input, Layout, resetTo, RiskNote, Row, Screen, showAlert, Space, Text, toast, Toggle } from '../components/ui';
+import { Button, Card, Column, FieldError, goBack, IconTile, Input, List, resetTo, RiskNote, Row, Screen, showAlert, Space, Spacing, Text, toast, Toggle } from '../components/ui';
 
 const CONFIRM_WORD = 'DELETE';
 
@@ -117,11 +117,11 @@ export default function DeleteAccountScreen() {
   };
 
   return (
-    <Screen title="Delete account" onBack={leave} keyboard maxWidth={Layout.formWidth}>
+    <Screen title="Delete account" onBack={leave} keyboard>
       <Reveal>
-        <Column gap={Space.sm}>
+        <Column gap={Spacing.item}>
           <IconTile icon={Trash2} tone="loss" size={44} />
-          <Text variant="h2" style={{ marginTop: Space.xs }}>
+          <Text variant="h2">
             Permanent account deletion
           </Text>
           <Text variant="bodySmall" tone="muted">
@@ -130,37 +130,39 @@ export default function DeleteAccountScreen() {
         </Column>
       </Reveal>
 
-      <Reveal index={1}>
-        <Card gap={Space.md} style={styles.warning}>
-          <Row gap={Space.md} align="flex-start">
-            <TriangleAlert size={20} color={Colors.loss} strokeWidth={2} />
-            <Text variant="label" tone="loss" style={styles.fill}>
-              This action cannot be undone. The following will be permanently deleted:
-            </Text>
-          </Row>
-          <Column gap={Space.sm}>
-            {CONSEQUENCES.map((item) => (
-              <Row key={item} gap={Space.md} align="flex-start">
-                <View style={styles.dot} />
-                <Text variant="bodySmall" tone="secondary" style={styles.fill}>
-                  {item}
-                </Text>
-              </Row>
-            ))}
-          </Column>
-        </Card>
-      </Reveal>
+      <List>
+        <Reveal index={1}>
+          <Card gap={Spacing.item} style={styles.warning}>
+            <Row gap={Spacing.item} align="flex-start">
+              <TriangleAlert size={20} color={Colors.loss} strokeWidth={2} />
+              <Text variant="label" tone="loss" style={styles.fill}>
+                This action cannot be undone. The following will be permanently deleted:
+              </Text>
+            </Row>
+            <Column gap={Spacing.related}>
+              {CONSEQUENCES.map((item) => (
+                <Row key={item} gap={Spacing.item} align="flex-start">
+                  <View style={styles.dot} />
+                  <Text variant="bodySmall" tone="secondary" style={styles.fill}>
+                    {item}
+                  </Text>
+                </Row>
+              ))}
+            </Column>
+          </Card>
+        </Reveal>
 
-      <Reveal index={2}>
-        <Card>
-          <Row gap={Space.md} align="flex-start">
-            <Shield size={18} color={Colors.primary} strokeWidth={1.8} style={styles.icon} />
-            <Text variant="bodySmall" tone="muted" style={styles.fill}>
-              Deletion is completed in this app. You do not need to email support to finish. Optional feedback below is only used to improve SavannaFX.
-            </Text>
-          </Row>
-        </Card>
-      </Reveal>
+        <Reveal index={2}>
+          <Card>
+            <Row gap={Spacing.item} align="flex-start">
+              <Shield size={18} color={Colors.primary} strokeWidth={1.8} style={styles.icon} />
+              <Text variant="bodySmall" tone="muted" style={styles.fill}>
+                Deletion is completed in this app. You do not need to email support to finish. Optional feedback below is only used to improve SavannaFX.
+              </Text>
+            </Row>
+          </Card>
+        </Reveal>
+      </List>
 
       <Reveal index={3} style={styles.form}>
         <Input
@@ -176,7 +178,7 @@ export default function DeleteAccountScreen() {
 
         <Column>
           <Card variant="outline">
-            <Row gap={Space.lg}>
+            <Row gap={Spacing.item}>
               <Text variant="bodySmall" tone="secondary" style={styles.fill} importantForAccessibility="no" accessibilityElementsHidden aria-hidden>
                 {ACKNOWLEDGEMENT}
               </Text>
@@ -235,7 +237,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   icon: { marginTop: 1 },
   warning: { backgroundColor: Colors.lossMuted, borderColor: withAlpha(Colors.loss, 0.3) },
-  dot: { width: 5, height: 5, borderRadius: 3, marginTop: 8, marginLeft: 7, marginRight: 8, backgroundColor: Colors.loss },
-  form: { gap: Space.xl, marginTop: Space.sm },
+  dot: { width: 5, height: 5, borderRadius: 3, marginTop: Space.sm, marginHorizontal: Space.sm, backgroundColor: Colors.loss },
+  form: { gap: Spacing.field },
   armed: { borderColor: Colors.loss },
 });

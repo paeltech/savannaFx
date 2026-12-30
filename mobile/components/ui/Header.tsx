@@ -7,7 +7,7 @@ import { Colors } from '../../constants/Colors';
 import { IconButton } from './Button';
 import { goBack } from './navigation';
 import Text from './Text';
-import { Layout, Space } from './theme';
+import { Layout, Spacing } from './theme';
 
 export interface HeaderProps {
   title?: string;
@@ -95,14 +95,14 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: Layout.maxWidth,
     alignSelf: 'center',
-    height: Layout.headerHeight + 8,
+    height: Layout.headerHeight,
     paddingHorizontal: Layout.gutter,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Space.md,
+    gap: Spacing.item,
   },
   title: { flex: 1, minWidth: 0 },
-  right: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  right: { flexDirection: 'row', alignItems: 'center', gap: Spacing.related },
   divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: Colors.border },
-  large: { gap: Space.xs, marginBottom: Space.sm, transformOrigin: 'left center' },
+  large: { gap: Spacing.tight, transformOrigin: 'left center' },
 });

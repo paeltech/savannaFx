@@ -136,7 +136,7 @@ export default function ResetPasswordScreen() {
 
   if (loading) {
     return (
-      <AuthLayout back={false}>
+      <AuthLayout onBack={toLogin}>
         <Text tone="muted" accessibilityLiveRegion="polite">
           Checking your link…
         </Text>
@@ -149,6 +149,7 @@ export default function ResetPasswordScreen() {
   if (!tokenValid) {
     return (
       <AuthStatus
+        onBack={toLogin}
         icon={Link2Off}
         title="Invalid or expired link"
         message={errorMessage || 'Open the reset link from your email to set a new password.'}
@@ -160,12 +161,12 @@ export default function ResetPasswordScreen() {
   }
 
   if (done) {
-    return <AuthStatus title="Password updated" message="Log in with your new password." actionLabel="Continue to log in" onAction={toLogin} />;
+    return <AuthStatus onBack={toLogin} title="Password updated" message="Log in with your new password." actionLabel="Continue to log in" onAction={toLogin} />;
   }
 
   return (
     <AuthLayout
-      back={false}
+      onBack={toLogin}
       title="Set new password"
       action={
         <>

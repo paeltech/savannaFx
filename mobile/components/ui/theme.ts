@@ -2,17 +2,39 @@ import { createContext, useContext } from 'react';
 import type { LucideIcon } from 'lucide-react-native';
 import { Colors, Themes, type StatusTone, type ThemeColors, type ThemeName } from '../../constants/Colors';
 
-export const Space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;
+/** Base spacing scale. */
+export const Space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;
+
+/** Shared spacing roles, so every screen keeps the same rhythm. */
+export const Spacing = {
+  /** Between an icon and its label, or a title and its subtitle. */
+  tight: Space.xs,
+  /** Between related controls, chips and lines of copy. */
+  related: Space.sm,
+  /** Between items in a list or section, and between blocks inside a card. */
+  item: Space.md,
+  /** Inside cards, panels and list rows. */
+  card: Space.lg,
+  /** Between form fields. */
+  field: Space.lg,
+  /** Between sections of a page, and below its title. */
+  section: Space.xxl,
+  /** Inside centred status and empty-state panels. */
+  panel: Space.xxl,
+} as const;
+
+/** Bottom padding for actions docked at the foot of a screen. */
+export const dockInset = (inset: number) => Math.max(inset, Space.lg);
 export const Radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
 
 export const Layout = {
   /** Horizontal screen padding. */
-  gutter: 20,
+  gutter: Space.lg,
   /** Content width cap on tablets and wide windows. */
   maxWidth: 640,
   /** Narrower cap for forms. */
   formWidth: 440,
-  headerHeight: 56,
+  headerHeight: 64,
   tabBarHeight: 64,
 } as const;
 

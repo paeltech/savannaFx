@@ -17,7 +17,7 @@ import {
 import { Reveal, useShake } from './motion';
 import { PassPicker, PayButton, PaymentConfirmed, PaymentPending, PaywallIntro } from './paywall/PaywallParts';
 import { usePaymentConfirmation } from './paywall/usePaymentConfirmation';
-import { Chip, FieldError, Input, RiskNote, Row, SkeletonList, Space, Text } from './ui';
+import { Chip, FieldError, Input, RiskNote, Row, SkeletonList, Spacing, Text } from './ui';
 
 async function readInvokeError(error: unknown): Promise<{ payment_id?: string; error?: string } | null> {
   const context = (error as { context?: { json?: () => Promise<unknown> } })?.context;
@@ -174,7 +174,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
   });
 
   return (
-    <View style={{ gap: Space.xl }}>
+    <View style={{ gap: Spacing.section }}>
       <PaywallIntro title="Choose a pass" body="Pick a duration, then confirm the number that should receive the USSD prompt." />
       {!loaded ? (
         <SkeletonList count={3} lines={1} />
@@ -183,8 +183,8 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
           <Reveal index={1}>
             <PassPicker options={options} value={duration} onChange={(id) => setDuration(id as SignalDuration)} />
           </Reveal>
-          <Reveal index={2} style={{ gap: Space.lg }}>
-            <View style={{ gap: Space.sm }}>
+          <Reveal index={2} style={{ gap: Spacing.field }}>
+            <View style={{ gap: Spacing.related }}>
               <Text variant="label" tone="secondary">
                 Provider
               </Text>

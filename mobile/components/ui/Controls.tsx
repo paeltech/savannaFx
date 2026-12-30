@@ -10,7 +10,7 @@ import BottomSheet from './BottomSheet';
 import type { Option } from './Chip';
 import { FieldError } from './Input';
 import Text from './Text';
-import { Radius, Space, useTheme } from './theme';
+import { Radius, Space, Spacing, useTheme } from './theme';
 
 export interface ToggleProps {
   value: boolean;
@@ -75,7 +75,7 @@ export function Select<T extends string>({ label, placeholder = 'Select', value,
       </Animated.View>
       {error ? <FieldError message={error} /> : null}
       <BottomSheet visible={open} onClose={() => setOpen(false)} title={label ?? placeholder}>
-        <View style={{ gap: Space.xs }}>
+        <View style={{ gap: Spacing.tight }}>
           {options.map((o) => {
             const active = o.value === value;
             return (
@@ -107,7 +107,7 @@ export function Select<T extends string>({ label, placeholder = 'Select', value,
 const styles = StyleSheet.create({
   track: { width: 48, height: 28, borderRadius: 14, padding: 3 },
   knob: { width: 22, height: 22, borderRadius: 11 },
-  field: { gap: Space.sm },
-  select: { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 52, paddingHorizontal: Space.lg, borderRadius: Radius.md, borderWidth: 1 },
+  field: { gap: Spacing.related },
+  select: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item, minHeight: 52, paddingHorizontal: Space.lg, borderRadius: Radius.md, borderWidth: 1 },
   option: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: Space.md, borderRadius: Radius.md },
 });

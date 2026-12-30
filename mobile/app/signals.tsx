@@ -9,7 +9,7 @@ import SignalPaywall from '../components/SignalPaywall';
 import NotificationBell from '../components/app/NotificationBell';
 import SignalCard from '../components/app/SignalCard';
 import { Reveal } from '../components/motion';
-import { BottomSheet, Button, Chip, Column, EmptyState, IconButton, RiskNote, Row, Screen, SegmentedControl, SkeletonList, Space, Text } from '../components/ui';
+import { BottomSheet, Button, Chip, EmptyState, IconButton, List, RiskNote, Row, Screen, SegmentedControl, SkeletonList, Spacing, Text } from '../components/ui';
 
 type Direction = 'all' | 'buy' | 'sell';
 
@@ -205,16 +205,13 @@ export default function SignalsScreen() {
             />
           )}
           {groups.map((group) => (
-            <Column key={group.title} gap={Space.md}>
-              <Text variant="overline" tone="subtle" style={{ marginTop: Space.xs }}>
-                {group.title}
-              </Text>
+            <List key={group.title} label={group.title}>
               {group.items.map((signal) => (
                 <Reveal key={signal.id} index={index++}>
                   <SignalCard signal={signal} updates={updateCountBySignalId[signal.id] ?? 0} />
                 </Reveal>
               ))}
-            </Column>
+            </List>
           ))}
           <RiskNote variant="inline" />
         </>
@@ -231,7 +228,7 @@ export default function SignalsScreen() {
           </Row>
         }
       >
-        <View style={{ gap: Space.md }}>
+        <View style={{ gap: Spacing.item }}>
           <Text variant="label" tone="secondary">
             Status
           </Text>
@@ -242,7 +239,7 @@ export default function SignalsScreen() {
             ))}
           </Row>
         </View>
-        <View style={{ gap: Space.md }}>
+        <View style={{ gap: Spacing.item }}>
           <Text variant="label" tone="secondary">
             Market
           </Text>

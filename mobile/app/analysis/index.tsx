@@ -8,18 +8,18 @@ import type { TradeAnalysis } from '../../../shared/types/analysis';
 import NotificationBell from '../../components/app/NotificationBell';
 import RiskBadge from '../../components/app/RiskBadge';
 import { Reveal } from '../../components/motion';
-import { Card, ChipGroup, Column, EmptyState, Meta, RiskNote, Row, Screen, SkeletonList, Space, Text } from '../../components/ui';
+import { Card, ChipGroup, Column, EmptyState, List, Meta, RiskNote, Row, Screen, SkeletonList, Spacing, Text } from '../../components/ui';
 
 function AnalysisCard({ analysis }: { analysis: TradeAnalysis }) {
   return (
-    <Card onPress={() => router.push(`/analysis/${analysis.id}`)} accessibilityLabel={`${analysis.trading_pair}: ${analysis.title}`} gap={Space.md} padding={Space.xl}>
+    <Card onPress={() => router.push(`/analysis/${analysis.id}`)} accessibilityLabel={`${analysis.trading_pair}: ${analysis.title}`} gap={Spacing.item}>
       <Row justify="space-between" wrap>
         <Text variant="overline" tone="brand">
           {analysis.trading_pair}
         </Text>
         <RiskBadge level={analysis.risk_level} />
       </Row>
-      <Column gap={Space.sm}>
+      <Column gap={Spacing.related}>
         <Text variant="h3" numberOfLines={2}>
           {analysis.title}
         </Text>
@@ -31,7 +31,7 @@ function AnalysisCard({ analysis }: { analysis: TradeAnalysis }) {
       </Column>
       <Row justify="space-between">
         <Meta icon={CalendarDays} label={formatDate(analysis.analysis_date)} />
-        <Row gap={6}>
+        <Row gap={Spacing.tight}>
           <Text variant="label" tone="brand">
             Read
           </Text>
@@ -120,16 +120,13 @@ export default function AnalysisScreen() {
         <>
           {pairs.length > 1 && <ChipGroup options={[{ value: 'all', label: 'All markets' }, ...pairs.map((p) => ({ value: p, label: p }))]} value={active} onChange={setPair} />}
           {groups.map((group) => (
-            <Column key={group.title} gap={Space.md}>
-              <Text variant="overline" tone="subtle" style={{ marginTop: Space.xs }}>
-                {group.title}
-              </Text>
+            <List key={group.title} label={group.title}>
               {group.items.map((analysis) => (
                 <Reveal key={analysis.id} index={order.indexOf(analysis)}>
                   <AnalysisCard analysis={analysis} />
                 </Reveal>
               ))}
-            </Column>
+            </List>
           ))}
           <RiskNote variant="inline" />
         </>

@@ -3,11 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { Shield } from 'lucide-react-native';
 import { Colors, withAlpha } from '../constants/Colors';
 import { Reveal } from '../components/motion';
-import { Card, IconTile, Screen, Space, Text } from '../components/ui';
+import { Card, IconTile, Screen, Space, Spacing, Text } from '../components/ui';
 
 export default function PrivacyScreen() {
   return (
-    <Screen title="Privacy Policy" contentStyle={styles.content}>
+    <Screen title="Privacy Policy" back="/profile">
       <Reveal>
         <Card style={styles.hero}>
           <IconTile icon={Shield} size={44} />
@@ -161,7 +161,7 @@ export default function PrivacyScreen() {
           <Text tone="secondary">
             If you have any questions about this Privacy Policy or our data practices, please contact us:
           </Text>
-          <Card gap={Space.sm}>
+          <Card gap={Spacing.related}>
             <Text variant="bodySmall" weight="bold" tone="brand" selectable>Email: info@savannafx.co</Text>
             <Text variant="bodySmall" weight="bold" tone="brand" selectable>Phone: +255716885996</Text>
             <Text variant="bodySmall" weight="bold" tone="brand" selectable>Location: Dar es salaam, Tanzania</Text>
@@ -170,7 +170,7 @@ export default function PrivacyScreen() {
         </View>
       </Reveal>
 
-      <Card variant="outline" style={styles.footer}>
+      <Card variant="outline">
         <Text variant="bodySmall" tone="muted">
           By using SavannaFX, you consent to the collection and use of your information as described in this Privacy Policy.
         </Text>
@@ -180,11 +180,9 @@ export default function PrivacyScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: Space.xxl },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: Space.lg, padding: Space.lg },
-  section: { gap: Space.md },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
+  section: { gap: Spacing.item },
   subheading: { marginTop: Space.sm },
-  list: { gap: Space.sm, paddingLeft: Space.md, borderLeftWidth: 2, borderLeftColor: Colors.border },
+  list: { gap: Spacing.related, paddingLeft: Space.md, borderLeftWidth: 2, borderLeftColor: Colors.border },
   note: { backgroundColor: Colors.gainMuted, borderColor: withAlpha(Colors.gain, 0.35) },
-  footer: { marginTop: Space.sm },
 });

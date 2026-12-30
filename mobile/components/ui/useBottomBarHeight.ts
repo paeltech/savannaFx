@@ -1,10 +1,15 @@
+import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Layout, Space } from './theme';
+import { Layout } from './theme';
 
-/** Gap between the floating bar and the bottom edge of the screen. */
+/**
+ * Gap between the floating bar and the bottom edge of the screen. It matches
+ * the side gutter and clears the iOS home indicator. Android's system
+ * navigation can be taller, so the bar stays above it there.
+ */
 export function useBottomBarOffset() {
   const insets = useSafeAreaInsets();
-  return Math.max(insets.bottom, Space.lg);
+  return Platform.OS === 'android' ? Math.max(insets.bottom, Layout.gutter) : Layout.gutter;
 }
 
 /** Total height the bar covers, including the gap below it. */

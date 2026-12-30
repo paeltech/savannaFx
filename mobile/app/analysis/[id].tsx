@@ -8,7 +8,7 @@ import type { TradeAnalysis } from '../../../shared/types/analysis';
 import NotificationBell from '../../components/app/NotificationBell';
 import RiskBadge from '../../components/app/RiskBadge';
 import { Reveal } from '../../components/motion';
-import { Accordion, Card, Column, EmptyState, goBack, KeyValue, Meta, RiskNote, Row, Screen, Section, SkeletonDetail, Space, Text } from '../../components/ui';
+import { Accordion, Card, Column, EmptyState, goBack, KeyValue, Meta, RiskNote, Row, Screen, Section, SkeletonDetail, Space, Spacing, Text } from '../../components/ui';
 
 type Fields = unknown;
 type AnalysisRow = TradeAnalysis & { chart_image_url?: string | null };
@@ -33,9 +33,9 @@ function display(value: unknown): string {
 
 function Notes({ fields }: { fields: Fields }) {
   return (
-    <Column gap={Space.md}>
+    <Column gap={Spacing.item}>
       {entries(fields).map(([key, value]) => (
-        <View key={key} style={{ gap: 2 }}>
+        <View key={key} style={{ gap: Space.xxs }}>
           {key ? (
             <Text variant="label" tone="brand">
               {humanize(key)}
@@ -104,7 +104,7 @@ export default function AnalysisDetailScreen() {
   return (
     <Screen {...frame} headerRight={<NotificationBell />} onRefresh={fetchAnalysis}>
       <Reveal>
-        <Column gap={Space.md}>
+        <Column>
           <Row justify="space-between" wrap>
             <Text variant="overline" tone="brand">
               {analysis.trading_pair}
@@ -118,7 +118,7 @@ export default function AnalysisDetailScreen() {
 
       {analysis.summary ? (
         <Reveal index={1}>
-          <Card variant="light" padding={Space.xl} gap={Space.sm}>
+          <Card variant="light" gap={Spacing.related}>
             <Text variant="overline" tone="subtle">
               Summary
             </Text>
@@ -180,7 +180,7 @@ export default function AnalysisDetailScreen() {
         </Reveal>
       )}
 
-      <RiskNote style={{ marginTop: Space.md }} />
+      <RiskNote />
     </Screen>
   );
 }

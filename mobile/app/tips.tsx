@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { pickDailyTip, type TradingTipRow } from '../../shared/utils/trading-tips';
 import NotificationBell from '../components/app/NotificationBell';
 import { Reveal } from '../components/motion';
-import { Badge, BrandPanel, Card, Column, EmptyState, Screen, Section, SegmentedControl, SkeletonList, Space, Text } from '../components/ui';
+import { Badge, BrandPanel, Card, Column, EmptyState, List, Screen, Section, SegmentedControl, SkeletonList, Spacing, Text } from '../components/ui';
 
 type FilterKind = 'all' | 'tip' | 'quote';
 
@@ -63,7 +63,7 @@ export default function TipsScreen() {
         <>
           {dailyPick && (
             <Reveal>
-              <BrandPanel style={{ gap: Space.sm }}>
+              <BrandPanel>
                 <Text variant="overline" tone="brand">
                   Tip of the day
                 </Text>
@@ -85,14 +85,14 @@ export default function TipsScreen() {
                 action={{ label: 'Show all', onPress: () => setFilter('all') }}
               />
             ) : (
-              <Column gap={Space.md} style={{ marginTop: Space.xs }}>
+              <List>
                 {filtered.map((item, i) => {
                   const quote = item.content_kind === 'quote';
                   return (
                     <Reveal key={item.id} index={i + 1}>
-                      <Card gap={Space.sm}>
+                      <Card gap={Spacing.related}>
                         <Badge label={quote ? 'Quote' : 'Tip'} icon={quote ? Quote : Lightbulb} />
-                        <Column gap={Space.xs}>
+                        <Column gap={Spacing.tight}>
                           <Text variant="h4">{item.title}</Text>
                           <Text tone="secondary">{item.body}</Text>
                         </Column>
@@ -100,7 +100,7 @@ export default function TipsScreen() {
                     </Reveal>
                   );
                 })}
-              </Column>
+              </List>
             )}
           </Section>
         </>

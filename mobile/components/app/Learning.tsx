@@ -6,14 +6,14 @@ import { Colors, type ThemeName } from '../../constants/Colors';
 import type { Course, Lesson } from '../../content/learning';
 import { Images } from '../../images';
 import ShieldContour from '../brand/ShieldContour';
-import { Badge, BottomSheet, BrandPanel, Button, Card, Meta, Row, Space, Text, useTheme } from '../ui';
+import { Badge, BottomSheet, BrandPanel, Button, Card, Meta, Row, Space, Spacing, Text, useTheme } from '../ui';
 
 const lessonThemes: ThemeName[] = ['copper', 'light', 'dark', 'dark'];
 
 function LessonLink() {
   const c = useTheme();
   return (
-    <Row gap={6} style={{ marginTop: Space.xs }}>
+    <Row gap={Spacing.tight}>
       <Text variant="label" tone="brand">
         Read lesson
       </Text>
@@ -28,7 +28,7 @@ export function LessonCard({ lesson, index, onPress }: { lesson: Lesson; index: 
       <Text variant="overline" tone="brand">
         {`Lesson ${index + 1} · ${lesson.principle}`}
       </Text>
-      <View style={{ gap: Space.sm }}>
+      <View style={{ gap: Spacing.related }}>
         <Text variant="h3" numberOfLines={2}>
           {lesson.title}
         </Text>
@@ -79,7 +79,7 @@ export function LessonSheet({ lesson, onClose }: { lesson: Lesson | null; onClos
               {p}
             </Text>
           ))}
-          <Card variant="raised" gap={Space.xs}>
+          <Card variant="raised" gap={Spacing.tight}>
             <Text variant="overline" tone="brand">
               Try this
             </Text>
@@ -106,7 +106,7 @@ export function CourseCover({ course, height = 140 }: { course: Course; height?:
 
 export function CourseMeta({ course }: { course: Course }) {
   return (
-    <Row gap={Space.lg} wrap>
+    <Row gap={Spacing.item} wrap style={{ rowGap: Spacing.tight }}>
       <Meta icon={BookOpen} label={`${course.lessonsCount} lessons`} />
       <Meta icon={Clock} label={`${course.durationHours} hours`} />
     </Row>
@@ -114,7 +114,7 @@ export function CourseMeta({ course }: { course: Course }) {
 }
 
 const styles = StyleSheet.create({
-  lesson: { minHeight: 176, justifyContent: 'space-between', padding: Space.xl, flex: 1 },
+  lesson: { minHeight: 176, justifyContent: 'space-between', flex: 1 },
   cover: { backgroundColor: Colors.background, overflow: 'hidden' },
   image: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   coverBadge: { position: 'absolute', left: Space.md, top: Space.md },

@@ -21,14 +21,12 @@ import { getLogoLayout } from '../../../shared/brand/logo';
 import { Colors, Palette, withAlpha } from '../../constants/Colors';
 import BrandLogo from '../brand/BrandLogo';
 import { DrawnCheck, haptic, PressableScale, Reveal, tween, useReduceMotion, useShake } from '../motion';
-import { Button, FieldError, goBack, IconButton, Layout, Radius, Row, Space, Text, type IconType } from '../ui';
+import { Button, dockInset, FieldError, goBack, IconButton, Layout, Radius, Row, Space, Spacing, Text, type IconType } from '../ui';
 import AuthBackdrop from './AuthBackdrop';
-import { dockInset, RevealFieldContext } from './useAuthForm';
+import { RevealFieldContext } from './useAuthForm';
 
-const GUTTER = Space.xxl;
 /** Room kept below a focused field for its hint or error. */
 const FIELD_CLEARANCE = 56;
-const BAR_HEIGHT = 64;
 const LOGO_MIN = 96;
 const LOGO_MAX = 136;
 /** Height of the stacked logo with its clear space, per unit of width. */
@@ -83,7 +81,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
   const [keyboard, keyboardNow] = useKeyboardVisible();
   const { height: windowHeight } = useWindowDimensions();
   // Resting sizes, held while the keyboard is open so the logo returns unchanged.
-  const [room, setRoom] = useState(windowHeight - insets.top - insets.bottom - BAR_HEIGHT - 140);
+  const [room, setRoom] = useState(windowHeight - insets.top - insets.bottom - Layout.headerHeight - 140);
   const [formHeight, setFormHeight] = useState(280);
   const scroll = useRef<ScrollViewInstance>(null);
   const viewport = useRef<ViewInstance>(null);
@@ -125,20 +123,20 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
 
   const branded = !centered;
   // A pixel of slack keeps rounding from making the content scroll.
-  const free = Math.floor(room - formHeight - Space.md) - 1;
+  const free = Math.floor(room - formHeight - Space.sm) - 1;
   const fits = free / LOGO_BOX;
   // On short screens the logo gives way so the fields stay in view.
   const logoWidth = branded && fits >= LOGO_MIN ? Math.round(Math.min(LOGO_MAX, windowHeight * 0.18, fits)) : 0;
   // The logo sits a little below centre, nearer the form it introduces.
   const drop = logoWidth > 0 ? Math.max(0, Math.floor((free - logoWidth * LOGO_BOX) * 0.25)) : 0;
-  const top = insets.top + BAR_HEIGHT;
+  const top = insets.top + Layout.headerHeight;
   const centerY = logoWidth > 0 ? top + (free + drop) / 2 : centered ? windowHeight * 0.3 : top;
   const horizon = logoWidth > 0 ? top + free : top;
   const washEnd = logoWidth > 0 ? horizon + 180 : centered ? windowHeight * 0.65 : top + 240;
 
   const showSecondary = Boolean(secondary) && !keyboard;
   // Text links carry their own padding.
-  const bottom = keyboard ? Space.md : dockInset(insets.bottom) - (showSecondary ? Space.sm : 0);
+  const bottom = keyboard ? Space.md : Math.max(Space.sm, dockInset(insets.bottom) - (showSecondary ? Space.sm : 0));
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
@@ -299,7 +297,7 @@ export function AuthLink({
   style?: StyleProp<ViewStyle>;
 }) {
   return (
-    <Row justify="center" wrap gap={6} style={style}>
+    <Row justify="center" wrap style={style}>
       {prompt ? (
         <Text variant="bodySmall" tone="muted">
           {prompt}
@@ -329,6 +327,7 @@ export function AuthStatus({
   message,
   actionLabel,
   onAction,
+  onBack,
   secondary,
 }: {
   /** Error icon. Omit for a success check. */
@@ -337,10 +336,12 @@ export function AuthStatus({
   message: ReactNode;
   actionLabel: string;
   onAction: () => void;
+  /** Defaults to the previous screen, or login after a deep link. */
+  onBack?: () => void;
   secondary?: ReactNode;
 }) {
   return (
-    <AuthLayout back={false} centered action={<Button label={actionLabel} size="lg" fullWidth onPress={onAction} />} secondary={secondary}>
+    <AuthLayout back="/auth/login" onBack={onBack} centered action={<Button label={actionLabel} size="lg" fullWidth onPress={onAction} />} secondary={secondary}>
       <View style={styles.status} accessibilityLiveRegion="polite">
         <View style={[styles.badge, { backgroundColor: Icon ? Colors.lossMuted : Colors.gainMuted }]}>
           {Icon ? <Icon size={36} color={Colors.loss} strokeWidth={1.8} /> : <DrawnCheck size={60} />}
@@ -361,19 +362,19 @@ export function AuthStatus({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
   fill: { flex: 1 },
-  bar: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', height: BAR_HEIGHT, paddingHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', gap: Space.lg },
-  mark: { marginLeft: -8 },
-  progress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  bar: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', height: Layout.headerHeight, paddingHorizontal: Layout.gutter, flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
+  mark: { marginLeft: -Space.sm },
+  progress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
   track: { flex: 1, height: 4, borderRadius: 2, backgroundColor: withAlpha(Palette.softWhite, 0.2), overflow: 'hidden' },
   trackFill: { height: 4, borderRadius: 2, backgroundColor: Colors.foreground },
-  content: { flexGrow: 1, width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: GUTTER, paddingBottom: Space.md },
-  plain: { paddingTop: Space.lg, paddingBottom: Space.xxl },
+  content: { flexGrow: 1, width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter, paddingBottom: Space.sm },
+  plain: { paddingTop: Space.lg },
   brand: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  centered: { justifyContent: 'center', paddingTop: Space.lg, paddingBottom: Space.huge },
-  stack: { gap: Space.xxl },
-  heading: { gap: Space.sm },
-  body: { gap: Space.md },
-  dock: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: GUTTER, paddingTop: Space.md, gap: Space.sm },
+  centered: { justifyContent: 'center', paddingTop: Space.lg, paddingBottom: Space.xxxl },
+  stack: { gap: Spacing.section },
+  heading: { gap: Spacing.tight },
+  body: { gap: Spacing.field },
+  dock: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter, paddingTop: Space.lg, gap: Spacing.related },
   error: {
     paddingHorizontal: Space.lg,
     paddingVertical: Space.md,
@@ -384,7 +385,7 @@ const styles = StyleSheet.create({
   },
   link: { minHeight: 40, justifyContent: 'center' },
   disabled: { opacity: 0.45 },
-  status: { alignItems: 'center', gap: Space.xxl },
+  status: { alignItems: 'center', gap: Spacing.section },
   badge: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
-  statusCopy: { gap: Space.sm, alignItems: 'center' },
+  statusCopy: { gap: Spacing.related, alignItems: 'center' },
 });

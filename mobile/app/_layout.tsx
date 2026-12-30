@@ -11,6 +11,7 @@ import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { useReduceMotion } from '../components/motion/useMotion';
 import BottomBar from '../components/ui/BottomBar';
 import EmptyState from '../components/ui/EmptyState';
+import { Layout } from '../components/ui/theme';
 import { TABS } from '../components/ui/navigation';
 import ToastHost from '../components/ui/ToastHost';
 import { PushNotificationProvider } from '../components/PushNotificationProvider';
@@ -134,6 +135,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    padding: Layout.gutter,
   },
 });

@@ -7,7 +7,7 @@ import { daysAgo, formatDate, timeAgo } from '../lib/format';
 import { Colors, withAlpha } from '../constants/Colors';
 import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
 import { Reveal } from '../components/motion';
-import { Button, Card, Column, EmptyState, IconTile, Row, Screen, SegmentedControl, SkeletonList, Space, Text, toast, type IconType, type Tone } from '../components/ui';
+import { Button, Card, Column, EmptyState, IconTile, List, Row, Screen, SegmentedControl, SkeletonList, Space, Spacing, Text, toast, type IconType, type Tone } from '../components/ui';
 
 type Filter = 'all' | 'unread';
 
@@ -202,10 +202,10 @@ export default function NotificationsScreen() {
           style={!notification.read && styles.unread}
           accessibilityLabel={`${notification.read ? '' : 'Unread. '}${title}. ${message}. ${time}`}
         >
-          <Row gap={Space.md} align="flex-start">
+          <Row gap={Spacing.item} align="flex-start">
             <IconTile icon={look.icon} tone={look.tone ?? (notification.read ? 'neutral' : 'brand')} />
-            <Column gap={2} style={{ flex: 1 }}>
-              <Row gap={Space.sm} align="flex-start">
+            <Column gap={Space.xxs} style={{ flex: 1 }}>
+              <Row gap={Spacing.related} align="flex-start">
                 <Text variant="h4" tone={notification.read ? 'secondary' : 'default'} style={{ flex: 1 }}>
                   {title}
                 </Text>
@@ -247,12 +247,9 @@ export default function NotificationsScreen() {
             <EmptyState compact icon={CheckCheck} title="You are all caught up" description="There are no unread notifications." action={{ label: 'Show all', onPress: () => setFilter('all') }} />
           )}
           {groups.map((group) => (
-            <Column key={group.title} gap={Space.md}>
-              <Text variant="overline" tone="subtle" style={{ marginTop: Space.xs }}>
-                {group.title}
-              </Text>
+            <List key={group.title} label={group.title}>
               {group.items.map(renderNotification)}
-            </Column>
+            </List>
           ))}
         </>
       )}

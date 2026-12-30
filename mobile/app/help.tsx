@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import ContactList from '../components/app/ContactList';
 import NotificationBell from '../components/app/NotificationBell';
 import { DrawnCheck, Reveal } from '../components/motion';
-import { Button, Card, Column, goBack, Input, ListGroup, ListItem, Screen, Section, Select, Space, Text, toast } from '../components/ui';
+import { Button, Card, Column, goBack, Input, ListGroup, ListItem, Screen, Section, Select, Spacing, Text, toast } from '../components/ui';
 
 const enquiryTypes = [
   { value: 'general', label: 'General enquiry' },
@@ -107,9 +107,9 @@ export default function HelpScreen() {
 
   if (sent) {
     return (
-      <Screen title="Help and enquiries" key="sent">
+      <Screen title="Help and enquiries" key="sent" back="/profile">
         <Reveal>
-          <Card padding={Space.xxxl} gap={Space.lg} style={{ alignItems: 'center' }}>
+          <Card padding={Spacing.panel} gap={Spacing.field} style={{ alignItems: 'center' }}>
             <DrawnCheck />
             <Text variant="h2" align="center">
               Enquiry sent
@@ -119,8 +119,10 @@ export default function HelpScreen() {
             </Text>
           </Card>
         </Reveal>
-        <Button label="Done" size="lg" onPress={() => goBack()} />
-        <Button label="Send another enquiry" variant="ghost" onPress={() => setSent(false)} />
+        <Column>
+          <Button label="Done" size="lg" onPress={() => goBack('/profile')} />
+          <Button label="Send another enquiry" variant="ghost" onPress={() => setSent(false)} />
+        </Column>
       </Screen>
     );
   }
@@ -128,6 +130,7 @@ export default function HelpScreen() {
   return (
     <Screen
       key="form"
+      back="/profile"
       header="large"
       title={prefillSubject ? 'Send an enquiry' : 'How can we help?'}
       subtitle="Send us a message and our team will get back to you."
@@ -135,17 +138,19 @@ export default function HelpScreen() {
       keyboard
     >
       <Reveal>
-        <Column gap={Space.lg}>
+        <Column gap={Spacing.field}>
           <Select label="Enquiry type" placeholder="Select a type" value={enquiryType} options={enquiryTypes} onChange={edit('enquiryType', setEnquiryType)} error={errors.enquiryType} errorKey={attempt} />
           <Input label="Subject" value={subject} onChangeText={edit('subject', setSubject)} placeholder="A brief summary" error={errors.subject} errorKey={attempt} />
           <Input label="Message" value={message} onChangeText={edit('message', setMessage)} placeholder="Tell us what you need" multiline numberOfLines={6} error={errors.message} errorKey={attempt} />
           <Input label="Name" icon={UserRound} value={name} onChangeText={edit('name', setName)} placeholder="Your full name" autoComplete="name" error={errors.name} errorKey={attempt} />
           <Input label="Email" icon={Mail} value={email} onChangeText={edit('email', setEmail)} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={errors.email} errorKey={attempt} />
           <Input label="Phone (optional)" icon={Phone} value={phone} onChangeText={setPhone} placeholder="+255 700 000 000" keyboardType="phone-pad" autoComplete="tel" />
-          <Button label="Send enquiry" icon={Send} size="lg" loading={isSubmitting} onPress={handleSubmit} style={{ marginTop: Space.sm }} />
-          <Text variant="caption" tone="subtle" align="center">
-            We typically respond within 24 hours.
-          </Text>
+          <Column gap={Spacing.item}>
+            <Button label="Send enquiry" icon={Send} size="lg" loading={isSubmitting} onPress={handleSubmit} />
+            <Text variant="caption" tone="subtle" align="center">
+              We typically respond within 24 hours.
+            </Text>
+          </Column>
         </Column>
       </Reveal>
 

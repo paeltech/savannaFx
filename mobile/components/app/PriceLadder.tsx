@@ -6,7 +6,7 @@ import type { Signal } from '../../../shared/types/signal';
 import { Colors } from '../../constants/Colors';
 import { price } from '../../lib/format';
 import { spring, tween, useReduceMotion } from '../motion';
-import { Row, Space, Text, type IconType } from '../ui';
+import { Row, Spacing, Text, type IconType } from '../ui';
 
 type Kind = 'entry' | 'stop' | 'target';
 interface Rung {
@@ -101,10 +101,10 @@ export default function PriceLadder({ signal, changed }: { signal: Signal; chang
   if (rungs.length === 0) return <Text tone="muted">No price levels were provided.</Text>;
 
   return (
-    <View style={{ gap: Space.sm }}>
+    <View style={{ gap: Spacing.related }}>
       <Row justify="space-between">
         <Text variant="h4">Price levels</Text>
-        <Row gap={4}>
+        <Row gap={Spacing.tight}>
           <Arrow size={14} color={Colors.foregroundSubtle} />
           <Text variant="caption" tone="subtle">
             {buy ? 'Gains as price rises' : 'Gains as price falls'}
@@ -128,10 +128,10 @@ export default function PriceLadder({ signal, changed }: { signal: Signal; chang
 }
 
 const styles = StyleSheet.create({
-  row: { position: 'absolute', left: 0, right: 0, height: ROW, flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  row: { position: 'absolute', left: 0, right: 0, height: ROW, flexDirection: 'row', alignItems: 'center', gap: Spacing.item },
   rail: { width: 16, alignItems: 'center' },
   line: { position: 'absolute', left: 7, width: 2, opacity: 0.6 },
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 3 },
-  body: { flex: 1, height: ROW, flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  body: { flex: 1, height: ROW, flexDirection: 'row', alignItems: 'center', gap: Spacing.related },
   rule: { borderBottomWidth: 1, borderBottomColor: Colors.border },
 });

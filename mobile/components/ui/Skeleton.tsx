@@ -3,7 +3,7 @@ import { StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle }
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useAmbientLoop } from '../motion/useMotion';
-import { Radius, Space, useTheme } from './theme';
+import { Radius, Spacing, useTheme } from './theme';
 
 export interface SkeletonProps {
   width?: DimensionValue;
@@ -81,7 +81,7 @@ export function SkeletonDetail() {
 
 const styles = StyleSheet.create({
   block: { overflow: 'hidden' },
-  card: { borderRadius: Radius.lg, borderWidth: 1, padding: Space.lg, gap: Space.md },
+  card: { borderRadius: Radius.lg, borderWidth: 1, padding: Spacing.card, gap: Spacing.item },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  list: { gap: Space.md },
+  list: { gap: Spacing.item },
 });

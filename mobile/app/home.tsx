@@ -19,7 +19,7 @@ import SignalCard from '../components/app/SignalCard';
 import EventCard, { type EventItem } from '../components/app/EventCard';
 import { LessonCard, LessonSheet } from '../components/app/Learning';
 import { PressableScale, Reveal } from '../components/motion';
-import { BrandPanel, Card, Carousel, EmptyState, Fade, IconTile, Layout, ListGroup, ListItem, RiskNote, Row, Screen, Section, Skeleton, SkeletonCard, Space, Text, type IconType } from '../components/ui';
+import { BrandPanel, Card, Carousel, EmptyState, Fade, IconTile, Layout, ListGroup, ListItem, Radius, RiskNote, Row, Screen, Section, Skeleton, SkeletonCard, Space, Spacing, Text, type IconType } from '../components/ui';
 
 const LOGO_WIDTH = 132;
 const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
@@ -158,6 +158,7 @@ export default function HomeScreen() {
   return (
     <Screen
       tab
+      back={false}
       header="large"
       title="Home"
       headerLeft={
@@ -176,11 +177,11 @@ export default function HomeScreen() {
           <Fade start={0.55} />
           <Fade direction="up" start={0.8} />
         </View>
-        <Reveal>
+        <Reveal style={{ gap: Spacing.tight }}>
           <Text variant="overline" tone="brand">
             {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
           </Text>
-          <Text variant="h1" style={{ marginTop: Space.xs, maxWidth: 280 }}>
+          <Text variant="h1" style={{ maxWidth: 280 }}>
             Clarity before action.
           </Text>
         </Reveal>
@@ -189,8 +190,8 @@ export default function HomeScreen() {
     >
       <Reveal index={1}>
         {hasAccess === false ? (
-          <Card onPress={() => router.navigate('/signals')} accessibilityLabel="Signals are locked. Choose a pass" padding={Space.xl} gap={Space.md}>
-            <Row gap={Space.md}>
+          <Card onPress={() => router.navigate('/signals')} accessibilityLabel="Signals are locked. Choose a pass" gap={Spacing.item}>
+            <Row gap={Spacing.item}>
               <IconTile icon={Lock} />
               <View style={{ flex: 1 }}>
                 <Text variant="overline" tone="brand">
@@ -223,7 +224,7 @@ export default function HomeScreen() {
       <Reveal index={2}>
         <Section title="Learning" action={{ label: 'Academy', onPress: () => router.navigate('/academy') }}>
           <Carousel label="Short lessons" data={LESSONS} keyExtractor={(l) => l.id} renderItem={(l, i) => <LessonCard lesson={l} index={i} onPress={() => setLesson(l)} />} />
-          <ListGroup style={{ marginTop: Space.xs }}>
+          <ListGroup>
             <ListItem icon={Users} tone="brand" title="Mentorship" subtitle="Learn alongside a group and a mentor" onPress={() => router.push('/mentorship')} />
             <ListItem icon={UserRound} tone="brand" title="One-on-one coaching" subtitle="Personal guidance on your process" onPress={() => router.push('/one-on-one')} />
             <ListItem icon={Lightbulb} tone="brand" title="Tips and quotes" subtitle="Daily trading wisdom and inspiration" onPress={() => router.push('/tips')} />
@@ -254,7 +255,7 @@ export default function HomeScreen() {
             <Text variant="h3" numberOfLines={2}>
               {latestAnalysis?.title ?? 'Read the terrain before you trade.'}
             </Text>
-            <Row gap={6}>
+            <Row gap={Spacing.tight}>
               <Text variant="label">Open analysis</Text>
               <ArrowRight size={16} color={Colors.foreground} />
             </Row>
@@ -267,7 +268,7 @@ export default function HomeScreen() {
 
       <Reveal index={5}>
         <Section title="Tools">
-          <Row gap={Space.sm} align="stretch">
+          <Row gap={Spacing.related} align="stretch">
             {TOOLS.map(({ label, icon: Icon, href }) => (
               <PressableScale key={label} onPress={() => router.push(href)} accessibilityLabel={label} scaleTo={0.94} style={styles.tool}>
                 <Icon size={22} color={Colors.primary} strokeWidth={1.8} />
@@ -280,16 +281,16 @@ export default function HomeScreen() {
         </Section>
       </Reveal>
 
-      <RiskNote variant="inline" style={{ marginTop: Space.md }} />
+      <RiskNote variant="inline" />
       <LessonSheet lesson={lesson} onClose={() => setLesson(null)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { paddingTop: Space.lg, paddingBottom: Space.sm },
-  heroArt: { position: 'absolute', top: 0, bottom: -Space.lg, left: -Layout.gutter, right: -Layout.gutter },
-  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm, minHeight: 44, borderRadius: 12, backgroundColor: Colors.primary },
-  markets: { minHeight: 190, justifyContent: 'flex-end', gap: Space.sm, padding: Space.xl },
-  tool: { flex: 1, alignItems: 'center', gap: Space.sm, paddingVertical: Space.lg, paddingHorizontal: 2, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card },
+  hero: { paddingTop: Space.lg },
+  heroArt: { position: 'absolute', top: 0, bottom: -Spacing.section, left: -Layout.gutter, right: -Layout.gutter },
+  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.related, minHeight: 44, borderRadius: Radius.md, backgroundColor: Colors.primary },
+  markets: { minHeight: 190, justifyContent: 'flex-end', gap: Spacing.related },
+  tool: { flex: 1, alignItems: 'center', gap: Spacing.related, paddingVertical: Spacing.card, paddingHorizontal: Space.xxs, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card },
 });

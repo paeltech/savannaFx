@@ -6,10 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getLogoLayout } from '../../../shared/brand/logo';
 import { Colors } from '../../constants/Colors';
 import { Images } from '../../images';
-import { dockInset } from '../auth/useAuthForm';
 import BrandLogo from '../brand/BrandLogo';
 import { Reveal, RippleContours, tween, useReduceMotion } from '../motion';
-import { Button, Fade, Layout, Space, Text } from '../ui';
+import { Button, dockInset, Fade, Layout, Space, Spacing, Text } from '../ui';
 
 const LOGO_WIDTH = 132;
 const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
@@ -89,7 +88,7 @@ export default function Welcome() {
             Trading education, made clear.
           </Text>
         </Reveal>
-        <Reveal delay={320} style={[styles.actions, compact && styles.actionsCompact]}>
+        <Reveal delay={320} style={styles.actions}>
           <Button label="Create account" size="lg" fullWidth onPress={() => router.push('/auth/signup')} />
           <Button label="Log in" size="lg" variant="secondary" fullWidth onPress={() => router.push('/auth/login')} />
         </Reveal>
@@ -103,8 +102,7 @@ const styles = StyleSheet.create({
   field: { position: 'absolute', left: 0, right: 0 },
   hero: { flex: 1, minHeight: 0 },
   image: { width: '100%', height: '100%' },
-  column: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: Space.xxl },
-  sub: { marginTop: Space.md },
-  actions: { gap: Space.md, marginTop: Space.xxxl },
-  actionsCompact: { marginTop: Space.xl },
+  column: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: Layout.gutter },
+  sub: { marginTop: Spacing.item },
+  actions: { gap: Spacing.item, marginTop: Spacing.section },
 });

@@ -5,7 +5,7 @@ import { Colors } from '../constants/Colors';
 import { Fonts, Typography } from '../constants/Typography';
 import NotificationBell from '../components/app/NotificationBell';
 import { AnimatedNumber, Reveal } from '../components/motion';
-import { Card, Chip, Column, Divider, EmptyState, Input, KeyValue, RiskNote, Row, Screen, Section, Select, Space, Text } from '../components/ui';
+import { Card, Chip, Column, Divider, EmptyState, Input, KeyValue, RiskNote, Row, Screen, Section, Select, Spacing, Text } from '../components/ui';
 
 const currencyPairs = [
   { value: 'EUR/USD', label: 'EUR/USD' },
@@ -72,7 +72,7 @@ export default function CalculatorScreen() {
       <Reveal style={styles.form}>
         <Select label="Currency pair" value={currencyPair} options={currencyPairs} onChange={setCurrencyPair} />
 
-        <Row gap={Space.md} align="flex-start">
+        <Row gap={Spacing.item} align="flex-start">
           <Input
             label="Account balance"
             value={accountBalance}
@@ -97,7 +97,7 @@ export default function CalculatorScreen() {
           />
         </Row>
 
-        <Column gap={Space.md}>
+        <Column gap={Spacing.item}>
           <Input
             label="Risk per trade"
             value={riskPercentage}
@@ -123,10 +123,10 @@ export default function CalculatorScreen() {
       </Reveal>
 
       <Reveal index={1}>
-        <Section title="Estimate" style={{ marginTop: Space.xs }}>
+        <Section title="Estimate">
           {calculation != null ? (
-            <Card padding={Space.xl} gap={Space.md}>
-              <Row justify="space-between" align="flex-end" wrap gap={Space.md}>
+            <Card gap={Spacing.item}>
+              <Row justify="space-between" align="flex-end" wrap gap={Spacing.item}>
                 <View>
                   <Text variant="bodySmall" tone="muted">
                     Standard lots
@@ -163,7 +163,7 @@ export default function CalculatorScreen() {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: Space.lg },
+  form: { gap: Spacing.field },
   half: { flex: 1 },
   headline: { ...Typography.numericLarge, color: Colors.foreground },
   amount: { ...Typography.h3, color: Colors.foreground },

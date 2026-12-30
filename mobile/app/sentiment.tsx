@@ -7,7 +7,7 @@ import { plural } from '../lib/format';
 import { Colors } from '../constants/Colors';
 import NotificationBell from '../components/app/NotificationBell';
 import { Bounce, FillBar, PressableScale, Reveal } from '../components/motion';
-import { Badge, Card, Column, EmptyState, Radius, RiskNote, Row, Screen, SkeletonList, Space, Text, toast, type IconType } from '../components/ui';
+import { Badge, Card, Column, EmptyState, List, Radius, RiskNote, Row, Screen, SkeletonList, Space, Spacing, Text, toast, type IconType } from '../components/ui';
 
 type SentimentType = 'bullish' | 'bearish' | 'neutral';
 type CurrencyPair = 'EUR/USD' | 'GBP/USD' | 'USD/JPY' | 'AUD/USD' | 'USD/CAD' | 'EUR/GBP' | 'XAU/USD';
@@ -168,58 +168,60 @@ export default function SentimentScreen() {
           <RiskNote variant="inline" title="Member opinion">
             These results reflect the views of SavannaFX members. They are not market data or trading advice.
           </RiskNote>
-          {pairStats.map((stat, i) => (
-            <Reveal key={stat.pair} index={i}>
-              <Card gap={Space.md}>
-                <Row justify="space-between">
-                  <Column gap={0}>
-                    <Text variant="h3">{stat.pair}</Text>
-                    <Text variant="caption" tone="subtle" tabular>
-                      {stat.total > 0 ? plural(stat.total, 'vote') : 'No votes yet'}
-                    </Text>
-                  </Column>
-                  {stat.userVote ? (
-                    <Badge label="Voted" tone="brand" icon={Check} style={{ alignSelf: 'center' }} />
-                  ) : (
-                    <Text variant="caption" tone="muted">
-                      Tap to vote
-                    </Text>
-                  )}
-                </Row>
-                <Column gap={6} accessibilityRole="radiogroup">
-                  {SENTIMENTS.map(({ key, label, icon: Icon, color }, j) => {
-                    const chosen = stat.userVote === key;
-                    const percent = getPercentage(stat[key], stat.total);
-                    return (
-                      <Bounce key={key} trigger={chosen}>
-                        <PressableScale
-                          onPress={() => handleVote(stat.pair, key)}
-                          feedback="select"
-                          scaleTo={0.98}
-                          accessibilityRole="radio"
-                          accessibilityState={{ checked: chosen }}
-                          aria-checked={chosen}
-                          accessibilityLabel={`${label} on ${stat.pair}, ${percent}%`}
-                          style={[styles.option, chosen && styles.chosen]}
-                        >
-                          <Row gap={Space.sm} style={styles.label}>
-                            <Icon size={16} color={color} strokeWidth={2.2} />
-                            <Text variant="label" tone={chosen ? 'brand' : 'secondary'} numberOfLines={1}>
-                              {label}
+          <List>
+            {pairStats.map((stat, i) => (
+              <Reveal key={stat.pair} index={i}>
+                <Card gap={Spacing.item}>
+                  <Row justify="space-between">
+                    <Column gap={Space.xxs}>
+                      <Text variant="h3">{stat.pair}</Text>
+                      <Text variant="caption" tone="subtle" tabular>
+                        {stat.total > 0 ? plural(stat.total, 'vote') : 'No votes yet'}
+                      </Text>
+                    </Column>
+                    {stat.userVote ? (
+                      <Badge label="Voted" tone="brand" icon={Check} style={{ alignSelf: 'center' }} />
+                    ) : (
+                      <Text variant="caption" tone="muted">
+                        Tap to vote
+                      </Text>
+                    )}
+                  </Row>
+                  <Column accessibilityRole="radiogroup">
+                    {SENTIMENTS.map(({ key, label, icon: Icon, color }, j) => {
+                      const chosen = stat.userVote === key;
+                      const percent = getPercentage(stat[key], stat.total);
+                      return (
+                        <Bounce key={key} trigger={chosen}>
+                          <PressableScale
+                            onPress={() => handleVote(stat.pair, key)}
+                            feedback="select"
+                            scaleTo={0.98}
+                            accessibilityRole="radio"
+                            accessibilityState={{ checked: chosen }}
+                            aria-checked={chosen}
+                            accessibilityLabel={`${label} on ${stat.pair}, ${percent}%`}
+                            style={[styles.option, chosen && styles.chosen]}
+                          >
+                            <Row gap={Spacing.related} style={styles.label}>
+                              <Icon size={16} color={color} strokeWidth={2.2} />
+                              <Text variant="label" tone={chosen ? 'brand' : 'secondary'} numberOfLines={1}>
+                                {label}
+                              </Text>
+                            </Row>
+                            <FillBar value={percent / 100} color={color} delay={j * 80} style={styles.bar} />
+                            <Text variant="label" tabular align="right" style={styles.percent}>
+                              {percent}%
                             </Text>
-                          </Row>
-                          <FillBar value={percent / 100} color={color} delay={j * 80} style={styles.bar} />
-                          <Text variant="label" tabular align="right" style={styles.percent}>
-                            {percent}%
-                          </Text>
-                        </PressableScale>
-                      </Bounce>
-                    );
-                  })}
-                </Column>
-              </Card>
-            </Reveal>
-          ))}
+                          </PressableScale>
+                        </Bounce>
+                      );
+                    })}
+                  </Column>
+                </Card>
+              </Reveal>
+            ))}
+          </List>
         </>
       )}
     </Screen>
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Space.md,
+    gap: Spacing.item,
     minHeight: 44,
     paddingHorizontal: Space.md,
     borderRadius: Radius.md,

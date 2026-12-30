@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronRight, PencilLine } from 'lucide-r
 import type { Signal } from '../../../shared/types/signal';
 import { Colors } from '../../constants/Colors';
 import { capitalize, plural, price, timeAgo } from '../../lib/format';
-import { Badge, Card, Divider, Row, Space, Text, type Tone } from '../ui';
+import { Badge, Card, Divider, Row, Space, Spacing, Text, type Tone } from '../ui';
 
 export function DirectionBadge({ type }: { type: Signal['signal_type'] }) {
   const buy = type === 'buy';
@@ -42,11 +42,10 @@ export default function SignalCard({ signal, updates = 0, featured = false }: { 
     <Card
       onPress={() => router.push(`/signals/${signal.id}`)}
       accessibilityLabel={`${signal.trading_pair} ${signal.signal_type} signal, entry ${price(signal.entry_price)}`}
-      padding={featured ? Space.xl : Space.lg}
-      gap={Space.lg}
+      gap={Spacing.item}
     >
       <Row justify="space-between" align="flex-start">
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: Space.xxs }}>
           {featured && (
             <Text variant="overline" tone="brand">
               Latest signal
@@ -57,7 +56,7 @@ export default function SignalCard({ signal, updates = 0, featured = false }: { 
             {timeAgo(signal.created_at)}
           </Text>
         </View>
-        <Row gap={6}>
+        <Row gap={Spacing.tight}>
           {signal.status && signal.status !== 'active' && <StatusBadge status={signal.status} />}
           <DirectionBadge type={signal.signal_type} />
         </Row>
@@ -67,7 +66,7 @@ export default function SignalCard({ signal, updates = 0, featured = false }: { 
           <Level key={l.label} {...l} featured={featured} />
         ))}
       </View>
-      <View style={{ gap: Space.md }}>
+      <View style={{ gap: Spacing.item }}>
         <Divider />
         <Row justify="space-between">
           <Row wrap style={{ flex: 1 }}>
@@ -78,7 +77,7 @@ export default function SignalCard({ signal, updates = 0, featured = false }: { 
             )}
             {updates > 0 && <Badge label={plural(updates, 'update')} tone="brand" icon={PencilLine} />}
           </Row>
-          <Row gap={2}>
+          <Row gap={Spacing.tight}>
             <Text variant="label" tone="brand">
               Details
             </Text>
@@ -92,7 +91,7 @@ export default function SignalCard({ signal, updates = 0, featured = false }: { 
 
 const styles = StyleSheet.create({
   levels: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.sm, rowGap: Space.md },
-  level: { flexGrow: 1, flexBasis: 0, minWidth: 64, gap: 2 },
+  level: { flexGrow: 1, flexBasis: 0, minWidth: 64, gap: Space.xxs },
   levelWide: { flexBasis: '40%' },
   small: { fontSize: 15, lineHeight: 20 },
   big: { fontSize: 20, lineHeight: 26 },

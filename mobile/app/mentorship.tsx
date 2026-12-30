@@ -5,7 +5,7 @@ import { Images } from '../images';
 import NotificationBell from '../components/app/NotificationBell';
 import { CheckList, FeatureGrid, ProgramHero, type ProgramFeature } from '../components/app/Program';
 import { Reveal } from '../components/motion';
-import { Button, Card, ListGroup, ListItem, openEnquiry, RiskNote, Screen, Section, Space, Text } from '../components/ui';
+import { Button, Card, ListGroup, ListItem, openEnquiry, RiskNote, Screen, Section, Text } from '../components/ui';
 
 const FEATURES: ProgramFeature[] = [
   { icon: Users, title: 'Group sessions', description: 'Interactive group mentorship sessions' },
@@ -46,7 +46,7 @@ export default function MentorshipScreen() {
 
       <Reveal index={2}>
         <Section title="What you can expect">
-          <Card padding={Space.xl}>
+          <Card>
             <CheckList items={BENEFITS} />
           </Card>
         </Section>
@@ -54,11 +54,10 @@ export default function MentorshipScreen() {
 
       <Section title="How to join">
         <Text tone="secondary">Send us an enquiry to join the waitlist. Our team will follow up by email or phone when a cohort opens. The app does not collect payment for mentorship.</Text>
+        <ListGroup>
+          <ListItem icon={UserRound} title="Prefer one-on-one?" subtitle="See personal coaching" onPress={() => router.push('/one-on-one')} />
+        </ListGroup>
       </Section>
-
-      <ListGroup>
-        <ListItem icon={UserRound} title="Prefer one-on-one?" subtitle="See personal coaching" onPress={() => router.push('/one-on-one')} />
-      </ListGroup>
 
       <RiskNote variant="inline" />
     </Screen>

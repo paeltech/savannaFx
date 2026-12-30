@@ -8,7 +8,7 @@ import { Colors } from '../../constants/Colors';
 import { EventCover, type EventItem } from '../../components/app/EventCard';
 import NotificationBell from '../../components/app/NotificationBell';
 import { FillBar, Reveal } from '../../components/motion';
-import { Button, Card, Column, Divider, EmptyState, goBack, IconTile, ListGroup, ListItem, Radius, Row, Screen, Section, showAlert, SkeletonDetail, Space, Text, toast } from '../../components/ui';
+import { Button, Card, Column, Divider, EmptyState, goBack, IconTile, List, ListGroup, ListItem, Radius, Row, Screen, Section, showAlert, SkeletonDetail, Space, Spacing, Text, toast } from '../../components/ui';
 
 interface EventDetail extends EventItem {
   registration_start_date: string | null;
@@ -252,7 +252,7 @@ export default function EventDetailScreen() {
       </Reveal>
 
       <Reveal index={1}>
-        <Column gap={Space.xs}>
+        <Column>
           {event.category ? (
             <Text variant="overline" tone="brand">
               {event.category}
@@ -263,70 +263,72 @@ export default function EventDetailScreen() {
         </Column>
       </Reveal>
 
-      <Reveal index={2}>
-        <ListGroup>
-          <ListItem icon={CalendarDays} tone="brand" title={formatDay(event.start_date)} subtitle={schedule(event.start_date, event.end_date)} />
-          {showLocation && (
-            <ListItem
-              icon={MapPin}
-              tone="brand"
-              title={event.location ?? ''}
-              subtitle="Open in Maps"
-              right={<ExternalLink size={18} color={Colors.foregroundSubtle} />}
-              onPress={() => event.location != null && openMaps(event.location)}
-            />
-          )}
-          {showVirtualNotice && (
-            <ListItem
-              icon={Video}
-              tone="brand"
-              title={event.type === 'Hybrid' ? 'In person or online' : 'Online'}
-              subtitle={event.type === 'Hybrid' ? 'Join at the venue or online, as announced.' : 'The link and details are shared with registered attendees.'}
-            />
-          )}
-        </ListGroup>
-      </Reveal>
+      <List>
+        <Reveal index={2}>
+          <ListGroup>
+            <ListItem icon={CalendarDays} tone="brand" title={formatDay(event.start_date)} subtitle={schedule(event.start_date, event.end_date)} />
+            {showLocation && (
+              <ListItem
+                icon={MapPin}
+                tone="brand"
+                title={event.location ?? ''}
+                subtitle="Open in Maps"
+                right={<ExternalLink size={18} color={Colors.foregroundSubtle} />}
+                onPress={() => event.location != null && openMaps(event.location)}
+              />
+            )}
+            {showVirtualNotice && (
+              <ListItem
+                icon={Video}
+                tone="brand"
+                title={event.type === 'Hybrid' ? 'In person or online' : 'Online'}
+                subtitle={event.type === 'Hybrid' ? 'Join at the venue or online, as announced.' : 'The link and details are shared with registered attendees.'}
+              />
+            )}
+          </ListGroup>
+        </Reveal>
 
-      <Reveal index={3}>
-        <Card gap={Space.md}>
-          <Row gap={Space.md}>
-            <IconTile icon={Users} tone="brand" />
-            <Column gap={2} style={{ flex: 1 }}>
-              <Text variant="label">Attendance</Text>
-              <Text variant="bodySmall" tone="muted" tabular>
-                {regCount != null ? `${regCount} of ${event.capacity} places taken` : `Up to ${plural(event.capacity, 'place')}`}
-              </Text>
-            </Column>
-            {regCount != null && event.capacity > 0 && (
-              <Text variant="label" tabular>
-                {Math.min(100, Math.round((regCount / event.capacity) * 100))}%
+        <Reveal index={3}>
+          <Card gap={Spacing.item}>
+            <Row gap={Spacing.item}>
+              <IconTile icon={Users} tone="brand" />
+              <Column gap={Space.xxs} style={{ flex: 1 }}>
+                <Text variant="label">Attendance</Text>
+                <Text variant="bodySmall" tone="muted" tabular>
+                  {regCount != null ? `${regCount} of ${event.capacity} places taken` : `Up to ${plural(event.capacity, 'place')}`}
+                </Text>
+              </Column>
+              {regCount != null && event.capacity > 0 && (
+                <Text variant="label" tabular>
+                  {Math.min(100, Math.round((regCount / event.capacity) * 100))}%
+                </Text>
+              )}
+            </Row>
+            {regCount != null && event.capacity > 0 && <FillBar value={regCount / event.capacity} delay={200} />}
+            {(event.registration_start_date != null || event.registration_end_date != null) && (
+              <>
+                <Divider />
+                <Row gap={Spacing.related} align="flex-start">
+                  <Clock size={14} color={Colors.foregroundSubtle} strokeWidth={1.8} style={{ marginTop: 3 }} />
+                  <Column gap={Space.xxs} style={{ flex: 1 }}>
+                    <Text variant="caption" weight="bold" tone="secondary">
+                      Registration window
+                    </Text>
+                    <Text variant="bodySmall" tone="muted">
+                      {registrationWindow(event.registration_start_date, event.registration_end_date)}
+                    </Text>
+                  </Column>
+                </Row>
+              </>
+            )}
+            {closed && (
+              <Text variant="caption" tone="subtle">
+                Registration is only open within set dates. Ask the organizer if you are unsure.
               </Text>
             )}
-          </Row>
-          {regCount != null && event.capacity > 0 && <FillBar value={regCount / event.capacity} delay={200} />}
-          {(event.registration_start_date != null || event.registration_end_date != null) && (
-            <>
-              <Divider />
-              <Row gap={Space.sm} align="flex-start">
-                <Clock size={14} color={Colors.foregroundSubtle} strokeWidth={1.8} style={{ marginTop: 3 }} />
-                <Column gap={2} style={{ flex: 1 }}>
-                  <Text variant="caption" weight="bold" tone="secondary">
-                    Registration window
-                  </Text>
-                  <Text variant="bodySmall" tone="muted">
-                    {registrationWindow(event.registration_start_date, event.registration_end_date)}
-                  </Text>
-                </Column>
-              </Row>
-            </>
-          )}
-          {closed && (
-            <Text variant="caption" tone="subtle">
-              Registration is only open within set dates. Ask the organizer if you are unsure.
-            </Text>
-          )}
-        </Card>
-      </Reveal>
+          </Card>
+        </Reveal>
+      </List>
 
       {event.description ? (
         <Reveal index={4}>
@@ -351,7 +353,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Space.sm,
+    gap: Spacing.related,
     minHeight: 56,
     borderRadius: Radius.md,
     backgroundColor: Colors.gainMuted,
