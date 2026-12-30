@@ -1,47 +1,20 @@
-"use client";
-
 import React, { useState } from "react";
-import DashboardLayout from "../../components/dashboard/DashboardLayout.tsx";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { FileText, Plus, Edit, Trash2, Search, Calendar, Upload, X, Image as ImageIcon } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import supabase from "@/integrations/supabase/client";
-import { showSuccess, showError } from "@/utils/toast";
-import { format } from "date-fns";
-import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Form, FormField, FormItem, FormLabel, FormMessage, FormControl } from "@/components/ui/form";
-import { PageTransition } from "@/lib/animations";
+import { format } from "date-fns";
+import { ImageOff, LineChart, Plus } from "lucide-react";
+import supabase from "@/integrations/supabase/client";
+import { showSuccess, showError } from "@/utils/toast";
+import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
+import { Button } from "@/components/ui/button";
+import { RiskTag, SearchField, Tag } from "@/components/dashboard/ui";
+import { AdminDialog, AdminPage, CellStack, DataTable, EditDeleteActions, ListState, Toolbar } from "@/components/admin/ui";
+import { AdminForm, AreaField, ChoiceField, Columns, ImageField, InputField, NumberField } from "@/components/admin/fields";
+import { useCreateShortcut } from "@/hooks/use-create-shortcut";
+import { formatUsd, toOptions } from "@/utils/admin";
+import { formatDate, formatPair, pluralize } from "@/utils/dashboard";
 
 interface TradeAnalysis {
   id: string;
@@ -177,7 +150,7 @@ const AdminTradeAnalyses: React.FC = () => {
     form.setValue('chart_image_url', null);
   };
 
-  const { data: analyses, isLoading } = useQuery<TradeAnalysis[]>({
+  const { data: analyses, isLoading, isError, refetch } = useQuery<TradeAnalysis[]>({
     queryKey: ["admin-trade-analyses"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -300,17 +273,6 @@ const AdminTradeAnalyses: React.FC = () => {
     );
   });
 
-  const getRiskBadge = (risk: string | null) => {
-    if (!risk) return null;
-    const variants: Record<string, { label: string; className: string }> = {
-      low: { label: "Low", className: "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" },
-      medium: { label: "Medium", className: "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" },
-      high: { label: "High", className: "rounded-sm bg-loss-muted text-loss hover:bg-loss-muted" },
-    };
-    const variant = variants[risk];
-    return <Badge className={variant.className}>{variant.label}</Badge>;
-  };
-
   const handleEdit = (analysis: TradeAnalysis) => {
     setSelectedAnalysis(analysis);
     setIsEditMode(true);
@@ -355,367 +317,123 @@ const AdminTradeAnalyses: React.FC = () => {
     }
   };
 
+  useCreateShortcut(handleCreate);
+  const rows = filteredAnalyses ?? [];
+
   return (
-    <PageTransition>
-      <DashboardLayout>
-        <SavannaCard className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <FileText className="text-primary" size={24} />
-                <div>
-                  <h1 className="type-h2 text-foreground">Manage Trade Analyses</h1>
-                  <p className="text-muted-foreground text-sm mt-1">
-                    Create and manage daily trading pair analyses
-                  </p>
-                </div>
-              </div>
-              <Button
-                onClick={handleCreate}
-                className="bg-primary text-primary-foreground hover:bg-primary-hover"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Create Analysis
-              </Button>
-            </div>
+    <AdminPage
+      title="Trade analyses"
+      description="Write and manage the market analysis members read."
+      actions={
+        <Button onClick={handleCreate} className="font-bold">
+          <Plus aria-hidden="true" /> New analysis
+        </Button>
+      }
+    >
+      <Toolbar>
+        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search pair, title or content" className="md:w-80" />
+        {analyses && analyses.length > 0 && (
+          <p className="type-body-small text-muted-foreground md:ml-auto">{pluralize(rows.length, "analysis", "analyses")}</p>
+        )}
+      </Toolbar>
 
-            <div className="flex gap-4 mt-6">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  placeholder="Search by pair, title, content..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-background border-input text-foreground placeholder:text-muted-foreground"
-                />
-              </div>
-            </div>
-          </CardContent>
-        </SavannaCard>
-
-        <SavannaCard>
-          <CardContent className="p-0">
-            {isLoading ? (
-              <div className="p-8 text-center text-muted-foreground">Loading...</div>
-            ) : filteredAnalyses?.length === 0 ? (
-              <div className="p-8 text-center text-muted-foreground">No analyses found</div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-border hover:bg-surface-raised/50">
-                      <TableHead className="text-foreground">Pair</TableHead>
-                      <TableHead className="text-foreground">Title</TableHead>
-                      <TableHead className="text-foreground">Date</TableHead>
-                      <TableHead className="text-foreground">Price</TableHead>
-                      <TableHead className="text-foreground">Risk</TableHead>
-                      <TableHead className="text-foreground">Chart</TableHead>
-                      <TableHead className="text-foreground">Created</TableHead>
-                      <TableHead className="text-foreground">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredAnalyses?.map((analysis) => (
-                      <TableRow key={analysis.id} className="border-border hover:bg-surface-raised/50">
-                        <TableCell className="text-foreground font-medium">
-                          {analysis.trading_pair}
-                        </TableCell>
-                        <TableCell className="text-foreground">{analysis.title}</TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {format(new Date(analysis.analysis_date), "MMM dd, yyyy")}
-                        </TableCell>
-                        <TableCell className="text-foreground">${analysis.price.toFixed(2)}</TableCell>
-                        <TableCell>{getRiskBadge(analysis.risk_level)}</TableCell>
-                        <TableCell>
-                          {analysis.chart_image_url ? (
-                            <Badge className="rounded-sm bg-gain-muted text-gain hover:bg-gain-muted">
-                              <ImageIcon size={12} className="mr-1" />
-                              Has Chart
-                            </Badge>
-                          ) : (
-                            <span className="text-muted-foreground text-sm">No chart</span>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {format(new Date(analysis.created_at), "MMM dd, yyyy")}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleEdit(analysis)}
-                              className="text-primary hover:text-primary-hover"
-                            >
-                              <Edit size={16} />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                if (confirm("Are you sure you want to delete this analysis?")) {
-                                  deleteMutation.mutate(analysis.id);
-                                }
-                              }}
-                              className="text-loss hover:text-loss/80"
-                            >
-                              <Trash2 size={16} />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </SavannaCard>
-
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="bg-background border-border text-foreground max-w-3xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="text-foreground">
-                {isEditMode ? "Edit Trade Analysis" : "Create Trade Analysis"}
-              </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
-                {isEditMode
-                  ? "Update the trade analysis details"
-                  : "Create a new daily trading pair analysis"}
-              </DialogDescription>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="trading_pair"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground">Trading Pair</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger className="bg-background border-input text-foreground">
-                              <SelectValue placeholder="Select trading pair" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {TRADING_PAIRS.map((pair) => (
-                              <SelectItem key={pair} value={pair}>
-                                {pair}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
+      <ListState
+        what="analyses"
+        loading={isLoading}
+        failed={isError}
+        onRetry={() => refetch()}
+        count={rows.length}
+        onClear={searchQuery ? () => setSearchQuery("") : undefined}
+        empty={{
+          icon: LineChart,
+          title: "No analysis published",
+          description: "Write up a market view with its risk level and an optional chart. It will be listed here.",
+          action: <Button variant="outline" onClick={handleCreate}>Write the first analysis</Button>,
+        }}
+      >
+        <DataTable
+          label="Trade analyses"
+          dense
+          rows={rows}
+          rowKey={(analysis) => analysis.id}
+          columns={[
+            {
+              header: "Analysis",
+              narrow: "title",
+              className: "max-w-[460px]",
+              cell: (analysis) => (
+                <div className="flex items-center gap-4">
+                  <div className="hidden h-12 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-background sm:flex">
+                    {analysis.chart_image_url ? (
+                      <img src={analysis.chart_image_url} alt="Chart" loading="lazy" className="h-full w-full object-cover" />
+                    ) : (
+                      <ImageOff aria-label="No chart" className="h-4 w-4 text-foreground-subtle" />
                     )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="analysis_date"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground">Analysis Date</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="date"
-                            className="bg-background border-input text-foreground"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1.5 flex items-center gap-2">
+                      <Tag tone="brand">{formatPair(analysis.trading_pair)}</Tag>
+                      <span className="type-caption text-foreground-subtle sm:hidden">{analysis.chart_image_url ? "With chart" : "No chart"}</span>
+                    </div>
+                    <CellStack primary={analysis.title} secondary={analysis.summary} />
+                  </div>
                 </div>
-                <FormField
-                  control={form.control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-foreground">Title</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Analysis title"
-                          className="bg-background border-input text-foreground placeholder:text-muted-foreground"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="summary"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-foreground">Summary (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Brief summary of the analysis"
-                          className="bg-background border-input text-foreground placeholder:text-muted-foreground"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="content"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-foreground">Content</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Full analysis content"
-                          className="bg-background border-input text-foreground placeholder:text-muted-foreground min-h-[200px]"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="price"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground">Price ($)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            className="bg-background border-input text-foreground"
-                            {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value))}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="risk_level"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground">Risk Level</FormLabel>
-                        <Select
-                          onValueChange={(value) => field.onChange(value === "null" ? null : value)}
-                          value={field.value || "null"}
-                        >
-                          <FormControl>
-                            <SelectTrigger className="bg-background border-input text-foreground">
-                              <SelectValue placeholder="Select risk level" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="null">None</SelectItem>
-                            <SelectItem value="low">Low</SelectItem>
-                            <SelectItem value="medium">Medium</SelectItem>
-                            <SelectItem value="high">High</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <FormField
-                  control={form.control}
-                  name="chart_image_url"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-foreground">Chart Image (Optional)</FormLabel>
-                      <FormControl>
-                        <div className="space-y-4">
-                          {imagePreview ? (
-                            <div className="relative">
-                              <img
-                                src={imagePreview}
-                                alt="Chart preview"
-                                className="w-full h-auto max-h-64 object-contain rounded-lg border border-border bg-card"
-                              />
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={removeImage}
-                                className="absolute top-2 right-2 bg-background/70 hover:bg-background/90 text-foreground"
-                              >
-                                <X size={16} />
-                              </Button>
-                            </div>
-                          ) : (
-                            <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
-                              <ImageIcon className="mx-auto h-12 w-12 text-muted-foreground mb-2" />
-                              <p className="text-muted-foreground text-sm mb-2">
-                                Upload a chart image (PNG, JPG, max 5MB)
-                              </p>
-                              <label>
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  onChange={handleImageChange}
-                                  className="hidden"
-                                  disabled={uploadingImage}
-                                />
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  className="border-border text-muted-foreground hover:bg-surface-raised"
-                                  disabled={uploadingImage}
-                                  asChild
-                                >
-                                  <span>
-                                    <Upload className="mr-2 h-4 w-4" />
-                                    {uploadingImage ? "Uploading..." : "Choose Image"}
-                                  </span>
-                                </Button>
-                              </label>
-                            </div>
-                          )}
-                          <input type="hidden" {...field} />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setIsDialogOpen(false);
-                      setIsEditMode(false);
-                      setSelectedAnalysis(null);
-                      form.reset();
-                    }}
-                    className="border-border text-muted-foreground"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    className="bg-primary text-primary-foreground hover:bg-primary-hover"
-                    disabled={createMutation.isPending || updateMutation.isPending}
-                  >
-                    {isEditMode ? "Update" : "Create"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
-      </DashboardLayout>
-    </PageTransition>
+              ),
+            },
+            {
+              header: "Date",
+              className: "whitespace-nowrap",
+              cell: (analysis) => <CellStack primary={formatDate(analysis.analysis_date)} secondary={`Added ${formatDate(analysis.created_at)}`} />,
+            },
+            { header: "Risk", cell: (analysis) => (analysis.risk_level ? <RiskTag level={analysis.risk_level} /> : <span className="text-foreground-subtle">—</span>) },
+            { header: "Price", align: "right", className: "text-foreground", cell: (analysis) => formatUsd(analysis.price) },
+          ]}
+          actions={(analysis) => (
+            <EditDeleteActions
+              target={analysis.title}
+              onEdit={() => handleEdit(analysis)}
+              onDelete={() => {
+                if (confirm("Are you sure you want to delete this analysis?")) deleteMutation.mutate(analysis.id);
+              }}
+            />
+          )}
+        />
+      </ListState>
+
+      <AdminDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        wide
+        title={isEditMode ? "Edit analysis" : "New analysis"}
+        description={isEditMode ? "Update the details of this analysis." : "Publish a market view for one instrument and date."}
+      >
+        <AdminForm
+          form={form}
+          onSubmit={form.handleSubmit(onSubmit)}
+          submitLabel={isEditMode ? "Save changes" : "Publish analysis"}
+          pending={createMutation.isPending || updateMutation.isPending}
+          onCancel={() => {
+            setIsDialogOpen(false);
+            setIsEditMode(false);
+            setSelectedAnalysis(null);
+            form.reset();
+          }}
+        >
+          <Columns>
+            <ChoiceField name="trading_pair" label="Instrument" placeholder="Choose an instrument" options={TRADING_PAIRS.map((pair) => ({ value: pair, label: formatPair(pair) }))} />
+            <InputField name="analysis_date" label="Analysis date" type="date" />
+          </Columns>
+          <InputField name="title" label="Title" placeholder="What is happening in this market?" />
+          <AreaField name="summary" label="Summary" optional rows={2} placeholder="One or two sentences for the listing" />
+          <AreaField name="content" label="Content" rows={8} placeholder="The full analysis" />
+          <Columns>
+            <NumberField name="price" label="Price ($)" step="0.01" />
+            <ChoiceField name="risk_level" label="Risk level" noneLabel="None" options={toOptions(["low", "medium", "high"])} />
+          </Columns>
+          <ImageField label="Chart image" preview={imagePreview} uploading={uploadingImage} onChange={handleImageChange} onRemove={removeImage} />
+        </AdminForm>
+      </AdminDialog>
+    </AdminPage>
   );
 };
 

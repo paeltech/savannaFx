@@ -62,24 +62,36 @@ export const memberNav: NavGroup[] = [
 
 export const memberBottomNav = [overview, signals, analysis, course];
 
-const adminItems: NavItem[] = [
-  { label: "Enquiries", icon: MessageSquare, to: "/admin/enquiries" },
-  { label: "Signals", icon: Signal, to: "/admin/signals" },
-  { label: "Users", icon: UsersRound, to: "/admin/users" },
-  { label: "Events", icon: CalendarDays, to: "/admin/events" },
-  { label: "Trade analyses", icon: LineChart, to: "/admin/trade-analyses" },
-  { label: "Purchases", icon: ShoppingCart, to: "/admin/purchases" },
-  { label: "Sentiment", icon: BarChart3, to: "/admin/sentiment" },
-  { label: "Collaborations", icon: Handshake, to: "/admin/collaborations" },
-  { label: "Tips & quotes", icon: Lightbulb, to: "/admin/tips" },
-];
+const adminOverview: NavItem = { label: "Overview", shortLabel: "Home", icon: LayoutGrid, to: "/admin" };
+const adminSignals: NavItem = { label: "Signals", icon: Signal, to: "/admin/signals" };
+const adminEnquiries: NavItem = { label: "Enquiries", icon: MessageSquare, to: "/admin/enquiries" };
+const adminUsers: NavItem = { label: "Users", icon: UsersRound, to: "/admin/users" };
 
 export const adminNav: NavGroup[] = [
-  { items: [{ label: "Overview", icon: LayoutGrid, to: "/admin" }] },
-  { label: "Manage", items: adminItems },
+  { items: [adminOverview] },
+  {
+    label: "Markets",
+    items: [
+      adminSignals,
+      { label: "Trade analyses", icon: LineChart, to: "/admin/trade-analyses" },
+      { label: "Sentiment", icon: BarChart3, to: "/admin/sentiment" },
+    ],
+  },
+  {
+    label: "Members",
+    items: [adminUsers, adminEnquiries, { label: "Purchases", icon: ShoppingCart, to: "/admin/purchases" }],
+  },
+  {
+    label: "Community",
+    items: [
+      { label: "Events", icon: CalendarDays, to: "/admin/events" },
+      { label: "Collaborations", icon: Handshake, to: "/admin/collaborations" },
+      { label: "Tips & quotes", icon: Lightbulb, to: "/admin/tips" },
+    ],
+  },
 ];
 
-export const adminBottomNav = adminItems.slice(0, 4);
+export const adminBottomNav = [adminOverview, adminSignals, adminEnquiries, adminUsers];
 
 const accountPages: Record<string, string> = {
   "/dashboard/notifications": "Notifications",
@@ -97,5 +109,6 @@ export function findNavLocation(groups: NavGroup[], pathname: string) {
     const item = group.items.find((candidate) => isActivePath(pathname, candidate.to));
     if (item) return { group: group.label, label: item.label };
   }
+  if (pathname === "/debug-admin") return { group: "Admin", label: "Diagnostics" };
   return accountPages[pathname] ? { group: "Account", label: accountPages[pathname] } : null;
 }

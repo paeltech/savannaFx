@@ -1,44 +1,52 @@
-"use client";
-
 import React, { useState } from "react";
-import DashboardLayout from "../../components/dashboard/DashboardLayout.tsx";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { SignalHigh, Edit, DollarSign, Users, TrendingUp, Plus, Trash2, RefreshCw, MessageSquare, History } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import supabase from "@/integrations/supabase/client";
-import { showSuccess, showError } from "@/utils/toast";
-import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Form, FormField, FormItem, FormLabel, FormMessage, FormControl } from "@/components/ui/form";
-import { PageTransition, ScrollReveal } from "@/lib/animations";
-import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { createNotificationForUsers, formatSignalNotification } from "@/utils/notifications";
+import { ArrowRight, Check, History, MessageCircle, PauseCircle, Pencil, Plus, Receipt, RefreshCw, Signal as SignalIcon, Tag as TagIcon, UsersRound } from "lucide-react";
 import type { SignalUpdate } from "@shared/types/signal";
+import supabase from "@/integrations/supabase/client";
+import { showSuccess, showError } from "@/utils/toast";
+import { createNotificationForUsers, formatSignalNotification } from "@/utils/notifications";
+import { Button } from "@/components/ui/button";
+import EmptyState from "@/components/common/EmptyState";
+import RiskNote from "@/components/common/RiskNote";
+import { AnimatedBar, Reveal } from "@/components/dashboard/motion";
+import SlidingTabs from "@/components/dashboard/SlidingTabs";
+import { DirectionTag, GridSkeleton, ListSkeleton, SearchField, Tag } from "@/components/dashboard/ui";
+import {
+  AdminDialog,
+  AdminPage,
+  CellStack,
+  DataTable,
+  DialogActions,
+  EditDeleteActions,
+  FilterTabs,
+  ListState,
+  QuietNote,
+  RowAction,
+  StatStrip,
+  StatusTag,
+} from "@/components/admin/ui";
+import { AdminForm, AreaField, ChoiceField, Columns, FormSection, InputField, NumberField, ToggleField } from "@/components/admin/fields";
+import { useCreateShortcut } from "@/hooks/use-create-shortcut";
+import { cn } from "@/lib/utils";
+import { formatAmount, humanize, toOptions, withAll } from "@/utils/admin";
+import { formatDate, formatPair, formatPrice, pluralize } from "@/utils/dashboard";
+
+const SectionHeading = ({ title, description, children }: { title: string; description: string; children?: React.ReactNode }) => (
+  <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div>
+      <h2 className="type-h3">{title}</h2>
+      <p className="type-body-small mt-1 text-muted-foreground">{description}</p>
+    </div>
+    {children && <div className="flex flex-col gap-3 md:flex-row md:items-center">{children}</div>}
+  </div>
+);
+
+const showValue = (value: unknown) => (value != null ? String(value) : "—");
+const formatTzs = (value: number) => formatAmount(Math.round(value));
 
 interface SignalPricing {
   id: string;
@@ -182,7 +190,12 @@ const AdminSignals: React.FC = () => {
   const [selectedSignal, setSelectedSignal] = useState<Signal | null>(null);
   const [selectedSubscription, setSelectedSubscription] = useState<SignalSubscription | null>(null);
   const [isSubscriptionDialogOpen, setIsSubscriptionDialogOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("signals");
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => {
+    const tab = searchParams.get("tab");
+    return tab === "subscriptions" || tab === "groups" ? tab : "signals";
+  });
+  const [signalFilter, setSignalFilter] = useState("all");
   const [memberQuery, setMemberQuery] = useState("");
   const [memberStatus, setMemberStatus] = useState("all");
   const [isRefreshingGroups, setIsRefreshingGroups] = useState(false);
@@ -233,7 +246,7 @@ const AdminSignals: React.FC = () => {
   });
 
   // Fetch pricing data
-  const { data: pricingData, isLoading: pricingLoading } = useQuery<SignalPricing[]>({
+  const { data: pricingData, isLoading: pricingLoading, isError: pricingFailed, refetch: refetchPricing } = useQuery<SignalPricing[]>({
     queryKey: ["signal-pricing"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -247,7 +260,7 @@ const AdminSignals: React.FC = () => {
   });
 
   // Fetch subscriptions data with user phone numbers
-  const { data: subscriptions, isLoading: subscriptionsLoading } = useQuery<SignalSubscription[]>({
+  const { data: subscriptions, isLoading: subscriptionsLoading, isError: subscriptionsFailed, refetch: refetchSubscriptions } = useQuery<SignalSubscription[]>({
     queryKey: ["signal-subscriptions"],
     queryFn: async () => {
       // Fetch subscriptions
@@ -280,7 +293,7 @@ const AdminSignals: React.FC = () => {
     },
   });
 
-  const { data: paymentsResult, isLoading: paymentsLoading } = useQuery<{
+  const { data: paymentsResult, isLoading: paymentsLoading, refetch: refetchPayments } = useQuery<{
     rows: Array<{
       id: string;
       phone_number: string;
@@ -307,7 +320,7 @@ const AdminSignals: React.FC = () => {
   });
 
   // Fetch signals data
-  const { data: signals, isLoading: signalsLoading } = useQuery<Signal[]>({
+  const { data: signals, isLoading: signalsLoading, isError: signalsFailed, refetch: refetchSignals } = useQuery<Signal[]>({
     queryKey: ["signals"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -347,7 +360,7 @@ const AdminSignals: React.FC = () => {
   });
 
   // Fetch WhatsApp groups
-  const { data: whatsappGroups, isLoading: groupsLoading, refetch: refetchGroups } = useQuery<WhatsAppGroup[]>({
+  const { data: whatsappGroups, isLoading: groupsLoading, isError: groupsFailed, refetch: refetchGroups } = useQuery<WhatsAppGroup[]>({
     queryKey: ["whatsapp-groups"],
     queryFn: async () => {
       const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
@@ -808,33 +821,6 @@ const AdminSignals: React.FC = () => {
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    const variants: Record<string, { label: string; className: string }> = {
-      active: { label: "Active", className: "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" },
-      closed: { label: "Closed", className: "rounded-sm bg-info-muted text-info hover:bg-info-muted" },
-      inactive: { label: "Inactive", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
-      cancelled: { label: "Cancelled", className: "rounded-sm bg-loss-muted text-loss hover:bg-loss-muted" },
-      expired: { label: "Expired", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
-      pending: { label: "Pending", className: "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" },
-    };
-    const variant = variants[status] || variants.pending;
-    return <Badge className={variant.className}>{variant.label}</Badge>;
-  };
-
-  const getPaymentStatusBadge = (status: string) => {
-    const variants: Record<string, { label: string; className: string }> = {
-      completed: { label: "Completed", className: "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" },
-      pending: { label: "Pending", className: "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" },
-      failed: { label: "Failed", className: "rounded-sm bg-loss-muted text-loss hover:bg-loss-muted" },
-      expired: { label: "Expired", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
-      voided: { label: "Voided", className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted" },
-      refunded: { label: "Refunded", className: "rounded-sm bg-info-muted text-info hover:bg-info-muted" },
-    };
-    const variant = variants[status] || variants.pending;
-    return <Badge className={variant.className}>{variant.label}</Badge>;
-  };
-
-  // Calculate statistics
   const stats = {
     totalSubscriptions: subscriptions?.length || 0,
     activeSubscriptions: subscriptions?.filter(s => s.status === "active").length || 0,
@@ -851,1214 +837,549 @@ const AdminSignals: React.FC = () => {
     return matchesQuery && matchesStatus;
   });
 
+  const openCreateSignal = () => {
+    setSelectedSignal(null);
+    signalForm.reset();
+    setIsSignalDialogOpen(true);
+  };
+  useCreateShortcut(openCreateSignal);
+
+  const allSignals = signals ?? [];
+  const activeSignals = allSignals.filter((signal) => signal.status === "active").length;
+  const visibleSignals = allSignals.filter(
+    (signal) => signalFilter === "all" || (signalFilter === "active") === (signal.status === "active"),
+  );
+  const sortedPricing = [...(pricingData ?? [])].sort((a, b) => PLAN_ORDER.indexOf(a.pricing_type) - PLAN_ORDER.indexOf(b.pricing_type));
+  const payments = paymentsResult?.rows ?? [];
+  const groups = whatsappGroups ?? [];
+  const groupMembers = groups.reduce((sum, g) => sum + g.member_count, 0);
+  const groupCapacity = groups.reduce((sum, g) => sum + g.max_members, 0);
+  const draftIssue =
+    selectedPricing &&
+    checkoutIssue({
+      price: Number(form.watch("price")) || 0,
+      currency: form.watch("currency"),
+      is_active: form.watch("is_active"),
+      pricing_type: selectedPricing.pricing_type,
+    });
+  const phoneOf = (subscription: SignalSubscription) => subscription.user_profiles?.phone_number || "No phone number";
+
   return (
-    <PageTransition>
-      <DashboardLayout>
-        {/* Header with Stats */}
-        <SavannaCard className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <SignalHigh className="text-primary" size={24} />
-                <div>
-                  <h1 className="type-h2 text-foreground">Signals</h1>
-                  <p className="text-muted-foreground text-sm mt-1">
-                    Publish signals, set the prices members pay, and see who has access.
-                  </p>
-                </div>
-              </div>
-            </div>
+    <AdminPage
+      title="Signals"
+      description="Publish signals, set the prices members pay, and see who has access."
+      actions={
+        <Button onClick={openCreateSignal} className="font-bold">
+          <Plus aria-hidden="true" /> New signal
+        </Button>
+      }
+    >
+      <SlidingTabs<string>
+        label="Signals sections"
+        value={activeTab}
+        onChange={setActiveTab}
+        options={[
+          { value: "signals", label: "Signals", count: signals?.length },
+          { value: "subscriptions", label: "Plans & access" },
+          { value: "groups", label: "WhatsApp" },
+        ]}
+      />
 
-            {/* Statistics Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div className="bg-background border border-border rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Users className="text-primary" size={18} />
-                  <span className="text-muted-foreground text-sm">Total Subscriptions</span>
-                </div>
-                <div className="text-2xl font-bold text-foreground">{stats.totalSubscriptions}</div>
-              </div>
-              <div className="bg-background border border-border rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <TrendingUp className="text-gain" size={18} />
-                  <span className="text-muted-foreground text-sm">Active</span>
-                </div>
-                <div className="text-2xl font-bold text-foreground">{stats.activeSubscriptions}</div>
-              </div>
-              <div className="bg-background border border-border rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <DollarSign className="text-primary" size={18} />
-                  <span className="text-muted-foreground text-sm">Total Revenue</span>
-                </div>
-                <div className="text-2xl font-bold text-foreground">{stats.totalRevenue.toLocaleString()} TZS</div>
-              </div>
-              <div className="bg-background border border-border rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <SignalHigh className="text-info" size={18} />
-                  <span className="text-muted-foreground text-sm">Monthly Plans</span>
-                </div>
-                <div className="text-2xl font-bold text-foreground">{stats.monthlySubscribers}</div>
-              </div>
-              <div className="bg-background border border-border rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <SignalHigh className="text-primary" size={18} />
-                  <span className="text-muted-foreground text-sm">Daily & Weekly</span>
-                </div>
-                <div className="text-2xl font-bold text-foreground">{stats.perPipSubscribers}</div>
-              </div>
+      {activeTab === "signals" && (
+        <div role="tabpanel" aria-label="Signals" className="space-y-4">
+          {allSignals.length > 0 && (
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <FilterTabs
+                label="Filter signals"
+                value={signalFilter}
+                onChange={setSignalFilter}
+                options={[
+                  { value: "all", label: "All", count: allSignals.length },
+                  { value: "active", label: "Active", count: activeSignals },
+                  { value: "past", label: "Not active", count: allSignals.length - activeSignals },
+                ]}
+              />
+              {activeSignals === 0 && (
+                <QuietNote icon={PauseCircle}>
+                  No signals are live right now. The latest was published on {formatDate(allSignals[0].created_at)}.
+                </QuietNote>
+              )}
             </div>
-          </CardContent>
-        </SavannaCard>
-
-        {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6 bg-card border border-border">
-            <TabsTrigger
-              value="signals"
-              className="data-[state=active]:bg-secondary data-[state=active]:text-foreground text-muted-foreground"
-            >
-              Signals Management
-            </TabsTrigger>
-            <TabsTrigger
-              value="subscriptions"
-              className="data-[state=active]:bg-secondary data-[state=active]:text-foreground text-muted-foreground"
-            >
-              Plans & access
-            </TabsTrigger>
-            <TabsTrigger
-              value="groups"
-              className="data-[state=active]:bg-secondary data-[state=active]:text-foreground text-muted-foreground"
-            >
-              WhatsApp Groups
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Signals Tab */}
-          <TabsContent value="signals" className="space-y-6">
-            <div className="flex justify-end mb-4">
-              <Button
-                onClick={() => {
-                  setSelectedSignal(null);
-                  signalForm.reset();
-                  setIsSignalDialogOpen(true);
-                }}
-                className="bg-primary text-primary-foreground hover:bg-primary-hover"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Create Signal
-              </Button>
-            </div>
-            {/* Signals Table */}
-            <ScrollReveal>
-              <SavannaCard className="mb-6">
-                <CardContent className="p-6">
-                  <h2 className="text-foreground font-medium mb-4">All Signals</h2>
-                  {signalsLoading ? (
-                    <div className="text-center py-8 text-muted-foreground">Loading signals...</div>
-                  ) : !signals || signals.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground">No signals created yet</div>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow className="border-border">
-                            <TableHead className="text-muted-foreground">Pair</TableHead>
-                            <TableHead className="text-muted-foreground">Type</TableHead>
-                            <TableHead className="text-muted-foreground">Entry</TableHead>
-                            <TableHead className="text-muted-foreground">SL</TableHead>
-                            <TableHead className="text-muted-foreground">TP1</TableHead>
-                            <TableHead className="text-muted-foreground">Confidence</TableHead>
-                            <TableHead className="text-muted-foreground">Status</TableHead>
-                            <TableHead className="text-muted-foreground">Updates</TableHead>
-                            <TableHead className="text-muted-foreground">Created</TableHead>
-                            <TableHead className="text-muted-foreground text-right">Actions</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {signals.map((signal) => (
-                            <TableRow key={signal.id} className="border-border">
-                              <TableCell className="text-foreground font-medium">{signal.trading_pair}</TableCell>
-                              <TableCell>
-                                <Badge className={signal.signal_type === 'buy' ? 'rounded-sm bg-gain-muted text-gain hover:bg-gain-muted' : 'rounded-sm bg-loss-muted text-loss hover:bg-loss-muted'}>
-                                  {signal.signal_type.toUpperCase()}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="text-foreground">{signal.entry_price}</TableCell>
-                              <TableCell className="text-foreground">{signal.stop_loss}</TableCell>
-                              <TableCell className="text-foreground">{signal.take_profit_1 || '-'}</TableCell>
-                              <TableCell>
-                                {signal.confidence_level && (
-                                  <Badge className={
-                                    signal.confidence_level === 'high' ? 'rounded-sm bg-gain-muted text-gain hover:bg-gain-muted' :
-                                      signal.confidence_level === 'medium' ? 'rounded-sm bg-warning-muted text-warning hover:bg-warning-muted' :
-                                        'rounded-sm bg-muted text-foreground-secondary hover:bg-muted'
-                                  }>
-                                    {signal.confidence_level.toUpperCase()}
-                                  </Badge>
-                                )}
-                              </TableCell>
-                              <TableCell>{getStatusBadge(signal.status)}</TableCell>
-                              <TableCell>
-                                {(signalUpdateCounts?.[signal.id] ?? 0) > 0 ? (
-                                  <Badge className="rounded-sm bg-primary-muted text-primary hover:bg-primary-muted">
-                                    {(signalUpdateCounts?.[signal.id] ?? 0)} update{(signalUpdateCounts?.[signal.id] ?? 0) === 1 ? "" : "s"}
-                                  </Badge>
-                                ) : (
-                                  <span className="text-muted-foreground text-sm">—</span>
-                                )}
-                              </TableCell>
-                              <TableCell className="text-muted-foreground">
-                                {format(new Date(signal.created_at), "MMM dd, yyyy")}
-                              </TableCell>
-                              <TableCell className="text-right">
-                                <div className="flex gap-2 justify-end">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => openHistoryDialog(signal)}
-                                    className="border-border text-primary hover:bg-muted"
-                                    title="View update history"
-                                  >
-                                    <History className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handleEditSignal(signal)}
-                                    className="border-border text-primary hover:bg-muted"
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => handleDeleteSignal(signal.id)}
-                                    className="border-border text-loss hover:bg-muted"
-                                    disabled={deleteSignalMutation.isPending}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
+          )}
+          <ListState
+            what="signals"
+            loading={signalsLoading}
+            failed={signalsFailed}
+            onRetry={() => refetchSignals()}
+            count={visibleSignals.length}
+            onClear={signalFilter !== "all" ? () => setSignalFilter("all") : undefined}
+            empty={{
+              icon: SignalIcon,
+              title: "No signals yet",
+              description: "Publish a setup with its entry, stop loss and targets. Active subscribers are notified automatically.",
+              action: <Button variant="outline" onClick={openCreateSignal}>Publish the first signal</Button>,
+            }}
+          >
+            <DataTable
+              label="Signals"
+              dense
+              rows={visibleSignals}
+              rowKey={(signal) => signal.id}
+              columns={[
+                {
+                  header: "Signal",
+                  narrow: "title",
+                  className: "max-w-[280px]",
+                  cell: (signal) => (
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="type-label text-foreground">{formatPair(signal.trading_pair)}</span>
+                        <DirectionTag direction={signal.signal_type} />
+                      </div>
+                      <p className="type-caption mt-1 truncate text-muted-foreground">{signal.title}</p>
                     </div>
-                  )}
-                </CardContent>
-              </SavannaCard>
-            </ScrollReveal>
+                  ),
+                },
+                { header: "Entry", align: "right", className: "text-foreground", cell: (signal) => formatPrice(signal.entry_price) },
+                { header: "Stop loss", align: "right", cell: (signal) => formatPrice(signal.stop_loss) },
+                { header: "TP1", align: "right", cell: (signal) => (signal.take_profit_1 ? formatPrice(signal.take_profit_1) : "—") },
+                { header: "Confidence", cell: (signal) => humanize(signal.confidence_level) || "—" },
+                {
+                  header: "Published",
+                  className: "whitespace-nowrap",
+                  cell: (signal) => {
+                    const updates = signalUpdateCounts?.[signal.id] ?? 0;
+                    return (
+                      <CellStack
+                        primary={formatDate(signal.created_at)}
+                        secondary={updates > 0 ? <span className="text-primary">{pluralize(updates, "update")}</span> : undefined}
+                      />
+                    );
+                  },
+                },
+                { header: "Status", narrow: "badge", cell: (signal) => <StatusTag status={signal.status} /> },
+              ]}
+              actions={(signal) => (
+                <>
+                  <RowAction icon={History} label="History" target={signal.trading_pair} onClick={() => openHistoryDialog(signal)} />
+                  <EditDeleteActions
+                    target={signal.trading_pair}
+                    onEdit={() => handleEditSignal(signal)}
+                    onDelete={() => handleDeleteSignal(signal.id)}
+                    deleting={deleteSignalMutation.isPending}
+                  />
+                </>
+              )}
+            />
+          </ListState>
+        </div>
+      )}
 
-          </TabsContent>
+      {activeTab === "subscriptions" && (
+        <div role="tabpanel" aria-label="Plans & access" className="space-y-10">
+          <StatStrip
+            loading={subscriptionsLoading}
+            stats={[
+              { label: "Total revenue", value: stats.totalRevenue, format: formatTzs },
+              { label: "Subscriptions", value: stats.totalSubscriptions },
+              { label: "Active", value: stats.activeSubscriptions },
+              { label: "Monthly plans", value: stats.monthlySubscribers },
+              { label: "Daily & weekly", value: stats.perPipSubscribers },
+            ]}
+          />
 
-          {/* Subscriptions Tab */}
-          <TabsContent value="subscriptions" className="space-y-6" forceMount hidden={activeTab !== "subscriptions"}>
-
-            {/* Pricing Configuration */}
-            <SavannaCard className="mb-6">
-              <CardContent className="p-6">
-                <div className="mb-4">
-                  <h2 className="text-xl font-semibold text-foreground">Plans members can buy</h2>
-                  <p className="text-muted-foreground text-sm mt-1">
-                    A plan appears at checkout only when it is active, priced in TZS, and at least 500 TZS.
-                  </p>
-                </div>
-                {pricingLoading ? (
-                  <div className="text-center text-muted-foreground py-8">Loading pricing...</div>
-                ) : (
-                  <div className="grid md:grid-cols-3 gap-4">
-                    {[...(pricingData ?? [])]
-                      .sort((a, b) => PLAN_ORDER.indexOf(a.pricing_type) - PLAN_ORDER.indexOf(b.pricing_type))
-                      .map((pricing) => {
-                        const issue = checkoutIssue(pricing);
-                        return (
-                      <div
-                        key={pricing.id}
-                        className="bg-background border border-border rounded-lg p-6 space-y-4"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <div>
-                            <h3 className="text-lg font-semibold text-foreground capitalize">
-                              {planLabel(pricing.pricing_type)}
-                            </h3>
-                            <p className="text-muted-foreground text-sm mt-1">{pricing.description}</p>
-                          </div>
-                          <Badge className={issue ? "rounded-sm bg-warning-muted text-warning hover:bg-warning-muted" : "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted"}>
-                            {issue ? "Hidden" : "At checkout"}
-                          </Badge>
-                        </div>
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-3xl font-bold text-primary">
-                            {pricing.currency} {Number(pricing.price).toLocaleString()}
-                          </span>
-                          <span className="text-muted-foreground">
-                            {planSuffix(pricing.pricing_type)}
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{issue || "Members can pay for this plan."}</p>
-                        {pricing.features && Array.isArray(pricing.features) && (
-                          <ul className="space-y-2">
-                            {pricing.features.map((feature, idx) => (
-                              <li key={idx} className="text-sm text-muted-foreground flex items-start gap-2">
-                                <span className="text-primary mt-1">•</span>
-                                <span>{feature}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                        <Button
-                          onClick={() => handleEdit(pricing)}
-                          className="w-full bg-primary text-primary-foreground hover:bg-primary-hover"
-                        >
-                          <Edit className="mr-2 h-4 w-4" />
-                          Edit plan
+          <section className="space-y-4">
+            <SectionHeading title="Plans members can buy" description="A plan appears at checkout only when it is active, priced in TZS, and at least 500 TZS." />
+            <ListState
+              what="plans"
+              loading={pricingLoading}
+              failed={pricingFailed}
+              onRetry={() => refetchPricing()}
+              count={sortedPricing.length}
+              skeleton={<GridSkeleton />}
+              empty={{ icon: TagIcon, title: "No plans set up", description: "Signal plans will appear here once they exist in the database." }}
+            >
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {sortedPricing.map((pricing) => {
+                  const issue = checkoutIssue(pricing);
+                  return (
+                    <article key={pricing.id} className={cn("flex flex-col rounded-xl border bg-card p-5", issue ? "border-dashed border-border-strong" : "border-border")}>
+                      <div className="flex items-center justify-between gap-3">
+                        <h3 className="type-h4">{planLabel(pricing.pricing_type)}</h3>
+                        <Tag tone={issue ? "warning" : "gain"}>{issue ? "Hidden" : "At checkout"}</Tag>
+                      </div>
+                      <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5">
+                        <span className={cn("type-numeric-large", issue && "text-foreground-secondary")}>
+                          {formatAmount(pricing.price, pricing.currency)}
+                        </span>
+                        <span className="type-body-small text-muted-foreground">{planSuffix(pricing.pricing_type)}</span>
+                      </p>
+                      {pricing.description && <p className="type-body-small mt-2 text-foreground-secondary">{pricing.description}</p>}
+                      {pricing.features && Array.isArray(pricing.features) && pricing.features.length > 0 && (
+                        <ul className="type-body-small mt-4 space-y-1.5 text-foreground-secondary">
+                          {pricing.features.map((feature, idx) => (
+                            <li key={idx} className="flex gap-2">
+                              <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                              {feature}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className="mt-auto pt-5">
+                        <p className={cn("type-caption mb-3", issue ? "text-warning" : "text-muted-foreground")}>{issue || "Members can pay for this plan."}</p>
+                        <Button variant="outline" className="w-full border-border bg-background" aria-label={`Edit ${planLabel(pricing.pricing_type)} plan`} onClick={() => handleEdit(pricing)}>
+                          <Pencil aria-hidden="true" /> Edit plan
                         </Button>
                       </div>
-                        );
-                      })}
-                  </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </ListState>
+          </section>
+
+          <section className="space-y-4">
+            <SectionHeading title="Member access" description="Who has, or has had, a signal subscription.">
+              {(subscriptions?.length ?? 0) > 0 && (
+                <>
+                  <FilterTabs
+                    label="Filter subscriptions"
+                    options={withAll(toOptions(["active", "expired", "pending", "cancelled"]))}
+                    value={memberStatus}
+                    onChange={setMemberStatus}
+                  />
+                  <SearchField value={memberQuery} onChange={setMemberQuery} placeholder="Search phone" className="md:w-52" />
+                </>
+              )}
+            </SectionHeading>
+            <ListState
+              what="subscriptions"
+              loading={subscriptionsLoading}
+              failed={subscriptionsFailed}
+              onRetry={() => refetchSubscriptions()}
+              count={visibleSubscriptions.length}
+              onClear={(subscriptions?.length ?? 0) > 0 ? () => { setMemberQuery(""); setMemberStatus("all"); } : undefined}
+              empty={{ icon: UsersRound, title: "No subscriptions yet", description: "Members who buy a signal pass will be listed here with their access dates." }}
+            >
+              <DataTable
+                label="Subscriptions"
+                rows={visibleSubscriptions}
+                rowKey={(subscription) => subscription.id}
+                columns={[
+                  {
+                    header: "Member",
+                    narrow: "title",
+                    cell: (subscription) => (
+                      <CellStack
+                        primary={phoneOf(subscription)}
+                        secondary={
+                          subscription.subscription_type === "per_pip"
+                            ? `${planLabel(subscription.subscription_type)} · ${subscription.pips_used}/${subscription.pips_purchased} pips used`
+                            : `${planLabel(subscription.subscription_type)} plan`
+                        }
+                      />
+                    ),
+                  },
+                  { header: "Status", narrow: "badge", cell: (subscription) => <StatusTag status={subscription.status} /> },
+                  { header: "Payment", cell: (subscription) => <StatusTag status={subscription.payment_status} /> },
+                  { header: "Amount", align: "right", className: "whitespace-nowrap text-foreground", cell: (subscription) => formatAmount(subscription.amount_paid) },
+                  { header: "Starts", className: "whitespace-nowrap", cell: (subscription) => formatDate(subscription.start_date) },
+                  { header: "Ends", className: "whitespace-nowrap", cell: (subscription) => formatDate(subscription.end_date) || "—" },
+                ]}
+                actions={(subscription) => (
+                  <EditDeleteActions
+                    target={phoneOf(subscription)}
+                    onEdit={() => handleEditSubscription(subscription)}
+                    onDelete={() => handleDeleteSubscription(subscription.id)}
+                    deleting={deleteSubscriptionMutation.isPending}
+                  />
                 )}
-              </CardContent>
-            </SavannaCard>
+              />
+            </ListState>
+          </section>
 
-            <SavannaCard>
-              <CardContent className="p-6">
-                <div className="mb-4">
-                  <h2 className="text-xl font-semibold text-foreground">Payment attempts</h2>
-                  <p className="text-muted-foreground text-sm mt-1">
-                    Each mobile-money prompt, including ones still waiting for a PIN or that failed.
-                  </p>
-                </div>
-                {paymentsLoading ? (
-                  <div className="text-center text-muted-foreground py-8">Loading payments...</div>
-                ) : paymentsResult?.error ? (
-                  <p className="text-sm text-muted-foreground">{paymentsResult.error}</p>
-                ) : !paymentsResult?.rows.length ? (
-                  <div className="text-center text-muted-foreground py-8">No payments yet</div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="border-border">
-                          <TableHead className="text-foreground">When</TableHead>
-                          <TableHead className="text-foreground">Phone</TableHead>
-                          <TableHead className="text-foreground">Plan</TableHead>
-                          <TableHead className="text-foreground">Provider</TableHead>
-                          <TableHead className="text-foreground">Amount</TableHead>
-                          <TableHead className="text-foreground">Status</TableHead>
-                          <TableHead className="text-foreground">Note</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {paymentsResult.rows.map((payment) => (
-                          <TableRow key={payment.id} className="border-border">
-                            <TableCell className="text-muted-foreground whitespace-nowrap">
-                              {format(new Date(payment.created_at), "MMM dd, HH:mm")}
-                            </TableCell>
-                            <TableCell className="text-foreground">{payment.phone_number}</TableCell>
-                            <TableCell className="text-foreground">{planLabel(payment.subscription_type)}</TableCell>
-                            <TableCell className="text-foreground capitalize">{payment.provider}</TableCell>
-                            <TableCell className="text-foreground">
-                              {Number(payment.amount).toLocaleString()} {payment.currency}
-                            </TableCell>
-                            <TableCell>{getPaymentStatusBadge(payment.status)}</TableCell>
-                            <TableCell className="text-muted-foreground max-w-[220px]">{payment.failure_reason || "—"}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </SavannaCard>
+          <section className="space-y-4">
+            <SectionHeading title="Payment attempts" description="Each mobile-money prompt, including ones still waiting for a PIN or that failed." />
+            {paymentsResult?.error ? (
+              <EmptyState
+                tone="error"
+                className="rounded-xl"
+                title="We couldn't load payments"
+                description={paymentsResult.error}
+                action={<Button variant="outline" size="sm" onClick={() => refetchPayments()}>Try again</Button>}
+              />
+            ) : (
+              <ListState
+                what="payments"
+                loading={paymentsLoading}
+                failed={false}
+                onRetry={() => refetchPayments()}
+                count={payments.length}
+                empty={{ icon: Receipt, title: "No payments yet", description: "Mobile-money payment attempts will be recorded here." }}
+              >
+                <DataTable
+                  label="Payment attempts"
+                  rows={payments}
+                  rowKey={(payment) => payment.id}
+                  columns={[
+                    { header: "Phone", narrow: "title", cell: (payment) => <CellStack primary={payment.phone_number} secondary={formatDate(payment.created_at, "d MMM yyyy, HH:mm")} /> },
+                    { header: "Plan", cell: (payment) => planLabel(payment.subscription_type) },
+                    { header: "Provider", cell: (payment) => payment.provider },
+                    { header: "Amount", align: "right", className: "whitespace-nowrap text-foreground", cell: (payment) => formatAmount(payment.amount, payment.currency) },
+                    { header: "Status", narrow: "badge", cell: (payment) => <StatusTag status={payment.status} /> },
+                    {
+                      header: "Note",
+                      narrow: "wide",
+                      className: "max-w-[260px]",
+                      cell: (payment) => (payment.failure_reason ? <span className="text-loss">{payment.failure_reason}</span> : <span className="text-foreground-subtle">—</span>),
+                    },
+                  ]}
+                />
+              </ListState>
+            )}
+          </section>
+        </div>
+      )}
 
-            {/* Subscriptions Table */}
-            <SavannaCard>
-              <CardContent className="p-6">
-                <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-4">
-                  <div>
-                    <h2 className="text-xl font-semibold text-foreground">Member access</h2>
-                    <p className="text-muted-foreground text-sm mt-1">Who currently has a signal subscription.</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Input
-                      value={memberQuery}
-                      onChange={(event) => setMemberQuery(event.target.value)}
-                      placeholder="Search phone"
-                      className="bg-background border-input text-foreground w-40"
-                    />
-                    <Select value={memberStatus} onValueChange={setMemberStatus}>
-                      <SelectTrigger className="bg-background border-input text-foreground w-36">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all" className="text-foreground">All statuses</SelectItem>
-                        <SelectItem value="active" className="text-foreground">Active</SelectItem>
-                        <SelectItem value="expired" className="text-foreground">Expired</SelectItem>
-                        <SelectItem value="pending" className="text-foreground">Pending</SelectItem>
-                        <SelectItem value="cancelled" className="text-foreground">Cancelled</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                {subscriptionsLoading ? (
-                  <div className="text-center text-muted-foreground py-8">Loading subscriptions...</div>
-                ) : (subscriptions?.length ?? 0) === 0 ? (
-                  <div className="text-center text-muted-foreground py-8">No subscriptions yet</div>
-                ) : visibleSubscriptions.length === 0 ? (
-                  <div className="text-center text-muted-foreground py-8">No subscriptions match this filter</div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="border-border hover:bg-surface-raised/50">
-                          <TableHead className="text-foreground">Phone Number</TableHead>
-                          <TableHead className="text-foreground">Type</TableHead>
-                          <TableHead className="text-foreground">Status</TableHead>
-                          <TableHead className="text-foreground">Payment</TableHead>
-                          <TableHead className="text-foreground">Amount</TableHead>
-                          <TableHead className="text-foreground">Pips</TableHead>
-                          <TableHead className="text-foreground">Start Date</TableHead>
-                          <TableHead className="text-foreground">End Date</TableHead>
-                          <TableHead className="text-foreground text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {visibleSubscriptions.map((subscription) => (
-                          <TableRow key={subscription.id} className="border-border hover:bg-surface-raised/50">
-                            <TableCell className="text-foreground">
-                              {subscription.user_profiles?.phone_number || "N/A"}
-                            </TableCell>
-                            <TableCell className="text-foreground capitalize">
-                              {planLabel(subscription.subscription_type)}
-                            </TableCell>
-                            <TableCell>{getStatusBadge(subscription.status)}</TableCell>
-                            <TableCell>{getPaymentStatusBadge(subscription.payment_status)}</TableCell>
-                            <TableCell className="text-foreground">{Number(subscription.amount_paid).toLocaleString()} TZS</TableCell>
-                            <TableCell className="text-foreground">
-                              {subscription.subscription_type === "per_pip"
-                                ? `${subscription.pips_used}/${subscription.pips_purchased}`
-                                : "N/A"}
-                            </TableCell>
-                            <TableCell className="text-muted-foreground">
-                              {format(new Date(subscription.start_date), "MMM dd, yyyy")}
-                            </TableCell>
-                            <TableCell className="text-muted-foreground">
-                              {subscription.end_date
-                                ? format(new Date(subscription.end_date), "MMM dd, yyyy")
-                                : "N/A"}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <div className="flex gap-2 justify-end">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleEditSubscription(subscription)}
-                                  className="border-border text-primary hover:bg-muted"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleDeleteSubscription(subscription.id)}
-                                  className="border-border text-loss hover:bg-muted"
-                                  disabled={deleteSubscriptionMutation.isPending}
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </SavannaCard>
-
-            {/* Edit Pricing Dialog */}
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogContent className="bg-background border-border text-foreground max-w-md">
-                <DialogHeader>
-                  <DialogTitle className="text-foreground">
-                    Edit {planLabel(selectedPricing?.pricing_type || "")} plan
-                  </DialogTitle>
-                  <DialogDescription className="text-muted-foreground">
-                    Members only see this plan when it is active, in TZS, and at least 500.
-                  </DialogDescription>
-                </DialogHeader>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                    <FormField
-                      control={form.control}
-                      name="price"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground">
-                            Price {planSuffix(selectedPricing?.pricing_type || "")}
-                          </FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              className="bg-background border-input text-foreground"
-                              {...field}
-                              onChange={(e) => field.onChange(parseFloat(e.target.value))}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                          {selectedPricing && checkoutIssue({
-                            price: Number(form.watch("price")) || 0,
-                            currency: form.watch("currency"),
-                            is_active: form.watch("is_active"),
-                            pricing_type: selectedPricing.pricing_type,
-                          }) && (
-                            <p className="text-sm text-warning">
-                              {checkoutIssue({
-                                price: Number(form.watch("price")) || 0,
-                                currency: form.watch("currency"),
-                                is_active: form.watch("is_active"),
-                                pricing_type: selectedPricing.pricing_type,
-                              })}
-                            </p>
-                          )}
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="currency"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground">Currency</FormLabel>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <FormControl>
-                              <SelectTrigger className="bg-background border-input text-foreground">
-                                <SelectValue />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="TZS" className="text-foreground">TZS</SelectItem>
-                              <SelectItem value="USD" className="text-foreground">USD</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="description"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground">Description</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Brief description of this pricing plan"
-                              className="bg-background border-input text-foreground placeholder:text-muted-foreground"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="is_active"
-                      render={({ field }) => (
-                        <FormItem className="flex items-center justify-between rounded-lg border border-border p-4">
-                          <div className="space-y-0.5">
-                            <FormLabel className="text-foreground">Active Status</FormLabel>
-                            <div className="text-sm text-muted-foreground">
-                              Enable or disable this pricing option
-                            </div>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                    <DialogFooter>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          setIsDialogOpen(false);
-                          setSelectedPricing(null);
-                          form.reset();
-                        }}
-                        className="border-border text-muted-foreground"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="submit"
-                        className="bg-primary text-primary-foreground hover:bg-primary-hover"
-                        disabled={updatePricingMutation.isPending}
-                      >
-                        Update Pricing
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </Form>
-              </DialogContent>
-            </Dialog>
-
-            {/* Edit Subscription Dialog */}
-            <Dialog open={isSubscriptionDialogOpen} onOpenChange={setIsSubscriptionDialogOpen}>
-              <DialogContent className="bg-background border-border text-foreground max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle className="text-foreground">Edit Subscription</DialogTitle>
-                  <DialogDescription className="text-muted-foreground">
-                    Update subscription details for user: {selectedSubscription?.user_profiles?.phone_number || "N/A"}
-                  </DialogDescription>
-                </DialogHeader>
-                <Form {...subscriptionForm}>
-                  <form onSubmit={subscriptionForm.handleSubmit(onSubscriptionSubmit)} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={subscriptionForm.control}
-                        name="status"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">Status</FormLabel>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                              <FormControl>
-                                <SelectTrigger className="bg-background border-input text-foreground">
-                                  <SelectValue />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="active" className="text-foreground">Active</SelectItem>
-                                <SelectItem value="cancelled" className="text-foreground">Cancelled</SelectItem>
-                                <SelectItem value="expired" className="text-foreground">Expired</SelectItem>
-                                <SelectItem value="pending" className="text-foreground">Pending</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={subscriptionForm.control}
-                        name="payment_status"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">Payment Status</FormLabel>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                              <FormControl>
-                                <SelectTrigger className="bg-background border-input text-foreground">
-                                  <SelectValue />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="pending" className="text-foreground">Pending</SelectItem>
-                                <SelectItem value="completed" className="text-foreground">Completed</SelectItem>
-                                <SelectItem value="failed" className="text-foreground">Failed</SelectItem>
-                                <SelectItem value="refunded" className="text-foreground">Refunded</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <FormField
-                      control={subscriptionForm.control}
-                      name="amount_paid"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground">Amount Paid</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              className="bg-background border-input text-foreground"
-                              {...field}
-                              onChange={(e) => field.onChange(parseFloat(e.target.value))}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    {selectedSubscription?.subscription_type === "per_pip" && (
-                      <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                          control={subscriptionForm.control}
-                          name="pips_purchased"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-foreground">Pips Purchased</FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="number"
-                                  className="bg-background border-input text-foreground"
-                                  {...field}
-                                  onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                                  value={field.value || 0}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={subscriptionForm.control}
-                          name="pips_used"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-foreground">Pips Used</FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="number"
-                                  className="bg-background border-input text-foreground"
-                                  {...field}
-                                  onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                                  value={field.value || 0}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={subscriptionForm.control}
-                        name="start_date"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">Start Date</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="date"
-                                className="bg-background border-input text-foreground"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={subscriptionForm.control}
-                        name="end_date"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">End Date (Optional)</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="date"
-                                className="bg-background border-input text-foreground"
-                                {...field}
-                                value={field.value || ""}
-                                onChange={(e) => field.onChange(e.target.value || null)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <DialogFooter>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          setIsSubscriptionDialogOpen(false);
-                          setSelectedSubscription(null);
-                          subscriptionForm.reset();
-                        }}
-                        className="border-border text-muted-foreground"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="submit"
-                        className="bg-primary text-primary-foreground hover:bg-primary-hover"
-                        disabled={updateSubscriptionMutation.isPending}
-                      >
-                        {updateSubscriptionMutation.isPending ? "Updating..." : "Update Subscription"}
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </Form>
-              </DialogContent>
-            </Dialog>
-
-            {/* Create / Edit Signal Dialog */}
-            <Dialog open={isSignalDialogOpen} onOpenChange={setIsSignalDialogOpen}>
-              <DialogContent className="bg-background border-border text-foreground max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle className="text-foreground">
-                    {selectedSignal ? "Edit Signal" : "Create New Signal"}
-                  </DialogTitle>
-                  <DialogDescription className="text-muted-foreground">
-                    {selectedSignal
-                      ? "Update the signal. Changes are stored in history and in-app notifications are sent to subscribers."
-                      : "Create a new trading signal. WhatsApp notifications will be sent automatically to all active subscribers."}
-                  </DialogDescription>
-                </DialogHeader>
-                <Form {...signalForm}>
-                  <form onSubmit={signalForm.handleSubmit(onSignalSubmit)} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={signalForm.control}
-                        name="trading_pair"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">Trading Pair</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="e.g., EUR/USD"
-                                className="bg-background border-input text-foreground"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={signalForm.control}
-                        name="signal_type"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">Signal Type</FormLabel>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                              <FormControl>
-                                <SelectTrigger className="bg-background border-input text-foreground">
-                                  <SelectValue />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="buy" className="text-foreground">Buy</SelectItem>
-                                <SelectItem value="sell" className="text-foreground">Sell</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <FormField
-                      control={signalForm.control}
-                      name="title"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground">Title</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="e.g., EUR/USD Bullish Breakout"
-                              className="bg-background border-input text-foreground"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={signalForm.control}
-                        name="entry_price"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">Entry Price</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.00001"
-                                placeholder="1.08500"
-                                className="bg-background border-input text-foreground"
-                                {...field}
-                                onChange={(e) => field.onChange(parseFloat(e.target.value))}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={signalForm.control}
-                        name="stop_loss"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">Stop Loss</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.00001"
-                                placeholder="1.08200"
-                                className="bg-background border-input text-foreground"
-                                {...field}
-                                onChange={(e) => field.onChange(parseFloat(e.target.value))}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-4">
-                      <FormField
-                        control={signalForm.control}
-                        name="take_profit_1"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">TP1 (Optional)</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.00001"
-                                placeholder="1.09000"
-                                className="bg-background border-input text-foreground"
-                                {...field}
-                                value={field.value || ''}
-                                onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={signalForm.control}
-                        name="take_profit_2"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">TP2 (Optional)</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.00001"
-                                placeholder="1.09500"
-                                className="bg-background border-input text-foreground"
-                                {...field}
-                                value={field.value || ''}
-                                onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={signalForm.control}
-                        name="take_profit_3"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-foreground">TP3 (Optional)</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.00001"
-                                placeholder="1.10000"
-                                className="bg-background border-input text-foreground"
-                                {...field}
-                                value={field.value || ''}
-                                onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <FormField
-                      control={signalForm.control}
-                      name="confidence_level"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground">Confidence Level</FormLabel>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <FormControl>
-                              <SelectTrigger className="bg-background border-input text-foreground">
-                                <SelectValue />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="low" className="text-foreground">Low</SelectItem>
-                              <SelectItem value="medium" className="text-foreground">Medium</SelectItem>
-                              <SelectItem value="high" className="text-foreground">High</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={signalForm.control}
-                      name="analysis"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground">Analysis (Optional)</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Provide detailed analysis of the signal..."
-                              className="bg-background border-input text-foreground placeholder:text-muted-foreground min-h-[100px]"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <DialogFooter>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          setSelectedSignal(null);
-                          setIsSignalDialogOpen(false);
-                          signalForm.reset();
-                        }}
-                        className="border-border text-muted-foreground"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="submit"
-                        className="bg-primary text-primary-foreground hover:bg-primary-hover"
-                        disabled={createSignalMutation.isPending || updateSignalMutation.isPending}
-                      >
-                        {selectedSignal
-                          ? (updateSignalMutation.isPending ? "Updating..." : "Update Signal")
-                          : (createSignalMutation.isPending ? "Creating..." : "Create Signal")}
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </Form>
-              </DialogContent>
-            </Dialog>
-
-            {/* Signal Update History Dialog */}
-            <Dialog open={isHistoryDialogOpen} onOpenChange={closeHistoryDialog}>
-              <DialogContent className="bg-background border-border text-foreground max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle className="text-foreground flex items-center gap-2">
-                    <History className="h-5 w-5 text-primary" />
-                    Update history {signalForHistory && `— ${signalForHistory.trading_pair}`}
-                  </DialogTitle>
-                  <DialogDescription className="text-muted-foreground">
-                    Initial state and all changes (SL, TP, etc.) are stored separately. Subscribers receive notifications on each update.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  {historyLoading ? (
-                    <div className="text-center py-8 text-muted-foreground">Loading history...</div>
-                  ) : historyError ? (
-                    <div className="rounded-lg border border-loss/50 bg-loss/10 p-4">
-                      <p className="text-loss text-sm">{historyError}</p>
-                      <p className="text-muted-foreground text-xs mt-2">Run the migration 20260207000000_create_signal_updates.sql if the signal_updates table does not exist yet.</p>
-                    </div>
-                  ) : signalUpdates.length === 0 ? (
-                    <p className="text-muted-foreground text-sm">No updates recorded for this signal yet.</p>
-                  ) : (
-                    <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
-                      {signalUpdates.map((rev) => (
-                        <div
-                          key={rev.id}
-                          className="rounded-lg border border-border bg-card/50 p-4"
-                        >
-                          <div className="flex items-center justify-between mb-2">
-                            <Badge variant="outline" className="border-primary text-primary text-xs">
-                              {rev.revision_type === "initial" ? "Initial state (before first update)" : "Update"}
-                            </Badge>
-                            <span className="text-muted-foreground text-xs">
-                              {format(new Date(rev.created_at), "MMM dd, yyyy HH:mm")}
-                            </span>
-                          </div>
-                          {rev.revision_type === "initial" && rev.snapshot && typeof rev.snapshot === "object" && (
-                            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                              {Object.entries(rev.snapshot).map(([key, val]) => (
-                                <div key={key} className="flex justify-between">
-                                  <span className="text-muted-foreground">{SIGNAL_UPDATE_FIELD_LABELS[key] ?? key}</span>
-                                  <span className="text-foreground">{val != null ? String(val) : "—"}</span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          {rev.revision_type === "update" && rev.changes && typeof rev.changes === "object" && (
-                            <div className="space-y-1 text-sm">
-                              {Object.entries(rev.changes).map(([field, change]) => {
-                                const c = change as { old?: number | string | null; new?: number | string | null };
-                                return (
-                                  <div key={field} className="flex justify-between items-center">
-                                    <span className="text-muted-foreground">{SIGNAL_UPDATE_FIELD_LABELS[field] ?? field}</span>
-                                    <span className="text-primary">
-                                      {c.old != null ? String(c.old) : "—"} → {c.new != null ? String(c.new) : "—"}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
+      {activeTab === "groups" && (
+        <div role="tabpanel" aria-label="WhatsApp groups" className="space-y-4">
+          <SectionHeading title="WhatsApp groups" description="Refreshing creates this month's groups and moves subscribers into them.">
+            <Button variant="outline" onClick={handleRefreshGroups} disabled={isRefreshingGroups} className="border-border bg-card">
+              <RefreshCw aria-hidden="true" className={cn("text-primary", isRefreshingGroups && "animate-spin")} />
+              {isRefreshingGroups ? "Refreshing…" : "Refresh groups"}
+            </Button>
+          </SectionHeading>
+          <ListState
+            what="groups"
+            loading={groupsLoading}
+            failed={groupsFailed}
+            onRetry={() => refetchGroups()}
+            count={groups.length}
+            skeleton={<GridSkeleton />}
+            empty={{
+              icon: MessageCircle,
+              title: "No WhatsApp groups this month",
+              description: "Use Refresh groups to create them and move subscribers across.",
+            }}
+          >
+            <div className="space-y-4">
+              <StatStrip
+                stats={[
+                  { label: "Groups", value: groups.length, detail: formatDate(`${groups[0]?.month_year}-01`, "MMMM yyyy") },
+                  { label: "Members", value: groupMembers, detail: `of ${groupCapacity.toLocaleString("en-US")} places` },
+                  { label: "Capacity used", value: (groupMembers / groupCapacity) * 100, format: (value) => `${value.toFixed(1)}%` },
+                ]}
+              />
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {groups.map((group, index) => (
+                  <Reveal key={group.id} index={index}>
+                    <article className="h-full rounded-xl border border-border bg-card p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="type-h4 break-words">{group.group_name}</h3>
+                          <p className="type-caption mt-1 text-muted-foreground">Group #{group.group_number} · {group.month_year}</p>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                        <StatusTag status={group.is_active ? "active" : "inactive"} />
+                      </div>
+                      <div className="type-body-small mb-2 mt-6 flex justify-between text-muted-foreground">
+                        <span>Members</span>
+                        <span className="tabular-nums text-foreground">{group.member_count} / {group.max_members}</span>
+                      </div>
+                      <AnimatedBar segments={[{ key: "members", className: "bg-primary", value: (group.member_count / group.max_members) * 100 }]} />
+                      <p className="mt-4 truncate font-mono text-xs text-foreground-subtle" title={group.group_jid}>JID: {group.group_jid}</p>
+                    </article>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          </ListState>
+        </div>
+      )}
+
+      <AdminDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        title={`Edit ${planLabel(selectedPricing?.pricing_type || "")} plan`}
+        description="Members only see this plan when it is active, in TZS, and at least 500."
+      >
+        <AdminForm
+          form={form}
+          onSubmit={form.handleSubmit(onSubmit)}
+          submitLabel="Save plan"
+          pending={updatePricingMutation.isPending}
+          onCancel={() => {
+            setIsDialogOpen(false);
+            setSelectedPricing(null);
+            form.reset();
+          }}
+        >
+          <Columns>
+            <NumberField name="price" label={`Price ${planSuffix(selectedPricing?.pricing_type || "")}`} step="0.01" />
+            <ChoiceField name="currency" label="Currency" options={toOptions(["TZS", "USD"])} />
+          </Columns>
+          {draftIssue && <RiskNote tone="warning" title={null}>{draftIssue}</RiskNote>}
+          <AreaField name="description" label="Description" optional rows={3} placeholder="Brief description of this plan" />
+          <ToggleField name="is_active" label="Active" hint="Turn this plan on or off." />
+        </AdminForm>
+      </AdminDialog>
+
+      <AdminDialog
+        open={isSubscriptionDialogOpen}
+        onOpenChange={setIsSubscriptionDialogOpen}
+        title="Edit subscription"
+        description={`Update access for ${selectedSubscription?.user_profiles?.phone_number || "this member"}.`}
+      >
+        <AdminForm
+          form={subscriptionForm}
+          onSubmit={subscriptionForm.handleSubmit(onSubscriptionSubmit)}
+          submitLabel="Save changes"
+          pending={updateSubscriptionMutation.isPending}
+          onCancel={() => {
+            setIsSubscriptionDialogOpen(false);
+            setSelectedSubscription(null);
+            subscriptionForm.reset();
+          }}
+        >
+          <Columns>
+            <ChoiceField name="status" label="Status" options={toOptions(["active", "cancelled", "expired", "pending"])} />
+            <ChoiceField name="payment_status" label="Payment status" options={toOptions(["pending", "completed", "failed", "refunded"])} />
+          </Columns>
+          <NumberField name="amount_paid" label="Amount paid" step="0.01" />
+          {selectedSubscription?.subscription_type === "per_pip" && (
+            <Columns>
+              <NumberField name="pips_purchased" label="Pips purchased" parse={parseInt} emptyAs="zero" />
+              <NumberField name="pips_used" label="Pips used" parse={parseInt} emptyAs="zero" />
+            </Columns>
+          )}
+          <Columns>
+            <InputField name="start_date" label="Start date" type="date" />
+            <InputField name="end_date" label="End date" type="date" optional emptyAsNull />
+          </Columns>
+        </AdminForm>
+      </AdminDialog>
+
+      <AdminDialog
+        open={isSignalDialogOpen}
+        onOpenChange={setIsSignalDialogOpen}
+        wide
+        title={selectedSignal ? "Edit signal" : "New signal"}
+        description={
+          selectedSignal
+            ? "Changes are kept in the update history and subscribers get an in-app notification."
+            : "Publishing sends a WhatsApp notification to every active subscriber."
+        }
+      >
+        <AdminForm
+          form={signalForm}
+          onSubmit={signalForm.handleSubmit(onSignalSubmit)}
+          submitLabel={selectedSignal ? "Save changes" : "Publish signal"}
+          pending={createSignalMutation.isPending || updateSignalMutation.isPending}
+          onCancel={() => {
+            setSelectedSignal(null);
+            setIsSignalDialogOpen(false);
+            signalForm.reset();
+          }}
+        >
+          <FormSection title="Setup">
+            <Columns three>
+              <InputField name="trading_pair" label="Instrument" placeholder="EUR/USD" />
+              <ChoiceField name="signal_type" label="Direction" options={toOptions(["buy", "sell"])} />
+              <ChoiceField name="confidence_level" label="Confidence" options={toOptions(["low", "medium", "high"])} />
+            </Columns>
+            <InputField name="title" label="Title" placeholder="EUR/USD rejection at resistance" />
+          </FormSection>
+          <FormSection title="Levels">
+            <Columns>
+              <NumberField name="entry_price" label="Entry price" step="0.00001" placeholder="1.08500" />
+              <NumberField name="stop_loss" label="Stop loss" step="0.00001" placeholder="1.08200" />
+            </Columns>
+            <Columns three>
+              <NumberField name="take_profit_1" label="TP1" optional step="0.00001" placeholder="1.09000" emptyAs="undefined" />
+              <NumberField name="take_profit_2" label="TP2" optional step="0.00001" placeholder="1.09500" emptyAs="undefined" />
+              <NumberField name="take_profit_3" label="TP3" optional step="0.00001" placeholder="1.10000" emptyAs="undefined" />
+            </Columns>
+          </FormSection>
+          <FormSection title="Reasoning">
+            <AreaField name="analysis" label="Analysis" optional placeholder="The context behind this setup and what would invalidate it" />
+          </FormSection>
+        </AdminForm>
+      </AdminDialog>
+
+      <AdminDialog
+        open={isHistoryDialogOpen}
+        onOpenChange={closeHistoryDialog}
+        wide
+        title={signalForHistory ? `${formatPair(signalForHistory.trading_pair)} history` : "Update history"}
+        description="The original setup and every change since. Subscribers are notified of each update."
+      >
+        {historyLoading ? (
+          <ListSkeleton rows={2} />
+        ) : historyError ? (
+          <EmptyState
+            compact
+            tone="error"
+            title={historyError}
+            description="Run the migration 20260207000000_create_signal_updates.sql if the signal_updates table does not exist yet."
+          />
+        ) : signalUpdates.length === 0 ? (
+          <EmptyState compact icon={History} title="No updates yet" description="Changes to this signal will be recorded here." />
+        ) : (
+          <ol className="ml-1.5 space-y-6 border-l border-border pl-6">
+            {signalUpdates.map((rev) => (
+              <li key={rev.id} className="relative">
+                <span aria-hidden="true" className={cn("absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-card", rev.revision_type === "initial" ? "bg-border-strong" : "bg-primary")} />
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <Tag tone={rev.revision_type === "initial" ? "neutral" : "brand"}>{rev.revision_type === "initial" ? "Original setup" : "Update"}</Tag>
+                  <span className="type-caption text-muted-foreground">{formatDate(rev.created_at, "d MMM yyyy, HH:mm")}</span>
                 </div>
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => closeHistoryDialog(false)}
-                    className="border-border text-muted-foreground"
-                  >
-                    Close
-                  </Button>
-                  {signalForHistory && (
-                    <Button
-                      type="button"
-                      className="bg-primary text-primary-foreground hover:bg-primary-hover"
-                      onClick={() => {
-                        closeHistoryDialog(false);
-                        handleEditSignal(signalForHistory);
-                        setIsSignalDialogOpen(true);
-                      }}
-                    >
-                      <Edit className="h-4 w-4 mr-2" />
-                      Edit this signal
-                    </Button>
-                  )}
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </TabsContent>
-
-          {/* WhatsApp Groups Tab */}
-          <TabsContent value="groups" className="space-y-6">
-            <ScrollReveal>
-              <SavannaCard className="mb-6">
-                <CardContent className="p-6">
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="type-h4 text-foreground">WhatsApp Groups Management</h2>
-                    <Button
-                      onClick={handleRefreshGroups}
-                      disabled={isRefreshingGroups}
-                      className="bg-primary text-primary-foreground hover:bg-primary-hover"
-                    >
-                      <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshingGroups ? 'animate-spin' : ''}`} />
-                      {isRefreshingGroups ? "Refreshing..." : "Refresh Groups"}
-                    </Button>
-                  </div>
-
-                  {groupsLoading ? (
-                    <div className="text-center py-8 text-muted-foreground">Loading groups...</div>
-                  ) : !whatsappGroups || whatsappGroups.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <MessageSquare className="mx-auto h-12 w-12 mb-4 opacity-50" />
-                      <p>No active WhatsApp groups found for this month.</p>
-                      <p className="text-sm mt-2">Click "Refresh Groups" to create groups and migrate subscribers.</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {whatsappGroups.map((group) => (
-                          <div
-                            key={group.id}
-                            className="bg-background border border-border rounded-lg p-4"
-                          >
-                            <div className="flex items-start justify-between mb-2">
-                              <div>
-                                <h3 className="text-foreground font-medium">{group.group_name}</h3>
-                                <p className="text-muted-foreground text-sm">Group #{group.group_number}</p>
-                              </div>
-                              <Badge
-                                className={group.is_active ? "rounded-sm bg-gain-muted text-gain hover:bg-gain-muted" : "rounded-sm bg-muted text-foreground-secondary hover:bg-muted"}
-                              >
-                                {group.is_active ? "Active" : "Inactive"}
-                              </Badge>
-                            </div>
-                            <div className="mt-4 space-y-2">
-                              <div className="flex justify-between text-sm">
-                                <span className="text-muted-foreground">Members:</span>
-                                <span className="text-foreground font-medium">
-                                  {group.member_count} / {group.max_members}
-                                </span>
-                              </div>
-                              <div className="flex justify-between text-sm">
-                                <span className="text-muted-foreground">Month:</span>
-                                <span className="text-foreground">{group.month_year}</span>
-                              </div>
-                              <div className="w-full bg-muted rounded-full h-2 mt-2">
-                                <div
-                                  className="bg-primary h-2 rounded-full"
-                                  style={{
-                                    width: `${Math.min((group.member_count / group.max_members) * 100, 100)}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                            <div className="mt-4 pt-4 border-t border-border">
-                              <p className="text-xs text-muted-foreground break-all">
-                                JID: {group.group_jid}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
+                {rev.revision_type === "initial" && rev.snapshot && typeof rev.snapshot === "object" && (
+                  <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg bg-background p-4">
+                    {Object.entries(rev.snapshot).map(([key, val]) => (
+                      <div key={key} className={cn("min-w-0", (key === "analysis" || key === "title") && "col-span-2")}>
+                        <dt className="type-caption text-foreground-subtle">{SIGNAL_UPDATE_FIELD_LABELS[key] ?? key}</dt>
+                        <dd className="type-body-small break-words tabular-nums">{showValue(val)}</dd>
                       </div>
-
-                      <div className="mt-6 p-4 bg-card border border-border rounded-lg">
-                        <h3 className="text-foreground font-medium mb-2">Summary</h3>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                          <div>
-                            <span className="text-muted-foreground">Total Groups:</span>
-                            <span className="text-foreground font-medium ml-2">{whatsappGroups.length}</span>
-                          </div>
-                          <div>
-                            <span className="text-muted-foreground">Total Members:</span>
-                            <span className="text-foreground font-medium ml-2">
-                              {whatsappGroups.reduce((sum, g) => sum + g.member_count, 0)}
-                            </span>
-                          </div>
-                          <div>
-                            <span className="text-muted-foreground">Capacity Used:</span>
-                            <span className="text-foreground font-medium ml-2">
-                              {(
-                                (whatsappGroups.reduce((sum, g) => sum + g.member_count, 0) /
-                                  (whatsappGroups.reduce((sum, g) => sum + g.max_members, 0))) *
-                                100
-                              ).toFixed(1)}%
-                            </span>
-                          </div>
-                          <div>
-                            <span className="text-muted-foreground">Current Month:</span>
-                            <span className="text-foreground font-medium ml-2">
-                              {whatsappGroups[0]?.month_year || "N/A"}
-                            </span>
-                          </div>
+                    ))}
+                  </dl>
+                )}
+                {rev.revision_type === "update" && rev.changes && typeof rev.changes === "object" && (
+                  <dl className="divide-y divide-border rounded-lg bg-background px-4">
+                    {Object.entries(rev.changes).map(([field, change]) => {
+                      const c = change as { old?: number | string | null; new?: number | string | null };
+                      return (
+                        <div key={field} className="type-body-small flex flex-col gap-1 py-2.5 sm:flex-row sm:justify-between sm:gap-6">
+                          <dt className="shrink-0 text-muted-foreground">{SIGNAL_UPDATE_FIELD_LABELS[field] ?? field}</dt>
+                          <dd className="min-w-0 break-words tabular-nums sm:text-right">
+                            <span className="text-foreground-subtle line-through">{showValue(c.old)}</span>
+                            <ArrowRight aria-label="changed to" className="mx-2 inline h-3.5 w-3.5 text-foreground-subtle" />
+                            <span className="text-foreground">{showValue(c.new)}</span>
+                          </dd>
                         </div>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </SavannaCard>
-            </ScrollReveal>
-          </TabsContent>
-        </Tabs>          </DashboardLayout>
-    </PageTransition>
+                      );
+                    })}
+                  </dl>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        <DialogActions>
+          <Button variant="ghost" onClick={() => closeHistoryDialog(false)}>Close</Button>
+          {signalForHistory && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                closeHistoryDialog(false);
+                handleEditSignal(signalForHistory);
+                setIsSignalDialogOpen(true);
+              }}
+            >
+              <Pencil aria-hidden="true" /> Edit this signal
+            </Button>
+          )}
+        </DialogActions>
+      </AdminDialog>
+    </AdminPage>
   );
 };
 

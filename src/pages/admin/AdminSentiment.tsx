@@ -1,27 +1,20 @@
-"use client";
-
-import React, { useState } from "react";
-import DashboardLayout from "../../components/dashboard/DashboardLayout.tsx";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { BarChart3, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import supabase from "@/integrations/supabase/client";
-import { PageTransition } from "@/lib/animations";
+import { useReducedMotion } from "framer-motion";
+import { BarChart3 } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Colors, withAlpha } from "@shared/constants/colors";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
+import supabase from "@/integrations/supabase/client";
+import { AnimatedBar, AnimatedNumber } from "@/components/dashboard/motion";
+import { GridSkeleton, Panel } from "@/components/dashboard/ui";
+import { AdminPage, ListState, StatStrip } from "@/components/admin/ui";
+import { pluralize } from "@/utils/dashboard";
+
+const sides = [
+  { key: "bullish", label: "Bullish", bar: "bg-gain", text: "text-gain" },
+  { key: "neutral", label: "Neutral", bar: "bg-foreground-subtle", text: "text-foreground-secondary" },
+  { key: "bearish", label: "Bearish", bar: "bg-loss", text: "text-loss" },
+] as const;
 
 interface SentimentVote {
   id: string;
@@ -55,7 +48,7 @@ const tooltipStyle = {
 };
 
 const AdminSentiment: React.FC = () => {
-  const { data: votes, isLoading } = useQuery<SentimentVote[]>({
+  const { data: votes, isLoading, isError, refetch } = useQuery<SentimentVote[]>({
     queryKey: ["admin-sentiment-votes"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -101,210 +94,149 @@ const AdminSentiment: React.FC = () => {
     };
   }, [votes]);
 
-  const chartData = sentimentData.map((item) => ({
-    pair: item.pair,
-    Bullish: item.bullish,
-    Bearish: item.bearish,
-    Neutral: item.neutral,
-  }));
-
-  const pieData = [
-    { name: "Bullish", value: overallStats.bullish, color: COLORS.bullish },
-    { name: "Bearish", value: overallStats.bearish, color: COLORS.bearish },
-    { name: "Neutral", value: overallStats.neutral, color: COLORS.neutral },
-  ];
+  const reduceMotion = useReducedMotion();
+  const share = (count: number) => (overallStats.total ? (count / overallStats.total) * 100 : 0);
+  const chartData = sentimentData.map((item) => ({ pair: item.pair, Bullish: item.bullish, Neutral: item.neutral, Bearish: item.bearish }));
+  const pieData = sides.map((side) => ({ name: side.label, value: overallStats[side.key], color: COLORS[side.key] }));
+  const tooltip = (
+    <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: Colors.foreground }} cursor={{ fill: withAlpha(Colors.foreground, 0.05) }} />
+  );
 
   return (
-    <PageTransition>
-      <DashboardLayout>
-        <SavannaCard className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <BarChart3 className="text-primary" size={24} />
-              <div>
-                <h1 className="type-h2 text-foreground">Sentiment Analytics</h1>
-                <p className="text-muted-foreground text-sm mt-1">
-                  View community sentiment voting data and analytics
-                </p>
-              </div>
-            </div>
+    <AdminPage title="Sentiment" description="How members have voted on each market.">
+      <StatStrip
+        loading={isLoading}
+        stats={[
+          { label: "Total votes", value: overallStats.total, detail: `Across ${CURRENCY_PAIRS.length} markets` },
+          ...sides.map((side) => ({
+            label: side.label,
+            value: overallStats[side.key],
+            swatch: side.bar,
+            detail: overallStats.total ? `${share(overallStats[side.key]).toFixed(1)}% of votes` : "No votes yet",
+          })),
+        ]}
+      />
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <SavannaCard>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-muted-foreground text-sm mb-1">Total Votes</p>
-                      <p className="text-2xl font-semibold text-foreground">{overallStats.total}</p>
-                    </div>
-                    <BarChart3 className="text-primary" size={32} />
-                  </div>
-                </CardContent>
-              </SavannaCard>
-              <SavannaCard>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-muted-foreground text-sm mb-1">Bullish</p>
-                      <p className="text-2xl font-semibold text-gain">{overallStats.bullish}</p>
-                    </div>
-                    <TrendingUp className="text-gain" size={32} />
-                  </div>
-                </CardContent>
-              </SavannaCard>
-              <SavannaCard>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-muted-foreground text-sm mb-1">Bearish</p>
-                      <p className="text-2xl font-semibold text-loss">{overallStats.bearish}</p>
-                    </div>
-                    <TrendingDown className="text-loss" size={32} />
-                  </div>
-                </CardContent>
-              </SavannaCard>
-              <SavannaCard>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-muted-foreground text-sm mb-1">Neutral</p>
-                      <p className="text-2xl font-semibold text-foreground-subtle">{overallStats.neutral}</p>
-                    </div>
-                    <Minus className="text-foreground-subtle" size={32} />
-                  </div>
-                </CardContent>
-              </SavannaCard>
-            </div>
-          </CardContent>
-        </SavannaCard>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <SavannaCard>
-            <CardContent className="p-6">
-              <h2 className="text-foreground font-semibold mb-4">Sentiment by Currency Pair</h2>
-              {isLoading ? (
-                <div className="h-[400px] flex items-center justify-center text-muted-foreground">
-                  Loading...
-                </div>
-              ) : (
-                <ResponsiveContainer width="100%" height={400}>
-                  <BarChart data={chartData}>
-                    <CartesianGrid vertical={false} stroke={Colors.border} />
-                    <XAxis dataKey="pair" stroke={Colors.mutedForeground} tickLine={false} axisLine={{ stroke: Colors.border }} fontSize={12} />
-                    <YAxis stroke={Colors.mutedForeground} tickLine={false} axisLine={{ stroke: Colors.border }} fontSize={12} />
-                    <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: Colors.foreground }} cursor={{ fill: withAlpha(Colors.foreground, 0.05) }} />
-                    <Legend />
-                    <Bar dataKey="Bullish" fill={COLORS.bullish} radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Bearish" fill={COLORS.bearish} radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Neutral" fill={COLORS.neutral} radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </CardContent>
-          </SavannaCard>
-
-          <SavannaCard>
-            <CardContent className="p-6">
-              <h2 className="text-foreground font-semibold mb-4">Overall Sentiment Distribution</h2>
-              {isLoading ? (
-                <div className="h-[400px] flex items-center justify-center text-muted-foreground">
-                  Loading...
-                </div>
-              ) : (
-                <ResponsiveContainer width="100%" height={400}>
-                  <PieChart>
-                    <Pie
-                      data={pieData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={120}
-                      fill={Colors.primary}
-                      stroke={Colors.card}
-                      strokeWidth={2}
-                      dataKey="value"
-                    >
-                      {pieData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: Colors.foreground }} cursor={{ fill: withAlpha(Colors.foreground, 0.05) }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              )}
-            </CardContent>
-          </SavannaCard>
-        </div>
-
-        <SavannaCard>
-          <CardContent className="p-6">
-            <h2 className="text-foreground font-semibold mb-4">Detailed Sentiment Breakdown</h2>
-            {isLoading ? (
-              <div className="text-center py-8 text-muted-foreground">Loading...</div>
-            ) : (
-              <div className="space-y-4">
-                {sentimentData.map((item) => (
-                  <div
-                    key={item.pair}
-                    className="bg-background p-4 rounded-lg border border-border"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-foreground font-medium">{item.pair}</h3>
-                      <span className="text-muted-foreground text-sm">{item.total} votes</span>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-gain text-sm">Bullish</span>
-                            <span className="text-foreground text-sm">{item.bullishPercent}%</span>
-                          </div>
-                          <div className="w-full bg-muted rounded-full h-2">
-                            <div
-                              className="bg-gain h-2 rounded-full"
-                              style={{ width: `${item.bullishPercent}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-loss text-sm">Bearish</span>
-                            <span className="text-foreground text-sm">{item.bearishPercent}%</span>
-                          </div>
-                          <div className="w-full bg-muted rounded-full h-2">
-                            <div
-                              className="bg-loss h-2 rounded-full"
-                              style={{ width: `${item.bearishPercent}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-foreground-subtle text-sm">Neutral</span>
-                            <span className="text-foreground text-sm">{item.neutralPercent}%</span>
-                          </div>
-                          <div className="w-full bg-muted rounded-full h-2">
-                            <div
-                              className="bg-foreground-subtle h-2 rounded-full"
-                              style={{ width: `${item.neutralPercent}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+      <ListState
+        what="sentiment"
+        loading={isLoading}
+        failed={isError}
+        onRetry={() => refetch()}
+        count={overallStats.total}
+        skeleton={<GridSkeleton count={2} className="xl:grid-cols-2" />}
+        empty={{ icon: BarChart3, title: "No votes yet", description: "Once members share their view on a market, the balance of opinion will build up here." }}
+      >
+        <div className="grid gap-5 xl:grid-cols-3">
+          <Panel
+            title="Votes by market"
+            className="min-w-0 xl:col-span-2"
+            action={
+              <ul className="type-caption hidden gap-4 text-muted-foreground sm:flex">
+                {sides.map((side) => (
+                  <li key={side.key} className="flex items-center gap-1.5">
+                    <span aria-hidden="true" className={`h-2 w-2 rounded-full ${side.bar}`} />
+                    {side.label}
+                  </li>
                 ))}
+              </ul>
+            }
+          >
+            <div className="h-[320px] px-2 pb-3 pr-5" role="img" aria-label="Stacked bar chart of votes by market. Figures are listed below.">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} layout="vertical" barSize={14}>
+                  <CartesianGrid horizontal={false} stroke={Colors.border} />
+                  <XAxis type="number" allowDecimals={false} stroke={Colors.foregroundSubtle} tickLine={false} axisLine={false} fontSize={12} />
+                  <YAxis type="category" dataKey="pair" width={76} stroke={Colors.foregroundSecondary} tickLine={false} axisLine={false} fontSize={12} />
+                  {tooltip}
+                  {sides.map((side, index) => (
+                    <Bar
+                      key={side.key}
+                      dataKey={side.label}
+                      stackId="votes"
+                      fill={COLORS[side.key]}
+                      radius={index === 2 ? [0, 4, 4, 0] : 0}
+                      isAnimationActive={!reduceMotion}
+                    />
+                  ))}
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Panel>
+
+          <Panel title="Overall balance" className="min-w-0">
+            <div className="relative mx-auto h-[220px] w-full max-w-[260px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    dataKey="value"
+                    innerRadius={72}
+                    outerRadius={96}
+                    startAngle={90}
+                    endAngle={-270}
+                    stroke={Colors.card}
+                    strokeWidth={3}
+                    isAnimationActive={!reduceMotion}
+                  >
+                    {pieData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  {tooltip}
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <AnimatedNumber value={overallStats.total} className="type-numeric-large" />
+                <span className="type-caption text-muted-foreground">votes</span>
               </div>
-            )}
-          </CardContent>
-        </SavannaCard>
-      </DashboardLayout>
-    </PageTransition>
+            </div>
+            <dl className="mt-auto space-y-2 px-5 pb-5 pt-3">
+              {sides.map((side) => (
+                <div key={side.key} className="type-body-small flex items-center gap-2">
+                  <span aria-hidden="true" className={`h-2 w-2 rounded-full ${side.bar}`} />
+                  <dt className="flex-1 text-foreground-secondary">{side.label}</dt>
+                  <dd className="tabular-nums">{Math.round(share(overallStats[side.key]))}%</dd>
+                </div>
+              ))}
+            </dl>
+          </Panel>
+
+          <Panel title="Breakdown" className="min-w-0 overflow-hidden xl:col-span-3">
+            <ul className="divide-y divide-border border-t border-border">
+              {sentimentData.map((item) => {
+                const percent = { bullish: item.bullishPercent, neutral: item.neutralPercent, bearish: item.bearishPercent };
+                return (
+                  <li key={item.pair} className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 px-5 py-4 lg:grid-cols-[120px_1fr_340px]">
+                    <div className="flex items-baseline justify-between gap-3 max-lg:col-span-2 lg:block">
+                      <h3 className="type-label">{item.pair}</h3>
+                      <p className="type-caption text-muted-foreground">{item.total ? pluralize(item.total, "vote") : "No votes"}</p>
+                    </div>
+                    <AnimatedBar
+                      className="max-lg:col-span-2"
+                      segments={sides.map((side) => ({ key: side.key, className: side.bar, value: Number(percent[side.key]) }))}
+                    />
+                    {item.total > 0 ? (
+                      <dl className="grid grid-cols-3 gap-3 max-lg:col-span-2 lg:text-right">
+                        {sides.map((side) => (
+                          <div key={side.key}>
+                            <dt className="type-caption text-foreground-subtle">{side.label}</dt>
+                            <dd className={`type-body-small tabular-nums ${side.text}`}>
+                              {percent[side.key]}% <span className="text-foreground-subtle">({item[side.key]})</span>
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <p className="type-caption hidden text-right text-foreground-subtle lg:block">Waiting for the first vote</p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </Panel>
+        </div>
+      </ListState>
+    </AdminPage>
   );
 };
 

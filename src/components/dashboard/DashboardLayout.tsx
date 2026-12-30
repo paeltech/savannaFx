@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useLocation, useNavigate, Navigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronRight, Clock, ExternalLink, Menu } from "lucide-react";
+import { ChevronRight, Clock, Menu } from "lucide-react";
 import { MotionValues } from "@shared/constants/motion";
 import { accessRemainingLabel, calendarDaysRemaining } from "@shared/utils/signal-payment";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -9,7 +9,8 @@ import BrandLogo from "@/components/brand/BrandLogo";
 import NotificationDropdown from "@/components/notifications/NotificationDropdown";
 import { useAdmin } from "@/hooks/use-admin";
 import { useSignalAccess } from "@/hooks/use-member-data";
-import { isMemberView, MEMBER_APP_HREF } from "@/lib/member-view";
+import { CreateMenu, MemberAppCard } from "@/components/admin/AdminShell";
+import { isMemberView } from "@/lib/member-view";
 import { spring, tween } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import AccountMenu from "./AccountMenu";
@@ -99,20 +100,7 @@ const SidebarNav = ({
         </div>
       ))}
     </nav>
-    {adminShell && (
-      <div className="border-t border-border p-3">
-        <a
-          href={MEMBER_APP_HREF}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={onNavigate}
-          className="flex h-10 items-center gap-3 rounded-md border border-border px-3 text-sm text-primary transition-colors hover:bg-surface-raised"
-        >
-          <ExternalLink aria-hidden="true" className="h-4 w-4" />
-          Open member app
-        </a>
-      </div>
-    )}
+    {adminShell && <MemberAppCard onNavigate={onNavigate} />}
   </div>
 );
 
@@ -244,10 +232,19 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/90 px-3 backdrop-blur-md sm:px-6 lg:px-8">
-          <Link to={adminShell ? "/admin" : "/dashboard"} aria-label="SavannaFX home" className="rounded-md lg:hidden">
-            <BrandLogo width={120} label="" />
-          </Link>
+          <div className="flex min-w-0 items-center lg:hidden">
+            <Link to={adminShell ? "/admin" : "/dashboard"} aria-label="SavannaFX home" className="rounded-md">
+              <BrandLogo width={120} label="" />
+            </Link>
+            {adminShell && <Tag tone="brand">Admin</Tag>}
+          </div>
           <p className="hidden min-w-0 items-center gap-2 text-sm text-muted-foreground lg:flex">
+            {adminShell && (
+              <>
+                <Link to="/admin" className="rounded-sm text-primary hover:text-primary-hover">Admin</Link>
+                <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </>
+            )}
             {current?.group && (
               <>
                 <span>{current.group}</span>
@@ -258,7 +255,7 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </p>
           <div className="flex items-center gap-1">
             {!adminShell && !["/dashboard", "/dashboard/signals"].includes(location.pathname) && <MembershipBadge />}
-            {!adminShell && <NotificationDropdown />}
+            {adminShell ? <CreateMenu /> : <NotificationDropdown />}
             <AccountMenu isAdmin={isAdmin} adminShell={adminShell} />
           </div>
         </header>
@@ -269,10 +266,7 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
           initial={reduceMotion ? false : { opacity: 0, y: MotionValues.distanceSmall }}
           animate={{ opacity: 1, y: 0 }}
           transition={tween("base")}
-          className={cn(
-            "mx-auto w-full px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8",
-            !adminShell && "max-w-[1280px]",
-          )}
+          className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8"
         >
           {children}
         </motion.main>

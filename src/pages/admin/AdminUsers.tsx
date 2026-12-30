@@ -1,33 +1,20 @@
-"use client";
-
 import React, { useState } from "react";
-import DashboardLayout from "../../components/dashboard/DashboardLayout.tsx";
-import { CardContent } from "@/components/ui/card";
-import SavannaCard from "@/components/dashboard/SavannaCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Users, Search, Shield, UserCheck, User, Mail, Phone, Calendar, Clock } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ShieldCheck, UserCheck, UserRound, UsersRound } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
-import { format } from "date-fns";
-import { PageTransition } from "@/lib/animations";
+import { SearchField, Tag, type Tone } from "@/components/dashboard/ui";
+import { AdminPage, AdminSelect, CellStack, DataTable, FilterTabs, Initials, ListState, StatStrip, Toolbar } from "@/components/admin/ui";
+import { shortId, toOptions, withAll } from "@/utils/admin";
+import { formatDate, pluralize } from "@/utils/dashboard";
+
+const roles: Record<string, { label: string; tone: Tone; icon: typeof ShieldCheck }> = {
+  admin: { label: "Admin", tone: "brand", icon: ShieldCheck },
+  moderator: { label: "Moderator", tone: "info", icon: UserCheck },
+  user: { label: "User", tone: "neutral", icon: UserRound },
+};
+const roleOptions = toOptions(["user", "moderator", "admin"]);
+const roleFilters = withAll(toOptions(["admin", "moderator", "user"]));
 
 interface UserWithRole {
   user_id: string;
@@ -44,7 +31,7 @@ const AdminUsers: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const queryClient = useQueryClient();
 
-  const { data: users, isLoading } = useQuery<UserWithRole[]>({
+  const { data: users, isLoading, isError, refetch } = useQuery<UserWithRole[]>({
     queryKey: ["admin-all-users", roleFilter],
     queryFn: async () => {
       // Call the database function to get all users with their roles
@@ -193,257 +180,84 @@ const AdminUsers: React.FC = () => {
     regularUsers: users?.filter((u) => u.role === "user").length || 0,
   };
 
-  const getRoleBadge = (role: string) => {
-    const variants: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
-      admin: { 
-        label: "Admin", 
-        className: "rounded-sm bg-primary-muted text-primary hover:bg-primary-muted",
-        icon: <Shield className="h-3 w-3 mr-1" />
-      },
-      moderator: { 
-        label: "Moderator", 
-        className: "rounded-sm bg-info-muted text-info hover:bg-info-muted",
-        icon: <UserCheck className="h-3 w-3 mr-1" />
-      },
-      user: { 
-        label: "User", 
-        className: "rounded-sm bg-muted text-foreground-secondary hover:bg-muted",
-        icon: <Users className="h-3 w-3 mr-1" />
-      },
-    };
-    const variant = variants[role] || variants.user;
-    return (
-      <Badge className={`${variant.className} font-semibold px-2.5 py-1 border flex items-center w-fit`}>
-        {variant.icon}
-        {variant.label}
-      </Badge>
-    );
-  };
+  const rows = filteredUsers ?? [];
+  const filtered = roleFilter !== "all";
+  const nameOf = (user: UserWithRole) => user.full_name || user.email || shortId(user.user_id);
 
   return (
-    <PageTransition>
-      <DashboardLayout>
-        <SavannaCard className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
-              <div className="flex items-center gap-3">
-                <Users className="text-primary" size={24} />
-                <div>
-                  <h1 className="type-h2 text-foreground">User Management</h1>
-                  <p className="text-muted-foreground text-sm mt-1">
-                    Manage user roles and permissions
-                  </p>
-                </div>
-              </div>
-              {users && users.length > 0 && (
-                <div className="flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-lg border border-primary/20">
-                  <Users className="h-4 w-4 text-primary" />
-                  <span className="text-foreground font-semibold">{stats.total}</span>
-                  <span className="text-muted-foreground text-sm">Total Users</span>
-                </div>
-              )}
-            </div>
+    <AdminPage title="Users" description="Everyone with a SavannaFX account, and the role each one holds.">
+      <Toolbar>
+        <FilterTabs label="Filter by role" options={roleFilters} value={roleFilter} onChange={setRoleFilter} />
+        {!isLoading && !isError && searchQuery && (
+          <p className="type-body-small text-muted-foreground" aria-live="polite">{pluralize(rows.length, "user")}</p>
+        )}
+        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search name, email or phone" className="md:ml-auto md:w-72" />
+      </Toolbar>
 
-            {/* Statistics Grid */}
-            {users && users.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                <div className="bg-background border border-border rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Users className="text-primary" size={18} />
-                    <span className="text-muted-foreground text-sm">Total Users</span>
-                  </div>
-                  <div className="text-2xl font-bold text-foreground">{stats.total}</div>
-                </div>
-                <div className="bg-background border border-border rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Shield className="text-loss" size={18} />
-                    <span className="text-muted-foreground text-sm">Admins</span>
-                  </div>
-                  <div className="text-2xl font-bold text-foreground">{stats.admins}</div>
-                </div>
-                <div className="bg-background border border-border rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <UserCheck className="text-info" size={18} />
-                    <span className="text-muted-foreground text-sm">Moderators</span>
-                  </div>
-                  <div className="text-2xl font-bold text-foreground">{stats.moderators}</div>
-                </div>
-                <div className="bg-background border border-border rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Users className="text-muted-foreground" size={18} />
-                    <span className="text-muted-foreground text-sm">Regular Users</span>
-                  </div>
-                  <div className="text-2xl font-bold text-foreground">{stats.regularUsers}</div>
-                </div>
-              </div>
-            )}
+      <StatStrip
+        loading={isLoading}
+        stats={[
+          { label: filtered ? "Users listed" : "All users", value: stats.total },
+          { label: "Admins", value: stats.admins },
+          { label: "Moderators", value: stats.moderators },
+          { label: "Members", value: stats.regularUsers },
+        ]}
+      />
 
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input
-                  placeholder="Search by name, email, or phone..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-background border-input text-foreground placeholder:text-muted-foreground"
-                />
-              </div>
-              <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-background border-input text-foreground">
-                  <Shield className="mr-2 h-4 w-4" />
-                  <SelectValue placeholder="Filter by role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Roles</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
-                  <SelectItem value="moderator">Moderator</SelectItem>
-                  <SelectItem value="user">User</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </SavannaCard>
-
-        <SavannaCard>
-          <CardContent className="p-0">
-            {isLoading ? (
-              <div className="p-8 text-center text-muted-foreground">Loading users...</div>
-            ) : filteredUsers?.length === 0 ? (
-              <div className="p-8 text-center text-muted-foreground">
-                <Users className="mx-auto mb-4 text-muted-foreground" size={48} />
-                <p className="text-lg font-medium text-foreground mb-2">No users found</p>
-                <p className="text-sm">
-                  {searchQuery ? "Try adjusting your search criteria" : "No users in the system yet"}
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto rounded-lg border border-border/50 bg-card/30 backdrop-blur-sm">
-                <div className="min-w-full">
-                  <Table className="w-full">
-                    <TableHeader>
-                      <TableRow className="border-border bg-card/90 backdrop-blur-sm hover:bg-surface-raised/95 sticky top-0 z-10 shadow-lg">
-                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-primary" />
-                            <span>User ID</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <User className="h-4 w-4 text-primary" />
-                            <span>Full name</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Mail className="h-4 w-4 text-primary" />
-                            <span>Email</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Phone className="h-4 w-4 text-primary" />
-                            <span>Phone</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Shield className="h-4 w-4 text-primary" />
-                            <span>Role</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-primary" />
-                            <span>Created</span>
-                          </div>
-                        </TableHead>
-                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredUsers?.map((user) => (
-                        <TableRow 
-                          key={user.user_id} 
-                          className="border-border/50 hover:bg-surface-raised/60 transition-all duration-200 group"
-                        >
-                          <TableCell className="text-foreground py-4 px-4">
-                            <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 rounded-full bg-primary opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                              <span className="font-mono text-sm font-medium">
-                                {user.user_id.substring(0, 8)}...
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-foreground py-4 px-4">
-                            <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-muted-foreground" />
-                              <span className={user.full_name ? "" : "text-muted-foreground italic"}>
-                                {user.full_name || "N/A"}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-foreground py-4 px-4">
-                            <div className="flex items-center gap-2">
-                              <Mail className="h-4 w-4 text-muted-foreground" />
-                              <span className={user.email ? "" : "text-muted-foreground italic"}>
-                                {user.email || "N/A"}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-foreground py-4 px-4">
-                            <div className="flex items-center gap-2">
-                              <Phone className="h-4 w-4 text-muted-foreground" />
-                              <span className={user.phone_number ? "" : "text-muted-foreground italic"}>
-                                {user.phone_number || "N/A"}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="py-4 px-4">{getRoleBadge(user.role)}</TableCell>
-                          <TableCell className="text-muted-foreground py-4 px-4">
-                            <div className="space-y-1">
-                              <div className="text-sm font-medium text-foreground/90">
-                                {format(new Date(user.created_at), "MMM dd, yyyy")}
-                              </div>
-                              <div className="text-xs flex items-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                {format(new Date(user.created_at), "HH:mm:ss")}
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="py-4 px-4 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <Select
-                                value={user.role}
-                                onValueChange={(value) =>
-                                  updateRoleMutation.mutate({
-                                    userId: user.user_id,
-                                    role: value as "admin" | "moderator" | "user",
-                                  })
-                                }
-                              >
-                                <SelectTrigger className="w-[140px] bg-background border-input text-foreground text-xs h-8 hover:border-primary/50">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="user">User</SelectItem>
-                                  <SelectItem value="moderator">Moderator</SelectItem>
-                                  <SelectItem value="admin">Admin</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+      <ListState
+        what="users"
+        loading={isLoading}
+        failed={isError}
+        onRetry={() => refetch()}
+        count={rows.length}
+        onClear={searchQuery || filtered ? () => { setSearchQuery(""); setRoleFilter("all"); } : undefined}
+        empty={{ icon: UsersRound, title: "No users yet", description: "Accounts will be listed here as people sign up." }}
+      >
+        <DataTable
+          label="Users"
+          dense
+          rows={rows}
+          rowKey={(user) => user.user_id}
+          columns={[
+            {
+              header: "User",
+              narrow: "title",
+              className: "max-w-[340px]",
+              cell: (user) => (
+                <div className="flex items-center gap-3">
+                  <Initials name={user.full_name || user.email || "?"} className={user.role === "admin" ? "bg-primary-muted text-primary" : undefined} />
+                  <CellStack primary={user.full_name || "No name"} secondary={user.email || "No email"} />
                 </div>
-              </div>
-            )}
-          </CardContent>
-        </SavannaCard>
-      </DashboardLayout>
-    </PageTransition>
+              ),
+            },
+            { header: "Phone", className: "whitespace-nowrap tabular-nums", cell: (user) => user.phone_number || <span className="text-foreground-subtle">—</span> },
+            { header: "ID", cell: (user) => <span title={user.user_id} className="font-mono text-xs text-muted-foreground">{shortId(user.user_id)}</span> },
+            {
+              header: "Joined",
+              className: "whitespace-nowrap",
+              cell: (user) => <CellStack primary={formatDate(user.created_at)} secondary={formatDate(user.created_at, "HH:mm:ss")} />,
+            },
+            {
+              header: "Role",
+              narrow: "badge",
+              cell: (user) => {
+                const role = roles[user.role] || roles.user;
+                return <Tag tone={role.tone} icon={role.icon}>{role.label}</Tag>;
+              },
+            },
+          ]}
+          actions={(user) => (
+            <AdminSelect
+              label={`Change role for ${nameOf(user)}`}
+              options={roleOptions}
+              value={user.role}
+              className="max-xl:m-1 max-xl:w-full"
+              onChange={(value) => updateRoleMutation.mutate({ userId: user.user_id, role: value as UserWithRole["role"] })}
+            />
+          )}
+        />
+      </ListState>
+    </AdminPage>
   );
 };
 
