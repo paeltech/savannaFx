@@ -45,7 +45,6 @@ interface UserWithEmail {
   phone_number?: string | null;
   phone_verified?: boolean | null;
   email_notifications_enabled?: boolean | null;
-  whatsapp_notifications_enabled?: boolean | null;
   profile_created_at?: string | null;
   profile_updated_at?: string | null;
 }
@@ -85,7 +84,6 @@ function arrayToCsv(data: UserWithEmail[]): string {
     'Phone Number',
     'Phone Verified',
     'Email Notifications Enabled',
-    'WhatsApp Notifications Enabled',
     'User Created At',
     'Profile Created At',
     'Profile Updated At'
@@ -100,7 +98,6 @@ function arrayToCsv(data: UserWithEmail[]): string {
     escapeCsvField(user.phone_number || ''),
     escapeCsvField(user.phone_verified?.toString() || ''),
     escapeCsvField(user.email_notifications_enabled?.toString() || ''),
-    escapeCsvField(user.whatsapp_notifications_enabled?.toString() || ''),
     escapeCsvField(user.created_at || ''),
     escapeCsvField(user.profile_created_at || ''),
     escapeCsvField(user.profile_updated_at || '')
@@ -159,7 +156,7 @@ async function exportEmails() {
       if (userIds.length > 0) {
         const { data: profiles, error: profilesError } = await supabase
           .from('user_profiles')
-          .select('id, full_name, phone_number, phone_verified, email_notifications_enabled, whatsapp_notifications_enabled, created_at, updated_at')
+          .select('id, full_name, phone_number, phone_verified, email_notifications_enabled, created_at, updated_at')
           .in('id', userIds);
         
         if (profilesError) {
@@ -186,7 +183,6 @@ async function exportEmails() {
             phone_number: profile?.phone_number || null,
             phone_verified: profile?.phone_verified || null,
             email_notifications_enabled: profile?.email_notifications_enabled || null,
-            whatsapp_notifications_enabled: profile?.whatsapp_notifications_enabled || null,
             profile_created_at: profile?.created_at || null,
             profile_updated_at: profile?.updated_at || null,
           };
@@ -230,7 +226,7 @@ async function exportEmails() {
         if (userIds.length > 0) {
           const { data: profiles, error: profilesError } = await supabase
             .from('user_profiles')
-            .select('id, full_name, phone_number, phone_verified, email_notifications_enabled, whatsapp_notifications_enabled, created_at, updated_at')
+            .select('id, full_name, phone_number, phone_verified, email_notifications_enabled, created_at, updated_at')
             .in('id', userIds);
           
           if (profilesError) {
@@ -257,7 +253,6 @@ async function exportEmails() {
               phone_number: profile?.phone_number || null,
               phone_verified: profile?.phone_verified || null,
               email_notifications_enabled: profile?.email_notifications_enabled || null,
-              whatsapp_notifications_enabled: profile?.whatsapp_notifications_enabled || null,
               profile_created_at: profile?.created_at || null,
               profile_updated_at: profile?.updated_at || null,
             };
@@ -298,7 +293,6 @@ async function exportEmails() {
     const emailConfirmedCount = usersWithEmails.filter(u => u.email_confirmed_at !== null).length;
     const phoneVerifiedCount = usersWithEmails.filter(u => u.phone_verified === true).length;
     const emailNotificationsEnabledCount = usersWithEmails.filter(u => u.email_notifications_enabled === true).length;
-    const whatsappNotificationsEnabledCount = usersWithEmails.filter(u => u.whatsapp_notifications_enabled === true).length;
     const withFullNameCount = usersWithEmails.filter(u => u.full_name && u.full_name.trim() !== '').length;
     
     console.log('\n📊 Summary:');
@@ -306,7 +300,6 @@ async function exportEmails() {
     console.log(`   Email confirmed: ${emailConfirmedCount}`);
     console.log(`   Phone verified: ${phoneVerifiedCount}`);
     console.log(`   Email notifications enabled: ${emailNotificationsEnabledCount}`);
-    console.log(`   WhatsApp notifications enabled: ${whatsappNotificationsEnabledCount}`);
     console.log(`   With full name: ${withFullNameCount}`);
     
   } catch (error) {

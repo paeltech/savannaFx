@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import supabase from "@/integrations/supabase/client";
 import { queryClient } from "@/lib/query-client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
@@ -79,10 +80,18 @@ function rememberPaid(userId: string, endDate: string | null) {
 // Signals requested early. They are used only once access is confirmed.
 let earlySignals: { userId: string; at: number; result: Promise<Signal[]> } | null = null;
 
+type SignalAccess = { active: boolean; endDate: string | null };
+const NO_ACCESS: SignalAccess = { active: false, endDate: null };
+const DAY = 24 * 60 * 60 * 1000;
+
+const isLiveAccess = (access: SignalAccess | undefined) =>
+  !!access?.active && !!access.endDate && new Date(access.endDate).getTime() > Date.now();
+
 export const signalAccessQuery = (userId: string | undefined) =>
   queryOptions({
     queryKey: ["signal-access-details", userId],
     queryFn: async () => {
+      const before = queryClient.getQueryData<SignalAccess>(["signal-access-details", userId]);
       const cached = queryClient.getQueryState(["signals", userId, true]);
       const wanted = !cached?.data || cached.isInvalidated || Date.now() - cached.dataUpdatedAt > 25000;
       const early = wanted && expectPaid(userId!) ? { userId: userId!, at: Date.now(), result: fetchSignals() } : null;
@@ -90,14 +99,48 @@ export const signalAccessQuery = (userId: string | undefined) =>
       earlySignals = early;
       const access = await fetchSignalAccessDetails(supabase, userId!);
       rememberPaid(userId!, access.active ? access.endDate : null);
-      if (!access.active) earlySignals = null;
+      if (!access.active) {
+        earlySignals = null;
+        queryClient.removeQueries({ queryKey: ["signals", userId, true] });
+        queryClient.removeQueries({ queryKey: ["signal-updates"] });
+      }
+      // The database shows signal notifications only while access lasts.
+      if (before && before.active !== access.active) {
+        queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        queryClient.invalidateQueries({ queryKey: ["notifications-unread-count"] });
+      }
       return access;
     },
   });
 
+/** Signal access for the signed-in user. A pass that runs out while a page is open ends at once. */
 export function useSignalAccess() {
   const { session } = useSupabaseSession();
-  return useQuery({ ...signalAccessQuery(session?.user?.id), enabled: !!session?.user?.id });
+  const userId = session?.user?.id;
+  const query = useQuery({ ...signalAccessQuery(userId), enabled: !!userId });
+  const endDate = query.data?.active ? query.data.endDate : null;
+
+  useEffect(() => {
+    if (!endDate) return;
+    const left = new Date(endDate).getTime() - Date.now();
+    // Longer waits overflow timers. Returning to the page checks again.
+    if (left > DAY) return;
+    const key = ["signal-access-details", userId];
+    const timer = setTimeout(async () => {
+      // A renewal may have extended the pass.
+      await queryClient.refetchQueries({ queryKey: key, exact: true }, { cancelRefetch: false });
+      const now = queryClient.getQueryData<SignalAccess>(key);
+      if (now?.active && !isLiveAccess(now)) {
+        queryClient.setQueryData(key, NO_ACCESS);
+        queryClient.removeQueries({ queryKey: ["signals", userId, true] });
+        queryClient.removeQueries({ queryKey: ["signal-updates"] });
+      }
+    }, Math.max(0, left) + 500);
+    return () => clearTimeout(timer);
+  }, [endDate, userId]);
+
+  const data = query.data?.active && !isLiveAccess(query.data) ? NO_ACCESS : query.data;
+  return { data, isLoading: query.isLoading, isError: query.isError, refetch: query.refetch };
 }
 
 export const signalsQuery = (userId: string | undefined, isPaidMember: boolean) =>

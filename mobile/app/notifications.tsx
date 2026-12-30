@@ -150,7 +150,7 @@ export default function NotificationsScreen() {
   let index = 0;
 
   const renderNotification = (notification: Notification) => {
-    const lockedSignal = !hasAccess && notification.notification_type === 'signal';
+    const lockedSignal = !hasAccess && (notification.notification_type === 'signal' || Boolean(notification.metadata?.signal_id));
     const title = lockedSignal ? 'New trading signal' : notification.title;
     const message = lockedSignal ? 'Pay to view this signal.' : notification.message;
     const look = lockedSignal ? { icon: Lock } : LOOKS[notification.notification_type] ?? { icon: Info };

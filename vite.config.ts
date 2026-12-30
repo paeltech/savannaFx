@@ -162,10 +162,16 @@ export default defineConfig({
             }
           },
           {
-            urlPattern: /^https:\/\/iurstpwtdnlmpvwyhqfn\.supabase\.co\/.*/i,
+            // This cache is keyed by URL alone, so it is shared by everyone who
+            // signs in on the browser. Paid signals, the checks that unlock
+            // them and notifications are never stored in it.
+            urlPattern: ({ url }) =>
+              url.origin === 'https://iurstpwtdnlmpvwyhqfn.supabase.co' &&
+              !/^\/(auth|functions)\//.test(url.pathname) &&
+              !/^\/rest\/v1\/(rpc\/|signal|notifications|user_roles)/.test(url.pathname),
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'supabase-api-cache',
+              cacheName: 'supabase-api-cache-v2',
               networkTimeoutSeconds: 10,
               expiration: {
                 maxEntries: 50,

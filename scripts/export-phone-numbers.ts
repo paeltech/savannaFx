@@ -40,7 +40,6 @@ interface UserProfile {
   id: string;
   phone_number: string | null;
   phone_verified: boolean | null;
-  whatsapp_notifications_enabled: boolean | null;
   email_notifications_enabled: boolean | null;
   created_at: string | null;
   updated_at: string | null;
@@ -82,7 +81,6 @@ function arrayToCsv(data: UserWithEmail[]): string {
     'Email',
     'Phone Number',
     'Phone Verified',
-    'WhatsApp Notifications Enabled',
     'Email Notifications Enabled',
     'Created At',
     'Updated At'
@@ -94,7 +92,6 @@ function arrayToCsv(data: UserWithEmail[]): string {
     escapeCsvField(user.email),
     escapeCsvField(user.phone_number),
     escapeCsvField(user.phone_verified?.toString() || ''),
-    escapeCsvField(user.whatsapp_notifications_enabled?.toString() || ''),
     escapeCsvField(user.email_notifications_enabled?.toString() || ''),
     escapeCsvField(user.created_at || ''),
     escapeCsvField(user.updated_at || '')
@@ -119,7 +116,7 @@ async function exportPhoneNumbers() {
     // Fetch user profiles with phone numbers
     const { data: profiles, error: profilesError } = await supabase
       .from('user_profiles')
-      .select('id, phone_number, phone_verified, whatsapp_notifications_enabled, email_notifications_enabled, created_at, updated_at')
+      .select('id, phone_number, phone_verified, email_notifications_enabled, created_at, updated_at')
       .not('phone_number', 'is', null)
       .order('created_at', { ascending: false });
     
@@ -190,13 +187,11 @@ async function exportPhoneNumbers() {
     
     // Print summary
     const verifiedCount = usersWithEmails.filter(u => u.phone_verified === true).length;
-    const whatsappEnabledCount = usersWithEmails.filter(u => u.whatsapp_notifications_enabled === true).length;
     const withEmailCount = usersWithEmails.filter(u => u.email !== null).length;
     
     console.log('\n📊 Summary:');
     console.log(`   Total phone numbers: ${usersWithEmails.length}`);
     console.log(`   Verified phones: ${verifiedCount}`);
-    console.log(`   WhatsApp enabled: ${whatsappEnabledCount}`);
     console.log(`   With email: ${withEmailCount}`);
     
   } catch (error) {

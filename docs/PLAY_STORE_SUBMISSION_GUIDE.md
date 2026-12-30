@@ -66,7 +66,7 @@
 
 #### Privacy Policy:
 - [ ] **REQUIRED**: Upload privacy policy URL
-  - Must cover: data collection, user data usage, third-party services (Supabase, WhatsApp)
+  - Must cover: data collection, user data usage, third-party services (Supabase)
   - Must mention: subscription data, payment processing, notifications
 - [ ] Privacy policy must be accessible without login
 
@@ -94,7 +94,7 @@ Declare these in Play Console and explain usage.
 #### Data Safety:
 - [ ] Complete Data Safety section:
   - Data collection practices
-  - Data sharing (Supabase, WhatsApp API)
+  - Data sharing (Supabase)
   - Data encryption
   - User data deletion options
 
@@ -188,7 +188,7 @@ eas build --platform android --profile production
 2. Upload privacy policy URL (must be publicly accessible)
 3. Ensure it covers:
    - Data collection (user profiles, trading data)
-   - Third-party services (Supabase, WhatsApp)
+   - Third-party services (Supabase)
    - Payment processing
    - Subscription management
    - User rights (data deletion, access)
@@ -322,14 +322,6 @@ Since your app provides trading signals:
 **Recommended Libraries**:
 - `react-native-purchases` (RevenueCat) - Easiest
 - `react-native-iap` - Direct Google Play Billing
-
-### ⚠️ WhatsApp Integration
-
-If your app sends WhatsApp messages:
-- [ ] Ensure compliance with WhatsApp Business API ToS
-- [ ] Include opt-in/opt-out mechanisms
-- [ ] Handle user consent properly
-- [ ] May need to declare messaging functionality
 
 ### ⚠️ Testing Requirements
 

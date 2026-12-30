@@ -116,11 +116,13 @@ async function handleWebhook(req: Request, secret: string, snippeKey: string) {
     return json({ error: "Payment not confirmed" }, 400);
   }
 
-  const { data: already } = await admin
+  const { data: already, error: lookupError } = await admin
     .from("signal_subscriptions")
     .select("id")
     .eq("payment_reference", reference)
     .maybeSingle();
+
+  if (lookupError) throw lookupError;
 
   let subscriptionId = already?.id as string | undefined;
   if (!subscriptionId) {
@@ -203,7 +205,6 @@ async function grantAccess(
       amount_paid: payment.amount,
       start_date: now.toISOString(),
       end_date: end.toISOString(),
-      whatsapp_notifications: true,
       email_notifications: true,
       telegram_notifications: false,
     })

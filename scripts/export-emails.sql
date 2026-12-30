@@ -11,7 +11,6 @@ SELECT
   up.phone_number as "Phone Number",
   up.phone_verified as "Phone Verified",
   up.email_notifications_enabled as "Email Notifications Enabled",
-  up.whatsapp_notifications_enabled as "WhatsApp Notifications Enabled",
   u.created_at as "User Created At",
   up.created_at as "Profile Created At",
   up.updated_at as "Profile Updated At"
@@ -33,7 +32,6 @@ COPY (
     up.phone_number,
     up.phone_verified,
     up.email_notifications_enabled,
-    up.whatsapp_notifications_enabled,
     u.created_at,
     up.created_at as profile_created_at,
     up.updated_at as profile_updated_at
@@ -50,8 +48,7 @@ SELECT
   COUNT(*) as "Total Emails",
   COUNT(*) FILTER (WHERE u.email_confirmed_at IS NOT NULL) as "Email Confirmed",
   COUNT(*) FILTER (WHERE up.phone_verified = true) as "Phone Verified",
-  COUNT(*) FILTER (WHERE up.email_notifications_enabled = true) as "Email Notifications Enabled",
-  COUNT(*) FILTER (WHERE up.whatsapp_notifications_enabled = true) as "WhatsApp Notifications Enabled"
+  COUNT(*) FILTER (WHERE up.email_notifications_enabled = true) as "Email Notifications Enabled"
 FROM auth.users u
 LEFT JOIN user_profiles up ON u.id = up.id
 WHERE u.email IS NOT NULL

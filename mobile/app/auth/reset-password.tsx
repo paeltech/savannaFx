@@ -115,11 +115,17 @@ export default function ResetPasswordScreen() {
 
     void run(async () => {
       try {
-        const { error } = await supabase.auth.updateUser({ password });
+        const { data, error } = await supabase.auth.updateUser({ password });
 
         if (error) {
           form.fail(error.message || 'An error occurred');
           return;
+        }
+
+        // Stop pushes to signed-out devices. Signing in again registers them.
+        if (data.user) {
+          const { error: tokenError } = await supabase.from('push_tokens').delete().eq('user_id', data.user.id);
+          if (tokenError) console.warn('Could not clear push tokens:', tokenError.message);
         }
 
         await supabase.auth.signOut();
