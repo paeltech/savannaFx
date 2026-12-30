@@ -30,11 +30,11 @@ The page is one short lesson. Each act is a step that states a reality of the ma
 
 ## Fingerprint gate
 
-`scrollcraft/FINGERPRINTS.md` was seeded by `workspace.mjs --ensure` and has no rows. No earlier registry exists for this user. **Result: passes, with nothing to clear.**
+`scrollcraft/FINGERPRINTS.md` was seeded by `workspace.mjs --ensure` and had no rows. No earlier registry exists for this user. **Result: passes, with nothing to clear.**
 
 For reference only, against the template pattern described in `uniqueness.md` §1 this build differs on all six dimensions. It shares a layered-landscape opening and a choice-driven ending with some approved-collection examples, which do not gate it.
 
-Row to append after the page ships:
+Row appended after the build:
 
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
@@ -65,7 +65,7 @@ Copy is final unless the build finds a factual conflict. No em dashes.
 
 - Header: reversed horizontal `BrandLogo` (at least 140 px wide), anchors "Method" (act 3), "Principles" (act 4), "Inside" (act 6), text link "Log in", button "Start learning". The header button stays hidden while the hero or closing button is on screen.
 - The header takes a solid ground once past the hero and switches logo colourway over light and copper acts.
-- Lesson rail stops: Begin, Reality, Method, Principles, Risk, Inside, Answers, Your path. Names only, no numbers. On phones it becomes a thin progress line under the header that opens the same list.
+- Lesson rail stops: Begin, Reality, Method, Principles, Risk, Inside, Answers, Your path. Names only, no numbers. Names show on hover and focus. The rail appears once the visitor leaves the hero. On phones a thin progress line runs under the header and the menu button opens the same list.
 
 ### 1. Begin
 
@@ -118,7 +118,7 @@ The heading is one `<h2>` in the DOM. Copy holds the left column on a solid Obsi
 - Body: Set what you are willing to lose on one trade. The position size follows from that.
 - Inputs: account balance (USD), risk per trade (%), stop loss (pips). Defaults 10,000, 1 and 50, labelled as example values.
 - Outputs: amount at risk, position size in standard lots and in units. `aria-live="polite"`, tabular figures.
-- Formula from `src/pages/LotSize.tsx`: `risk = balance × pct / 100`, `lots = risk / (pips × 10)`, `units = lots × 100000`. Extract it into a shared helper if the dashboard work allows, otherwise mirror it.
+- Formula from `src/pages/LotSize.tsx`: `risk = balance × pct / 100`, `lots = risk / (pips × 10)`, `units = lots × 100000`. The page calls `calculateLotSize` from `shared/utils/lot-size.ts`.
 - That source applies $10 per pip to every pair and currency. It is exact only for USD-quoted pairs in a USD account, so this version fixes both and says so: "Example for a USD account trading a pair quoted in USD, such as EUR/USD, where one pip is worth $10 per standard lot."
 - Note: "A stop loss does not guarantee your exit price. Gaps and slippage can make a loss larger."
 - Invalid or empty input shows a plain inline message and clears the result. Above 2% show: "A common guideline is 1 to 2% per trade." This follows the existing calculator's guidance.
@@ -126,7 +126,7 @@ The heading is one `<h2>` in the DOM. Copy holds the left column on a solid Obsi
 
 ### 6. Inside
 
-Rail: heading panel, five product panels, closing panel. Each product panel has a real screenshot, a one or two word title, one sentence, an access note and a "Begin here" toggle.
+Rail: the heading sits above five product panels and a closing panel, which keeps travel near one viewport. Each product panel has a real screenshot, a one or two word title, one sentence, an access note and a "Begin here" toggle.
 
 Heading panel: **Where will you begin?** Choose one place to start. You can reach the rest later.
 
@@ -154,8 +154,8 @@ Closing panel: "Signals and analysis are for education. No outcome is guaranteed
   - **Is this for beginners?** Yes. You can start with the fundamentals and move at your own pace. More experienced traders use the analysis, mentorship and advanced course.
   - **Do I have to pay?** Creating an account is free. Some content, including signals, trade analysis and mentorship, is paid. You see the price inside your account before you buy.
   - **Can you guarantee results?** No. Trading carries a substantial risk of loss, and past performance does not predict future results. Everything here is education, not financial advice.
-  - **What happens after I sign up?** We email you a link to confirm your address. Sign in on the same browser and we open the place you chose to begin.
-- "Another question? Email info@savannafx.co" as a `mailto:` link with a subject. The enquiry form requires an account, so it is the wrong door for a visitor.
+  - **What happens after I sign up?** We email you a link to confirm your address. Open it in the same browser and your account starts on the place you chose.
+- "Another question? Send us an enquiry from your account, or email info@savannafx.co." The enquiry link follows the cross-workstream prefill agreement and carries `/dashboard/enquiry?subject=...` through login. The email link serves visitors without an account.
 
 ### 8. Your path
 
@@ -171,7 +171,7 @@ Closing panel: "Signals and analysis are for education. No outcome is guaranteed
 
 ## Signature move: pace
 
-Bespoke canvas code in the page, for example `src/components/landing/PaceField.tsx`. The engine is untouched.
+Bespoke canvas code in `src/components/landing/MethodAct.tsx` and `pace-geometry.ts`, using the shared contour geometry and turbulence. The engine is untouched.
 
 **Geometry.** Sample the master shield outline into N = 160 points evenly spaced by arc length. Use R = 15 rings on desktop and 10 on phones, with the master's spacing (`scale = 0.8 + 0.3i`). Each ring has the same N points in three states, and every frame interpolates between them:
 
@@ -179,14 +179,14 @@ Bespoke canvas code in the page, for example `src/components/landing/PaceField.t
 2. *Terrain*: ring i is the same series, smoothed and shifted, laid out as a receding ridgeline.
 3. *Shield*: the nested contours.
 
-To keep the morph clean, order shield points starting at the left shoulder so the open ridgeline wraps around without crossing itself. Stagger rings slightly.
+To keep the morph clean, order shield points starting at the bottom tip so the open ridgeline wraps around without crossing itself. Stagger rings slightly.
 
-**Inputs.** `p` from the act (`api.acts[i].p`) sets the state. `v`, scroll speed in viewport heights per second from `scrollY` deltas, sets disturbance. Reading `scrollY` covers wheel, trackpad, touch, scrollbar and keyboard alike.
+**Inputs.** `p` from the act sets the state. `v`, scroll speed in viewport heights per second from `scrollY` deltas, sets disturbance. Reading `scrollY` covers wheel, trackpad, touch, scrollbar and keyboard alike.
 
 **Disturbance** `d` in 0..1:
 
-- Target = smoothstep from 0.6 to 3.0 vh/s (phones 0.8 to 3.5).
-- Attack about 120 ms, release about 900 ms, frame-rate independent.
+- Target = smoothstep from 0.4 to 1.8 vh/s (phones 0.6 to 2.4). The planned 0.6 to 3.0 needed more speed than an ordinary brisk scroll.
+- Attack about 120 ms, release time constant 450 ms, frame-rate independent.
 - Displacement per point along its normal = `d × amplitude × seeded noise`, with amplitude up to about 4% of the field size and a different phase per ring. At `d = 0` the shield is exact.
 - Ignore jumps from the lesson rail and resizes: reset `v` when a single frame moves more than 1.5 vh.
 
@@ -209,7 +209,7 @@ The resting notes are the one place the page speaks directly to the visitor's be
 
 - Store choices in `localStorage` under one key, for example `savannafx.learningPath`, validated against the allow-list of destinations above.
 - "Start learning" writes the destination to `sessionStorage.redirectAfterLogin` and opens signup.
-- `SignupForm` sends email confirmation to `/dashboard`, and that link often opens in a new tab where `sessionStorage` is empty. Auth logic is out of scope, so re-seed `redirectAfterLogin` from the stored path whenever the landing page or login screen mounts with a pending choice, and clear the pending flag once used. A confirmation opened on another device lands on `/dashboard`.
+- `SignupForm` sends email confirmation to `/dashboard`, and that link often opens in a new tab where `sessionStorage` is empty. The pending destination is kept in `localStorage` for seven days and re-seeded when the landing, login or signup screen mounts, and when a signup confirmation link opens. It is cleared once used. A confirmation opened on another device lands on `/dashboard`.
 
 ## Build notes
 

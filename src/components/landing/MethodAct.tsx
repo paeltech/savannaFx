@@ -160,11 +160,11 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
           </p>
         </div>
         <div className="lp-method__panel">
-          <p className="lp-h2 lp-method__greet" data-sc-cue="0 0.24 0 0.3">
+          <p className="lp-h2 lp-method__greet" data-sc-cue="0 0.22 0 0.3">
             Markets move.
           </p>
           <h2 className="lp-h2 lp-method__title">
-            <span data-sc-cue="0.2 1 0.12 0">Read the terrain.</span>{" "}
+            <span data-sc-cue="0.22 1 0.12 0">Read the terrain.</span>{" "}
             <span data-sc-cue="0.46 1 0.18 0">Master your response.</span>
           </h2>
           <p className="lp-body lp-method__body" data-sc-cue="0.62 1 0.25 0">
@@ -184,7 +184,7 @@ const StillMethod = () => (
     <div className="lp-wrap lp-method__still">
       <div>
         <p className="lp-lede text-primary">Markets move.</p>
-        <h2 className="lp-h2 mt-4">Read the terrain. Master your response.</h2>
+        <h2 className="lp-h2 lp-method__title mt-4"><span>Read the terrain.</span> <span>Master your response.</span></h2>
         <p className="lp-body mt-6">{BODY}</p>
         <figure className="lp-method__sample">
           <svg viewBox="0 0 400 120" aria-hidden="true" preserveAspectRatio="none">
@@ -199,7 +199,7 @@ const StillMethod = () => (
       <div>
         <div className="lp-method__stillfield">
           <img className="lp-method__backdrop" src="/scenes/terrain.webp" alt="" loading="lazy" />
-          <ShieldContour className="absolute inset-0" innerSize={110} rings={12} strokeWidth={1.25} opacityRange={[0.95, 0.4]} />
+          <ShieldContour className="absolute inset-0" innerSize={130} rings={14} strokeWidth={1.25} opacityRange={[0.95, 0.4]} />
         </div>
         <p className="lp-method__stillnote">{NOTES.shield}</p>
       </div>

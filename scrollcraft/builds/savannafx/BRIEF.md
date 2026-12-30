@@ -13,6 +13,7 @@ Companion documents in this folder:
 
 - [LAYERS.md](LAYERS.md): hero layer contract, asset inventory and generation prompts.
 - [SCORE.md](SCORE.md): grammar, fingerprint gate, scroll score, signature spec, copy and build notes.
+- [VERIFY.md](VERIFY.md): capture checks and feel check.
 
 ## What this is
 

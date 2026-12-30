@@ -1029,3 +1029,19 @@ html.lp-root body {
     --header: 64px;
   }
 }
+
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  .lp-hero__stage {
+    min-height: 360px;
+  }
+  .lp-hero__copy {
+    top: calc(var(--header) + 0.5rem);
+  }
+  .lp-hero__title {
+    font-size: 3rem;
+  }
+  .lp-hero__sub {
+    margin: 0.75rem 0 1.25rem;
+    font-size: 1rem;
+  }
+}
