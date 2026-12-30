@@ -15,34 +15,22 @@
 
 ## How to configure DB settings
 
-The push trigger calls an Edge Function via **pg_net**. It needs two PostgreSQL settings so the trigger can authenticate:
+The push trigger calls `send-push-for-notification` via **pg_net** and sends a Supabase secret key on the `apikey` header. The function runs with `verify_jwt = false` and checks that key itself.
 
-1. **Get your values**
-   - **Service role key**: Supabase Dashboard → **Project Settings** (gear) → **API** → under "Project API keys" copy the **`service_role`** key (secret).  
-     ⚠️ Never commit this key or expose it in client code.
-   - **Push function URL** (optional): Only if your project URL is different from the default. Default is  
-     `https://iurstpwtdnlmpvwyhqfn.supabase.co/functions/v1/send-push-for-notification`.  
-     If you use a different Supabase project, replace the host with your project ref (Dashboard → Settings → API → "Project URL" host).
+1. **Get a secret key**: Supabase Dashboard → **Settings** → **API Keys**. A separate secret key for the trigger, such as `push_trigger`, can be rotated on its own.  
+   ⚠️ Never commit this key or expose it in client code.
 
-2. **Run in SQL Editor**
-   - Supabase Dashboard → **SQL Editor** → New query.
-   - Run **one** of the following.
-
-   **Option A – Only set the service role key** (push trigger will use the default URL above):
+2. **Store it in Vault** (SQL Editor), then apply `20261230230000_push_trigger_secret_key.sql`:
 
    ```sql
-   UPDATE push_edge_config SET value = '<your_key>' WHERE key = 'bearer_key';  -- the only place the push trigger reads
+   SELECT vault.create_secret('sb_secret_...', 'push_edge_secret_key');
    ```
 
-   **Option B – Set both** (e.g. different project or custom URL):
+3. **Rotate it later** by updating the same Vault secret:
 
    ```sql
-   UPDATE push_edge_config SET value = '<your_key>' WHERE key = 'bearer_key';
-   ALTER DATABASE postgres SET app.settings.push_edge_function_url = 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/send-push-for-notification';
+   SELECT vault.update_secret(id, 'sb_secret_...') FROM vault.secrets WHERE name = 'push_edge_secret_key';
    ```
-
-3. **Apply**
-   - These settings are stored in the database and apply to new sessions. Existing connections may need to reconnect. No restart required.
 
 4. **Verify**
    - After deploying the Edge Function, insert a test row into `notifications` (e.g. from the Table Editor or SQL). Check Edge Function logs (Dashboard → Edge Functions → `send-push-for-notification` → Logs) to confirm the trigger fired and the function was called.

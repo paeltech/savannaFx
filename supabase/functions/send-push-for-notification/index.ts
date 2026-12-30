@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createAdminClient, hasSecretKey } from "../_shared/supabase.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,6 +41,14 @@ serve(async (req) => {
   }
 
   try {
+    // verify_jwt is off for this function. Only the database trigger calls it.
+    if (!(await hasSecretKey(req))) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const notificationId = body.notification_id as string | undefined;
     if (!notificationId) {
@@ -50,9 +58,7 @@ serve(async (req) => {
       );
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const supabase = createAdminClient();
 
     const { data: notification, error: notifError } = await supabase
       .from("notifications")
@@ -97,7 +103,7 @@ serve(async (req) => {
         .select(prefKey)
         .eq("user_id", row.user_id)
         .single();
-      const enabled = prefs?.[prefKey];
+      const enabled = (prefs as Record<string, boolean> | null)?.[prefKey];
       if (enabled === false) {
         return new Response(
           JSON.stringify({ skipped: "user disabled push for this type" }),

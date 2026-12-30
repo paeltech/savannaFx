@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { type AdminClient, createAdminClient, getCaller } from "../_shared/supabase.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -151,7 +151,7 @@ function paidAmount(planPrice: number): number | null {
 }
 
 /** The subscription this purchase already paid for, if any. */
-async function findGranted(admin: ReturnType<typeof createClient>, reference: string) {
+async function findGranted(admin: AdminClient, reference: string) {
   const { data, error } = await admin
     .from("signal_subscriptions")
     .select("id, user_id")
@@ -163,7 +163,7 @@ async function findGranted(admin: ReturnType<typeof createClient>, reference: st
 }
 
 async function grantAccess(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   purchase: {
     userId: string;
     pricingId: string;
@@ -228,20 +228,13 @@ serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
+    if (!req.headers.get("Authorization")?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     const serviceAccount = Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT") ?? "";
     if (!serviceAccount) return json({ error: "Play billing is not configured yet." }, 500);
 
-    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user }, error: userError } = await userClient.auth.getUser();
-    if (userError || !user) return json({ error: "Unauthorized" }, 401);
+    const user = await getCaller(req);
+    if (!user) return json({ error: "Unauthorized" }, 401);
 
     const body = await req.json().catch(() => ({}));
     const productId = typeof body.product_id === "string" ? body.product_id : "";
@@ -251,9 +244,7 @@ serve(async (req) => {
       return json({ error: "That purchase could not be verified." }, 400);
     }
 
-    const admin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
+    const admin = createAdminClient();
 
     const existing = await findGranted(admin, purchaseToken);
     if (existing?.id) {

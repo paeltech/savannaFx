@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { type AdminClient, createAdminClient } from "../_shared/supabase.ts";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
 
@@ -40,25 +40,17 @@ serve(async (req) => {
 
   const secret = Deno.env.get("SNIPPE_WEBHOOK_SECRET") ?? "";
   const snippeKey = Deno.env.get("SNIPPE_API_KEY") ?? "";
-  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   if (!secret || !snippeKey) return json({ error: "Webhook is not configured" }, 500);
 
   try {
-    return await handleWebhook(req, secret, snippeKey, supabaseUrl, serviceRoleKey);
+    return await handleWebhook(req, secret, snippeKey);
   } catch (error) {
     console.error("snippe-webhook:", error);
     return json({ error: "Webhook failed" }, 500);
   }
 });
 
-async function handleWebhook(
-  req: Request,
-  secret: string,
-  snippeKey: string,
-  supabaseUrl: string,
-  serviceRoleKey: string,
-) {
+async function handleWebhook(req: Request, secret: string, snippeKey: string) {
   const rawBody = await req.text();
   const timestamp = req.headers.get("x-webhook-timestamp") ?? "";
   const signature = req.headers.get("x-webhook-signature") ?? "";
@@ -79,9 +71,7 @@ async function handleWebhook(
   const metadata = (data.metadata ?? {}) as { payment_id?: string };
   if (!reference && !metadata.payment_id) return json({ ok: true });
 
-  const admin = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
+  const admin = createAdminClient();
 
   let paymentQuery = admin
     .from("signal_payments")
@@ -153,7 +143,7 @@ async function handleWebhook(
 }
 
 async function grantAccess(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   payment: {
     user_id: string;
     pricing_id: string;

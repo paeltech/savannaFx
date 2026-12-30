@@ -11,9 +11,9 @@ This directory contains scripts to export user data (phone numbers and emails) f
    npm install
    ```
 
-2. Get your Supabase Service Role Key:
-   - Go to Supabase Dashboard → Settings → API
-   - Copy the "service_role" key (keep it secret!)
+2. Get your Supabase secret key:
+   - Go to Supabase Dashboard → Settings → API Keys
+   - Copy a secret key (sb_secret_...) (keep it secret!)
 
 ### Usage
 
@@ -21,18 +21,18 @@ Run the export scripts:
 
 **Export Phone Numbers:**
 ```bash
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here npm run export:phones
+SUPABASE_SECRET_KEY=sb_secret_... npm run export:phones
 ```
 
 **Export Emails:**
 ```bash
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here npm run export:emails
+SUPABASE_SECRET_KEY=sb_secret_... npm run export:emails
 ```
 
 Or set the environment variable first:
 
 ```bash
-export SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here
+export SUPABASE_SECRET_KEY=sb_secret_...
 npm run export:phones  # or npm run export:emails
 ```
 
@@ -91,7 +91,7 @@ The SQL script provides three options:
 
 ## Security Notes
 
-⚠️ **Important**: The service role key has full database access and bypasses Row Level Security (RLS). Keep it secure and never commit it to version control.
+⚠️ **Important**: The secret key has full database access and bypasses Row Level Security (RLS). Keep it secure and never commit it to version control.
 
 - ✅ Safe to use for administrative exports
 - ✅ Required to access `auth.users` table for emails
@@ -100,20 +100,20 @@ The SQL script provides three options:
 
 ## Troubleshooting
 
-### "SUPABASE_SERVICE_ROLE_KEY environment variable is required"
+### "SUPABASE_SECRET_KEY environment variable is required"
 
 Make sure you've set the environment variable before running the script.
 
 ### "Failed to fetch user profiles"
 
 - Verify your Supabase URL is correct
-- Check that the service role key is valid
+- Check that the secret key is valid
 - Ensure you have network access to Supabase
 
 ### "Could not fetch emails" or "RPC function failed"
 
 The email export script uses the Supabase Admin API as a fallback. If you encounter issues:
-- Verify your service role key is correct and has admin privileges
+- Verify your secret key is correct and has admin privileges
 - Use the SQL script method instead (works directly in Supabase SQL Editor)
 - Check that your Supabase URL is correct
 - Ensure you have network access to Supabase
