@@ -7,8 +7,10 @@ import BrandLogo from '../components/brand/BrandLogo';
 import Welcome from '../components/app/Welcome';
 import { RippleContours } from '../components/motion/ContourField';
 
-/** Matches the logo width of the native splash image so the handoff is seamless. */
-const SPLASH_LOGO_WIDTH = 180;
+/** Matches `imageWidth` of the native splash in app.json so the handoff is seamless. */
+const SPLASH_LOGO_WIDTH = 144;
+/** Keeps the wordmark's lower corners well clear of the tapering shield on small screens. */
+const MIN_INNER_CONTOUR = SPLASH_LOGO_WIDTH * 1.9;
 
 export default function IndexScreen() {
   const [showWelcome, setShowWelcome] = useState(false);
@@ -48,10 +50,8 @@ export default function IndexScreen() {
 
   return (
     <View style={styles.container} testID="splash">
-      <RippleContours inner={0.62} gap={0.24} opacityRange={[0.35, 0.85]} />
-      <View style={styles.logo}>
-        <BrandLogo width={SPLASH_LOGO_WIDTH} />
-      </View>
+      <RippleContours inner={0.7} minInner={MIN_INNER_CONTOUR} gap={0.22} opacityRange={[0.4, 0.85]} />
+      <BrandLogo variant="stacked" width={SPLASH_LOGO_WIDTH} />
     </View>
   );
 }
@@ -62,10 +62,5 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  logo: {
-    backgroundColor: Colors.background,
-    borderRadius: 16,
-    paddingHorizontal: 4,
   },
 });

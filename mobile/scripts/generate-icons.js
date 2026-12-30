@@ -68,6 +68,13 @@ function readMaster(name) {
 
 const symbol = readMaster('Standalone-Symbol');
 const horizontal = readMaster('Primary-Horizontal');
+const stacked = readMaster('Stacked-Vertical');
+// The stacked master cuts the kudu out of the shield. Split it as in shared/brand/paths.ts.
+{
+  const [outline, ...kudu] = stacked.paths.shield.d.split('Z').map((part) => part.trim()).filter(Boolean);
+  stacked.paths.shield = { d: `${outline}Z`, rule: 'evenodd' };
+  stacked.paths.animal = { d: kudu.map((part) => `${part}Z`).join(' '), rule: 'evenodd' };
+}
 // The first subpath of the standalone symbol is the outer shield outline.
 const shieldOutline = `${symbol.paths.shield.d.split('Z')[0]}Z`;
 
@@ -95,11 +102,11 @@ function symbolMark({ cx, cy, height, fill = BRAND_COLORS.copper }) {
   return place(symbol, { cx, cy, width: (height * w) / h }, layer(symbol.paths.shield, fill));
 }
 
-/** Reversed horizontal lockup for dark backgrounds. */
-function reversedLogo({ cx, cy, width }) {
-  const { shield, animal, wordmark } = horizontal.paths;
+/** Reversed lockup for dark backgrounds. */
+function reversedLogo({ cx, cy, width, master = horizontal }) {
+  const { shield, animal, wordmark } = master.paths;
   return place(
-    horizontal,
+    master,
     { cx, cy, width },
     layer(shield, BRAND_COLORS.copper) + layer(animal, BRAND_COLORS.obsidian) + layer(wordmark, BRAND_COLORS.softWhite),
   );
@@ -204,8 +211,9 @@ async function generateMobile() {
   await writePng(out('favicon.png'), iconSvg(48, ICON.favicon));
 
   // expo-splash-screen draws this square at `imageWidth` dp (see app.json).
-  // The lockup spans the full width so that value is the logo width.
-  await writePng(out('splash-icon.png'), svgDoc(1024, 1024, reversedLogo({ cx: 512, cy: 512, width: 1024 })));
+  // The stacked lockup spans the full width so that value is the logo width.
+  // Keep it in step with SPLASH_LOGO_WIDTH in app/index.tsx.
+  await writePng(out('splash-icon.png'), svgDoc(1024, 1024, reversedLogo({ cx: 512, cy: 512, width: 1024, master: stacked })));
 }
 
 /* ---------- Web ---------- */

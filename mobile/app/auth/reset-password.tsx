@@ -1,14 +1,25 @@
-import React, { useState, useEffect, useRef } from 'react';
-import type { TextInputInstance } from 'react-native';
+import React, { useState, useEffect } from 'react';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
-import { Link2Off, Lock } from 'lucide-react-native';
+import { Link2Off } from 'lucide-react-native';
 import { supabase } from '../../lib/supabase';
-import AuthLayout, { AuthLink, AuthSuccess, FormError } from '../../components/auth/AuthLayout';
-import { haptic } from '../../components/motion';
-import { Button, Input, SkeletonDetail, Space, Text } from '../../components/ui';
+import AuthField from '../../components/auth/AuthField';
+import AuthLayout, { AuthLink, AuthStatus, FormError } from '../../components/auth/AuthLayout';
+import PasswordRules from '../../components/auth/PasswordRules';
+import { FieldPresets, LENGTH_RULE, MIN_PASSWORD, type PasswordRule, useAuthForm, useAutoFocus, useSubmit } from '../../components/auth/useAuthForm';
+import { Button, Skeleton, Text } from '../../components/ui';
 
-type Errors = { password?: string; confirmPassword?: string; form?: string };
+const RULES: PasswordRule[] = [
+  LENGTH_RULE,
+  { label: 'One uppercase letter', test: (v) => /[A-Z]/.test(v) },
+  { label: 'One lowercase letter', test: (v) => /[a-z]/.test(v) },
+  { label: 'One number', test: (v) => /\d/.test(v) },
+];
+
+const NEW_PASSWORD = {
+  ...FieldPresets.newPassword,
+  passwordRules: `minlength: ${MIN_PASSWORD}; required: lower; required: upper; required: digit;`,
+};
 
 function parseHashFragment(url: string | null): Record<string, string> {
   if (!url || !url.includes('#')) return {};
@@ -23,22 +34,22 @@ function parseHashFragment(url: string | null): Record<string, string> {
 }
 
 export default function ResetPasswordScreen() {
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const form = useAuthForm({
+    password: (v: string) =>
+      v.length < MIN_PASSWORD
+        ? `Use at least ${MIN_PASSWORD} characters`
+        : !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(v)
+          ? 'Meet all the requirements below'
+          : undefined,
+    confirmPassword: (v: string, all) => (!v && all.password ? 'Confirm your password' : v !== all.password ? 'Passwords do not match' : undefined),
+  });
+  const { password, confirmPassword } = form.values;
+  const { loading: submitting, run } = useSubmit();
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
   const [tokenValid, setTokenValid] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const [errors, setErrors] = useState<Errors>({});
-  const [errorKey, setErrorKey] = useState(0);
-  const confirmRef = useRef<TextInputInstance>(null);
-
-  const showErrors = (next: Errors) => {
-    if (!next.form) haptic('error');
-    setErrors(next);
-    setErrorKey((k) => k + 1);
-  };
+  useAutoFocus(form.focus, tokenValid && !loading && !done ? 'password' : null);
 
   useEffect(() => {
     let mounted = true;
@@ -100,139 +111,80 @@ export default function ResetPasswordScreen() {
     };
   }, []);
 
-  const validatePassword = (): boolean => {
-    if (password.length < 8) {
-      showErrors({ password: 'Password must be at least 8 characters.' });
-      return false;
-    }
-    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) {
-      showErrors({
-        password: 'Password must contain at least one uppercase letter, one lowercase letter, and one number.',
-      });
-      return false;
-    }
-    if (password !== confirmPassword) {
-      showErrors({ confirmPassword: 'Passwords do not match.' });
-      return false;
-    }
-    return true;
-  };
+  const handleSubmit = () => {
+    if (submitting || !form.validate()) return;
 
-  const handleSubmit = async () => {
-    if (!validatePassword()) return;
+    void run(async () => {
+      try {
+        const { error } = await supabase.auth.updateUser({ password });
 
-    setErrors({});
-    try {
-      setSubmitting(true);
-      const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          form.fail(error.message || 'An error occurred');
+          return;
+        }
 
-      if (error) {
-        showErrors({ form: error.message || 'An error occurred' });
-        return;
+        await supabase.auth.signOut();
+
+        setDone(true);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'An error occurred';
+        form.fail(message || 'An error occurred');
       }
-
-      await supabase.auth.signOut();
-
-      setDone(true);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'An error occurred';
-      showErrors({ form: message || 'An error occurred' });
-    } finally {
-      setSubmitting(false);
-    }
+    });
   };
+
+  const toLogin = () => router.replace('/auth/login');
 
   if (loading) {
     return (
       <AuthLayout back={false}>
-        <Text variant="bodySmall" tone="muted" style={{ marginTop: Space.lg }}>
-          Validating reset link...
+        <Text tone="muted" accessibilityLiveRegion="polite">
+          Checking your link…
         </Text>
-        <SkeletonDetail />
+        <Skeleton height={60} radius={16} />
+        <Skeleton height={60} radius={16} />
       </AuthLayout>
     );
   }
 
   if (!tokenValid) {
     return (
-      <AuthLayout
-        back={false}
+      <AuthStatus
         icon={Link2Off}
         title="Invalid or expired link"
-        subtitle={errorMessage || 'Open the reset link from your email to set a new password.'}
-        footer={<AuthLink label="Back to log in" onPress={() => router.replace('/auth/login')} />}
-      >
-        <Button label="Request new link" size="lg" fullWidth onPress={() => router.replace('/auth/forgot-password')} />
-      </AuthLayout>
+        message={errorMessage || 'Open the reset link from your email to set a new password.'}
+        actionLabel="Request new link"
+        onAction={() => router.replace('/auth/forgot-password')}
+        secondary={<AuthLink label="Back to log in" onPress={toLogin} />}
+      />
     );
   }
 
   if (done) {
-    return (
-      <AuthSuccess
-        title="Password updated"
-        message="Your password has been updated. Log in with your new password."
-        actionLabel="Continue to log in"
-        onAction={() => router.replace('/auth/login')}
-      />
-    );
+    return <AuthStatus title="Password updated" message="Log in with your new password." actionLabel="Continue to log in" onAction={toLogin} />;
   }
 
   return (
     <AuthLayout
       back={false}
       title="Set new password"
-      subtitle="Choose a new password for your SavannaFX account."
-      footer={<AuthLink label="Back to log in" disabled={submitting} onPress={() => router.replace('/auth/login')} />}
+      action={
+        <>
+          <FormError message={form.formError} errorKey={form.attempt} />
+          <Button label={submitting ? 'Updating…' : 'Reset password'} size="lg" fullWidth loading={submitting} onPress={handleSubmit} />
+        </>
+      }
+      secondary={<AuthLink label="Back to log in" disabled={submitting} onPress={toLogin} />}
     >
-      <Input
-        label="New password"
-        icon={Lock}
-        placeholder="Create a new password"
-        hint="At least 8 characters, with an uppercase letter, a lowercase letter and a number."
-        value={password}
-        onChangeText={(value) => {
-          setPassword(value);
-          if (errors.password) setErrors({});
-        }}
-        error={errors.password}
-        errorKey={errorKey}
-        secureTextEntry
-        editable={!submitting}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="new-password"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => confirmRef.current?.focus()}
-      />
-
-      <Input
-        ref={confirmRef}
+      <AuthField label="New password" {...NEW_PASSWORD} {...form.field('password', 'confirmPassword')} onBlur={undefined} editable={!submitting} />
+      <PasswordRules rules={RULES} value={password} invalid={Boolean(form.errors.password)} />
+      <AuthField
         label="Confirm password"
-        icon={Lock}
-        placeholder="Repeat your new password"
-        value={confirmPassword}
-        onChangeText={(value) => {
-          setConfirmPassword(value);
-          if (errors.confirmPassword) setErrors({});
-        }}
-        error={errors.confirmPassword}
-        errorKey={errorKey}
-        secureTextEntry
+        {...NEW_PASSWORD}
+        {...form.field('confirmPassword', handleSubmit)}
+        hint={confirmPassword && confirmPassword === password ? 'Passwords match' : undefined}
         editable={!submitting}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="new-password"
-        returnKeyType="go"
-        onSubmitEditing={() => {
-          if (!submitting) void handleSubmit();
-        }}
       />
-
-      <FormError message={errors.form} errorKey={errorKey} />
-
-      <Button label={submitting ? 'Updating...' : 'Reset password'} size="lg" fullWidth loading={submitting} onPress={handleSubmit} style={{ marginTop: Space.sm }} />
     </AuthLayout>
   );
 }

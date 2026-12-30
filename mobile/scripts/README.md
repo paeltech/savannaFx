@@ -23,7 +23,7 @@ Written to `mobile/assets/` and referenced from `mobile/app.json`.
 | `icon.png` | 1024 × 1024 | App icon. Opaque, as the App Store requires. |
 | `adaptive-icon.png` | 1024 × 1024 | Android adaptive foreground on a transparent canvas. The mark fits the 66 dp safe circle. |
 | `adaptive-icon-monochrome.png` | 1024 × 1024 | Android 13 themed icon. |
-| `splash-icon.png` | 1024 × 1024 | Reversed horizontal logo. `imageWidth` in the `expo-splash-screen` plugin sets its width in dp. Keep it at 180 or less so Android does not clip it. |
+| `splash-icon.png` | 1024 × 1024 | Reversed stacked logo. `imageWidth` in the `expo-splash-screen` plugin sets its width in dp, and `SPLASH_LOGO_WIDTH` in `app/index.tsx` must match. Keep it at 160 or less so Android does not clip it. |
 | `notification-icon.png` | 96 × 96 | White silhouette for Android notifications, tinted by the `expo-notifications` `color`. |
 | `favicon.png` | 48 × 48 | Favicon for Expo web. |
 
