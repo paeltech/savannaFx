@@ -103,7 +103,7 @@ const LatestSignal = memo(function LatestSignal({ userId }: { userId?: string })
 
 const Learning = memo(function Learning() {
   return (
-    <Section title="Learning" action={{ label: OFFERINGS.courses.cta, onPress: () => router.navigate('/academy') }}>
+    <Section title="Learning" gap={Spacing.groupWide} action={{ label: OFFERINGS.courses.cta, onPress: () => router.navigate('/academy') }}>
       <LessonCarousel />
       <GuidanceList />
     </Section>

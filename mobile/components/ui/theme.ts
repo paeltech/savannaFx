@@ -18,6 +18,8 @@ export const Spacing = {
   heading: Space.lg,
   /** Between cards and other blocks inside one section. */
   group: Space.xl,
+  /** Between distinct parts of one section, such as a carousel and the list below it. */
+  groupWide: Space.xxxl,
   /** Between cards that sit side by side, where width is scarce. */
   grid: Space.lg,
   /** Inside cards, panels and list rows. */
