@@ -34,3 +34,16 @@ export function formatPrice(value: number) {
 export function pluralize(count: number, singular: string, plural = `${singular}s`) {
   return `${count} ${count === 1 ? singular : plural}`;
 }
+
+const segment = (id: string) => encodeURIComponent(id);
+
+export const analysisHref = (id: string) => `/dashboard/trade-analysis/${segment(id)}`;
+export const signalHref = (id: string) => `/dashboard/signals/${segment(id)}`;
+export const eventHref = (id: string) => `/dashboard/events/${segment(id)}`;
+export const tipHref = (id?: string) => (id ? `/dashboard/tips?tip=${segment(id)}` : "/dashboard/tips");
+
+/** Makes a link's click area cover its nearest positioned ancestor. */
+export const stretchedLink = "after:absolute after:inset-0 after:content-['']";
+
+export const analysisTitle = (analysis: { title?: string | null; trading_pair: string }) =>
+  analysis.title || `${formatPair(analysis.trading_pair)} analysis`;

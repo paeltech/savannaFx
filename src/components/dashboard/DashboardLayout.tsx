@@ -10,7 +10,7 @@ import NotificationDropdown from "@/components/notifications/NotificationDropdow
 import { useAdmin } from "@/hooks/use-admin";
 import { useSignalAccess } from "@/hooks/use-member-data";
 import { CreateMenu, MemberAppCard } from "@/components/admin/AdminShell";
-import { isMemberView } from "@/lib/member-view";
+import { enterMemberView, isMemberView } from "@/lib/member-view";
 import { spring, tween } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import AccountMenu from "./AccountMenu";
@@ -172,6 +172,8 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const reduceMotion = useReducedMotion();
   const { isAdmin, loading: adminLoading } = useAdmin();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Only the overview sends admins home. A link to a specific member page opens that page.
+  if (isAdmin && location.pathname.startsWith("/dashboard/")) enterMemberView();
   const memberView = isMemberView();
   const onAdminPath = location.pathname.startsWith("/admin");
   // RequireAdmin already guards /admin, so the shell can render before useAdmin settles.
@@ -251,7 +253,15 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
               </>
             )}
-            <span className="truncate text-foreground">{current?.label ?? "Dashboard"}</span>
+            {current && current.to !== location.pathname ? (
+              <>
+                <Link to={current.to} className="shrink-0 rounded-sm hover:text-foreground">{current.label}</Link>
+                <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate text-foreground">Details</span>
+              </>
+            ) : (
+              <span className="truncate text-foreground">{current?.label ?? "Dashboard"}</span>
+            )}
           </p>
           <div className="flex items-center gap-1">
             {!adminShell && !["/dashboard", "/dashboard/signals"].includes(location.pathname) && <MembershipBadge />}

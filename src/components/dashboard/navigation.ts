@@ -94,6 +94,7 @@ export const adminNav: NavGroup[] = [
 export const adminBottomNav = [adminOverview, adminSignals, adminEnquiries, adminUsers];
 
 const accountPages: Record<string, string> = {
+  "/dashboard/tips": "Tips & quotes",
   "/dashboard/notifications": "Notifications",
   "/dashboard/notification-preferences": "Preferences",
   "/dashboard/delete-account": "Delete account",
@@ -107,8 +108,8 @@ export function isActivePath(pathname: string, to: string) {
 export function findNavLocation(groups: NavGroup[], pathname: string) {
   for (const group of groups) {
     const item = group.items.find((candidate) => isActivePath(pathname, candidate.to));
-    if (item) return { group: group.label, label: item.label };
+    if (item) return { group: group.label, label: item.label, to: item.to };
   }
-  if (pathname === "/debug-admin") return { group: "Admin", label: "Diagnostics" };
-  return accountPages[pathname] ? { group: "Account", label: accountPages[pathname] } : null;
+  if (pathname === "/debug-admin") return { group: "Admin", label: "Diagnostics", to: pathname };
+  return accountPages[pathname] ? { group: pathname === "/dashboard/tips" ? "Learn" : "Account", label: accountPages[pathname], to: pathname } : null;
 }

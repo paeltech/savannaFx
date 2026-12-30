@@ -17,9 +17,12 @@ import {
   ListState,
   MessageBody,
   RowAction,
+  RowLink,
   StatusTag,
   Toolbar,
 } from "@/components/admin/ui";
+import { UserLink } from "@/components/admin/details";
+import { useLinkedRecord } from "@/hooks/use-linked-record";
 import { toOptions, withAll } from "@/utils/admin";
 import { formatDate } from "@/utils/dashboard";
 
@@ -115,6 +118,7 @@ const AdminEnquiries: React.FC = () => {
     setSelectedEnquiry(enquiry);
     setIsDialogOpen(true);
   };
+  useLinkedRecord("id", enquiries, (item) => item.id, openEnquiry, "enquiry");
   const rows = filteredEnquiries ?? [];
 
   return (
@@ -137,15 +141,16 @@ const AdminEnquiries: React.FC = () => {
           label="Enquiries"
           rows={rows}
           rowKey={(enquiry) => enquiry.id}
+          onOpen={(enquiry) => () => openEnquiry(enquiry)}
           columns={[
             {
               header: "Subject",
               narrow: "title",
               className: "max-w-[300px]",
               cell: (enquiry) => (
-                <button type="button" onClick={() => openEnquiry(enquiry)} className="block w-full rounded-sm text-left hover:[&_div:first-child]:text-primary">
+                <RowLink onClick={() => openEnquiry(enquiry)}>
                   <CellStack primary={enquiry.subject} secondary={enquiry.message} />
-                </button>
+                </RowLink>
               ),
             },
             {
@@ -191,7 +196,8 @@ const AdminEnquiries: React.FC = () => {
                 ["Name", selectedEnquiry.name],
                 ["Type", getTypeLabel(selectedEnquiry.enquiry_type)],
                 ["Email", <a href={`mailto:${selectedEnquiry.email}`} className="text-primary hover:underline">{selectedEnquiry.email}</a>],
-                ["Phone", selectedEnquiry.phone],
+                ["Phone", selectedEnquiry.phone && <a href={`tel:${selectedEnquiry.phone}`} className="text-primary hover:underline">{selectedEnquiry.phone}</a>],
+                ...(selectedEnquiry.user_id ? [["Account", <UserLink id={selectedEnquiry.user_id} />] as [string, React.ReactNode]] : []),
               ]}
             />
             <MessageBody>{selectedEnquiry.message}</MessageBody>

@@ -1,12 +1,14 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { Calculator, Clock, Signal as SignalIcon } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { Calculator, Clock, ShieldCheck, Signal as SignalIcon } from "lucide-react";
 import { accessRemainingLabel, calendarDaysRemaining } from "@shared/utils/signal-payment";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import SlidingTabs from "@/components/dashboard/SlidingTabs";
 import { Reveal } from "@/components/dashboard/motion";
-import { GridSkeleton, LoadError, SearchField, Tag } from "@/components/dashboard/ui";
+import { DetailCard, DetailState } from "@/components/dashboard/detail";
+import { ArrowLink, GridSkeleton, LoadError, SearchField, Tag } from "@/components/dashboard/ui";
 import SignalCard from "@/components/signals/SignalCard";
+import SignalDetail, { SignalTags } from "@/components/signals/SignalDetail";
 import SignalPaywall from "@/components/signals/SignalPaywall";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
@@ -14,13 +16,19 @@ import RiskNote from "@/components/common/RiskNote";
 import { Button } from "@/components/ui/button";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { useSignalAccess, useSignals } from "@/hooks/use-member-data";
-import { formatDate } from "@/utils/dashboard";
+import { useAdmin } from "@/hooks/use-admin";
+import { adminLinks } from "@/utils/admin";
+import { formatDate, formatPair } from "@/utils/dashboard";
 
 type Filter = "all" | "active" | "past";
 
 const normalize = (text: string) => text.toLowerCase().replace(/[\s/]/g, "");
 
+const BACK = { to: "/dashboard/signals", label: "All signals" };
+
 const Signals: React.FC = () => {
+  const { signalId } = useParams<{ signalId: string }>();
+  const { isAdmin } = useAdmin();
   const { session } = useSupabaseSession();
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
@@ -38,6 +46,68 @@ const Signals: React.FC = () => {
     const query = normalize(search);
     return matchesFilter && (!query || normalize(`${signal.trading_pair} ${signal.title ?? ""}`).includes(query));
   });
+
+  const paywall = (
+    <>
+      {isAdmin && (
+        <div className="mb-5 flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="type-body-small flex items-start gap-2.5 text-foreground-secondary">
+            <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            This is what members without a pass see.
+          </p>
+          <ArrowLink to={signalId ? adminLinks.signal(signalId) : "/admin/signals"}>
+            {signalId ? "Open this signal in admin" : "Open signals in admin"}
+          </ArrowLink>
+        </div>
+      )}
+      <SignalPaywall onPaid={() => { refetchAccess(); }} />
+    </>
+  );
+
+  if (signalId) {
+    const signal = isPaidMember ? all.find((item) => item.id === signalId) : undefined;
+    const locked = !!access && !isPaidMember;
+    return (
+      <DashboardLayout>
+        <PageHeader
+          back={BACK}
+          title={signal ? formatPair(signal.trading_pair) : "Signals"}
+          description={signal ? signal.title : locked ? "This signal is available with a signal pass." : undefined}
+        >
+          {signal && <SignalTags signal={signal} />}
+        </PageHeader>
+        {locked ? (
+          paywall
+        ) : (
+          <DetailState
+            what="signal"
+            icon={SignalIcon}
+            back={BACK}
+            loading={accessLoading || !session?.user?.id || (isPaidMember && signalsLoading)}
+            failed={accessError || signalsError}
+            onRetry={() => (access ? refetchSignals() : refetchAccess())}
+            record={signal}
+          >
+            {(record) => (
+              <SignalDetail
+                key={record.id}
+                signal={record}
+                aside={
+                  <DetailCard title="Before you trade">
+                    <p className="type-body-small mb-4 text-muted-foreground">
+                      Work out a position size that fits the risk you are willing to take.
+                    </p>
+                    <ArrowLink to="/dashboard/lot-size">Size a position</ArrowLink>
+                  </DetailCard>
+                }
+              />
+            )}
+          </DetailState>
+        )}
+        <RiskNote variant="inline" className="mt-8" />
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>
@@ -73,7 +143,7 @@ const Signals: React.FC = () => {
       ) : accessError && !access ? (
         <LoadError what="your signal access" onRetry={() => refetchAccess()} />
       ) : !isPaidMember ? (
-        <SignalPaywall onPaid={() => { refetchAccess(); }} />
+        paywall
       ) : signalsLoading ? (
         <GridSkeleton />
       ) : signalsError && !signals ? (
@@ -118,7 +188,7 @@ const Signals: React.FC = () => {
               }
             />
           ) : (
-            <div className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
               {visible.map((signal, index) => (
                 <Reveal key={signal.id} index={index}>
                   <SignalCard signal={signal} />

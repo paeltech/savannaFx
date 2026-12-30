@@ -1,11 +1,10 @@
-import { useId, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Activity, Ban, CheckCircle2, ChevronDown, PauseCircle, ShieldAlert, Target } from "lucide-react";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { Activity, ArrowRight, Ban, CheckCircle2, PauseCircle, ShieldAlert, Target } from "lucide-react";
 import type { Signal } from "@shared/types/signal";
 import { DirectionTag, Tag, type Tone } from "@/components/dashboard/ui";
-import { tween } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-import { formatDate, formatPair, formatPrice } from "@/utils/dashboard";
+import { formatDate, formatPair, formatPrice, signalHref, stretchedLink } from "@/utils/dashboard";
 
 const statuses: Record<string, { label: string; tone: Tone; icon: typeof Activity }> = {
   active: { label: "Active", tone: "brand", icon: Activity },
@@ -15,6 +14,11 @@ const statuses: Record<string, { label: string; tone: Tone; icon: typeof Activit
 };
 
 const confidence = { low: 1, medium: 2, high: 3 };
+
+export const SignalStatusTag = ({ status }: { status: string }) => {
+  const meta = statuses[status] ?? { label: status, tone: "neutral" as Tone, icon: Activity };
+  return <Tag tone={meta.tone} icon={meta.icon}>{meta.label}</Tag>;
+};
 
 const Confidence = ({ level }: { level: Signal["confidence_level"] }) => {
   const filled = level ? confidence[level] : undefined;
@@ -31,70 +35,61 @@ const Confidence = ({ level }: { level: Signal["confidence_level"] }) => {
   );
 };
 
-const Level = ({ label, value, icon }: { label: string; value: number; icon?: ReactNode }) => (
+const Level = ({ label, value, icon, large }: { label: string; value: number; icon?: ReactNode; large?: boolean }) => (
   <div className="min-w-0">
     <dt className="type-caption flex items-center gap-1 text-muted-foreground">
       {icon}
       {label}
     </dt>
-    <dd className="mt-0.5 truncate text-[15px] font-bold tabular-nums text-foreground">{formatPrice(value)}</dd>
+    <dd className={cn("mt-0.5 truncate font-bold tabular-nums text-foreground", large ? "text-lg sm:text-2xl" : "text-[15px]")}>{formatPrice(value)}</dd>
   </div>
 );
 
-const SignalCard = ({ signal }: { signal: Signal }) => {
-  const [expanded, setExpanded] = useState(false);
-  const detailsId = useId();
-  const status = statuses[signal.status] ?? { label: signal.status, tone: "neutral" as Tone, icon: Activity };
+export const SignalLevels = ({ signal, large = false, className }: { signal: Signal; large?: boolean; className?: string }) => {
   const targets = [signal.take_profit_1, signal.take_profit_2, signal.take_profit_3]
     .map((value, index) => ({ value, label: `Target ${index + 1}` }))
     .filter((target) => target.value);
+  return (
+    <div className={cn("space-y-4 rounded-lg bg-background", large ? "p-4 sm:p-6" : "p-4", className)}>
+      <dl className="grid grid-cols-2 gap-4">
+        <Level label="Entry" value={signal.entry_price} large={large} />
+        <Level label="Stop loss" value={signal.stop_loss} large={large} icon={<ShieldAlert aria-hidden="true" className="h-3.5 w-3.5 text-loss" />} />
+      </dl>
+      {targets.length > 0 && (
+        <dl className={cn("grid gap-3 border-t border-border", large ? "grid-cols-2 pt-4 sm:grid-cols-3" : "grid-cols-3 pt-3")}>
+          {targets.map((target) => (
+            <Level key={target.label} label={target.label} value={target.value} large={large} icon={<Target aria-hidden="true" className="hidden h-3.5 w-3.5 text-gain min-[400px]:block" />} />
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+};
+
+const SignalCard = ({ signal }: { signal: Signal }) => {
+  const href = signalHref(signal.id);
   const updated =
     signal.updated_at && Math.abs(new Date(signal.updated_at).getTime() - new Date(signal.created_at).getTime()) > 60_000;
 
   return (
-    <article className="flex h-full flex-col rounded-xl border border-border bg-card">
+    <article className="group relative flex h-full flex-col rounded-xl border border-border bg-card transition-colors hover:border-border-strong">
       <div className="p-5 pb-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <h2 className="type-h3 truncate">{formatPair(signal.trading_pair)}</h2>
+            <h2 className="type-h3 truncate transition-colors group-hover:text-primary">
+              <Link to={href} className={stretchedLink} aria-label={`View ${formatPair(signal.trading_pair)} signal: ${signal.title}`}>
+                {formatPair(signal.trading_pair)}
+              </Link>
+            </h2>
             <DirectionTag direction={signal.signal_type} />
           </div>
-          <Tag tone={status.tone} icon={status.icon}>{status.label}</Tag>
+          <SignalStatusTag status={signal.status} />
         </div>
         <p className="type-body-small mt-2 text-foreground-secondary">{signal.title}</p>
+        {signal.analysis && <p className="type-body-small mt-1.5 line-clamp-2 text-muted-foreground">{signal.analysis}</p>}
       </div>
 
-      <div className="mx-5 space-y-4 rounded-lg bg-background p-4">
-        <dl className="grid grid-cols-2 gap-4">
-          <Level label="Entry" value={signal.entry_price} />
-          <Level label="Stop loss" value={signal.stop_loss} icon={<ShieldAlert aria-hidden="true" className="h-3.5 w-3.5 text-loss" />} />
-        </dl>
-        {targets.length > 0 && (
-          <dl className="grid grid-cols-3 gap-3 border-t border-border pt-3">
-            {targets.map((target) => (
-              <Level key={target.label} label={target.label} value={target.value} icon={<Target aria-hidden="true" className="hidden h-3.5 w-3.5 text-gain min-[400px]:block" />} />
-            ))}
-          </dl>
-        )}
-      </div>
-
-      <AnimatePresence initial={false}>
-        {expanded && signal.analysis && (
-          <motion.div
-            id={detailsId}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={tween("base")}
-            className="overflow-hidden"
-          >
-            <div className="px-5 pt-4">
-              <h3 className="type-label">Analysis</h3>
-              <p className="type-body-small mt-1.5 whitespace-pre-line text-foreground-secondary">{signal.analysis}</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <SignalLevels signal={signal} className="mx-5" />
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4">
         <div className="space-y-1">
@@ -113,18 +108,10 @@ const SignalCard = ({ signal }: { signal: Signal }) => {
             )}
           </p>
         </div>
-        {signal.analysis && (
-          <button
-            type="button"
-            aria-expanded={expanded}
-            aria-controls={detailsId}
-            onClick={() => setExpanded((open) => !open)}
-            className="type-label -mr-2 inline-flex h-9 items-center gap-1 rounded-md px-2 text-primary hover:bg-surface-raised"
-          >
-            {expanded ? "Hide analysis" : "Read analysis"}
-            <ChevronDown aria-hidden="true" className={cn("h-4 w-4 transition-transform duration-base", expanded && "rotate-180")} />
-          </button>
-        )}
+        <span aria-hidden="true" className="type-label inline-flex items-center gap-1.5 text-primary">
+          View signal
+          <ArrowRight className="h-4 w-4 transition-transform duration-fast group-hover:translate-x-0.5" />
+        </span>
       </div>
     </article>
   );

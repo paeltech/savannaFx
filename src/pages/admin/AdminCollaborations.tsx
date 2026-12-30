@@ -17,9 +17,12 @@ import {
   ListState,
   MessageBody,
   RowAction,
+  RowLink,
   StatusTag,
   Toolbar,
 } from "@/components/admin/ui";
+import { UserLink } from "@/components/admin/details";
+import { useLinkedRecord } from "@/hooks/use-linked-record";
 import { safeUrl, toOptions, withAll } from "@/utils/admin";
 import { formatDate } from "@/utils/dashboard";
 
@@ -123,6 +126,7 @@ const AdminCollaborations: React.FC = () => {
     setSelectedCollaboration(collab);
     setIsDialogOpen(true);
   };
+  useLinkedRecord("id", collaborations, (item) => item.id, openCollaboration, "collaboration");
   const rows = filteredCollaborations ?? [];
   const website = safeUrl(selectedCollaboration?.website);
 
@@ -146,15 +150,16 @@ const AdminCollaborations: React.FC = () => {
           label="Collaboration proposals"
           rows={rows}
           rowKey={(collab) => collab.id}
+          onOpen={(collab) => () => openCollaboration(collab)}
           columns={[
             {
               header: "Company",
               narrow: "title",
               className: "max-w-[300px]",
               cell: (collab) => (
-                <button type="button" onClick={() => openCollaboration(collab)} className="block w-full rounded-sm text-left hover:[&_div:first-child]:text-primary">
+                <RowLink onClick={() => openCollaboration(collab)}>
                   <CellStack primary={collab.company} secondary={collab.subject} />
-                </button>
+                </RowLink>
               ),
             },
             {
@@ -201,7 +206,8 @@ const AdminCollaborations: React.FC = () => {
                 ["Type", getTypeLabel(selectedCollaboration.collaboration_type)],
                 ["Name", selectedCollaboration.name],
                 ["Email", <a href={`mailto:${selectedCollaboration.email}`} className="text-primary hover:underline">{selectedCollaboration.email}</a>],
-                ["Phone", selectedCollaboration.phone],
+                ["Phone", selectedCollaboration.phone && <a href={`tel:${selectedCollaboration.phone}`} className="text-primary hover:underline">{selectedCollaboration.phone}</a>],
+                ...(selectedCollaboration.user_id ? [["Account", <UserLink id={selectedCollaboration.user_id} />] as [string, React.ReactNode]] : []),
                 [
                   "Website",
                   website ? (

@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { AnimatedBar, AnimatedNumber, Reveal } from "@/components/dashboard/motion";
-import { ArrowLink, DirectionTag, ListSkeleton, Panel } from "@/components/dashboard/ui";
+import { ArrowLink, DirectionTag, ListSkeleton, LoadError, Panel, RiskTag, Tag } from "@/components/dashboard/ui";
 import { Initials, QuietNote, StatusTag } from "@/components/admin/ui";
 import ShieldContour from "@/components/brand/ShieldContour";
 import EmptyState from "@/components/common/EmptyState";
@@ -29,11 +29,14 @@ import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import supabase from "@/integrations/supabase/client";
 import { MEMBER_APP_HREF } from "@/lib/member-view";
 import { cn } from "@/lib/utils";
-import { formatAmount, humanize, planName, statusMeta } from "@/utils/admin";
-import { formatDate, formatPair, pluralize } from "@/utils/dashboard";
+import { useLatestAnalyses } from "@/hooks/use-member-data";
+import { adminLinks, formatAmount, humanize, planName, statusMeta } from "@/utils/admin";
+import { analysisTitle, formatDate, formatPair, pluralize } from "@/utils/dashboard";
 
 const PLANS_HREF = "/admin/signals?tab=subscriptions";
+const PAYMENTS_HREF = `${PLANS_HREF}&section=payments`;
 const NEW_SIGNAL_HREF = "/admin/signals?new=1";
+const NEW_ANALYSIS_HREF = "/admin/trade-analyses?new=1";
 
 const greeting = (hour: number) => (hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
 
@@ -200,7 +203,7 @@ const AttentionPanel = ({ data }: { data?: Overview }) => {
           label: "Payments waiting",
           detail: `PIN not entered · ${data.failedPayments} failed`,
           value: data.pendingPayments,
-          to: PLANS_HREF,
+          to: PAYMENTS_HREF,
         },
       ]
     : [];
@@ -282,7 +285,7 @@ const PaymentOutcomes = ({ payments }: { payments: PaymentRow[] }) => {
 };
 
 const PaymentsPanel = ({ data, onRetry }: { data?: Overview; onRetry: () => void }) => (
-  <Panel title="Latest payments" action={<ArrowLink to={PLANS_HREF}>Plans & access</ArrowLink>} className="flex-1 overflow-hidden">
+  <Panel title="Latest payments" action={<ArrowLink to={PAYMENTS_HREF}>All payments</ArrowLink>} className="flex-1 overflow-hidden">
     {!data ? (
       <ListSkeleton className="px-5 pb-5" />
     ) : data.paymentsError ? (
@@ -313,21 +316,23 @@ const PaymentsPanel = ({ data, onRetry }: { data?: Overview; onRetry: () => void
       <>
       <ul className="divide-y divide-border border-t border-border">
         {data.payments.map((payment) => (
-          <li key={payment.id} className="flex items-center gap-4 px-5 py-3.5">
-            <span aria-hidden="true" className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface-raised text-muted-foreground sm:flex">
-              <Wallet className="h-[18px] w-[18px]" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="type-label truncate tabular-nums">{payment.phone_number}</p>
-              <p className="type-caption mt-0.5 text-muted-foreground">
-                {planName(payment.subscription_type)} pass · {formatDate(payment.created_at, "d MMM yyyy, HH:mm")}
-              </p>
-              {payment.failure_reason && <p className="type-caption mt-1 break-words text-loss">{payment.failure_reason}</p>}
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row-reverse sm:items-center sm:gap-5">
-              <p className="type-label tabular-nums sm:w-28 sm:text-right">{formatAmount(payment.amount, payment.currency)}</p>
-              <span className="sm:w-24"><StatusTag status={payment.status} /></span>
-            </div>
+          <li key={payment.id}>
+            <Link to={adminLinks.payment(payment.id)} className={rowClass}>
+              <span aria-hidden="true" className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface-raised text-muted-foreground sm:flex">
+                <Wallet className="h-[18px] w-[18px]" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="type-label truncate tabular-nums">{payment.phone_number}</p>
+                <p className="type-caption mt-0.5 text-muted-foreground">
+                  {planName(payment.subscription_type)} pass · {formatDate(payment.created_at, "d MMM yyyy, HH:mm")}
+                </p>
+                {payment.failure_reason && <p className="type-caption mt-1 break-words text-loss">{payment.failure_reason}</p>}
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row-reverse sm:items-center sm:gap-5">
+                <p className="type-label tabular-nums sm:w-28 sm:text-right">{formatAmount(payment.amount, payment.currency)}</p>
+                <span className="sm:w-24"><StatusTag status={payment.status} /></span>
+              </div>
+            </Link>
           </li>
         ))}
       </ul>
@@ -347,7 +352,7 @@ const EnquiriesPanel = ({ data }: { data?: Overview }) => (
       <ul className="divide-y divide-border border-t border-border">
         {data.enquiries.map((enquiry) => (
           <li key={enquiry.id}>
-            <Link to="/admin/enquiries" className={rowClass}>
+            <Link to={adminLinks.enquiry(enquiry.id)} className={rowClass}>
               <Initials name={enquiry.name} />
               <div className="min-w-0 flex-1">
                 <p className="type-label truncate">{enquiry.subject}</p>
@@ -396,7 +401,7 @@ const SignalsPanel = ({ data }: { data?: Overview }) => {
           <ul className="divide-y divide-border border-t border-border">
             {data.signals.map((signal) => (
               <li key={signal.id}>
-                <Link to="/admin/signals" className={cn(rowClass, "gap-3 py-3")}>
+                <Link to={adminLinks.signal(signal.id)} className={cn(rowClass, "gap-3 py-3")}>
                   {quiet ? (
                     <>
                       <span className="type-label w-[72px] shrink-0 text-foreground-secondary">{formatPair(signal.trading_pair)}</span>
@@ -425,8 +430,59 @@ const SignalsPanel = ({ data }: { data?: Overview }) => {
   );
 };
 
+const AnalysesPanel = () => {
+  const { data, isLoading, isError, refetch } = useLatestAnalyses(4);
+  return (
+    <Panel title="Recent analyses" action={<ArrowLink to="/admin/trade-analyses">Manage</ArrowLink>} className="overflow-hidden">
+      {isLoading ? (
+        <ListSkeleton rows={2} className="px-5 pb-5" />
+      ) : isError ? (
+        <LoadError nested what="analyses" onRetry={() => refetch()} />
+      ) : !data?.length ? (
+        <EmptyState
+          compact
+          plain
+          icon={LineChart}
+          className="pb-8"
+          title="No analysis published"
+          description="Analyses you publish will be listed here."
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link to={NEW_ANALYSIS_HREF}>Write an analysis</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="grid gap-3 px-5 pb-5 sm:grid-cols-2 xl:grid-cols-4">
+          {data.map((analysis) => (
+            <li key={analysis.id} className="min-w-0">
+              <Link
+                to={adminLinks.analysis(analysis.id)}
+                className="group flex h-full flex-col gap-3 rounded-lg border border-border bg-background p-4 transition-colors hover:border-border-strong"
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <Tag tone="brand">{formatPair(analysis.trading_pair)}</Tag>
+                  <RiskTag level={analysis.risk_level} />
+                </span>
+                <span className="min-w-0">
+                  <span className="type-label line-clamp-2 break-words transition-colors group-hover:text-primary">{analysisTitle(analysis)}</span>
+                  {analysis.summary && <span className="type-caption mt-1 line-clamp-2 break-words text-muted-foreground">{analysis.summary}</span>}
+                </span>
+                <span className="type-caption mt-auto flex items-center justify-between text-foreground-subtle">
+                  {formatDate(analysis.analysis_date)}
+                  <ChevronRight aria-hidden="true" className="h-4 w-4" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+};
+
 const shortcuts: { to: string; icon: LucideIcon; label: string; detail: string }[] = [
-  { to: "/admin/trade-analyses?new=1", icon: LineChart, label: "Write an analysis", detail: "Publish a market note" },
+  { to: NEW_ANALYSIS_HREF, icon: LineChart, label: "Write an analysis", detail: "Publish a market note" },
   { to: PLANS_HREF, icon: Wallet, label: "Review plans", detail: "Prices and member access" },
   { to: "/admin/users", icon: UsersRound, label: "Manage users", detail: "Accounts and roles" },
 ];
@@ -565,6 +621,9 @@ const AdminDashboard: React.FC = () => {
         <Reveal index={3} className="flex min-w-0 flex-col gap-5">
           <EnquiriesPanel data={data} />
           <SignalsPanel data={data} />
+        </Reveal>
+        <Reveal index={4} className="min-w-0 xl:col-span-3">
+          <AnalysesPanel />
         </Reveal>
       </div>
 

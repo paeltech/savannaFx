@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { format, isSameDay, parseISO } from "date-fns";
-import { BarChart3, Calculator, CalendarDays, ChevronRight, LineChart, Lock, Signal as SignalIcon } from "lucide-react";
+import { ArrowRight, BarChart3, Calculator, CalendarDays, ChevronRight, LineChart, Lock, Signal as SignalIcon } from "lucide-react";
 import { accessRemainingLabel, calendarDaysRemaining } from "@shared/utils/signal-payment";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { AnimatedNumber, Reveal } from "@/components/dashboard/motion";
@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { useDailyTip, useEvents, useLatestAnalyses, useSignalAccess, useSignals, type MemberEvent } from "@/hooks/use-member-data";
-import { formatDate, formatPair, formatPrice } from "@/utils/dashboard";
+import { analysisHref, analysisTitle, eventHref, formatDate, formatPair, formatPrice, signalHref, stretchedLink, tipHref } from "@/utils/dashboard";
 
 const greeting = (hour: number) => (hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
 
@@ -115,7 +115,7 @@ const SignalAccessPanel = () => {
           <ul className="divide-y divide-border border-t border-border">
             {active.slice(0, 3).map((signal) => (
               <li key={signal.id}>
-                <Link to="/dashboard/signals" className={rowClass}>
+                <Link to={signalHref(signal.id)} className={rowClass}>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="type-label">{formatPair(signal.trading_pair)}</span>
@@ -165,12 +165,20 @@ const DailyTip = () => {
           <div className="h-4 w-full rounded bg-muted" />
         </div>
       ) : (
-        <div className="mt-5">
-          <h2 className="type-h2">{tip?.title ?? "Clarity before action."}</h2>
-          <p className="type-body-small mt-3 line-clamp-5 text-foreground-secondary">
-            {tip?.body ?? "Understand the context and the risk before you commit. A repeatable process matters more than any single trade."}
-          </p>
-        </div>
+        <>
+          <div className="mt-5">
+            <h2 className="type-h2">{tip?.title ?? "Clarity before action."}</h2>
+            <p className="type-body-small mt-3 line-clamp-4 text-foreground-secondary">
+              {tip?.body ?? "Understand the context and the risk before you commit. A repeatable process matters more than any single trade."}
+            </p>
+          </div>
+          {tip && (
+            <Link to={tipHref(tip.id)} className={`type-label mt-auto inline-flex items-center gap-1.5 pt-5 ${stretchedLink}`}>
+              Read more tips
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          )}
+        </>
       )}
     </section>
   );
@@ -190,15 +198,12 @@ const LatestAnalysis = () => {
         <ul className="divide-y divide-border border-t border-border">
           {data.slice(0, 4).map((item) => (
             <li key={item.id}>
-              <Link
-                to={`/dashboard/trade-analysis?pair=${item.trading_pair}&date=${item.analysis_date}`}
-                className={rowClass}
-              >
+              <Link to={analysisHref(item.id)} className={rowClass}>
                 <span className="w-[76px] shrink-0 rounded-sm bg-surface-raised py-1 text-center text-xs font-bold">
                   {formatPair(item.trading_pair)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="type-label truncate">{item.title}</p>
+                  <p className="type-label truncate">{analysisTitle(item)}</p>
                   <p className="type-body-small mt-0.5 truncate text-muted-foreground">
                     <span className="text-foreground-subtle">{formatDate(item.analysis_date, "d MMM")}</span>
                     {item.summary && ` · ${item.summary}`}
@@ -207,6 +212,7 @@ const LatestAnalysis = () => {
                 <span className="hidden sm:block">
                   <RiskTag level={item.risk_level} />
                 </span>
+                <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-foreground-subtle" />
               </Link>
             </li>
           ))}
@@ -239,7 +245,7 @@ const UpcomingEvents = () => {
         <ul className="grid divide-y divide-border border-t border-border lg:grid-cols-3 lg:divide-x lg:divide-y-0">
           {upcoming.map((event) => (
             <li key={event.id}>
-              <Link to={`/dashboard/events/${event.id}`} className={rowClass}>
+              <Link to={eventHref(event.id)} className={rowClass}>
                 <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-md bg-surface-raised">
                   {event.start_date ? (
                     <>

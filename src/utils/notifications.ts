@@ -1,6 +1,6 @@
 import supabase from "@/integrations/supabase/client";
 import { Signal, CalendarDays, Megaphone, Settings, Lightbulb } from "lucide-react";
-import { formatDate } from "./dashboard";
+import { analysisHref, eventHref, formatDate, signalHref, tipHref } from "./dashboard";
 
 export type NotificationType = 'signal' | 'event' | 'announcement' | 'system' | 'tip';
 
@@ -153,4 +153,53 @@ export function formatEventNotification(event: {
     title: `New event: ${event.title}`,
     message: `${event.event_type} event starting ${formatDate(event.start_date)}.`,
   };
+}
+
+const mobileSections = new Map([
+  ["signals", "/dashboard/signals"],
+  ["events", "/dashboard/events"],
+  ["analysis", "/dashboard/trade-analysis"],
+  ["tips", "/dashboard/tips"],
+]);
+
+/** Maps a stored link, including mobile-style paths, onto a web route. */
+function resolveActionUrl(url: string | null | undefined) {
+  const value = url?.trim();
+  if (!value) return null;
+  let path = value;
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      if (parsed.origin !== window.location.origin) return null;
+      path = `${parsed.pathname}${parsed.search}`;
+    } catch {
+      return null;
+    }
+  }
+  if (!path.startsWith("/") || path.startsWith("//")) return null;
+  const match = path.match(/^\/([a-z-]+)(.*)$/);
+  const section = match && mobileSections.get(match[1]);
+  if (!section) return path;
+  return match[1] === "tips" ? section : `${section}${match[2]}`;
+}
+
+/**
+ * Where a notification leads. Database triggers store only metadata, and
+ * admin-created signal notifications link to the list, so metadata wins.
+ */
+export function getNotificationHref(notification: Pick<NotificationData, "notification_type" | "action_url" | "metadata">) {
+  const meta = notification.metadata && typeof notification.metadata === "object" ? notification.metadata : {};
+  const id = (key: string) => (typeof meta[key] === "string" && meta[key] ? (meta[key] as string) : null);
+
+  if (id("analysis_id")) return analysisHref(id("analysis_id"));
+  if (id("signal_id")) return signalHref(id("signal_id"));
+  if (id("event_id")) return eventHref(id("event_id"));
+  if (id("tip_id")) return tipHref(id("tip_id"));
+
+  const stored = resolveActionUrl(notification.action_url);
+  if (stored) return stored;
+  if (notification.notification_type === "signal") return "/dashboard/signals";
+  if (notification.notification_type === "event") return "/dashboard/events";
+  if (notification.notification_type === "tip") return tipHref();
+  return null;
 }

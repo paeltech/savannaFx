@@ -1,10 +1,11 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { tween } from "@/lib/animations";
 import {
+  getNotificationHref,
   getNotificationIcon,
   getNotificationColor,
   formatRelativeTime,
@@ -30,17 +31,20 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
   const Icon = getNotificationIcon(notification.notification_type);
   const iconColor = getNotificationColor(notification.notification_type);
 
+  // In the dropdown, messages are cut short, so unlinked ones open the full list.
+  const href = getNotificationHref(notification) ?? (compact ? "/dashboard/notifications" : null);
+
   const handleClick = () => {
     if (!notification.read) {
       markAsReadMutation.mutate(notification.id);
     }
-    if (notification.action_url) {
-      navigate(notification.action_url);
+    if (href) {
+      navigate(href);
       onClose?.();
     }
   };
 
-  const interactive = !notification.read || !!notification.action_url;
+  const interactive = !notification.read || !!href;
 
   return (
     <motion.div
@@ -70,7 +74,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
                 <span className="sr-only">Unread:</span>
               </span>
             )}
-            <span className={cn("truncate text-sm", notification.read ? "text-foreground-secondary" : "font-bold text-foreground")}>
+            <span className={cn("text-sm", compact ? "truncate" : "break-words", notification.read ? "text-foreground-secondary" : "font-bold text-foreground")}>
               {notification.title}
             </span>
           </span>
@@ -81,6 +85,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
             {formatRelativeTime(notification.created_at)}
           </span>
         </span>
+        {href && <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 self-center text-foreground-subtle" />}
       </button>
       <button
         type="button"

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Lightbulb, Plus, Quote } from "lucide-react";
+import { Eye, Lightbulb, Pencil, Plus, Quote } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
 import { Button } from "@/components/ui/button";
@@ -10,12 +10,12 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Reveal } from "@/components/dashboard/motion";
 import { GridSkeleton, SearchField, Tag } from "@/components/dashboard/ui";
-import { AdminDialog, AdminPage, AdminSelect, EditDeleteActions, FilterTabs, ListState, StatusTag, Toolbar } from "@/components/admin/ui";
+import { AdminDialog, AdminPage, AdminSelect, DialogActions, EditDeleteActions, FilterTabs, ListState, MessageBody, RowAction, StatusTag, Toolbar } from "@/components/admin/ui";
 import { Columns, SubmitActions, ToggleRow } from "@/components/admin/fields";
 import { useCreateShortcut } from "@/hooks/use-create-shortcut";
 import { cn } from "@/lib/utils";
 import { toOptions, withAll } from "@/utils/admin";
-import { formatDate } from "@/utils/dashboard";
+import { formatDate, stretchedLink } from "@/utils/dashboard";
 
 const kindOptions = toOptions(["tip", "quote"]);
 const activeOptions = withAll(toOptions(["active", "inactive"]), "All statuses");
@@ -47,6 +47,12 @@ const AdminTips: React.FC = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<TradingTip | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [viewed, setViewed] = useState<TradingTip | null>(null);
+  const [viewOpen, setViewOpen] = useState(false);
+  const openView = (tip: TradingTip) => {
+    setViewed(tip);
+    setViewOpen(true);
+  };
   const queryClient = useQueryClient();
 
   const { data: tips, isLoading, isError, refetch } = useQuery<TradingTip[]>({
@@ -203,7 +209,7 @@ const AdminTips: React.FC = () => {
             const isQuote = tip.content_kind === "quote";
             return (
               <Reveal key={tip.id} index={index}>
-                <article className="flex h-full flex-col rounded-xl border border-border bg-card">
+                <article className="group relative flex h-full flex-col rounded-xl border border-border bg-card transition-colors hover:border-border-strong">
                   <div className="flex-1 p-5">
                     <div className="flex items-center gap-2">
                       <Tag tone={isQuote ? "info" : "brand"} icon={isQuote ? Quote : Lightbulb}>{isQuote ? "Quote" : "Tip"}</Tag>
@@ -211,15 +217,18 @@ const AdminTips: React.FC = () => {
                       <span className="type-caption ml-auto tabular-nums text-foreground-subtle" title="Sort order">#{tip.sort_order}</span>
                     </div>
                     <div className={cn("mt-4", !tip.active && "opacity-60")}>
-                      <h2 className="type-h4 break-words">{tip.title}</h2>
+                      <h2 className="type-h4 break-words transition-colors group-hover:text-primary">
+                        <button type="button" onClick={() => openView(tip)} className={cn("text-left", stretchedLink)}>{tip.title}</button>
+                      </h2>
                       <p className={cn("type-body-small mt-2 line-clamp-5 whitespace-pre-line break-words text-foreground-secondary", isQuote && "border-l-2 border-border-strong pl-3")}>
                         {tip.body}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-border py-1.5 pl-5 pr-2">
-                    <span className="type-caption text-foreground-subtle">{formatDate(tip.created_at)}</span>
-                    <div className="flex">
+                  <div className="relative flex items-center justify-between gap-2 border-t border-border py-1.5 pl-5 pr-2">
+                    <span className="type-caption hidden text-foreground-subtle xl:block">{formatDate(tip.created_at)}</span>
+                    <div className="ml-auto flex">
+                      <RowAction icon={Eye} label="View" target={tip.title} onClick={() => openView(tip)} />
                       <EditDeleteActions
                         target={tip.title}
                         onEdit={() => openEdit(tip)}
@@ -281,6 +290,26 @@ const AdminTips: React.FC = () => {
           </ToggleRow>
         </div>
         <SubmitActions submitLabel="Save" pending={saveMutation.isPending} onCancel={closeDialog} onSubmit={handleSave} />
+      </AdminDialog>
+
+      <AdminDialog
+        open={viewOpen}
+        onOpenChange={setViewOpen}
+        title={viewed?.title}
+        description={viewed ? `${viewed.content_kind === "quote" ? "Quote" : "Tip"} · Added ${formatDate(viewed.created_at)} · Order #${viewed.sort_order}` : ""}
+      >
+        {viewed && (
+          <>
+            <StatusTag status={viewed.active ? "active" : "inactive"} />
+            <MessageBody>{viewed.body}</MessageBody>
+            <DialogActions>
+              <Button variant="ghost" onClick={() => setViewOpen(false)}>Close</Button>
+              <Button variant="outline" onClick={() => { setViewOpen(false); openEdit(viewed); }}>
+                <Pencil aria-hidden="true" /> Edit
+              </Button>
+            </DialogActions>
+          </>
+        )}
       </AdminDialog>
     </AdminPage>
   );

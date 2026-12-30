@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { Calendar, CalendarX, CheckCircle2, Clock, Loader2, MapPin, Star, Users } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { AnimatedBar } from "@/components/dashboard/motion";
-import { IconTile, PatternCover, Tag } from "@/components/dashboard/ui";
+import { ArrowLink, IconTile, LoadError, PatternCover, Tag } from "@/components/dashboard/ui";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import RiskNote from "@/components/common/RiskNote";
@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
+import { useAdmin } from "@/hooks/use-admin";
+import { adminLinks } from "@/utils/admin";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 
 interface Event {
@@ -50,7 +52,8 @@ const EventDetails: React.FC = () => {
   const queryClient = useQueryClient();
   const [isRegistering, setIsRegistering] = useState(false);
 
-  const { data: event, isLoading } = useQuery<Event>({
+  const { isAdmin } = useAdmin();
+  const { data: event, isLoading, error, refetch } = useQuery<Event>({
     queryKey: ["event", eventId],
     queryFn: async () => {
       if (!eventId) throw new Error("Event ID is required");
@@ -61,10 +64,12 @@ const EventDetails: React.FC = () => {
         .select("*")
         .eq("id", eventId)
         .eq("status", "published")
-        .single();
+        .maybeSingle();
 
+      // 22P02: the id in the link is not a UUID.
+      if (eventError?.code === "22P02") return null;
       if (eventError) throw eventError;
-      if (!eventData) throw new Error("Event not found");
+      if (!eventData) return null;
 
       // Get registration count
       const { count } = await supabase
@@ -93,6 +98,7 @@ const EventDetails: React.FC = () => {
       };
     },
     enabled: !!eventId,
+    retry: 1,
   });
 
   const registrationMutation = useMutation({
@@ -165,6 +171,17 @@ const EventDetails: React.FC = () => {
     );
   }
 
+  const manage = isAdmin && eventId && <ArrowLink to={adminLinks.event(eventId)}>Manage in admin</ArrowLink>;
+
+  if (!event && error) {
+    return (
+      <DashboardLayout>
+        <PageHeader back={{ to: "/dashboard/events", label: "All events" }} title="Event" />
+        <LoadError what="this event" onRetry={() => refetch()} />
+      </DashboardLayout>
+    );
+  }
+
   if (!event) {
     return (
       <DashboardLayout>
@@ -173,9 +190,12 @@ const EventDetails: React.FC = () => {
           title="Event not found"
           description="This event doesn't exist or is no longer available."
           action={
-            <Button asChild>
-              <Link to="/dashboard/events">Back to events</Link>
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <Button asChild>
+                <Link to="/dashboard/events">Back to events</Link>
+              </Button>
+              {manage}
+            </div>
           }
         />
       </DashboardLayout>
@@ -192,7 +212,7 @@ const EventDetails: React.FC = () => {
     (!event.registration_start_date || new Date(event.registration_start_date) <= now) &&
     (!event.registration_end_date || new Date(event.registration_end_date) >= now);
 
-  const price = event.price_type === "Free" ? "Free" : `$${event.price.toFixed(2)}`;
+  const price = event.price_type === "Free" ? "Free" : `$${Number(event.price ?? 0).toFixed(2)}`;
   const details = [
     event.start_date && { icon: Calendar, label: "Starts", value: format(new Date(event.start_date), "EEEE d MMMM yyyy, HH:mm") },
     event.end_date && { icon: Clock, label: "Ends", value: format(new Date(event.end_date), "EEEE d MMMM yyyy, HH:mm") },
@@ -206,6 +226,7 @@ const EventDetails: React.FC = () => {
         back={{ to: "/dashboard/events", label: "All events" }}
         title={event.title}
         description={`Hosted by ${event.organizer}`}
+        actions={manage || undefined}
       >
         <div className="flex flex-wrap gap-2">
           {event.is_featured && <Tag tone="brand" icon={Star}>Featured</Tag>}

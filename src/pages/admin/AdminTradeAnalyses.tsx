@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,11 +11,14 @@ import { showSuccess, showError } from "@/utils/toast";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { Button } from "@/components/ui/button";
 import { RiskTag, SearchField, Tag } from "@/components/dashboard/ui";
-import { AdminDialog, AdminPage, CellStack, DataTable, EditDeleteActions, ListState, Toolbar } from "@/components/admin/ui";
+import { AdminDialog, AdminPage, CellStack, DataTable, DetailActions, EditDeleteActions, ListState, RowLink, Toolbar } from "@/components/admin/ui";
+import { AdminAnalysisDetail } from "@/components/admin/details";
+import { AnalysisTags } from "@/components/dashboard/AnalysisPage";
+import { DetailState } from "@/components/dashboard/detail";
 import { AdminForm, AreaField, ChoiceField, Columns, ImageField, InputField, NumberField } from "@/components/admin/fields";
 import { useCreateShortcut } from "@/hooks/use-create-shortcut";
-import { formatUsd, toOptions } from "@/utils/admin";
-import { formatDate, formatPair, pluralize } from "@/utils/dashboard";
+import { adminLinks, formatUsd, toOptions } from "@/utils/admin";
+import { analysisHref, analysisTitle, formatDate, formatPair, pluralize } from "@/utils/dashboard";
 
 interface TradeAnalysis {
   id: string;
@@ -61,7 +65,11 @@ const TRADING_PAIRS = [
   "BTCUSD",
 ];
 
+const BACK = { to: "/admin/trade-analyses", label: "All analyses" };
+
 const AdminTradeAnalyses: React.FC = () => {
+  const { analysisId } = useParams<{ analysisId: string }>();
+  const navigate = useNavigate();
   const { session } = useSupabaseSession();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedAnalysis, setSelectedAnalysis] = useState<TradeAnalysis | null>(null);
@@ -257,6 +265,7 @@ const AdminTradeAnalyses: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-trade-analyses"] });
       showSuccess("Trade analysis deleted successfully");
+      if (analysisId) navigate(BACK.to, { replace: true });
     },
     onError: (error: any) => {
       showError(error.message || "Failed to delete analysis");
@@ -319,17 +328,13 @@ const AdminTradeAnalyses: React.FC = () => {
 
   useCreateShortcut(handleCreate);
   const rows = filteredAnalyses ?? [];
+  const current = analysisId ? analyses?.find((analysis) => analysis.id === analysisId) : undefined;
+  const handleDelete = (id: string) => {
+    if (confirm("Are you sure you want to delete this analysis?")) deleteMutation.mutate(id);
+  };
 
-  return (
-    <AdminPage
-      title="Trade analyses"
-      description="Write and manage the market analysis members read."
-      actions={
-        <Button onClick={handleCreate} className="font-bold">
-          <Plus aria-hidden="true" /> New analysis
-        </Button>
-      }
-    >
+  const list = (
+    <>
       <Toolbar>
         <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search pair, title or content" className="md:w-80" />
         {analyses && analyses.length > 0 && (
@@ -356,28 +361,31 @@ const AdminTradeAnalyses: React.FC = () => {
           dense
           rows={rows}
           rowKey={(analysis) => analysis.id}
+          onOpen={(analysis) => adminLinks.analysis(analysis.id)}
           columns={[
             {
               header: "Analysis",
               narrow: "title",
               className: "max-w-[460px]",
               cell: (analysis) => (
-                <div className="flex items-center gap-4">
-                  <div className="hidden h-12 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-background sm:flex">
-                    {analysis.chart_image_url ? (
-                      <img src={analysis.chart_image_url} alt="Chart" loading="lazy" className="h-full w-full object-cover" />
-                    ) : (
-                      <ImageOff aria-label="No chart" className="h-4 w-4 text-foreground-subtle" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1.5 flex items-center gap-2">
-                      <Tag tone="brand">{formatPair(analysis.trading_pair)}</Tag>
-                      <span className="type-caption text-foreground-subtle sm:hidden">{analysis.chart_image_url ? "With chart" : "No chart"}</span>
+                <RowLink to={adminLinks.analysis(analysis.id)}>
+                  <div className="flex items-center gap-4">
+                    <div className="hidden h-12 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-background sm:flex">
+                      {analysis.chart_image_url ? (
+                        <img src={analysis.chart_image_url} alt="Chart" loading="lazy" className="h-full w-full object-cover" />
+                      ) : (
+                        <ImageOff aria-label="No chart" className="h-4 w-4 text-foreground-subtle" />
+                      )}
                     </div>
-                    <CellStack primary={analysis.title} secondary={analysis.summary} />
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1.5 flex items-center gap-2">
+                        <Tag tone="brand">{formatPair(analysis.trading_pair)}</Tag>
+                        <span className="type-caption text-foreground-subtle sm:hidden">{analysis.chart_image_url ? "With chart" : "No chart"}</span>
+                      </div>
+                      <CellStack primary={analysis.title} secondary={analysis.summary} />
+                    </div>
                   </div>
-                </div>
+                </RowLink>
               ),
             },
             {
@@ -391,14 +399,54 @@ const AdminTradeAnalyses: React.FC = () => {
           actions={(analysis) => (
             <EditDeleteActions
               target={analysis.title}
+              viewHref={adminLinks.analysis(analysis.id)}
               onEdit={() => handleEdit(analysis)}
-              onDelete={() => {
-                if (confirm("Are you sure you want to delete this analysis?")) deleteMutation.mutate(analysis.id);
-              }}
+              onDelete={() => handleDelete(analysis.id)}
             />
           )}
         />
       </ListState>
+    </>
+  );
+
+  return (
+    <AdminPage
+      back={analysisId ? BACK : undefined}
+      title={analysisId ? (current ? analysisTitle(current) : "Trade analysis") : "Trade analyses"}
+      description={analysisId ? undefined : "Write and manage the market analysis members read."}
+      tags={current && <AnalysisTags analysis={current} />}
+      actions={
+        analysisId ? (
+          current && (
+            <DetailActions
+              memberHref={analysisHref(current.id)}
+              onEdit={() => handleEdit(current)}
+              onDelete={() => handleDelete(current.id)}
+              deleting={deleteMutation.isPending}
+            />
+          )
+        ) : (
+          <Button onClick={handleCreate} className="font-bold">
+            <Plus aria-hidden="true" /> New analysis
+          </Button>
+        )
+      }
+    >
+      {analysisId ? (
+        <DetailState
+          what="analysis"
+          icon={LineChart}
+          back={BACK}
+          loading={isLoading}
+          failed={isError}
+          onRetry={() => refetch()}
+          record={current}
+        >
+          {(analysis) => <AdminAnalysisDetail key={analysis.id} analysis={analysis} all={analyses} />}
+        </DetailState>
+      ) : (
+        list
+      )}
 
       <AdminDialog
         open={isDialogOpen}

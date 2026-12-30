@@ -1,11 +1,12 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ShoppingCart } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
 import { SearchField, Tag } from "@/components/dashboard/ui";
-import { AdminPage, AdminSelect, CellStack, DataTable, FilterTabs, ListState, StatStrip, StatusTag, Toolbar } from "@/components/admin/ui";
-import { formatUsd, shortId, statusMeta, toOptions, withAll } from "@/utils/admin";
+import { AdminPage, AdminSelect, CellStack, DataTable, FilterTabs, InlineLink, ListState, RowLink, StatStrip, StatusTag, Toolbar } from "@/components/admin/ui";
+import { adminLinks, formatUsd, shortId, statusMeta, toOptions, withAll } from "@/utils/admin";
 import { formatDate, formatPair } from "@/utils/dashboard";
 
 const statusOptions = toOptions(["pending", "completed", "failed", "refunded"]);
@@ -29,7 +30,8 @@ interface Purchase {
 
 const AdminPurchases: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [params] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(() => params.get("q") ?? "");
   const queryClient = useQueryClient();
 
   const { data: purchases, isLoading, isError, refetch } = useQuery<Purchase[]>({
@@ -84,8 +86,9 @@ const AdminPurchases: React.FC = () => {
     if (!searchQuery) return true;
     const query = searchQuery.toLowerCase();
     return (
-      purchase.trade_analysis.trading_pair.toLowerCase().includes(query) ||
-      purchase.trade_analysis.title.toLowerCase().includes(query) ||
+      purchase.trade_analysis?.trading_pair.toLowerCase().includes(query) ||
+      purchase.trade_analysis?.title.toLowerCase().includes(query) ||
+      purchase.trade_analysis_id.toLowerCase() === query ||
       purchase.payment_reference?.toLowerCase().includes(query) ||
       purchase.user_id.toLowerCase().includes(query)
     );
@@ -130,19 +133,26 @@ const AdminPurchases: React.FC = () => {
           label="Purchases"
           rows={rows}
           rowKey={(purchase) => purchase.id}
+          onOpen={(purchase) => (purchase.trade_analysis ? adminLinks.analysis(purchase.trade_analysis_id) : adminLinks.user(purchase.user_id))}
           columns={[
             {
               header: "Analysis",
               narrow: "title",
               className: "max-w-[340px]",
               cell: (purchase) => (
-                <div className="flex items-center gap-3">
-                  <Tag className="w-[72px] justify-center">{formatPair(purchase.trade_analysis.trading_pair)}</Tag>
-                  <CellStack primary={purchase.trade_analysis.title} secondary={`Analysis for ${formatDate(purchase.trade_analysis.analysis_date)}`} />
-                </div>
+                purchase.trade_analysis ? (
+                  <RowLink to={adminLinks.analysis(purchase.trade_analysis_id)}>
+                    <div className="flex items-center gap-3">
+                      <Tag className="w-[72px] justify-center">{formatPair(purchase.trade_analysis.trading_pair)}</Tag>
+                      <CellStack primary={purchase.trade_analysis.title} secondary={`Analysis for ${formatDate(purchase.trade_analysis.analysis_date)}`} />
+                    </div>
+                  </RowLink>
+                ) : (
+                  <CellStack primary="Analysis unavailable" />
+                )
               ),
             },
-            { header: "Buyer", cell: (purchase) => <span title={purchase.user_id} className="font-mono text-xs">{shortId(purchase.user_id)}</span> },
+            { header: "Buyer", cell: (purchase) => <InlineLink to={adminLinks.user(purchase.user_id)} title="View buyer" className="font-mono text-xs">{shortId(purchase.user_id)}</InlineLink> },
             {
               header: "Payment",
               className: "max-w-[180px]",
@@ -163,7 +173,7 @@ const AdminPurchases: React.FC = () => {
                   <StatusTag status="completed" />
                 ) : (
                   <AdminSelect
-                    label={`Status of ${purchase.trade_analysis.title}`}
+                    label={`Status of ${purchase.trade_analysis?.title ?? "purchase"}`}
                     options={statusOptions}
                     value={purchase.payment_status}
                     onChange={(value) => updateStatusMutation.mutate({ id: purchase.id, status: value as Purchase["payment_status"] })}

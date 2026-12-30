@@ -10,6 +10,9 @@ const statuses: Record<string, { label: string; tone: Tone }> = {
   approved: { label: "Approved", tone: "gain" },
   cancelled: { label: "Cancelled", tone: "loss" },
   closed: { label: "Closed", tone: "neutral" },
+  attended: { label: "Attended", tone: "gain" },
+  confirmed: { label: "Confirmed", tone: "gain" },
+  no_show: { label: "No show", tone: "warning" },
   completed: { label: "Completed", tone: "gain" },
   draft: { label: "Draft", tone: "neutral" },
   expired: { label: "Expired", tone: "neutral" },
@@ -52,3 +55,19 @@ export const shortId = (id: string) => `${id.substring(0, 8)}…`;
 export const safeUrl = (url: string | null | undefined) => (url && /^https?:\/\//i.test(url.trim()) ? url.trim() : null);
 
 export const planName = (type: string) => (type === "per_pip" ? "Per pip" : humanize(type));
+
+const segment = (id: string) => encodeURIComponent(id);
+
+export const adminLinks = {
+  analysis: (id: string) => `/admin/trade-analyses/${segment(id)}`,
+  signal: (id: string) => `/admin/signals/${segment(id)}`,
+  event: (id: string) => `/admin/events/${segment(id)}`,
+  enquiry: (id: string) => `/admin/enquiries?id=${segment(id)}`,
+  payment: (id: string) => `/admin/signals?tab=subscriptions&payment=${segment(id)}`,
+  user: (id: string) => `/admin/users?id=${segment(id)}`,
+  purchases: (id: string) => `/admin/purchases?q=${segment(id)}`,
+  access: (id: string) => `/admin/signals?tab=subscriptions&member=${segment(id)}`,
+};
+
+export const personName = (person: { full_name?: string | null; email?: string | null; phone_number?: string | null } | null | undefined, id: string) =>
+  person?.full_name || person?.email || person?.phone_number || shortId(id);

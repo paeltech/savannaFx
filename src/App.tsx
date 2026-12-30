@@ -12,6 +12,7 @@ import Signals from "./pages/Signals";
 import CoursePage from "./pages/Course";
 import OneOnOne from "./pages/OneOnOne";
 import EventsPage from "./pages/Events";
+import Tips from "./pages/Tips";
 import EventDetails from "./pages/EventDetails";
 import Sentiment from "./pages/Sentiment";
 import Enquiry from "./pages/Enquiry";
@@ -61,6 +62,7 @@ const App = () => (
             <Route path="/dashboard" element={<RequireAuth><DashboardOrRedirectAdmin /></RequireAuth>} />
             <Route path="/dashboard/trade-with-savanna" element={<RequireAuth><TradeWithSavanna /></RequireAuth>} />
             <Route path="/dashboard/signals" element={<RequireAuth><Signals /></RequireAuth>} />
+            <Route path="/dashboard/signals/:signalId" element={<RequireAuth><Signals /></RequireAuth>} />
             <Route path="/dashboard/course" element={<RequireAuth><CoursePage /></RequireAuth>} />
             <Route path="/dashboard/one-on-one" element={<RequireAuth><OneOnOne /></RequireAuth>} />
             <Route path="/dashboard/events" element={<RequireAuth><EventsPage /></RequireAuth>} />
@@ -70,6 +72,8 @@ const App = () => (
             <Route path="/dashboard/lot-size" element={<RequireAuth><LotSize /></RequireAuth>} />
             <Route path="/dashboard/collaborations" element={<RequireAuth><Collaborations /></RequireAuth>} />
             <Route path="/dashboard/trade-analysis" element={<RequireAuth><TradeAnalysis /></RequireAuth>} />
+            <Route path="/dashboard/trade-analysis/:analysisId" element={<RequireAuth><TradeAnalysis /></RequireAuth>} />
+            <Route path="/dashboard/tips" element={<RequireAuth><Tips /></RequireAuth>} />
             <Route path="/dashboard/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
             <Route path="/dashboard/notification-preferences" element={<RequireAuth><NotificationPreferences /></RequireAuth>} />
             <Route path="/dashboard/delete-account" element={<RequireAuth><DeleteAccount /></RequireAuth>} />
@@ -79,11 +83,14 @@ const App = () => (
             <Route path="/admin/enquiries" element={<RequireAdmin><AdminEnquiries /></RequireAdmin>} />
             <Route path="/admin/collaborations" element={<RequireAdmin><AdminCollaborations /></RequireAdmin>} />
             <Route path="/admin/trade-analyses" element={<RequireAdmin><AdminTradeAnalyses /></RequireAdmin>} />
+            <Route path="/admin/trade-analyses/:analysisId" element={<RequireAdmin><AdminTradeAnalyses /></RequireAdmin>} />
             <Route path="/admin/purchases" element={<RequireAdmin><AdminPurchases /></RequireAdmin>} />
             <Route path="/admin/sentiment" element={<RequireAdmin><AdminSentiment /></RequireAdmin>} />
             <Route path="/admin/users" element={<RequireAdmin><AdminUsers /></RequireAdmin>} />
             <Route path="/admin/events" element={<RequireAdmin><AdminEvents /></RequireAdmin>} />
+            <Route path="/admin/events/:eventId" element={<RequireAdmin><AdminEvents /></RequireAdmin>} />
             <Route path="/admin/signals" element={<RequireAdmin><AdminSignals /></RequireAdmin>} />
+            <Route path="/admin/signals/:signalId" element={<RequireAdmin><AdminSignals /></RequireAdmin>} />
             <Route path="/admin/tips" element={<RequireAdmin><AdminTips /></RequireAdmin>} />
             <Route path="/debug-admin" element={<RequireAuth><DebugAdmin /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />

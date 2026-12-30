@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,26 +12,38 @@ import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { Button } from "@/components/ui/button";
 import { AnimatedBar, Reveal } from "@/components/dashboard/motion";
 import { GridSkeleton, PatternCover, SearchField, Tag } from "@/components/dashboard/ui";
-import { AdminDialog, AdminPage, EditDeleteActions, FilterTabs, ListState, StatusTag, Toolbar } from "@/components/admin/ui";
+import { AdminDialog, AdminPage, DetailActions, EditDeleteActions, FilterTabs, ListState, StatusTag, Toolbar } from "@/components/admin/ui";
+import { AdminEventDetail } from "@/components/admin/details";
+import { DetailState } from "@/components/dashboard/detail";
 import { AdminForm, AreaField, ChoiceField, Columns, DateTimeField, FormSection, ImageField, InputField, NumberField, ToggleField } from "@/components/admin/fields";
 import { useCreateShortcut } from "@/hooks/use-create-shortcut";
-import { toOptions, withAll } from "@/utils/admin";
-import { formatDate } from "@/utils/dashboard";
+import { adminLinks, toOptions, withAll } from "@/utils/admin";
+import { eventHref, formatDate, stretchedLink } from "@/utils/dashboard";
 
-const EventCover = ({ event }: { event: Event }) => {
+const BACK = { to: "/admin/events", label: "All events" };
+
+const EventTags = ({ event }: { event: Event }) => (
+  <>
+    <StatusTag status={event.status} tone={event.status === "completed" ? "info" : undefined} />
+    {event.is_featured && <Tag tone="brand" icon={Star}>Featured</Tag>}
+  </>
+);
+
+const EventCover = ({ event, large = false }: { event: Event; large?: boolean }) => {
   const [failed, setFailed] = useState(false);
   const seed = [...event.id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   return (
-    <div className="relative h-28 overflow-hidden">
+    <div className={large ? "relative h-56 overflow-hidden md:h-72" : "relative h-28 overflow-hidden"}>
       {event.cover_image_url && !failed ? (
         <img src={event.cover_image_url} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
       ) : (
         <PatternCover seed={seed} variant={event.is_featured ? "copper" : seed % 3 === 0 ? "crest" : "contour"} className="h-full" />
       )}
-      <div className="absolute left-3 top-3 flex gap-2">
-        <StatusTag status={event.status} tone={event.status === "completed" ? "info" : undefined} />
-        {event.is_featured && <Tag tone="brand" icon={Star}>Featured</Tag>}
-      </div>
+      {!large && (
+        <div className="absolute left-3 top-3 flex gap-2">
+          <EventTags event={event} />
+        </div>
+      )}
     </div>
   );
 };
@@ -86,6 +99,8 @@ const STATUSES = ["draft", "published", "cancelled", "completed"];
 
 const AdminEvents: React.FC = () => {
   const { session } = useSupabaseSession();
+  const { eventId } = useParams<{ eventId: string }>();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
@@ -119,14 +134,14 @@ const AdminEvents: React.FC = () => {
   });
 
   const { data: events, isLoading, isError, refetch } = useQuery<Event[]>({
-    queryKey: ["admin-events", statusFilter],
+    queryKey: ["admin-events", eventId ? "all" : statusFilter],
     queryFn: async () => {
       let query = supabase
         .from("events")
         .select("*")
         .order("created_at", { ascending: false });
 
-      if (statusFilter !== "all") {
+      if (statusFilter !== "all" && !eventId) {
         query = query.eq("status", statusFilter);
       }
 
@@ -366,6 +381,7 @@ const AdminEvents: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-events"] });
       queryClient.invalidateQueries({ queryKey: ["events"] });
       showSuccess("Event deleted successfully");
+      if (eventId) navigate(BACK.to, { replace: true });
     },
     onError: (error: any) => {
       showError(error.message || "Failed to delete event");
@@ -445,17 +461,13 @@ const AdminEvents: React.FC = () => {
 
   useCreateShortcut(handleCreate);
   const rows = filteredEvents ?? [];
+  const current = eventId ? (events as Event[] | undefined)?.find((event) => event.id === eventId) : undefined;
+  const handleDelete = (id: string) => {
+    if (confirm("Are you sure you want to delete this event?")) deleteMutation.mutate(id);
+  };
 
-  return (
-    <AdminPage
-      title="Events"
-      description="Plan workshops, webinars and meetups, and follow registrations."
-      actions={
-        <Button onClick={handleCreate} className="font-bold">
-          <Plus aria-hidden="true" /> New event
-        </Button>
-      }
-    >
+  const list = (
+    <>
       <Toolbar>
         <FilterTabs label="Filter by status" options={withAll(toOptions(STATUSES))} value={statusFilter} onChange={setStatusFilter} />
         <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Search events" className="md:ml-auto md:w-72" />
@@ -481,14 +493,16 @@ const AdminEvents: React.FC = () => {
             const registered = event.registration_count || 0;
             return (
               <Reveal key={event.id} index={index}>
-                <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card">
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-border-strong">
                   <EventCover event={event} />
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex flex-wrap gap-2">
                       <Tag tone="brand">{event.category}</Tag>
                       <Tag>{event.type}</Tag>
                     </div>
-                    <h2 className="type-h4 mt-3 break-words">{event.title}</h2>
+                    <h2 className="type-h4 mt-3 break-words transition-colors group-hover:text-primary">
+                      <Link to={adminLinks.event(event.id)} className={stretchedLink}>{event.title}</Link>
+                    </h2>
                     <p className="type-caption mt-1 text-foreground-subtle">By {event.organizer}</p>
                     <div className="type-body-small mb-5 mt-4 space-y-1.5 text-foreground-secondary">
                       <p className="flex items-center gap-2">
@@ -511,13 +525,12 @@ const AdminEvents: React.FC = () => {
                       />
                     </div>
                   </div>
-                  <div className="flex justify-end border-t border-border px-2 py-1.5">
+                  <div className="relative flex justify-end border-t border-border px-2 py-1.5">
                     <EditDeleteActions
                       target={event.title}
+                      viewHref={adminLinks.event(event.id)}
                       onEdit={() => handleEdit(event)}
-                      onDelete={() => {
-                        if (confirm("Are you sure you want to delete this event?")) deleteMutation.mutate(event.id);
-                      }}
+                      onDelete={() => handleDelete(event.id)}
                     />
                   </div>
                 </article>
@@ -526,6 +539,55 @@ const AdminEvents: React.FC = () => {
           })}
         </div>
       </ListState>
+    </>
+  );
+
+  return (
+    <AdminPage
+      back={eventId ? BACK : undefined}
+      title={eventId ? current?.title ?? "Event" : "Events"}
+      description={eventId ? current && `Hosted by ${current.organizer}` : "Plan workshops, webinars and meetups, and follow registrations."}
+      tags={
+        current && (
+          <div className="flex flex-wrap gap-2">
+            <EventTags event={current} />
+            <Tag>{current.category}</Tag>
+            <Tag>{current.type}</Tag>
+          </div>
+        )
+      }
+      actions={
+        eventId ? (
+          current && (
+            <DetailActions
+              memberHref={current.status === "published" ? eventHref(current.id) : undefined}
+              onEdit={() => handleEdit(current)}
+              onDelete={() => handleDelete(current.id)}
+              deleting={deleteMutation.isPending}
+            />
+          )
+        ) : (
+          <Button onClick={handleCreate} className="font-bold">
+            <Plus aria-hidden="true" /> New event
+          </Button>
+        )
+      }
+    >
+      {eventId ? (
+        <DetailState
+          what="event"
+          icon={CalendarDays}
+          back={BACK}
+          loading={isLoading}
+          failed={isError}
+          onRetry={() => refetch()}
+          record={current}
+        >
+          {(event) => <AdminEventDetail key={event.id} event={event} cover={<EventCover event={event} large />} />}
+        </DetailState>
+      ) : (
+        list
+      )}
 
       <AdminDialog
         open={isDialogOpen}

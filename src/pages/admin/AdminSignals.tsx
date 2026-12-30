@@ -1,11 +1,10 @@
-import React, { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowRight, Check, History, MessageCircle, PauseCircle, Pencil, Plus, Receipt, RefreshCw, Signal as SignalIcon, Tag as TagIcon, UsersRound } from "lucide-react";
-import type { SignalUpdate } from "@shared/types/signal";
+import { Check, Eye, MessageCircle, PauseCircle, Pencil, Plus, Receipt, RefreshCw, Signal as SignalIcon, Tag as TagIcon, UsersRound } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
 import { createNotificationForUsers, formatSignalNotification } from "@/utils/notifications";
@@ -14,26 +13,34 @@ import EmptyState from "@/components/common/EmptyState";
 import RiskNote from "@/components/common/RiskNote";
 import { AnimatedBar, Reveal } from "@/components/dashboard/motion";
 import SlidingTabs from "@/components/dashboard/SlidingTabs";
-import { DirectionTag, GridSkeleton, ListSkeleton, SearchField, Tag } from "@/components/dashboard/ui";
+import { DetailState } from "@/components/dashboard/detail";
+import { DirectionTag, GridSkeleton, SearchField, Tag } from "@/components/dashboard/ui";
 import {
   AdminDialog,
   AdminPage,
   CellStack,
   DataTable,
+  DetailActions,
+  DetailList,
   DialogActions,
   EditDeleteActions,
   FilterTabs,
   ListState,
+  MessageBody,
   QuietNote,
   RowAction,
+  RowLink,
   StatStrip,
   StatusTag,
 } from "@/components/admin/ui";
+import { UserLink } from "@/components/admin/details";
+import SignalDetail, { SignalTags } from "@/components/signals/SignalDetail";
 import { AdminForm, AreaField, ChoiceField, Columns, FormSection, InputField, NumberField, ToggleField } from "@/components/admin/fields";
 import { useCreateShortcut } from "@/hooks/use-create-shortcut";
+import { useLinkedRecord } from "@/hooks/use-linked-record";
 import { cn } from "@/lib/utils";
-import { formatAmount, humanize, toOptions, withAll } from "@/utils/admin";
-import { formatDate, formatPair, formatPrice, pluralize } from "@/utils/dashboard";
+import { adminLinks, formatAmount, humanize, toOptions, withAll } from "@/utils/admin";
+import { formatDate, formatPair, formatPrice, pluralize, signalHref } from "@/utils/dashboard";
 
 const SectionHeading = ({ title, description, children }: { title: string; description: string; children?: React.ReactNode }) => (
   <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
@@ -45,7 +52,21 @@ const SectionHeading = ({ title, description, children }: { title: string; descr
   </div>
 );
 
-const showValue = (value: unknown) => (value != null ? String(value) : "—");
+const BACK = { to: "/admin/signals", label: "All signals" };
+
+interface Payment {
+  id: string;
+  user_id: string;
+  phone_number: string;
+  provider: string;
+  subscription_type: string;
+  amount: number;
+  currency: string;
+  status: string;
+  failure_reason: string | null;
+  snippe_reference: string | null;
+  created_at: string;
+}
 const formatTzs = (value: number) => formatAmount(Math.round(value));
 
 interface SignalPricing {
@@ -132,20 +153,6 @@ const signalSchema = z.object({
 
 type SignalFormValues = z.infer<typeof signalSchema>;
 
-const SIGNAL_UPDATE_FIELD_LABELS: Record<string, string> = {
-  trading_pair: "Trading pair",
-  signal_type: "Type",
-  entry_price: "Entry",
-  stop_loss: "Stop loss",
-  take_profit_1: "TP1",
-  take_profit_2: "TP2",
-  take_profit_3: "TP3",
-  title: "Title",
-  analysis: "Analysis",
-  confidence_level: "Confidence",
-  status: "Status",
-};
-
 const subscriptionSchema = z.object({
   status: z.enum(["active", "cancelled", "expired", "pending"]),
   payment_status: z.enum(["pending", "completed", "failed", "refunded"]),
@@ -184,6 +191,8 @@ function checkoutIssue(pricing: { price: number; currency: string; is_active: bo
 }
 
 const AdminSignals: React.FC = () => {
+  const { signalId } = useParams<{ signalId: string }>();
+  const navigate = useNavigate();
   const [selectedPricing, setSelectedPricing] = useState<SignalPricing | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSignalDialogOpen, setIsSignalDialogOpen] = useState(false);
@@ -193,17 +202,15 @@ const AdminSignals: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(() => {
     const tab = searchParams.get("tab");
+    if (searchParams.get("payment") || searchParams.get("member")) return "subscriptions";
     return tab === "subscriptions" || tab === "groups" ? tab : "signals";
   });
   const [signalFilter, setSignalFilter] = useState("all");
-  const [memberQuery, setMemberQuery] = useState("");
+  const [memberQuery, setMemberQuery] = useState(() => searchParams.get("member") ?? "");
   const [memberStatus, setMemberStatus] = useState("all");
   const [isRefreshingGroups, setIsRefreshingGroups] = useState(false);
-  const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
-  const [signalForHistory, setSignalForHistory] = useState<Signal | null>(null);
-  const [signalUpdates, setSignalUpdates] = useState<SignalUpdate[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [viewedPayment, setViewedPayment] = useState<Payment | null>(null);
+  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const form = useForm<PricingFormValues>({
@@ -294,24 +301,14 @@ const AdminSignals: React.FC = () => {
   });
 
   const { data: paymentsResult, isLoading: paymentsLoading, refetch: refetchPayments } = useQuery<{
-    rows: Array<{
-      id: string;
-      phone_number: string;
-      provider: string;
-      subscription_type: string;
-      amount: number;
-      currency: string;
-      status: string;
-      failure_reason: string | null;
-      created_at: string;
-    }>;
+    rows: Payment[];
     error: string | null;
   }>({
     queryKey: ["signal-payments-admin"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("signal_payments")
-        .select("id, phone_number, provider, subscription_type, amount, currency, status, failure_reason, created_at")
+        .select("id, user_id, phone_number, provider, subscription_type, amount, currency, status, failure_reason, snippe_reference, created_at")
         .order("created_at", { ascending: false })
         .limit(40);
       if (error) return { rows: [], error: error.message };
@@ -639,6 +636,7 @@ const AdminSignals: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["signals"] });
       showSuccess("Signal deleted successfully");
+      if (signalId) navigate(BACK.to, { replace: true });
     },
     onError: (error: any) => {
       showError(error.message || "Failed to delete signal");
@@ -670,6 +668,7 @@ const AdminSignals: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["signals"] });
       queryClient.invalidateQueries({ queryKey: ["signal-update-counts"] });
+      queryClient.invalidateQueries({ queryKey: ["signal-updates"] });
       showSuccess("Signal updated successfully. Changes are stored and notifications sent.");
       setIsSignalDialogOpen(false);
       setSelectedSignal(null);
@@ -679,43 +678,6 @@ const AdminSignals: React.FC = () => {
       showError(error.message || "Failed to update signal");
     },
   });
-
-  const openHistoryDialog = async (signal: Signal) => {
-    setSignalForHistory(signal);
-    setHistoryError(null);
-    setSignalUpdates([]);
-    setIsHistoryDialogOpen(true);
-    setHistoryLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from("signal_updates")
-        .select("*")
-        .eq("signal_id", signal.id)
-        .order("created_at", { ascending: true });
-      if (error) {
-        console.error("Signal updates fetch error:", error);
-        setHistoryError(error.message || "Failed to load update history");
-        showError(error.message || "Failed to load update history. Ensure the signal_updates migration has been run.");
-      } else {
-        setSignalUpdates(data || []);
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to load update history";
-      setHistoryError(msg);
-      showError(msg);
-    } finally {
-      setHistoryLoading(false);
-    }
-  };
-
-  const closeHistoryDialog = (open: boolean) => {
-    if (!open) {
-      setSignalForHistory(null);
-      setSignalUpdates([]);
-      setHistoryError(null);
-    }
-    setIsHistoryDialogOpen(open);
-  };
 
   const handleEditSignal = (signal: Signal) => {
     setSelectedSignal(signal);
@@ -832,7 +794,7 @@ const AdminSignals: React.FC = () => {
   const visibleSubscriptions = (subscriptions ?? []).filter((subscription) => {
     const phone = subscription.user_profiles?.phone_number || "";
     const query = memberQuery.replace(/\s/g, "");
-    const matchesQuery = !query || phone.replace(/\s/g, "").includes(query);
+    const matchesQuery = !query || phone.replace(/\s/g, "").includes(query) || subscription.user_id === query;
     const matchesStatus = memberStatus === "all" || subscription.status === memberStatus;
     return matchesQuery && matchesStatus;
   });
@@ -863,17 +825,23 @@ const AdminSignals: React.FC = () => {
       pricing_type: selectedPricing.pricing_type,
     });
   const phoneOf = (subscription: SignalSubscription) => subscription.user_profiles?.phone_number || "No phone number";
+  const current = signalId ? allSignals.find((signal) => signal.id === signalId) : undefined;
 
-  return (
-    <AdminPage
-      title="Signals"
-      description="Publish signals, set the prices members pay, and see who has access."
-      actions={
-        <Button onClick={openCreateSignal} className="font-bold">
-          <Plus aria-hidden="true" /> New signal
-        </Button>
-      }
-    >
+  const openPayment = (payment: Payment) => {
+    setViewedPayment(payment);
+    setIsPaymentOpen(true);
+  };
+  useLinkedRecord("payment", paymentsResult && !paymentsResult.error ? paymentsResult.rows : undefined, (payment) => payment.id, openPayment, "payment");
+
+  // Linked sections sit below the plans, so bring them into view once loaded.
+  const [linkedSection] = useState(() => (searchParams.get("member") ? "member-access" : searchParams.get("section")));
+  const sectionReady = linkedSection === "member-access" ? !subscriptionsLoading && !pricingLoading : !paymentsLoading && !subscriptionsLoading && !pricingLoading;
+  useEffect(() => {
+    if (linkedSection && sectionReady) document.getElementById(linkedSection)?.scrollIntoView();
+  }, [linkedSection, sectionReady]);
+
+  const list = (
+    <>
       <SlidingTabs<string>
         label="Signals sections"
         value={activeTab}
@@ -925,19 +893,20 @@ const AdminSignals: React.FC = () => {
               dense
               rows={visibleSignals}
               rowKey={(signal) => signal.id}
+              onOpen={(signal) => adminLinks.signal(signal.id)}
               columns={[
                 {
                   header: "Signal",
                   narrow: "title",
                   className: "max-w-[280px]",
                   cell: (signal) => (
-                    <div className="min-w-0">
+                    <RowLink to={adminLinks.signal(signal.id)}>
                       <div className="flex items-center gap-2">
-                        <span className="type-label text-foreground">{formatPair(signal.trading_pair)}</span>
+                        <span className="type-label font-medium text-foreground">{formatPair(signal.trading_pair)}</span>
                         <DirectionTag direction={signal.signal_type} />
                       </div>
                       <p className="type-caption mt-1 truncate text-muted-foreground">{signal.title}</p>
-                    </div>
+                    </RowLink>
                   ),
                 },
                 { header: "Entry", align: "right", className: "text-foreground", cell: (signal) => formatPrice(signal.entry_price) },
@@ -960,15 +929,13 @@ const AdminSignals: React.FC = () => {
                 { header: "Status", narrow: "badge", cell: (signal) => <StatusTag status={signal.status} /> },
               ]}
               actions={(signal) => (
-                <>
-                  <RowAction icon={History} label="History" target={signal.trading_pair} onClick={() => openHistoryDialog(signal)} />
-                  <EditDeleteActions
-                    target={signal.trading_pair}
-                    onEdit={() => handleEditSignal(signal)}
-                    onDelete={() => handleDeleteSignal(signal.id)}
-                    deleting={deleteSignalMutation.isPending}
-                  />
-                </>
+                <EditDeleteActions
+                  target={signal.trading_pair}
+                  viewHref={adminLinks.signal(signal.id)}
+                  onEdit={() => handleEditSignal(signal)}
+                  onDelete={() => handleDeleteSignal(signal.id)}
+                  deleting={deleteSignalMutation.isPending}
+                />
               )}
             />
           </ListState>
@@ -1038,7 +1005,7 @@ const AdminSignals: React.FC = () => {
             </ListState>
           </section>
 
-          <section className="space-y-4">
+          <section id="member-access" className="scroll-mt-24 space-y-4">
             <SectionHeading title="Member access" description="Who has, or has had, a signal subscription.">
               {(subscriptions?.length ?? 0) > 0 && (
                 <>
@@ -1065,19 +1032,22 @@ const AdminSignals: React.FC = () => {
                 label="Subscriptions"
                 rows={visibleSubscriptions}
                 rowKey={(subscription) => subscription.id}
+                onOpen={(subscription) => adminLinks.user(subscription.user_id)}
                 columns={[
                   {
                     header: "Member",
                     narrow: "title",
                     cell: (subscription) => (
-                      <CellStack
-                        primary={phoneOf(subscription)}
-                        secondary={
-                          subscription.subscription_type === "per_pip"
-                            ? `${planLabel(subscription.subscription_type)} · ${subscription.pips_used}/${subscription.pips_purchased} pips used`
-                            : `${planLabel(subscription.subscription_type)} plan`
-                        }
-                      />
+                      <RowLink to={adminLinks.user(subscription.user_id)}>
+                        <CellStack
+                          primary={phoneOf(subscription)}
+                          secondary={
+                            subscription.subscription_type === "per_pip"
+                              ? `${planLabel(subscription.subscription_type)} · ${subscription.pips_used}/${subscription.pips_purchased} pips used`
+                              : `${planLabel(subscription.subscription_type)} plan`
+                          }
+                        />
+                      </RowLink>
                     ),
                   },
                   { header: "Status", narrow: "badge", cell: (subscription) => <StatusTag status={subscription.status} /> },
@@ -1098,7 +1068,7 @@ const AdminSignals: React.FC = () => {
             </ListState>
           </section>
 
-          <section className="space-y-4">
+          <section id="payments" className="scroll-mt-24 space-y-4">
             <SectionHeading title="Payment attempts" description="Each mobile-money prompt, including ones still waiting for a PIN or that failed." />
             {paymentsResult?.error ? (
               <EmptyState
@@ -1121,8 +1091,17 @@ const AdminSignals: React.FC = () => {
                   label="Payment attempts"
                   rows={payments}
                   rowKey={(payment) => payment.id}
+                  onOpen={(payment) => () => openPayment(payment)}
                   columns={[
-                    { header: "Phone", narrow: "title", cell: (payment) => <CellStack primary={payment.phone_number} secondary={formatDate(payment.created_at, "d MMM yyyy, HH:mm")} /> },
+                    {
+                      header: "Phone",
+                      narrow: "title",
+                      cell: (payment) => (
+                        <RowLink onClick={() => openPayment(payment)}>
+                          <CellStack primary={payment.phone_number} secondary={formatDate(payment.created_at, "d MMM yyyy, HH:mm")} />
+                        </RowLink>
+                      ),
+                    },
                     { header: "Plan", cell: (payment) => planLabel(payment.subscription_type) },
                     { header: "Provider", cell: (payment) => payment.provider },
                     { header: "Amount", align: "right", className: "whitespace-nowrap text-foreground", cell: (payment) => formatAmount(payment.amount, payment.currency) },
@@ -1134,6 +1113,7 @@ const AdminSignals: React.FC = () => {
                       cell: (payment) => (payment.failure_reason ? <span className="text-loss">{payment.failure_reason}</span> : <span className="text-foreground-subtle">—</span>),
                     },
                   ]}
+                  actions={(payment) => <RowAction icon={Eye} label="View" target={payment.phone_number} onClick={() => openPayment(payment)} />}
                 />
               </ListState>
             )}
@@ -1194,6 +1174,47 @@ const AdminSignals: React.FC = () => {
             </div>
           </ListState>
         </div>
+      )}
+    </>
+  );
+
+  return (
+    <AdminPage
+      back={signalId ? BACK : undefined}
+      title={signalId ? (current ? formatPair(current.trading_pair) : "Signal") : "Signals"}
+      description={signalId ? current?.title : "Publish signals, set the prices members pay, and see who has access."}
+      tags={current && <SignalTags signal={current} />}
+      actions={
+        signalId ? (
+          current && (
+            <DetailActions
+              memberHref={signalHref(current.id)}
+              onEdit={() => handleEditSignal(current)}
+              onDelete={() => handleDeleteSignal(current.id)}
+              deleting={deleteSignalMutation.isPending}
+            />
+          )
+        ) : (
+          <Button onClick={openCreateSignal} className="font-bold">
+            <Plus aria-hidden="true" /> New signal
+          </Button>
+        )
+      }
+    >
+      {signalId ? (
+        <DetailState
+          what="signal"
+          icon={SignalIcon}
+          back={BACK}
+          loading={signalsLoading}
+          failed={signalsFailed}
+          onRetry={() => refetchSignals()}
+          record={current}
+        >
+          {(signal) => <SignalDetail key={signal.id} signal={signal} />}
+        </DetailState>
+      ) : (
+        list
       )}
 
       <AdminDialog
@@ -1306,78 +1327,34 @@ const AdminSignals: React.FC = () => {
       </AdminDialog>
 
       <AdminDialog
-        open={isHistoryDialogOpen}
-        onOpenChange={closeHistoryDialog}
-        wide
-        title={signalForHistory ? `${formatPair(signalForHistory.trading_pair)} history` : "Update history"}
-        description="The original setup and every change since. Subscribers are notified of each update."
+        open={isPaymentOpen}
+        onOpenChange={setIsPaymentOpen}
+        title={viewedPayment ? formatAmount(viewedPayment.amount, viewedPayment.currency) : "Payment"}
+        description={viewedPayment ? `${planLabel(viewedPayment.subscription_type)} pass payment · ${formatDate(viewedPayment.created_at, "d MMM yyyy, HH:mm")}` : ""}
       >
-        {historyLoading ? (
-          <ListSkeleton rows={2} />
-        ) : historyError ? (
-          <EmptyState
-            compact
-            tone="error"
-            title={historyError}
-            description="Run the migration 20260207000000_create_signal_updates.sql if the signal_updates table does not exist yet."
-          />
-        ) : signalUpdates.length === 0 ? (
-          <EmptyState compact icon={History} title="No updates yet" description="Changes to this signal will be recorded here." />
-        ) : (
-          <ol className="ml-1.5 space-y-6 border-l border-border pl-6">
-            {signalUpdates.map((rev) => (
-              <li key={rev.id} className="relative">
-                <span aria-hidden="true" className={cn("absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-card", rev.revision_type === "initial" ? "bg-border-strong" : "bg-primary")} />
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <Tag tone={rev.revision_type === "initial" ? "neutral" : "brand"}>{rev.revision_type === "initial" ? "Original setup" : "Update"}</Tag>
-                  <span className="type-caption text-muted-foreground">{formatDate(rev.created_at, "d MMM yyyy, HH:mm")}</span>
-                </div>
-                {rev.revision_type === "initial" && rev.snapshot && typeof rev.snapshot === "object" && (
-                  <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg bg-background p-4">
-                    {Object.entries(rev.snapshot).map(([key, val]) => (
-                      <div key={key} className={cn("min-w-0", (key === "analysis" || key === "title") && "col-span-2")}>
-                        <dt className="type-caption text-foreground-subtle">{SIGNAL_UPDATE_FIELD_LABELS[key] ?? key}</dt>
-                        <dd className="type-body-small break-words tabular-nums">{showValue(val)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                {rev.revision_type === "update" && rev.changes && typeof rev.changes === "object" && (
-                  <dl className="divide-y divide-border rounded-lg bg-background px-4">
-                    {Object.entries(rev.changes).map(([field, change]) => {
-                      const c = change as { old?: number | string | null; new?: number | string | null };
-                      return (
-                        <div key={field} className="type-body-small flex flex-col gap-1 py-2.5 sm:flex-row sm:justify-between sm:gap-6">
-                          <dt className="shrink-0 text-muted-foreground">{SIGNAL_UPDATE_FIELD_LABELS[field] ?? field}</dt>
-                          <dd className="min-w-0 break-words tabular-nums sm:text-right">
-                            <span className="text-foreground-subtle line-through">{showValue(c.old)}</span>
-                            <ArrowRight aria-label="changed to" className="mx-2 inline h-3.5 w-3.5 text-foreground-subtle" />
-                            <span className="text-foreground">{showValue(c.new)}</span>
-                          </dd>
-                        </div>
-                      );
-                    })}
-                  </dl>
-                )}
-              </li>
-            ))}
-          </ol>
+        {viewedPayment && (
+          <>
+            <DetailList
+              items={[
+                ["Status", <StatusTag status={viewedPayment.status} />],
+                ["Member", viewedPayment.user_id && <UserLink id={viewedPayment.user_id} />],
+                ["Phone", viewedPayment.phone_number],
+                ["Provider", viewedPayment.provider],
+                ["Plan", planLabel(viewedPayment.subscription_type)],
+                ["Reference", viewedPayment.snippe_reference],
+              ]}
+            />
+            {viewedPayment.failure_reason && <MessageBody>{viewedPayment.failure_reason}</MessageBody>}
+            <DialogActions>
+              <Button variant="ghost" onClick={() => setIsPaymentOpen(false)}>Close</Button>
+              {viewedPayment.user_id && (
+                <Button asChild variant="outline">
+                  <Link to={adminLinks.user(viewedPayment.user_id)}>View member</Link>
+                </Button>
+              )}
+            </DialogActions>
+          </>
         )}
-        <DialogActions>
-          <Button variant="ghost" onClick={() => closeHistoryDialog(false)}>Close</Button>
-          {signalForHistory && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                closeHistoryDialog(false);
-                handleEditSignal(signalForHistory);
-                setIsSignalDialogOpen(true);
-              }}
-            >
-              <Pencil aria-hidden="true" /> Edit this signal
-            </Button>
-          )}
-        </DialogActions>
       </AdminDialog>
     </AdminPage>
   );

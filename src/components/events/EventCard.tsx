@@ -4,7 +4,7 @@ import { ArrowRight, CalendarClock, MapPin } from "lucide-react";
 import { AnimatedBar } from "@/components/dashboard/motion";
 import { PatternCover, Tag } from "@/components/dashboard/ui";
 import type { MemberEvent } from "@/hooks/use-member-data";
-import { formatDate } from "@/utils/dashboard";
+import { eventHref, formatDate } from "@/utils/dashboard";
 
 const seedFor = (id: string) => [...id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
 
@@ -17,7 +17,7 @@ const EventCard: React.FC<{ event: MemberEvent }> = ({ event }) => {
 
   return (
     <Link
-      to={`/dashboard/events/${event.id}`}
+      to={eventHref(event.id)}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-border-strong"
     >
       <div className="relative h-36 overflow-hidden">

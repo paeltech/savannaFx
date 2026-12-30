@@ -38,7 +38,11 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, defaultOpen = false, on
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <p className="type-overline text-primary">{course.author}</p>
-        <h2 className="type-h2 mt-2">{course.title}</h2>
+        <h2 className="type-h2 mt-2">
+          <button type="button" onClick={() => setDetailsOpen(true)} className="rounded-sm text-left transition-colors hover:text-primary">
+            {course.title}
+          </button>
+        </h2>
         <p className="type-body-small mt-2 text-muted-foreground">{course.description}</p>
         <div className="mb-6 mt-5">{meta}</div>
 

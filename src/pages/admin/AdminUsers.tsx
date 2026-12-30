@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, UserCheck, UserRound, UsersRound } from "lucide-react";
+import { Eye, ShieldCheck, UserCheck, UserRound, UsersRound } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
-import { SearchField, Tag, type Tone } from "@/components/dashboard/ui";
-import { AdminPage, AdminSelect, CellStack, DataTable, FilterTabs, Initials, ListState, StatStrip, Toolbar } from "@/components/admin/ui";
-import { shortId, toOptions, withAll } from "@/utils/admin";
+import { ArrowLink, SearchField, Tag, type Tone } from "@/components/dashboard/ui";
+import { AdminDialog, AdminPage, AdminSelect, CellStack, DataTable, DetailList, FilterTabs, Initials, ListState, RowAction, RowLink, StatStrip, Toolbar } from "@/components/admin/ui";
+import { useLinkedRecord } from "@/hooks/use-linked-record";
+import { adminLinks, shortId, toOptions, withAll } from "@/utils/admin";
 import { formatDate, pluralize } from "@/utils/dashboard";
 
 const roles: Record<string, { label: string; tone: Tone; icon: typeof ShieldCheck }> = {
@@ -29,6 +30,8 @@ interface UserWithRole {
 const AdminUsers: React.FC = () => {
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [viewed, setViewed] = useState<UserWithRole | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: users, isLoading, isError, refetch } = useQuery<UserWithRole[]>({
@@ -183,6 +186,11 @@ const AdminUsers: React.FC = () => {
   const rows = filteredUsers ?? [];
   const filtered = roleFilter !== "all";
   const nameOf = (user: UserWithRole) => user.full_name || user.email || shortId(user.user_id);
+  const openUser = (user: UserWithRole) => {
+    setViewed(user);
+    setIsDialogOpen(true);
+  };
+  useLinkedRecord("id", users, (user) => user.user_id, openUser, "user");
 
   return (
     <AdminPage title="Users" description="Everyone with a SavannaFX account, and the role each one holds.">
@@ -218,16 +226,19 @@ const AdminUsers: React.FC = () => {
           dense
           rows={rows}
           rowKey={(user) => user.user_id}
+          onOpen={(user) => () => openUser(user)}
           columns={[
             {
               header: "User",
               narrow: "title",
               className: "max-w-[340px]",
               cell: (user) => (
-                <div className="flex items-center gap-3">
-                  <Initials name={user.full_name || user.email || "?"} className={user.role === "admin" ? "bg-primary-muted text-primary" : undefined} />
-                  <CellStack primary={user.full_name || "No name"} secondary={user.email || "No email"} />
-                </div>
+                <RowLink onClick={() => openUser(user)}>
+                  <div className="flex items-center gap-3">
+                    <Initials name={user.full_name || user.email || "?"} className={user.role === "admin" ? "bg-primary-muted text-primary" : undefined} />
+                    <CellStack primary={user.full_name || "No name"} secondary={user.email || "No email"} />
+                  </div>
+                </RowLink>
               ),
             },
             { header: "Phone", className: "whitespace-nowrap tabular-nums", cell: (user) => user.phone_number || <span className="text-foreground-subtle">—</span> },
@@ -247,16 +258,44 @@ const AdminUsers: React.FC = () => {
             },
           ]}
           actions={(user) => (
-            <AdminSelect
-              label={`Change role for ${nameOf(user)}`}
-              options={roleOptions}
-              value={user.role}
-              className="max-xl:m-1 max-xl:w-full"
-              onChange={(value) => updateRoleMutation.mutate({ userId: user.user_id, role: value as UserWithRole["role"] })}
-            />
+            <div className="flex w-full items-center gap-1">
+              <RowAction icon={Eye} label="View" target={nameOf(user)} onClick={() => openUser(user)} />
+              <AdminSelect
+                label={`Change role for ${nameOf(user)}`}
+                options={roleOptions}
+                value={user.role}
+                className="max-xl:m-1 max-xl:w-auto max-xl:flex-1"
+                onChange={(value) => updateRoleMutation.mutate({ userId: user.user_id, role: value as UserWithRole["role"] })}
+              />
+            </div>
           )}
         />
       </ListState>
+
+      <AdminDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        title={viewed ? nameOf(viewed) : "User"}
+        description={viewed ? `Joined ${formatDate(viewed.created_at, "d MMM yyyy, HH:mm")}` : ""}
+      >
+        {viewed && (
+          <>
+            <DetailList
+              items={[
+                ["Name", viewed.full_name],
+                ["Role", (roles[viewed.role] || roles.user).label],
+                ["Email", viewed.email && <a href={`mailto:${viewed.email}`} className="text-primary hover:underline">{viewed.email}</a>],
+                ["Phone", viewed.phone_number],
+                ["User ID", <span className="break-all font-mono text-xs">{viewed.user_id}</span>],
+              ]}
+            />
+            <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:gap-6">
+              <ArrowLink to={adminLinks.access(viewed.user_id)}>Signal access</ArrowLink>
+              <ArrowLink to={adminLinks.purchases(viewed.user_id)}>Analysis purchases</ArrowLink>
+            </div>
+          </>
+        )}
+      </AdminDialog>
     </AdminPage>
   );
 };
