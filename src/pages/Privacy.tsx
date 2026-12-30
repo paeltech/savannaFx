@@ -57,7 +57,7 @@ const Privacy: React.FC = () => {
     <div className="min-h-screen bg-background">
       <SiteHeader
         onOpenMenu={() => setMenuOpen(true)}
-        onOpenSignup={() => navigate("/")}
+        onOpenSignup={() => navigate("/signup")}
         onOpenLogin={() => navigate("/login")}
       />
 
