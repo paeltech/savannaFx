@@ -1,130 +1,77 @@
 # SavannaFX Mobile App - Internal Testing Release Notes
 
-## Version 1.0.0 (Initial Release)
-**Release Date:** January 2026  
+## Version 1.1.0
+**Release Date:** December 2026  
 **Build Type:** Internal Testing  
 **Target Platform:** Android
 
 ---
 
-## 🎯 What's New
+## What's New
 
-Welcome to the first internal testing release of SavannaFX Mobile! This release includes the core features needed for trading signal delivery, market analysis, and educational content.
-
----
-
-## ✨ Key Features
-
-### 🔐 Authentication & Account Management
-- **User Registration & Login**
-  - Secure email/password authentication
-  - Phone number verification support
-  - Profile management
-  - Account settings and preferences
-
-### 📊 Trading Signals
-- **Real-time Signal Delivery**
-  - View latest trading signals with entry, stop loss, and take profit levels
-  - Signal confidence indicators
-  - Trading pair information (Forex pairs)
-  - Signal status tracking (Active/Closed)
-  - Real-time signal updates
-
-### 📈 Trade Analysis
-- **Market Analysis Tools**
-  - Detailed trade analysis for currency pairs
-  - Historical analysis access
-  - Analysis purchase system
-  - Personal analysis library
-
-### 🎓 Educational Content
-- **Academy**
-  - Trading courses and educational materials
-  - Premium course content
-  - Learning resources
-
-- **Mentorship Programs**
-  - Group mentorship sessions
-  - Live trading sessions
-  - Community support access
-  - Weekly webinars
-
-- **One-on-One Coaching**
-  - Personalized trading coaching packages
-  - Custom strategy development
-  - Performance reviews
-  - Risk management guidance
-
-### 📅 Events & Calendar
-- **Trading Events**
-  - View upcoming trading events
-  - Event details and registration
-  - Calendar integration
-
-- **Economic Calendar**
-  - Important market events
-  - Economic indicators
-  - News and announcements
-
-### 🛠️ Trading Tools
-- **Position Size Calculator**
-  - Calculate lot sizes
-  - Risk management calculations
-  - Position sizing tools
-
-- **Market Sentiment**
-  - Community sentiment voting
-  - Market sentiment indicators
-  - Sentiment analysis
-
-### 🔔 Notifications
-- **Push Notifications**
-  - Real-time signal alerts
-  - Notification preferences management
-  - WhatsApp integration support
-  - Email notification settings
-  - Unread notification badges
-
-### 👤 User Profile
-- **Profile Management**
-  - View and edit profile information
-  - Notification preferences
-  - Account settings
-  - Privacy controls
-
-### 📱 Additional Features
-- **Help & Support**
-  - FAQ section
-  - Help documentation
-  - Contact support
-
-- **Legal & Privacy**
-  - Privacy Policy
-  - Terms & Conditions
-  - About SavannaFX
+This release refreshes the design and wording of SavannaFX to match the website, and makes startup and navigation faster.
 
 ---
 
-## 🎨 Design & User Experience
+## Key Features
 
-- **Dark Theme Interface**
-  - Premium black and gold color scheme
-  - Intuitive navigation
-  - Smooth animations and transitions
-  - Mobile-optimized layouts
+### Account
+- Sign up and log in with email and password
+- Password reset
+- Edit your profile and request account deletion
 
-- **Navigation**
-  - Bottom navigation for quick access
-  - Tab-based navigation
-  - Intuitive screen transitions
+### Courses
+- Browse courses by level and ask our team about joining
+- Short lessons on knowledge, discipline, patience and adaptability
+- Tips and quotes
+
+### Analysis
+- Dated market analysis for specific trading pairs
+- Technical and fundamental perspectives, with key levels and charts where provided
+
+### Signals
+- Entry, stop-loss and take-profit levels, with the reasoning behind each trade idea
+- Filters by direction, status and market
+- History of updates made after publication
+- Daily, weekly and monthly passes through Google Play
+
+### Risk tools
+- Risk calculator for estimated position size and amount at risk
+- Economic calendar from Forex Factory
+- Sentiment voting by members
+
+### Mentorship
+- Group mentorship and one-on-one mentorship
+- Enquiries sent from the app
+
+### Events
+- Upcoming and past events
+- Event details and registration
+
+### Notifications
+- Push notifications and an in-app list with an unread badge
+- Email and push preferences
+
+### Help
+- FAQ and in-app enquiries
+- About SavannaFX, Terms and conditions, and Privacy policy
+
+---
+
+## Design & User Experience
+
+- Dark theme with copper accents and the SavannaFX contour pattern
+- Floating bottom navigation for Home, Signals, Analysis, Courses and Profile
+- Back buttons on every screen except Home
+- Short transitions that respect the reduced motion setting
 
 ---
 
 ## 🔧 Technical Details
 
 ### Platform Support
-- **Android:** Minimum SDK 21 (Android 5.0+)
-- **iOS:** Coming soon
+- **Android:** Minimum SDK 24 (Android 7.0+)
+- **iOS:** Supported by the same codebase
 - **Tablet Support:** Optimized for tablets
 
 ### Permissions Required
@@ -134,11 +81,10 @@ Welcome to the first internal testing release of SavannaFX Mobile! This release 
 - Vibrate (for notification alerts)
 
 ### Dependencies
-- React Native 0.81.5
-- Expo SDK 54
+- React Native 0.88
+- Expo SDK 58
 - Supabase for backend services
 - React Query for data management
-- NativeWind for styling
 
 ---
 
@@ -146,8 +92,8 @@ Welcome to the first internal testing release of SavannaFX Mobile! This release 
 
 ### Current Limitations
 1. **Payment Integration**
-   - In-app purchases require Google Play Billing integration (pending)
-   - Subscription management needs Play Store integration
+   - Google Play payments need a development or store build and do not work in Expo Go
+   - Signal passes are one-time purchases and do not renew automatically
 
 2. **WhatsApp Notifications**
    - Phone verification system in development
@@ -156,10 +102,6 @@ Welcome to the first internal testing release of SavannaFX Mobile! This release 
 3. **Telegram Integration**
    - Telegram notifications coming soon
    - Currently disabled in preferences
-
-4. **iOS Support**
-   - iOS version coming in next release
-   - Currently Android-only
 
 ### Known Issues
 - Some screens may show loading states during initial data fetch
@@ -181,7 +123,8 @@ Please pay special attention to the following areas during testing:
 
 2. **Signal Delivery**
    - [ ] Signal display accuracy
-   - [ ] Real-time updates
+   - [ ] Live updates
+   - [ ] Pass purchase and restore
    - [ ] Signal details view
    - [ ] Signal history
 
@@ -199,8 +142,10 @@ Please pay special attention to the following areas during testing:
 
 ### Feature Testing
 - [ ] Profile editing and updates
-- [ ] Trade analysis purchase flow
-- [ ] Calculator functionality
+- [ ] Analysis list and details
+- [ ] Event registration
+- [ ] Course and mentorship enquiries
+- [ ] Risk calculator
 - [ ] Calendar event display
 - [ ] Sentiment voting
 - [ ] Help and FAQ sections
@@ -213,7 +158,7 @@ Please pay special attention to the following areas during testing:
 - [ ] Battery consumption
 
 ### Device Testing
-- [ ] Various Android versions (5.0+)
+- [ ] Various Android versions (7.0+)
 - [ ] Different screen sizes
 - [ ] Tablet layouts
 - [ ] Landscape orientation (where applicable)
@@ -230,7 +175,7 @@ Please report any bugs, crashes, or issues you encounter:
    - Steps to reproduce
    - Screenshots or screen recordings
    - Expected vs. actual behavior
-   - App version (1.0.0)
+   - App version (1.1.0)
 
 2. **Feedback Channels:**
    - Email: info@savannafx.co
@@ -248,10 +193,8 @@ Please report any bugs, crashes, or issues you encounter:
 ## 🚀 Next Steps
 
 ### Upcoming Features (Future Releases)
-- Google Play Billing integration for subscriptions
 - Enhanced WhatsApp notification system
 - Telegram integration
-- iOS version release
 - Offline mode support
 - Advanced charting tools
 - Trade journal functionality
@@ -278,9 +221,9 @@ Please report any bugs, crashes, or issues you encounter:
 
 4. **Getting Started**
    - Explore the home dashboard
-   - Check out trading signals
+   - Explore courses, analysis and signals
    - Review notification preferences
-   - Test calculator and tools
+   - Try the risk calculator and other tools
 
 ---
 
@@ -311,7 +254,7 @@ Thank you for participating in the internal testing of SavannaFX Mobile! Your fe
 
 ---
 
-**Version:** 1.0.0  
-**Build Date:** January 2026  
+**Version:** 1.1.0  
+**Build Date:** December 2026  
 **Testing Period:** Internal Testing Phase  
 **Contact:** info@savannafx.co

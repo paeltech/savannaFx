@@ -108,12 +108,12 @@ export const LessonCarousel = memo(function LessonCarousel() {
 });
 
 /** Ways to keep learning beyond courses. */
-export const GuidanceList = memo(function GuidanceList() {
+export const GuidanceList = memo(function GuidanceList({ roomy }: { roomy?: boolean }) {
   return (
     <ListGroup>
-      <ListItem icon={Users} tone="brand" title={OFFERINGS.mentorship.name} subtitle={OFFERINGS.mentorship.headline} onPress={() => router.push('/mentorship')} />
-      <ListItem icon={UserRound} tone="brand" title={ONE_ON_ONE.name} subtitle={ONE_ON_ONE.headline} onPress={() => router.push('/one-on-one')} />
-      <ListItem icon={Lightbulb} tone="brand" title={TIPS.name} subtitle={TIPS.headline} onPress={() => router.push('/tips')} />
+      <ListItem roomy={roomy} icon={Users} tone="brand" title={OFFERINGS.mentorship.name} subtitle={OFFERINGS.mentorship.headline} onPress={() => router.push('/mentorship')} />
+      <ListItem roomy={roomy} icon={UserRound} tone="brand" title={ONE_ON_ONE.name} subtitle={ONE_ON_ONE.headline} onPress={() => router.push('/one-on-one')} />
+      <ListItem roomy={roomy} icon={Lightbulb} tone="brand" title={TIPS.name} subtitle={TIPS.headline} onPress={() => router.push('/tips')} />
     </ListGroup>
   );
 });

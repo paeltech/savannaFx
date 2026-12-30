@@ -155,7 +155,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
   if (confirmed) return <PaymentConfirmed />;
 
   if (waiting) {
-    return <PaymentPending title="Approve the USSD prompt on your phone" body="Enter your mobile money PIN to finish. This screen updates when the payment is confirmed." />;
+    return <PaymentPending title="Approve the prompt on your phone" body="A mobile-money prompt is on its way. Enter your PIN to finish. This screen updates on its own." />;
   }
 
   const selectedPlan = plans.find((plan) => plan.pricing_type === duration);
@@ -166,7 +166,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
     return {
       id: option.id,
       label: option.label,
-      detail: `${option.days} ${option.days === 1 ? 'day' : 'days'} of live signals`,
+      detail: `${option.days} ${option.days === 1 ? 'day' : 'days'} of access`,
       price: plan ? formatTzs(Number(plan.price)) : '—',
       rate: price && option.days > 1 ? `${Math.round(price / option.days).toLocaleString('en-TZ')} TZS / day` : null,
       badge: option.id === 'monthly' ? 'Best value' : undefined,
@@ -175,7 +175,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
 
   return (
     <View style={{ gap: Spacing.section }}>
-      <PaywallIntro title="Choose a pass" body="Pick a duration, then confirm the number that should receive the USSD prompt." />
+      <PaywallIntro body="Pick how long you want access, then confirm the phone that will receive the mobile-money prompt." />
       {!loaded ? (
         <SkeletonList count={3} lines={1} />
       ) : (
@@ -186,7 +186,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
           <Reveal index={2} style={{ gap: Spacing.field }}>
             <View style={{ gap: Spacing.related }}>
               <Text variant="label" tone="secondary">
-                Provider
+                Mobile money provider
               </Text>
               <Row wrap>
                 {SIGNAL_PROVIDERS.map((option) => (

@@ -31,14 +31,16 @@ export default function RiskNote({ title = 'Risk note', children = DEFAULT_RISK_
     return (
       <View style={[styles.inline, style]}>
         <Icon size={14} color={accent} strokeWidth={1.8} style={{ marginTop: 1 }} />
-        <Text variant="caption" tone="subtle" style={{ flex: 1 }}>
-          {title != null && (
-            <Text inline weight="bold" style={{ color: neutral ? c.foregroundSecondary : fg }}>
-              {title}:{' '}
-            </Text>
-          )}
-          {children}
-        </Text>
+        <View style={styles.inlineCopy}>
+          <Text variant="caption" tone="subtle">
+            {title != null && (
+              <Text inline weight="bold" style={{ color: neutral ? c.foregroundSecondary : fg }}>
+                {title}:{' '}
+              </Text>
+            )}
+            {children}
+          </Text>
+        </View>
       </View>
     );
   }
@@ -61,7 +63,9 @@ export default function RiskNote({ title = 'Risk note', children = DEFAULT_RISK_
 }
 
 const styles = StyleSheet.create({
-  inline: { flexDirection: 'row', gap: Spacing.related, alignItems: 'flex-start' },
+  // Inset slightly so loose text stays optically inside the cards above it.
+  inline: { flexDirection: 'row', gap: Spacing.related, alignItems: 'flex-start', alignSelf: 'stretch', paddingHorizontal: Spacing.related },
+  inlineCopy: { flex: 1, flexShrink: 1, minWidth: 0 },
   panel: { flexDirection: 'row', gap: Spacing.item, alignItems: 'flex-start', padding: Spacing.card, borderRadius: Radius.lg, borderWidth: 1 },
-  copy: { flex: 1, gap: Space.xxs },
+  copy: { flex: 1, minWidth: 0, gap: Space.xxs },
 });

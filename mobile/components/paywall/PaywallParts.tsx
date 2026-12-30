@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { Check, Smartphone } from 'lucide-react-native';
 import { Colors } from '../../constants/Colors';
+import { SIGNAL_PASS } from '../../content/brand';
 import { DrawnCheck, PressableScale, Reveal, spring, Swap, tween, useAmbientLoop, useReduceMotion } from '../motion';
 import { Badge, Button, Card, Column, Radius, Row, Space, Spacing, Text } from '../ui';
 
@@ -143,15 +144,20 @@ export function PayButton({ label, price, loading, loadingLabel, disabled, onPre
   );
 }
 
-export function PaywallIntro({ title, body }: { title: string; body: string }) {
+export function PaywallIntro({ body }: { body: string }) {
   return (
-    <Reveal>
+    <Reveal style={{ gap: Spacing.section }}>
       <Column gap={Spacing.related}>
         <Text variant="overline" tone="brand">
-          Signal access
+          {SIGNAL_PASS.eyebrow}
         </Text>
-        <Text variant="h2">{title}</Text>
-        <Text tone="muted">{body}</Text>
+        <Text variant="h2">{SIGNAL_PASS.headline}</Text>
+      </Column>
+      <Column gap={Spacing.tight}>
+        <Text variant="h3">{SIGNAL_PASS.title}</Text>
+        <Text variant="bodySmall" tone="muted">
+          {body}
+        </Text>
       </Column>
     </Reveal>
   );

@@ -81,3 +81,5 @@ export const BROKERS = {
   cta: 'Discuss a partnership',
   subject: 'Broker partnership enquiry',
 } as const;
+
+export const SIGNAL_PASS = { eyebrow: 'Signal pass', headline: OFFERINGS.signals.headline, title: 'Choose your pass' } as const;

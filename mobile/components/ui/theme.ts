@@ -13,14 +13,18 @@ export const Spacing = {
   related: Space.sm,
   /** Between items in a list or section, and between blocks inside a card. */
   item: Space.md,
+  /** Below a section heading. */
+  heading: Space.lg,
   /** Between distinct blocks in one section, such as a carousel and the list below it. */
-  group: Space.xl,
+  group: Space.xxl,
   /** Inside cards, panels and list rows. */
   card: Space.lg,
   /** Between form fields. */
   field: Space.lg,
   /** Between sections of a page, and below its title. */
   section: Space.xxl,
+  /** Between the varied sections of an overview page such as Home. */
+  sectionWide: Space.xxxl,
   /** Inside centred status and empty-state panels. */
   panel: Space.xxl,
 } as const;
