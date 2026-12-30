@@ -82,7 +82,7 @@ const Landing = ({ mode }: { mode: SceneMode }) => {
         <PrinciplesAct mode={mode} value={path.principle} onChange={(principle) => update({ principle })} />
         <RiskAct value={path.risk} onChange={(risk) => update({ risk })} />
         <InsideAct mode={mode} value={path.start} onChange={(s) => update({ start: s })} />
-        <FAQ />
+        <FAQ start={path.start} />
         <PathAct mode={mode} path={path} onStart={start} onLogin={login} />
       </main>
       <PageFooter />

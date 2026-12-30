@@ -28,7 +28,7 @@ changes only grammar and world will fail it.
 
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
-| savannafx | Guided lesson (new) | Right-edge lesson rail with named stops and choice marks | Layered parallax push-in, contours rise behind horizon | parallax > flow > pin > reveal > flow > pan > flow > kinetic; 8 acts, 11.5vh | Personal learning path from visitor choices, carried into signup | Scroll pace unsettles or settles the shield contours | Dusk savanna photography with vector contours | 5173 |
+| savannafx | Guided lesson (new) | Right-edge lesson rail with named stops and choice marks | Layered parallax push-in, contours rise behind horizon | parallax > flow > pin > reveal > flow > pan > flow > kinetic; 8 acts, 11.8vh | Personal learning path from visitor choices, carried into signup | Scroll pace unsettles or settles the shield contours | Dusk savanna photography with vector contours | 5173 |
 
 ---
 
@@ -39,7 +39,7 @@ reusing: a grammar, a nav treatment, a close pattern, a signature move, an
 act-count-and-length band. The shared columns are what the next build inherits
 as a constraint, so writing them down is the whole point.
 
-Nothing is taken yet.
+- **savannafx** claims the guided lesson grammar, a right-edge lesson rail that marks the visitor's choices, a personal learning path as the close, and scroll pace that unsettles or settles a contour field. It is the first row, so it shares nothing with earlier builds.
 
 ---
 

@@ -95,7 +95,7 @@ Companion documents in this folder:
 - `mobile-entry-mockup.jpg`, used in act 7.
 - `smartphone-campaign.jpg`, not used because its headline is baked in.
 - The kudu photographs exist only inside the source PDF, so a kudu portrait is generated.
-- Product screenshots for act 6 come later from the dashboard and mobile redesigns.
+- Product screenshots for act 6 come from the dashboard and mobile redesigns and show sample content.
 
 ## Feeling curve
 

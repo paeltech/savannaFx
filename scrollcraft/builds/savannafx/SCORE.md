@@ -38,7 +38,7 @@ Row appended after the build:
 
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
-| savannafx | Guided lesson (new) | Right-edge lesson rail with named stops and choice marks | Layered parallax push-in, contours rise behind horizon | parallax > flow > pin > reveal > flow > pan > flow > kinetic; 8 acts, 11.5vh | Personal learning path from visitor choices, carried into signup | Scroll pace unsettles or settles the shield contours | Dusk savanna photography with vector contours | 5173 |
+| savannafx | Guided lesson (new) | Right-edge lesson rail with named stops and choice marks | Layered parallax push-in, contours rise behind horizon | parallax > flow > pin > reveal > flow > pan > flow > kinetic; 8 acts, 11.8vh | Personal learning path from visitor choices, carried into signup | Scroll pace unsettles or settles the shield contours | Dusk savanna photography with vector contours | 5173 |
 
 ## Score
 
@@ -51,11 +51,11 @@ Spans are viewport heights. For pinned acts the engine's `data-sc-span` includes
 | 3 | Clarity (peak) | Prices move sharply → master your response | `pin` + signature | 3.0 | Obsidian over `terrain.webp` | The frame must hold while the visitor's pace does the work. |
 | 4 | Recognition | Conditions are harsh → build four habits | `reveal` in a flow act | 1.3 | Warm Copper | A wipe turns the brand mark into a living animal. |
 | 5 | Control | Every trade can lose → size it first | `flow` + working form | 0.9 | Obsidian, plain | An instrument should sit still while it is used. |
-| 6 | Appetite | There is a lot to learn → choose one start | `pan` | 2.1 | Charcoal | Lateral travel reads as range. |
+| 6 | Appetite | There is a lot to learn → choose one start | `pan` | 2.4 | Charcoal | Lateral travel reads as range. |
 | 7 | Reassurance | Questions remain → straight answers | `flow` + `in` | 0.8 | Soft White | Administrative content stays compact. |
 | 8 | Resolve | Knowledge takes a first step → take yours | `kinetic` in a flow act | 1.0 | Obsidian | The closing line assembles once and holds. |
 
-Total 11.5. Six device families, none twice in a row, no `scrub`, no `count`. The peak is the longest act by 0.9 and has nearly twice the pinned travel of the rail. The total sits slightly above the plan's "about 11" because three pinned acts each spend one viewport on their stage.
+Total 11.8. Six device families, none twice in a row, no `scrub`, no `count`. The peak is the longest act by 0.6 and has the most pinned travel. The total sits slightly above the plan's "about 11" because three pinned acts each spend one viewport on their stage.
 
 ## Acts and copy
 
@@ -126,9 +126,9 @@ The heading is one `<h2>` in the DOM. Copy holds the left column on a solid Obsi
 
 ### 6. Inside
 
-Rail: the heading sits above five product panels and a closing panel, which keeps travel near one viewport. Each product panel has a real screenshot, a one or two word title, one sentence, an access note and a "Begin here" toggle.
+Rail: the heading sits above five product panels and a closing panel, which keeps travel short. Each product panel has a real screenshot, a one or two word title with a "Begin here" toggle beside it, one sentence and an access note.
 
-Heading panel: **Where will you begin?** Choose one place to start. You can reach the rest later.
+Heading panel: **Where will you begin?** Choose one place to start. You can reach the rest later. Caption: "Screens show sample content."
 
 | Title | Sentence | Access note | Destination |
 |---|---|---|---|
@@ -140,9 +140,9 @@ Heading panel: **Where will you begin?** Choose one place to start. You can reac
 
 Closing panel: "Signals and analysis are for education. No outcome is guaranteed."
 
-- Measure overflow at 1280, 1440 and 1920. Aim for 0.6 to 1 viewport so travel stays near 1:1 with scroll.
+- Measure overflow at 1280, 1440 and 1920. Panels are about 40vw wide so the screenshots can be read, which gives 1.2 to 1.4 viewports of overflow.
 - Keyboard focus on an off-screen panel scrolls the page to the matching progress.
-- Screenshots must not show prices. Crop or mask them. Until real ones exist, use a plain contour panel. Never draw a fake interface.
+- Screenshots must not show prices. Crop or mask them. Desktop shows dashboard captures. Phones and tablets show square crops of the app captures, so the text stays legible. An empty slot shows a plain contour panel. Never draw a fake interface.
 - On phones and under reduced motion the rail is a native horizontal scroller with snap points and no pin.
 
 ### 7. Answers
@@ -155,7 +155,7 @@ Closing panel: "Signals and analysis are for education. No outcome is guaranteed
   - **Do I have to pay?** Creating an account is free. Some content, including signals, trade analysis and mentorship, is paid. You see the price inside your account before you buy.
   - **Can you guarantee results?** No. Trading carries a substantial risk of loss, and past performance does not predict future results. Everything here is education, not financial advice.
   - **What happens after I sign up?** We email you a link to confirm your address. Open it in the same browser and your account starts on the place you chose.
-- "Another question? Send us an enquiry from your account, or email info@savannafx.co." The enquiry link follows the cross-workstream prefill agreement and carries `/dashboard/enquiry?subject=...` through login. The email link serves visitors without an account.
+- "Another question? Send us an enquiry from your account, or email info@savannafx.co." The enquiry link follows the cross-workstream prefill agreement and carries `/dashboard/enquiry?subject=...` through login. After the visitor picks Courses, Signals or Mentorship, the link reads "Ask about …" and adds `type=course`, `type=signals` or `type=mentorship`. The email link serves visitors without an account.
 
 ### 8. Your path
 

@@ -2,7 +2,16 @@ import type { ThemeName } from "@shared/constants/colors";
 
 export const CTA_LABEL = "Start learning";
 export const CONTACT_EMAIL = "info@savannafx.co";
-export const ENQUIRY_PATH = `/dashboard/enquiry?subject=${encodeURIComponent("Question before joining SavannaFX")}`;
+
+/** Topics the dashboard enquiry form accepts in `?type=`. */
+export type EnquiryType = "course" | "signals" | "mentorship";
+
+export function enquiryPath(subject: string, type?: EnquiryType) {
+  const path = `/dashboard/enquiry?subject=${encodeURIComponent(subject)}`;
+  return type ? `${path}&type=${type}` : path;
+}
+
+export const ENQUIRY_PATH = enquiryPath("Question before joining SavannaFX");
 
 export type ActId = "begin" | "reality" | "method" | "principles" | "risk" | "inside" | "answers" | "path";
 
@@ -80,6 +89,7 @@ export interface Start {
   text: string;
   access: string;
   to: string;
+  enquiry?: { subject: string; type: EnquiryType };
 }
 
 export const STARTS: Start[] = [
@@ -89,6 +99,7 @@ export const STARTS: Start[] = [
     text: "Structured lessons, from the basics of forex to a complete strategy.",
     access: "Beginner and advanced courses",
     to: "/dashboard/course",
+    enquiry: { subject: "Question about SavannaFX courses", type: "course" },
   },
   {
     id: "analysis",
@@ -103,6 +114,7 @@ export const STARTS: Start[] = [
     text: "Trade ideas with an entry, a stop loss and targets, to study alongside your own plan.",
     access: "Paid access",
     to: "/dashboard/signals",
+    enquiry: { subject: "Question about SavannaFX signals", type: "signals" },
   },
   {
     id: "mentorship",
@@ -110,6 +122,7 @@ export const STARTS: Start[] = [
     text: "One-on-one coaching and chart reviews built around your trading.",
     access: "Paid programme",
     to: "/dashboard/one-on-one",
+    enquiry: { subject: "Question about SavannaFX mentorship", type: "mentorship" },
   },
   {
     id: "events",

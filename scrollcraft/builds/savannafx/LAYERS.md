@@ -70,10 +70,12 @@ All delivery files are in `public/scenes/`, about 730 KB in total. The desktop h
 | `terrain.webp` | 1920 × 1080 | Act 3 backdrop under the line work and the auth split screen. |
 | `kudu.webp` | 864 × 1152 | Act 4 kudu story. The body runs off the right edge, so anchor that edge to the frame or viewport edge. |
 | `app-mockup.webp` / `app-mockup-800.webp` | 1536 × 1024 / 800 × 533 | Act 7, the supplied mockup |
+| `product/<id>-wide.webp` | 1200 × 750 | Act 6 on desktop, cropped from the dashboard captures |
+| `product/<id>-tight.webp` | 780 × 780 | Act 6 on phones and tablets, cropped from the app captures |
 
 Raster files are WebP because `vite.config.ts` precaches every PNG in `public/`. The PWA caches images for 30 days, so changed art needs a new filename.
 
-Product screenshots for act 6 go in `public/scenes/product/` and are registered in `src/components/landing/product-screens.ts`.
+Product screenshots for act 6 are registered in `src/components/landing/product-screens.ts`. `tools/build_product_screens.py <capture-dir>` cuts them from `web-<id>.png` and `mobile-<id>.png`. The ten files total under 400 KB and load as the visitor nears the act.
 
 ## How the assets were made
 
