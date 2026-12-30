@@ -1,11 +1,10 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React from "react";
+import { Link } from "react-router-dom";
 import { ArrowLeft, Lock } from "lucide-react";
 import PageFooter from "@/components/PageFooter";
 import SiteHeader from "@/components/SiteHeader";
 import ShieldContour from "@/components/brand/ShieldContour";
 import { Reveal } from "@/components/dashboard/motion";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 /** Date the policy text last changed. Update it whenever the wording changes. */
 const LAST_UPDATED = "February 7, 2026";
@@ -26,14 +25,6 @@ const sections = [
   "13. Contact Us",
 ];
 
-const menuLinks = [
-  { label: "Home", to: "/" },
-  { label: "Signals", to: "/dashboard/signals" },
-  { label: "Analysis", to: "/dashboard/trade-analysis" },
-  { label: "Courses", to: "/dashboard/course" },
-  { label: "Mentorship", to: "/dashboard/one-on-one" },
-];
-
 const Contents = () => (
   <ol className="space-y-0.5">
     {sections.map((title, index) => (
@@ -50,36 +41,9 @@ const Contents = () => (
 );
 
 const Privacy: React.FC = () => {
-  const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader
-        onOpenMenu={() => setMenuOpen(true)}
-        onOpenSignup={() => navigate("/signup")}
-        onOpenLogin={() => navigate("/login")}
-      />
-
-      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="right" className="w-72 bg-card">
-          <SheetHeader className="text-left">
-            <SheetTitle>Menu</SheetTitle>
-            <SheetDescription className="sr-only">Site navigation</SheetDescription>
-          </SheetHeader>
-          <nav aria-label="Site" className="mt-6 flex flex-col gap-1">
-            {menuLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                className="rounded-md px-3 py-3 text-foreground-secondary transition-colors hover:bg-surface-raised hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        </SheetContent>
-      </Sheet>
+      <SiteHeader />
 
       <main>
         <header className="relative isolate overflow-hidden border-b border-border">

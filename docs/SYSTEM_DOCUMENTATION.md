@@ -108,7 +108,8 @@ graph TB
 SavannaFX/
 ├── public/                    # Static assets
 │   ├── assets/               # Images, logos
-│   ├── fonts/                # Custom fonts
+│   ├── brand/                # Icons and share image
+│   ├── scenes/               # Landing page artwork
 │   └── favicon.ico
 ├── src/
 │   ├── components/           # React components

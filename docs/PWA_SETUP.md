@@ -5,56 +5,33 @@
 1. ✅ `vite-plugin-pwa` installed (v1.2.0)
 2. ✅ `vite.config.ts` configured with full PWA settings
 3. ✅ `index.html` updated with PWA meta tags
+4. ✅ PWA icons generated in `public/brand/`
 
-## 📋 Next Steps to Complete PWA Setup
+## 📋 Setup and Testing
 
-### Step 1: Generate PWA Icons
+### Step 1: PWA Icons
 
-You need to create PWA icons from your logo. You have two options:
-
-#### Option A: Use PWA Asset Generator (Recommended - Automatic)
-
-```bash
-# Install the tool globally
-npm install -g @vite-pwa/assets-generator
-
-# Generate all icons automatically from your logo
-npx @vite-pwa/assets-generator --preset minimal public/assets/logo.png
-```
-
-This will automatically generate:
-- `pwa-192x192.png`
-- `pwa-512x512.png`
-- `pwa-maskable-192x192.png`
-- `pwa-maskable-512x512.png`
-- Apple touch icon
-
-#### Option B: Use Online Tool (Easy - Manual)
-
-1. Go to https://www.pwabuilder.com/imageGenerator
-2. Upload your `public/assets/logo.png`
-3. Download the generated icons
-4. Extract and place these files in your `public/` folder:
-   - `pwa-192x192.png`
-   - `pwa-512x512.png`
-   - `pwa-maskable-192x192.png`
-   - `pwa-maskable-512x512.png`
-
-#### Option C: Use ImageMagick (Manual Control)
-
-If you have ImageMagick installed:
+The icons are already generated and committed. `mobile/scripts/generate-icons.js` renders them from the master SVGs in `shared/brand/svg/`. To regenerate the web assets:
 
 ```bash
-# Create 192x192 icon
-magick public/assets/logo.png -resize 192x192 public/pwa-192x192.png
-
-# Create 512x512 icon
-magick public/assets/logo.png -resize 512x512 public/pwa-512x512.png
-
-# For maskable icons, add padding (20% on each side)
-magick public/assets/logo.png -resize 384x384 -gravity center -extent 512x512 -background transparent public/pwa-maskable-512x512.png
-magick public/assets/logo.png -resize 154x154 -gravity center -extent 192x192 -background transparent public/pwa-maskable-192x192.png
+cd mobile
+npm install
+npm run generate-icons -- --web
 ```
+
+Icons used by the PWA, all in `public/brand/`:
+
+| File | Use |
+|---|---|
+| `savannafx-icon-192-v2.png` | Manifest icon (`any`) |
+| `savannafx-icon-512-v2.png` | Manifest icon (`any`) |
+| `savannafx-maskable-192-v2.png` | Maskable manifest icon |
+| `savannafx-maskable-512-v2.png` | Maskable manifest icon |
+| `savannafx-icon-96-v2.png` | App shortcut icon |
+| `savannafx-apple-touch-icon-180-v2.png` | iOS home screen, linked in `index.html` |
+| `savannafx-favicon-v2.svg` | Browser favicon, with `public/favicon.ico` as fallback |
+
+The service worker caches images for 30 days, so changed artwork needs new filenames. Bump `WEB_VERSION` in the script, regenerate, and update the paths in `vite.config.ts` (the `brandIcon` helper), `index.html` and `supabase/email-templates/signup-confirmation.html`. See `mobile/scripts/README.md` for the full list of generated files.
 
 ### Step 2: Create Screenshots (Optional but Recommended)
 
@@ -70,7 +47,7 @@ Screenshots help users preview your app before installing:
    - Take a screenshot of the signals page
    - Save as `screenshot-mobile.png` in `public/`
 
-**Or skip screenshots for now** - They're optional. Comment out the `screenshots` section in `vite.config.ts` if you want to launch without them.
+Screenshots are optional and the manifest in `vite.config.ts` currently has none. To use them, add a `screenshots` section to `manifest`.
 
 ### Step 3: Build and Test
 
@@ -126,8 +103,8 @@ Use Chrome DevTools to verify your PWA:
 - Previously viewed pages work offline
 
 ### ✅ Caching Strategy
-- **Fonts**: Cached for 1 year (fast loading)
-- **Images**: Cached for 30 days
+- **Fonts**: Self-hosted `woff2` files are precached on install
+- **Images**: Cached for 30 days. The landing page's WebP scenes are cached on first view.
 - **Supabase API**: Network-first (5-minute cache)
 - **Static assets**: Precached on install
 
@@ -138,12 +115,14 @@ Use Chrome DevTools to verify your PWA:
 
 ### ✅ App Shortcuts
 Pre-configured shortcuts for Android:
-- **Signals**: Direct link to `/dashboard/signals`
 - **Dashboard**: Direct link to `/dashboard`
+- **Courses**: Direct link to `/dashboard/course`
+- **Signals**: Direct link to `/dashboard/signals`
 
 ### ✅ Theme Integration
-- Theme color: Gold (#F4C464) - matches your brand
-- Background: Black (#000000) - matches your design
+- Theme color: Obsidian (#161616)
+- Background: Obsidian (#161616)
+- The manifest reads both from `shared/constants/colors.ts`. Keep `theme-color` in `index.html` in sync.
 - Status bar styled for your app
 
 ## 🚀 Deployment Recommendations
@@ -244,7 +223,7 @@ shortcuts: [
   {
     name: 'Events',
     url: '/dashboard/events',
-    icons: [{ src: '/assets/logo.png', sizes: '96x96' }]
+    icons: [brandIcon('icon', 96)]
   }
 ]
 ```
@@ -264,7 +243,7 @@ shortcuts: [
 ### "Icons not showing"
 - Clear browser cache
 - Rebuild the app
-- Check icon paths in `public/` folder
+- Check icon paths in `public/brand/` and that their version matches `vite.config.ts`
 
 ### "Offline mode not working"
 - Service worker needs to be registered
@@ -273,7 +252,7 @@ shortcuts: [
 
 ## 📱 Testing Checklist
 
-- [ ] Icons generated and placed in `public/`
+- [ ] Icons present in `public/brand/`
 - [ ] Build completes without errors
 - [ ] Install button appears on desktop
 - [ ] App installs successfully
@@ -289,7 +268,7 @@ shortcuts: [
 Before announcing PWA to users:
 
 - [ ] All icons generated
-- [ ] Screenshots added (or section commented out)
+- [ ] Screenshots added (optional)
 - [ ] Tested on Android device
 - [ ] Tested on iPhone (if supporting iOS)
 - [ ] Lighthouse audit passes
@@ -324,4 +303,4 @@ Before announcing PWA to users:
 
 ---
 
-**Your PWA is 95% ready!** Just generate the icons and you're good to deploy! 🚀
+**Your PWA is configured and ready to deploy.** 🚀

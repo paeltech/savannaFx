@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import type { ThemeName } from "@shared/constants/colors";
 import BrandLogo from "@/components/brand/BrandLogo";
@@ -13,9 +13,6 @@ import { cn } from "@/lib/utils";
 import "@/components/landing/chrome.css";
 
 type SiteHeaderProps = {
-  onOpenMenu?: () => void;
-  onOpenSignup?: () => void;
-  onOpenLogin?: () => void;
   /** Landing page state. Other pages get the plain header. */
   landing?: {
     theme: ThemeName;
@@ -24,26 +21,26 @@ type SiteHeaderProps = {
     hideCta: boolean;
     current: ActId;
     marked: ActId[];
+    onStart: () => void;
+    onLogin: () => void;
   };
 };
 
-const SiteHeader = ({ onOpenMenu, onOpenSignup, onOpenLogin, landing }: SiteHeaderProps) => {
+const SiteHeader = ({ landing }: SiteHeaderProps) => {
   const { session } = useSupabaseSession();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const narrow = useMediaQuery("(max-width: 767px)");
   const [open, setOpen] = useState(false);
 
-  // Pages outside the landing route pass placeholder callbacks, so navigate directly there.
-  const owned = pathname === "/" && !!landing;
+  const owned = !!landing;
   const theme = landing?.theme ?? "dark";
 
   const start = () => {
-    if (owned && onOpenSignup) return onOpenSignup();
+    if (landing) return landing.onStart();
     setDestination(startFor(loadPath()).to);
     navigate("/signup");
   };
-  const login = () => (owned && onOpenLogin ? onOpenLogin() : navigate("/login"));
+  const login = () => (landing ? landing.onLogin() : navigate("/login"));
 
   useEffect(() => {
     if (!open) return;
@@ -110,10 +107,7 @@ const SiteHeader = ({ onOpenMenu, onOpenSignup, onOpenLogin, landing }: SiteHead
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="site-menu"
-              onClick={() => {
-                if (owned) onOpenMenu?.();
-                setOpen((o) => !o);
-              }}
+              onClick={() => setOpen((o) => !o)}
             >
               {open ? <X size={22} /> : <Menu size={22} />}
             </button>

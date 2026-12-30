@@ -63,8 +63,6 @@ const Landing = ({ mode }: { mode: SceneMode }) => {
         Skip to content
       </a>
       <SiteHeader
-        onOpenSignup={start}
-        onOpenLogin={login}
         landing={{
           theme: chrome.headerTheme,
           ground: chrome.headerGround,
@@ -72,6 +70,8 @@ const Landing = ({ mode }: { mode: SceneMode }) => {
           hideCta: chrome.ctaVisible,
           current: chrome.current,
           marked,
+          onStart: start,
+          onLogin: login,
         }}
       />
       <LessonRail current={chrome.current} theme={chrome.railTheme} marked={marked} />
