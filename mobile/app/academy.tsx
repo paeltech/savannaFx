@@ -1,377 +1,109 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
-import { ChevronLeft, Bell, Search, GraduationCap, Clock, BookOpen } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
-import { Fonts } from '../constants/Typography';
+import { ArrowRight, GraduationCap, Lightbulb, Search, UserRound, Users } from 'lucide-react-native';
+import { Colors } from '../constants/Colors';
+import { COURSES, LESSONS, type Course, type CourseLevel, type Lesson } from '../content/learning';
+import NotificationBell from '../components/app/NotificationBell';
+import { CourseCover, CourseMeta, LessonCard, LessonSheet } from '../components/app/Learning';
+import { Reveal } from '../components/motion';
+import { BottomSheet, Button, Card, Carousel, Column, EmptyState, Input, ListGroup, ListItem, openEnquiry, Row, Screen, Section, SegmentedControl, Space, Text } from '../components/ui';
 
-interface Course {
-  id: string;
-  title: string;
-  author: string;
-  description: string;
-  level: 'Beginner' | 'Advanced';
-  lessonsCount: number;
-  durationMinutes: number;
-}
-
-const courses: Course[] = [
-  {
-    id: 'beginner-masterclass',
-    title: 'Comprehensive Beginner',
-    author: 'SavannaFX',
-    description: 'This is a comprehensive beginner course about everything you need to become a Trader.',
-    level: 'Beginner',
-    lessonsCount: 11,
-    durationMinutes: 3,
-  },
-  {
-    id: 'goat-strategy',
-    title: 'The GOAT Strategy',
-    author: 'SavannaFX',
-    description: 'The GOAT Strategy is a high-level, confluence-driven trading approach designed for traders who prioritize accuracy over noise.',
-    level: 'Advanced',
-    lessonsCount: 20,
-    durationMinutes: 4,
-  },
-];
+const LEVELS = [
+  { value: 'all', label: 'All' },
+  { value: 'Beginner', label: 'Beginner' },
+  { value: 'Advanced', label: 'Advanced' },
+] as const;
 
 export default function AcademyScreen() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedLevel, setSelectedLevel] = useState<'all' | 'Beginner' | 'Advanced'>('all');
-  const { unreadCount } = useUnreadNotificationsCount();
+  const [selectedLevel, setSelectedLevel] = useState<'all' | CourseLevel>('all');
+  const [course, setCourse] = useState<Course | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
 
-  const filteredCourses = courses.filter(course => {
-    const matchesSearch = 
-      course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      course.description.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesLevel = selectedLevel === 'all' || course.level === selectedLevel;
-    return matchesSearch && matchesLevel;
-  });
+  const query = searchQuery.trim().toLowerCase();
+  const filteredCourses = COURSES.filter(
+    (c) => (c.title.toLowerCase().includes(query) || c.description.toLowerCase().includes(query)) && (selectedLevel === 'all' || c.level === selectedLevel),
+  );
 
-  const handleEnroll = (course: Course) => {
-    // All courses are now free - directly enroll
-    alert('Enrolled successfully! Access granted.');
+  const open = (c: Course) => {
+    setCourse(c);
+    setSheetOpen(true);
+  };
+
+  const enquire = (c: Course) => {
+    setSheetOpen(false);
+    openEnquiry(`Course enquiry: ${c.title}`, 'course');
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Academy</Text>
-          <TouchableOpacity 
-            style={styles.notificationIcon}
-            onPress={() => router.push('/notifications')}
-          >
-            <Bell size={20} color={Colors.primary} strokeWidth={2} />
-            {unreadCount > 0 && (
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
+    <Screen tab title="Academy" subtitle="Trading education, made clear." headerRight={<NotificationBell />}>
+      <Input icon={Search} placeholder="Search courses" value={searchQuery} onChangeText={setSearchQuery} returnKeyType="search" clearButtonMode="while-editing" />
+      <SegmentedControl options={LEVELS} value={selectedLevel} onChange={setSelectedLevel} />
 
-        {/* Search */}
-        <View style={styles.searchContainer}>
-          <Search size={18} color={Colors.mutedForeground} strokeWidth={2} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search courses..."
-            placeholderTextColor={Colors.mutedForeground}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            selectionColor={Colors.primary}
-          />
-        </View>
+      {filteredCourses.map((c, i) => (
+        <Reveal key={c.id} index={i}>
+          <Card padding={0} onPress={() => open(c)} accessibilityLabel={`${c.title}, ${c.level} course`}>
+            <CourseCover course={c} height={112} />
+            <Column gap={Space.sm} style={{ padding: Space.lg }}>
+              <Text variant="h3">{c.title}</Text>
+              <Text variant="bodySmall" tone="muted" numberOfLines={3}>
+                {c.description}
+              </Text>
+              <Row justify="space-between" style={{ marginTop: Space.xs }}>
+                <CourseMeta course={c} />
+                <ArrowRight size={18} color={Colors.primary} />
+              </Row>
+            </Column>
+          </Card>
+        </Reveal>
+      ))}
 
-        {/* Filter Pills */}
-        <View style={styles.filterContainer}>
-          <TouchableOpacity
-            style={[styles.filterPill, selectedLevel === 'all' && styles.filterPillActive]}
-            onPress={() => setSelectedLevel('all')}
-          >
-            <Text style={[styles.filterPillText, selectedLevel === 'all' && styles.filterPillTextActive]}>
-              All Courses
+      {filteredCourses.length === 0 && (
+        <EmptyState
+          compact
+          icon={GraduationCap}
+          title="No courses found"
+          description="Try another search or level."
+          action={{
+            label: 'Clear search',
+            onPress: () => {
+              setSearchQuery('');
+              setSelectedLevel('all');
+            },
+          }}
+        />
+      )}
+
+      <Section title="Short lessons">
+        <Carousel label="Short lessons" data={LESSONS} keyExtractor={(l) => l.id} renderItem={(l, i) => <LessonCard lesson={l} index={i} onPress={() => setLesson(l)} />} />
+      </Section>
+
+      <Section title="Keep learning">
+        <ListGroup>
+          <ListItem icon={Users} tone="brand" title="Mentorship" subtitle="Learn alongside a group and a mentor" onPress={() => router.push('/mentorship')} />
+          <ListItem icon={UserRound} tone="brand" title="One-on-one coaching" subtitle="Personal guidance on your process" onPress={() => router.push('/one-on-one')} />
+          <ListItem icon={Lightbulb} tone="brand" title="Tips and quotes" subtitle="A short thought for each day" onPress={() => router.push('/tips')} />
+        </ListGroup>
+      </Section>
+
+      <BottomSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} title={course?.title} footer={course && <Button label="Ask about this course" iconRight={ArrowRight} size="lg" onPress={() => enquire(course)} />}>
+        {course && (
+          <>
+            <Text variant="overline" tone="brand">
+              {`${course.level} · by ${course.author}`}
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.filterPill, selectedLevel === 'Beginner' && styles.filterPillActive]}
-            onPress={() => setSelectedLevel('Beginner')}
-          >
-            <Text style={[styles.filterPillText, selectedLevel === 'Beginner' && styles.filterPillTextActive]}>
-              Beginner
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.filterPill, selectedLevel === 'Advanced' && styles.filterPillActive]}
-            onPress={() => setSelectedLevel('Advanced')}
-          >
-            <Text style={[styles.filterPillText, selectedLevel === 'Advanced' && styles.filterPillTextActive]}>
-              Advanced
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Course List */}
-        <View style={styles.courseList}>
-          {filteredCourses.map((course) => (
-            <View key={course.id} style={styles.courseCard}>
-              <View style={styles.courseImage}>
-                <GraduationCap size={48} color={Colors.mutedForeground} strokeWidth={2} />
-              </View>
-              <View style={styles.courseContent}>
-                <View style={styles.courseBadgeRow}>
-                  <View style={[
-                    styles.levelBadge,
-                    course.level === 'Beginner' ? styles.levelBadgeBeginner : styles.levelBadgeAdvanced
-                  ]}>
-                    <Text style={styles.levelBadgeText}>{course.level}</Text>
-                  </View>
-                </View>
-                <Text style={styles.courseTitle}>{course.title}</Text>
-                <Text style={styles.courseAuthor}>by {course.author}</Text>
-                <Text style={styles.courseDescription}>{course.description}</Text>
-                <View style={styles.courseMetaRow}>
-                  <View style={styles.courseMeta}>
-                    <BookOpen size={14} color={Colors.mutedForeground} strokeWidth={2} />
-                    <Text style={styles.courseMetaText}>{course.lessonsCount} lessons</Text>
-                  </View>
-                  <View style={styles.courseMeta}>
-                    <Clock size={14} color={Colors.mutedForeground} strokeWidth={2} />
-                    <Text style={styles.courseMetaText}>{course.durationMinutes}h</Text>
-                  </View>
-                </View>
-                <TouchableOpacity 
-                  style={styles.enrollButton}
-                  onPress={() => handleEnroll(course)}
-                >
-                  <GraduationCap size={18} color={Colors.primaryForeground} strokeWidth={2} />
-                  <Text style={styles.enrollButtonText}>Start course</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {filteredCourses.length === 0 && (
-          <View style={styles.emptyState}>
-            <GraduationCap size={48} color={Colors.mutedForeground} />
-            <Text style={styles.emptyStateText}>No courses found</Text>
-          </View>
+            <Text tone="secondary">{course.description}</Text>
+            <CourseMeta course={course} />
+            <Card variant="raised">
+              <Text variant="bodySmall" tone="secondary">
+                Courses are not delivered inside the app yet. Send us an enquiry and our team will reply with the next steps.
+              </Text>
+            </Card>
+          </>
         )}
-      </ScrollView>
-    </SafeAreaView>
+      </BottomSheet>
+      <LessonSheet lesson={lesson} onClose={() => setLesson(null)} />
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontFamily: Fonts.bold,
-    color: Colors.foreground,
-  },
-  notificationIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    position: 'relative',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: Colors.loss,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-  },
-  notificationBadgeText: {
-    color: Colors.statusForeground,
-    fontSize: 10,
-    fontFamily: Fonts.bold,
-    lineHeight: 12,
-  },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginBottom: 16,
-  },
-  searchInput: {
-    flex: 1,
-    marginLeft: 12,
-    fontSize: 16,
-    fontFamily: Fonts.regular,
-    color: Colors.foreground,
-  },
-  filterContainer: {
-    flexDirection: 'row',
-    marginBottom: 24,
-  },
-  filterPill: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: Colors.card,
-    marginRight: 8,
-  },
-  filterPillActive: {
-    backgroundColor: Colors.primary,
-  },
-  filterPillText: {
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    color: Colors.mutedForeground,
-  },
-  filterPillTextActive: {
-    color: Colors.primaryForeground,
-  },
-  courseList: {
-    marginTop: 8,
-  },
-  courseCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    marginBottom: 16,
-    overflow: 'hidden',
-  },
-  courseImage: {
-    width: '100%',
-    height: 180,
-    backgroundColor: Colors.muted,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  courseContent: {
-    padding: 16,
-  },
-  courseBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  levelBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginRight: 8,
-  },
-  levelBadgeBeginner: {
-    backgroundColor: Colors.gain,
-  },
-  levelBadgeAdvanced: {
-    backgroundColor: Colors.loss,
-  },
-  levelBadgeText: {
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    color: Colors.statusForeground,
-    textTransform: 'uppercase',
-  },
-  courseTitle: {
-    fontSize: 20,
-    fontFamily: Fonts.bold,
-    color: Colors.foreground,
-    marginBottom: 4,
-  },
-  courseAuthor: {
-    fontSize: 13,
-    fontFamily: Fonts.regular,
-    color: Colors.mutedForeground,
-    marginBottom: 8,
-  },
-  courseDescription: {
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    color: Colors.foregroundSecondary,
-    lineHeight: 20,
-    marginBottom: 12,
-  },
-  courseMetaRow: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
-  courseMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  courseMetaText: {
-    fontSize: 13,
-    fontFamily: Fonts.regular,
-    color: Colors.mutedForeground,
-    marginLeft: 6,
-  },
-  enrollButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    paddingVertical: 12,
-  },
-  enrollButtonText: {
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-    color: Colors.primaryForeground,
-    marginLeft: 8,
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 60,
-  },
-  emptyStateText: {
-    fontSize: 16,
-    fontFamily: Fonts.regular,
-    color: Colors.mutedForeground,
-    marginTop: 16,
-  },
-});

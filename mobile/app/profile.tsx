@@ -1,34 +1,70 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, withAlpha } from '../../shared/constants/colors';
-import { 
-  ChevronLeft, 
-  Bell, 
-  User, 
-  Mail, 
-  Phone, 
-  Edit, 
-  ChevronRight,
-  LogOut,
-  Trash2,
-  FileText,
-  Shield,
-  HelpCircle,
-  Info,
-  Settings,
-  Lightbulb
-} from 'lucide-react-native';
-import { router } from 'expo-router';
+import { View, StyleSheet, Platform } from 'react-native';
+import type { User } from '@supabase/supabase-js';
+import { Bell, ChartCandlestick, CircleCheck, CircleHelp, FileText, Info, LifeBuoy, Lightbulb, Lock, LogOut, Mail, Pencil, Phone, Shield, SlidersHorizontal, Trash2, UserRound } from 'lucide-react-native';
+import { router, type Href } from 'expo-router';
 import { supabase } from '../lib/supabase';
+import { appVersionLabel } from '../lib/app-version';
 import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
-import { Fonts } from '../constants/Typography';
+import { Colors } from '../constants/Colors';
+import NotificationBell from '../components/app/NotificationBell';
+import { Reveal } from '../components/motion';
+import { Badge, BottomSheet, BrandPanel, Button, Card, Column, FieldError, Input, ListGroup, ListItem, Meta, Row, Screen, Section, showAlert, SkeletonList, Space, Text, toast, type IconType } from '../components/ui';
+
+interface Profile {
+  full_name: string | null;
+  phone_number: string | null;
+}
+
+interface MenuItem {
+  icon: IconType;
+  title: string;
+  subtitle?: string;
+  route: Href;
+}
+
+const MENU: { title: string; items: MenuItem[] }[] = [
+  {
+    title: 'Settings',
+    items: [
+      { icon: Bell, title: 'Notifications', subtitle: 'Updates sent to you', route: '/notifications' },
+      { icon: SlidersHorizontal, title: 'Notification preferences', subtitle: 'Choose what you receive', route: '/notification-preferences' },
+      { icon: Lightbulb, title: 'Tips and quotes', subtitle: 'A short thought for each day', route: '/tips' },
+    ],
+  },
+  {
+    title: 'Support',
+    items: [
+      { icon: LifeBuoy, title: 'Help and enquiries', subtitle: 'Send our team a message', route: '/help' },
+      { icon: CircleHelp, title: 'FAQ', subtitle: 'Answers to common questions', route: '/faq' },
+      { icon: Info, title: 'About SavannaFX', subtitle: 'Our purpose and principles', route: '/about' },
+    ],
+  },
+  {
+    title: 'Legal',
+    items: [
+      { icon: FileText, title: 'Terms and conditions', route: '/terms' },
+      { icon: Shield, title: 'Privacy policy', route: '/privacy' },
+    ],
+  },
+];
+
+const initials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
 
 export default function ProfileScreen() {
-  const [user, setUser] = useState<any>(null);
-  const [profile, setProfile] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isPaidMember, setIsPaidMember] = useState(false);
@@ -38,7 +74,6 @@ export default function ProfileScreen() {
   }, []);
 
   const fetchUserProfile = async () => {
-    setIsLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
     
     if (session?.user) {
@@ -73,6 +108,8 @@ export default function ProfileScreen() {
 
   const handleSaveProfile = async () => {
     if (!user) return;
+    setIsSaving(true);
+    setSaveError(null);
 
     const { error } = await supabase
       .from('user_profiles')
@@ -84,7 +121,8 @@ export default function ProfileScreen() {
       });
 
     if (error) {
-      Alert.alert('Error', 'Failed to update profile. Please try again.');
+      setSaveError('Your profile could not be updated. Please try again.');
+      setIsSaving(false);
       console.error('Profile update error:', error);
     } else {
       const name = fullName.trim();
@@ -97,20 +135,33 @@ export default function ProfileScreen() {
           phone: phoneNumber.trim() || undefined,
         },
       });
-      Alert.alert('Success', 'Profile updated successfully!');
+
+      setProfile({ full_name: fullName, phone_number: phoneNumber });
+      toast('Profile updated');
+      setIsSaving(false);
       setIsEditing(false);
       fetchUserProfile();
     }
   };
 
+  const savedName: string = (profile ? profile.full_name : user?.user_metadata?.full_name) || '';
+  const savedPhone: string = (profile ? profile.phone_number : user?.user_metadata?.phone_number) || '';
+
+  const startEditing = () => {
+    setFullName(savedName);
+    setPhoneNumber(savedPhone);
+    setSaveError(null);
+    setIsEditing(true);
+  };
+
   const handleLogout = async () => {
-    Alert.alert(
-      'Confirm Logout',
-      'Are you sure you want to log out?',
+    showAlert(
+      'Log out?',
+      'You will need to log in again to use your account.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Logout',
+          text: 'Log out',
           style: 'destructive',
           onPress: async () => {
             try {
@@ -139,6 +190,8 @@ export default function ProfileScreen() {
                 // Still leave the signed-in screens below.
               }
             }
+            // Clear the signed-in screens so back cannot return to them.
+            if (router.canDismiss()) router.dismissAll();
             router.replace('/auth/login');
           },
         },
@@ -146,405 +199,98 @@ export default function ProfileScreen() {
     );
   };
 
-  const menuItems = [
-    {
-      icon: Bell,
-      title: 'Notifications',
-      subtitle: 'Manage your notification settings',
-      route: '/notifications',
-    },
-    {
-      icon: Settings,
-      title: 'Notification Preferences',
-      subtitle: 'Customize what you receive',
-      route: '/notification-preferences',
-    },
-    {
-      icon: Lightbulb,
-      title: 'Tips & Quotes',
-      subtitle: 'Daily trading tips and inspiration',
-      route: '/tips',
-    },
-    {
-      icon: FileText,
-      title: 'Terms & Conditions',
-      subtitle: 'Read our terms of service',
-      route: '/terms',
-    },
-    {
-      icon: Shield,
-      title: 'Privacy Policy',
-      subtitle: 'How we protect your data',
-      route: '/privacy',
-    },
-    {
-      icon: Info,
-      title: 'About SavannaFX',
-      subtitle: 'Learn more about us',
-      route: '/about',
-    },
-    {
-      icon: HelpCircle,
-      title: 'FAQ',
-      subtitle: 'Frequently asked questions',
-      route: '/faq',
-    },
-    {
-      icon: Trash2,
-      title: 'Delete Account',
-      subtitle: 'Permanently delete your account and data',
-      route: '/delete-account',
-    },
-  ];
+  const mark = initials(savedName);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Profile</Text>
-        <TouchableOpacity 
-          style={styles.editButton}
-          onPress={() => {
-            if (isEditing) {
-              handleSaveProfile();
-            } else {
-              setIsEditing(true);
-            }
-          }}
-        >
-          <Text style={styles.editButtonText}>
-            {isEditing ? 'Save' : 'Edit'}
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Profile Info Card */}
-        <View style={styles.profileCard}>
-          <View style={styles.profileIconLarge}>
-            <User size={48} color={Colors.primary} strokeWidth={2} />
-          </View>
-          
-          {isEditing ? (
-            <>
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Full Name</Text>
-                <TextInput
-                  style={styles.input}
-                  value={fullName}
-                  onChangeText={setFullName}
-                  placeholder="Enter your full name"
-                  placeholderTextColor={Colors.foregroundSubtle}
-                  selectionColor={Colors.primary}
-                />
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Email</Text>
-                <View style={styles.disabledInput}>
-                  <Mail size={16} color={Colors.foregroundSubtle} strokeWidth={2} />
-                  <Text style={styles.disabledInputText}>
-                    {user?.email || 'Not available'}
+    <Screen tab title="Profile" headerRight={<NotificationBell />} onRefresh={fetchUserProfile}>
+      {isLoading ? (
+        <SkeletonList count={3} lines={3} />
+      ) : (
+        <>
+          <Reveal>
+            <BrandPanel style={{ padding: Space.xl, gap: Space.lg }}>
+              <Row gap={Space.lg}>
+                <View style={styles.avatar}>
+                  {mark ? (
+                    <Text variant="h3" tone="onBrand">
+                      {mark}
+                    </Text>
+                  ) : (
+                    <UserRound size={28} color={Colors.primaryForeground} />
+                  )}
+                </View>
+                <Column gap={Space.xs} style={{ flex: 1 }}>
+                  <Text variant="h3" numberOfLines={2}>
+                    {savedName || 'Your account'}
                   </Text>
-                </View>
-                <Text style={styles.helperText}>Email cannot be changed</Text>
-              </View>
+                  <Meta icon={Mail} label={user?.email || 'Not available'} />
+                  {savedPhone ? <Meta icon={Phone} label={savedPhone} /> : null}
+                </Column>
+              </Row>
+              <Button label="Edit profile" icon={Pencil} variant="secondary" size="sm" onPress={startEditing} style={{ alignSelf: 'flex-start' }} />
+            </BrandPanel>
+          </Reveal>
 
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Phone Number</Text>
-                <TextInput
-                  style={styles.input}
-                  value={phoneNumber}
-                  onChangeText={setPhoneNumber}
-                  placeholder="Enter your phone number"
-                  placeholderTextColor={Colors.foregroundSubtle}
-                  keyboardType="phone-pad"
-                  selectionColor={Colors.primary}
-                />
-              </View>
-            </>
-          ) : (
-            <>
-              <Text style={styles.profileName}>{fullName || 'User'}</Text>
-              
-              <View style={styles.profileDetail}>
-                <Mail size={16} color={Colors.mutedForeground} strokeWidth={2} />
-                <Text style={styles.profileDetailText}>
-                  {user?.email || 'Not available'}
-                </Text>
-              </View>
+          <Reveal index={1}>
+            <Card onPress={() => router.navigate('/signals')} accessibilityLabel={isPaidMember ? 'Signal access active. Open signals' : 'No active signal pass. Choose a pass'} gap={Space.sm}>
+              <Row justify="space-between" wrap>
+                <Row gap={Space.sm}>
+                  <ChartCandlestick size={18} color={Colors.primary} />
+                  <Text variant="h4">Signal access</Text>
+                </Row>
+                {isPaidMember ? <Badge label="Active" tone="gain" icon={CircleCheck} style={styles.badge} /> : <Badge label="No pass" icon={Lock} style={styles.badge} />}
+              </Row>
+              <Text variant="bodySmall" tone="muted">
+                {isPaidMember
+                  ? 'Your signal access is active.'
+                  : Platform.OS === 'android'
+                    ? 'Choose a pass and pay with Google Play to see signals.'
+                    : 'Choose a pass and pay with mobile money to see signals.'}
+              </Text>
+            </Card>
+          </Reveal>
 
-              {phoneNumber && (
-                <View style={styles.profileDetail}>
-                  <Phone size={16} color={Colors.mutedForeground} strokeWidth={2} />
-                  <Text style={styles.profileDetailText}>{phoneNumber}</Text>
-                </View>
-              )}
-
-              <View style={styles.accountStatusBadge}>
-                <Text style={styles.accountStatusTitle}>
-                  {isPaidMember ? 'Paid member' : 'Unpaid'}
-                </Text>
-                <Text style={styles.accountStatusHint}>
-                  {isPaidMember
-                    ? 'Your signal subscription is active.'
-                    : Platform.OS === 'android'
-                      ? 'Subscribe with Google Play to become a paid member.'
-                      : 'Pay for signals to become a paid member.'}
-                </Text>
-              </View>
-            </>
-          )}
-        </View>
-
-        {/* Menu Items */}
-        <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>SETTINGS & INFORMATION</Text>
-          {menuItems.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.menuItem}
-              onPress={() => router.push(item.route as any)}
-            >
-              <View style={styles.menuIconContainer}>
-                <item.icon size={22} color={Colors.primary} strokeWidth={2} />
-              </View>
-              <View style={styles.menuTextContainer}>
-                <Text style={styles.menuTitle}>{item.title}</Text>
-                <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
-              </View>
-              <ChevronRight size={20} color={Colors.foregroundSubtle} strokeWidth={2} />
-            </TouchableOpacity>
+          {MENU.map((group, i) => (
+            <Reveal key={group.title} index={i + 2}>
+              <Section title={group.title}>
+                <ListGroup>
+                  {group.items.map(({ route, ...item }) => (
+                    <ListItem key={item.title} {...item} onPress={() => router.push(route)} />
+                  ))}
+                </ListGroup>
+              </Section>
+            </Reveal>
           ))}
-        </View>
 
-        {/* Logout Button */}
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <LogOut size={20} color={Colors.statusForeground} strokeWidth={2} />
-          <Text style={styles.logoutButtonText}>Log Out</Text>
-        </TouchableOpacity>
+          <Button label="Log out" icon={LogOut} variant="outline" onPress={handleLogout} style={{ marginTop: Space.md }} />
+          <ListGroup>
+            <ListItem icon={Trash2} destructive title="Delete account" subtitle="Permanently delete your account and data" onPress={() => router.push('/delete-account')} />
+          </ListGroup>
+        </>
+      )}
 
-        <Text style={styles.versionText}>Version 1.0.0</Text>
-      </ScrollView>
-    </SafeAreaView>
+      {appVersionLabel && (
+        <Text variant="caption" tone="subtle" align="center" style={{ marginTop: Space.sm }}>
+          {appVersionLabel}
+        </Text>
+      )}
+
+      <BottomSheet
+        visible={isEditing}
+        onClose={() => setIsEditing(false)}
+        title="Edit profile"
+        footer={<Button label="Save changes" size="lg" loading={isSaving} disabled={!user} onPress={handleSaveProfile} />}
+      >
+        <Input label="Full name" icon={UserRound} value={fullName} onChangeText={setFullName} placeholder="Your full name" autoComplete="name" autoCapitalize="words" />
+        <Input label="Email" icon={Mail} value={user?.email || 'Not available'} editable={false} hint="Your email address cannot be changed here." />
+        <Input label="Phone number" icon={Phone} value={phoneNumber} onChangeText={setPhoneNumber} placeholder="Your phone number" keyboardType="phone-pad" autoComplete="tel" />
+        {saveError && <FieldError message={saveError} />}
+      </BottomSheet>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    color: Colors.foreground,
-    fontSize: 18,
-    fontFamily: Fonts.bold,
-  },
-  editButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-  },
-  editButtonText: {
-    color: Colors.primary,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  profileCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 20,
-    padding: 24,
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  profileIconLarge: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    borderWidth: 3,
-    borderColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: Colors.surfaceRaised,
-    marginBottom: 20,
-  },
-  profileName: {
-    color: Colors.foreground,
-    fontSize: 24,
-    fontFamily: Fonts.bold,
-    marginBottom: 12,
-  },
-  profileDetail: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  profileDetailText: {
-    color: Colors.mutedForeground,
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-    marginLeft: 8,
-  },
-  accountStatusBadge: {
-    marginTop: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: withAlpha(Colors.primary, 0.45),
-    backgroundColor: Colors.background,
-    alignItems: 'center',
-    maxWidth: '100%',
-  },
-  accountStatusTitle: {
-    color: Colors.foreground,
-    fontSize: 14,
-    fontFamily: Fonts.bold,
-    letterSpacing: 0.3,
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  accountStatusHint: {
-    color: Colors.mutedForeground,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-    lineHeight: 18,
-    textAlign: 'center',
-  },
-  inputContainer: {
-    width: '100%',
-    marginBottom: 20,
-  },
-  inputLabel: {
-    color: Colors.foreground,
-    fontSize: 14,
-    fontFamily: Fonts.bold,
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: Colors.surfaceRaised,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    color: Colors.foreground,
-    fontSize: 16,
-    fontFamily: Fonts.regular,
-    borderWidth: 1,
-    borderColor: Colors.borderStrong,
-  },
-  disabledInput: {
-    backgroundColor: Colors.card,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  disabledInputText: {
-    color: Colors.foregroundSubtle,
-    fontSize: 16,
-    fontFamily: Fonts.regular,
-    marginLeft: 10,
-  },
-  helperText: {
-    color: Colors.foregroundSubtle,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-    marginTop: 4,
-    marginLeft: 4,
-  },
-  menuSection: {
-    marginBottom: 24,
-  },
-  sectionTitle: {
-    color: Colors.primary,
-    fontSize: 12,
-    fontFamily: Fonts.bold,
-    letterSpacing: 1,
-    marginBottom: 16,
-    marginLeft: 4,
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-  },
-  menuIconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Colors.surfaceRaised,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  menuTextContainer: {
-    flex: 1,
-  },
-  menuTitle: {
-    color: Colors.foreground,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-    marginBottom: 2,
-  },
-  menuSubtitle: {
-    color: Colors.mutedForeground,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-  },
-  logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.loss,
-    borderRadius: 12,
-    paddingVertical: 16,
-    marginBottom: 16,
-  },
-  logoutButtonText: {
-    color: Colors.statusForeground,
-    fontSize: 16,
-    fontFamily: Fonts.bold,
-    marginLeft: 10,
-  },
-  versionText: {
-    color: Colors.foregroundSubtle,
-    fontSize: 12,
-    fontFamily: Fonts.regular,
-    textAlign: 'center',
-    marginTop: 8,
-  },
+  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
+  badge: { alignSelf: 'center' },
 });

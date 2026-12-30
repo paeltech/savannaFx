@@ -39,9 +39,14 @@ export function capitalize(value: string | null | undefined): string {
   return value ? value.charAt(0).toUpperCase() + value.slice(1) : '';
 }
 
-/** Turns `snake_case` keys into sentence case. */
+/** Turns `snake_case` and `camelCase` keys into sentence case, keeping acronyms. */
 export function humanize(key: string): string {
-  return capitalize(key.replace(/_/g, ' ').trim().toLowerCase());
+  const words = key
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((w) => (/^[A-Z0-9]{2,}$/.test(w) ? w : w.toLowerCase()));
+  return capitalize(words.join(' '));
 }
 
 export function plural(count: number, word: string): string {
