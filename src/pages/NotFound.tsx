@@ -20,11 +20,11 @@ const NotFound = () => {
   return (
     <div className="relative isolate flex min-h-screen flex-col overflow-hidden bg-background">
       <ShieldContour
-        className="absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,transparent_18%,black_62%)]"
+        className="absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,transparent_22%,black_70%)]"
         innerSize={320}
         spacing={70}
         strokeWidth={1.2}
-        opacityRange={[0.5, 0.12]}
+        opacityRange={[0.4, 0.1]}
         reveal
       />
       <header className="p-4 sm:p-6">
@@ -33,9 +33,9 @@ const NotFound = () => {
         </Link>
       </header>
       <main className="flex flex-1 items-center justify-center px-6 pb-24 text-center">
-        <Reveal className="max-w-md">
+        <Reveal className="max-w-lg">
           <p className="type-overline text-primary">Error 404</p>
-          <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">This page is off the map.</h1>
+          <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight [text-wrap:balance] sm:text-5xl">This page is off the map.</h1>
           <p className="mt-4 text-foreground-secondary">
             The address may be mistyped, or the page may have moved.
           </p>

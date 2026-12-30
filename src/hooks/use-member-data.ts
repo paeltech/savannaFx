@@ -20,6 +20,7 @@ export interface MemberEvent {
   start_date: string | null;
   end_date: string | null;
   status: string;
+  is_featured?: boolean | null;
   registration_count?: number;
 }
 

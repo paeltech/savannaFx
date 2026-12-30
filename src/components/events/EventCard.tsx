@@ -10,6 +10,7 @@ const seedFor = (id: string) => [...id].reduce((sum, char) => sum + char.charCod
 
 const EventCard: React.FC<{ event: MemberEvent }> = ({ event }) => {
   const [coverFailed, setCoverFailed] = useState(false);
+  const seed = seedFor(event.id);
   const registered = event.registration_count || 0;
   const isFull = registered >= event.capacity;
   const progress = event.capacity > 0 ? Math.min(100, (registered / event.capacity) * 100) : 0;
@@ -29,7 +30,7 @@ const EventCard: React.FC<{ event: MemberEvent }> = ({ event }) => {
             className="h-full w-full object-cover transition-transform duration-slow group-hover:scale-[1.03]"
           />
         ) : (
-          <PatternCover seed={seedFor(event.id)} className="h-full" />
+          <PatternCover seed={seed} variant={event.is_featured ? "copper" : seed % 3 === 0 ? "crest" : "contour"} className="h-full" />
         )}
         {event.start_date && (
           <div className="absolute bottom-3 left-4 flex h-14 w-14 flex-col items-center justify-center rounded-md bg-background">

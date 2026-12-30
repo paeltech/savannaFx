@@ -189,7 +189,7 @@ export const PatternCover = ({
       className={cn("relative overflow-hidden", copper ? "theme-copper" : "bg-surface-raised", className)}
     >
       {variant === "crest" ? (
-        <CrestRepeat className="absolute inset-0" scale={small ? 0.2 : 0.4} opacity={0.35} />
+        <CrestRepeat className="absolute inset-0" scale={small ? 0.3 : 0.5} opacity={0.5} />
       ) : (
         <ShieldContour
           className="absolute inset-0"

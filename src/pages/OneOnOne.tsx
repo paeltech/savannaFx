@@ -61,7 +61,7 @@ const OneOnOne: React.FC = () => (
       />
       <div className="max-w-xl p-6 sm:p-10">
         <p className="type-overline text-primary">One-on-One Mentorship</p>
-        <h1 className="mt-4 text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-[44px]">
+        <h1 className="mt-4 text-3xl font-extrabold leading-[1.1] tracking-tight [text-wrap:balance] sm:text-[44px]">
           Build your process with a mentor.
         </h1>
         <p className="type-body-large mt-4 text-foreground-secondary">

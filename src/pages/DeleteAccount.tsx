@@ -196,7 +196,7 @@ const DeleteAccount: React.FC = () => {
                 onCheckedChange={(checked) => setIsConfirmed(checked === true)}
                 className="mt-0.5"
               />
-              <Label htmlFor="confirm-delete" className="type-body-small cursor-pointer text-foreground-secondary">
+              <Label htmlFor="confirm-delete" className="type-body-small block cursor-pointer text-foreground-secondary">
                 I understand that this action is permanent and cannot be undone. I confirm that I want to delete my
                 account and all associated data.
               </Label>

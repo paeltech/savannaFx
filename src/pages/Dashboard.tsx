@@ -272,7 +272,7 @@ const Learning = () => (
       {courses.map((course, index) => (
         <li key={course.id}>
           <Link to={`/dashboard/course?course=${course.id}`} className={rowClass}>
-            <PatternCover small variant={index === 0 ? "contour" : "crest"} className="h-14 w-20 shrink-0 rounded-md" />
+            <PatternCover small seed={index === 0 ? 0 : 1} className="h-14 w-20 shrink-0 rounded-md" />
             <div className="min-w-0 flex-1">
               <p className="type-label truncate">{course.title}</p>
               <p className="type-caption mt-1 text-muted-foreground">

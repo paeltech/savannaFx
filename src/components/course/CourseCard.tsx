@@ -33,7 +33,6 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, defaultOpen = false, on
         <PatternCover variant={course.premium ? "copper" : "contour"} seed={course.premium ? 0 : 2} className="h-44" />
         <div className="absolute left-4 top-4 flex gap-2">
           <Tag className="bg-background text-foreground">{course.premium ? "Premium" : course.level}</Tag>
-          {enrolled && <Tag tone="gain" icon={CheckCircle2}>Enrolled</Tag>}
         </div>
       </div>
 
@@ -44,7 +43,11 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, defaultOpen = false, on
         <div className="mb-6 mt-5">{meta}</div>
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-          <span className="text-xl font-bold tabular-nums">{price}</span>
+          {enrolled ? (
+            <Tag tone="gain" icon={CheckCircle2}>Enrolled</Tag>
+          ) : (
+            <span className="text-xl font-bold tabular-nums">{price}</span>
+          )}
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setDetailsOpen(true)}>Details</Button>
             {!enrolled && (
