@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { CalendarDays } from 'lucide-react-native';
-import { supabase } from '../../lib/supabase';
+import { eventsQuery } from '../../lib/queries';
 import { parseDate } from '../../lib/format';
 import EventCard, { type EventItem } from '../../components/app/EventCard';
+import { OFFERINGS } from '../../content/brand';
 import NotificationBell from '../../components/app/NotificationBell';
 import { Reveal } from '../../components/motion';
 import { ChipGroup, EmptyState, List, Screen, SkeletonList } from '../../components/ui';
@@ -22,36 +24,10 @@ const hasEnded = (event: EventItem, now: number) => {
 };
 
 export default function EventsScreen() {
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const { data: events = [], isLoading, isError, refetch } = useQuery(eventsQuery);
+  const loadFailed = isError && events.length === 0;
   const [type, setType] = useState<TypeFilter>('all');
-
-  useEffect(() => {
-    fetchEvents();
-  }, []);
-
-  const fetchEvents = async (showLoading = true) => {
-    if (showLoading) setIsLoading(true);
-
-    const { data, error } = await supabase
-      .from('events')
-      .select('*')
-      .eq('status', 'published')
-      .order('start_date', { ascending: true });
-
-    setLoadFailed(Boolean(error));
-    if (error) {
-      console.error('Error fetching events:', error);
-      setEvents([]);
-    } else {
-      setEvents(data || []);
-    }
-
-    if (showLoading) setIsLoading(false);
-  };
-
-  const onRefresh = () => fetchEvents(false);
+  const onRefresh = () => refetch();
 
   const now = Date.now();
   const visible = type === 'all' ? events : events.filter((e) => e.type === type);
@@ -63,13 +39,13 @@ export default function EventsScreen() {
   let index = 0;
 
   return (
-    <Screen header="large" title="Events" subtitle="Webinars, workshops and other events from the SavannaFX community." headerRight={<NotificationBell />} onRefresh={onRefresh}>
+    <Screen header="large" title="Events" subtitle={OFFERINGS.events.text} headerRight={<NotificationBell />} onRefresh={onRefresh}>
       {isLoading ? (
         <SkeletonList count={3} lines={4} />
       ) : loadFailed ? (
-        <EmptyState tone="error" title="Events could not be loaded" description="Check your connection and try again." action={{ label: 'Try again', onPress: () => fetchEvents() }} />
+        <EmptyState tone="error" title="Events could not be loaded" description="Check your connection and try again." action={{ label: 'Try again', onPress: onRefresh }} />
       ) : events.length === 0 ? (
-        <EmptyState icon={CalendarDays} title="No events yet" description="New events will appear here when they are announced." action={{ label: 'Refresh', onPress: onRefresh }} />
+        <EmptyState icon={CalendarDays} title="No events scheduled" description="New events will appear here once they are announced." action={{ label: 'Refresh', onPress: onRefresh }} />
       ) : (
         <>
           <ChipGroup options={TYPES} value={type} onChange={setType} />

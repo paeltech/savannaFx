@@ -21,17 +21,27 @@ export interface CardProps {
   style?: StyleProp<ViewStyle>;
 }
 
+const looks = Object.fromEntries(
+  (Object.keys(Themes) as ThemeName[]).map((name) => {
+    const c = Themes[name];
+    return [
+      name,
+      {
+        default: { backgroundColor: c.card, borderColor: c.border },
+        raised: { backgroundColor: c.surfaceRaised, borderColor: c.surfaceRaised },
+        outline: { backgroundColor: 'transparent', borderColor: c.border },
+        light: { backgroundColor: c.background, borderColor: c.background },
+        copper: { backgroundColor: c.background, borderColor: c.background },
+      },
+    ];
+  }),
+) as Record<ThemeName, Record<NonNullable<CardProps['variant']>, ViewStyle>>;
+
 export default function Card({ children, onPress, variant = 'default', padding = Spacing.card, gap, selected, disabled, feedback, accessibilityLabel, testID, style }: CardProps) {
   const parent = useThemeName();
   const name: ThemeName = variant === 'light' || variant === 'copper' ? variant : parent;
   const c = Themes[name];
-  const look: ViewStyle = {
-    default: { backgroundColor: c.card, borderColor: c.border },
-    raised: { backgroundColor: c.surfaceRaised, borderColor: c.surfaceRaised },
-    outline: { backgroundColor: 'transparent', borderColor: c.border },
-    light: { backgroundColor: c.background, borderColor: c.background },
-    copper: { backgroundColor: c.background, borderColor: c.background },
-  }[variant];
+  const look = looks[name][variant];
   const cardStyle = [styles.card, look, { padding, gap }, selected && { borderColor: c.primary, backgroundColor: c.primaryMuted }, style];
 
   const body = onPress ? (

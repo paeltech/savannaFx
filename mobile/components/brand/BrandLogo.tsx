@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { getLogoLayout, type LogoBackground, type LogoVariant } from '../../../shared/brand/logo';
@@ -14,7 +15,7 @@ export interface BrandLogoProps {
   style?: StyleProp<Pick<ViewStyle, 'alignSelf' | 'margin' | 'marginTop' | 'marginBottom' | 'marginLeft' | 'marginRight' | 'marginHorizontal' | 'marginVertical' | 'opacity'>>;
 }
 
-export default function BrandLogo({
+function BrandLogo({
   variant = 'horizontal',
   background = 'dark',
   width,
@@ -41,3 +42,5 @@ export default function BrandLogo({
     </View>
   );
 }
+
+export default memo(BrandLogo);

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { memo, useCallback, useRef, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type ScrollViewInstance, type ViewStyle } from 'react-native';
 import Animated, { Extrapolation, interpolate, interpolateColor, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -8,34 +8,33 @@ import { useReduceMotion } from '../motion/useMotion';
 import { Layout, Spacing } from './theme';
 
 const GAP = Spacing.item;
+const DOT = 6;
+const DOT_GROWTH = 14;
+const DOT_COLORS = [Colors.borderStrong, Colors.primary];
 const webSnap = Platform.OS === 'web' ? ({ scrollSnapType: 'x mandatory', scrollPaddingLeft: Layout.gutter } as unknown as ViewStyle) : null;
 const webItem = Platform.OS === 'web' ? ({ scrollSnapAlign: 'start' } as unknown as ViewStyle) : null;
 
-function Slide({ index, step, x, width, still, children }: { index: number; step: number; x: SharedValue<number>; width: number; still: boolean; children: ReactNode }) {
+const Slide = memo(function Slide({ index, step, x, width, still, children }: { index: number; step: number; x: SharedValue<number>; width: number; still: boolean; children: ReactNode }) {
   const style = useAnimatedStyle(() => {
     if (still) return { opacity: 1, transform: [{ scale: 1 }] };
-    const d = Math.abs(x.value - index * step);
-    return {
-      opacity: interpolate(d, [0, step], [1, 0.7], Extrapolation.CLAMP),
-      transform: [{ scale: interpolate(d, [0, step], [1, 0.96], Extrapolation.CLAMP) }],
-    };
+    // Clamped first, so slides out of view produce identical values.
+    const t = interpolate(Math.abs(x.value - index * step), [0, step], [0, 1], Extrapolation.CLAMP);
+    return { opacity: 1 - 0.3 * t, transform: [{ scale: 1 - 0.04 * t }] };
   });
   return <Animated.View style={[{ width }, webItem, style]}>{children}</Animated.View>;
-}
+});
 
-function Dot({ index, step, x, onPress }: { index: number; step: number; x: SharedValue<number>; onPress: () => void }) {
-  const idle = Colors.borderStrong;
-  const active = Colors.primary;
+const Dot = memo(function Dot({ index, step, x, onSelect }: { index: number; step: number; x: SharedValue<number>; onSelect: (index: number) => void }) {
   const style = useAnimatedStyle(() => {
     const t = interpolate(Math.abs(x.value - index * step), [0, step], [1, 0], Extrapolation.CLAMP);
-    return { width: 6 + t * 14, backgroundColor: interpolateColor(t, [0, 1], [idle, active]) };
+    return { width: DOT + DOT_GROWTH * t, backgroundColor: interpolateColor(t, [0, 1], DOT_COLORS) };
   });
   return (
-    <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Go to item ${index + 1}`}>
+    <Pressable onPress={() => onSelect(index)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Go to item ${index + 1}`}>
       <Animated.View style={[styles.dot, style]} />
     </Pressable>
   );
-}
+});
 
 export interface CarouselProps<T> {
   data: readonly T[];
@@ -58,9 +57,10 @@ export default function Carousel<T>({ data, renderItem, keyExtractor, itemRatio 
   const ref = useRef<ScrollViewInstance>(null);
   const count = data.length;
 
-
+  const select = useCallback((i: number) => ref.current?.scrollTo({ x: i * step, animated: !reduce }), [step, reduce]);
   const onScroll = useAnimatedScrollHandler((e) => {
-    x.value = e.contentOffset.x;
+    // Past either end nothing moves, so overscroll skips the updates.
+    x.value = Math.min((count - 1) * step, Math.max(0, e.contentOffset.x));
     const i = Math.min(count - 1, Math.max(0, Math.round(e.contentOffset.x / step)));
     if (i !== current.value) {
       current.value = i;
@@ -92,7 +92,7 @@ export default function Carousel<T>({ data, renderItem, keyExtractor, itemRatio 
       {count > 1 && (
         <View style={styles.dots}>
           {data.map((item, i) => (
-            <Dot key={keyExtractor(item, i)} index={i} step={step} x={x} onPress={() => ref.current?.scrollTo({ x: i * step, animated: !reduce })} />
+            <Dot key={keyExtractor(item, i)} index={i} step={step} x={x} onSelect={select} />
           ))}
         </View>
       )}
@@ -105,5 +105,5 @@ const styles = StyleSheet.create({
   scroller: { marginHorizontal: -Layout.gutter, flexGrow: 0 },
   content: { paddingLeft: Layout.gutter, gap: GAP },
   dots: { flexDirection: 'row', gap: Spacing.related, alignItems: 'center' },
-  dot: { height: 6, borderRadius: 3 },
+  dot: { height: DOT, borderRadius: DOT / 2 },
 });

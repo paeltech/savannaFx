@@ -32,7 +32,7 @@ const TIMEOUT = 90_000;
 const SETTLE = 1600;
 
 const SIGNED_OUT = [
-  { name: "index", route: "/", expect: "Read the" },
+  { name: "index", route: "/", expect: "Become a" },
   { name: "auth__login", route: "/auth/login" },
   { name: "auth__signup", route: "/auth/signup" },
   { name: "auth__forgot-password", route: "/auth/forgot-password" },

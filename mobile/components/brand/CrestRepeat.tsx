@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 import { CREST_TILE, getPatternColor } from '../../../shared/brand/patterns';
@@ -16,7 +16,7 @@ export interface CrestRepeatProps {
 }
 
 /** Tiled crest pattern for occasional panels. Fills its parent absolutely by default. */
-export default function CrestRepeat({
+function CrestRepeat({
   background = 'dark',
   color,
   scale = 1,
@@ -52,3 +52,5 @@ export default function CrestRepeat({
     </View>
   );
 }
+
+export default memo(CrestRepeat);

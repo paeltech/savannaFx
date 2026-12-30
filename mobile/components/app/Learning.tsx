@@ -1,12 +1,13 @@
-import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { memo, useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { ArrowRight, BookOpen, Clock } from 'lucide-react-native';
+import { ArrowRight, BookOpen, Clock, Lightbulb, UserRound, Users } from 'lucide-react-native';
 import { Colors, type ThemeName } from '../../constants/Colors';
-import type { Course, Lesson } from '../../content/learning';
+import { OFFERINGS, ONE_ON_ONE, TIPS } from '../../content/brand';
+import { LESSONS, type Course, type Lesson } from '../../content/learning';
 import { Images } from '../../images';
 import ShieldContour from '../brand/ShieldContour';
-import { Badge, BottomSheet, BrandPanel, Button, Card, Meta, Row, Space, Spacing, Text, useTheme } from '../ui';
+import { Badge, BottomSheet, BrandPanel, Button, Card, Carousel, ListGroup, ListItem, Meta, Photo, Row, Space, Spacing, Text, useTheme } from '../ui';
 
 const lessonThemes: ThemeName[] = ['copper', 'light', 'dark', 'dark'];
 
@@ -22,9 +23,9 @@ function LessonLink() {
   );
 }
 
-export function LessonCard({ lesson, index, onPress }: { lesson: Lesson; index: number; onPress: () => void }) {
+const LessonCard = memo(function LessonCard({ lesson, index, onOpen }: { lesson: Lesson; index: number; onOpen: (lesson: Lesson) => void }) {
   return (
-    <BrandPanel theme={lessonThemes[index % lessonThemes.length]} onPress={onPress} accessibilityLabel={`${lesson.principle}: ${lesson.title}`} style={styles.lesson}>
+    <BrandPanel theme={lessonThemes[index % lessonThemes.length]} onPress={() => onOpen(lesson)} accessibilityLabel={`${lesson.principle}: ${lesson.title}`} style={styles.lesson}>
       <Text variant="overline" tone="brand">
         {`Lesson ${index + 1} · ${lesson.principle}`}
       </Text>
@@ -39,10 +40,10 @@ export function LessonCard({ lesson, index, onPress }: { lesson: Lesson; index: 
       </View>
     </BrandPanel>
   );
-}
+});
 
 const nextStep: Record<string, { label: string; href: Href }> = {
-  awareness: { label: 'Open the calculator', href: '/calculator' },
+  knowledge: { label: OFFERINGS.tools.cta, href: '/calculator' },
   adaptability: { label: 'Open the calendar', href: '/calendar' },
 };
 
@@ -91,11 +92,37 @@ export function LessonSheet({ lesson, onClose }: { lesson: Lesson | null; onClos
   );
 }
 
+const lessonKey = (l: Lesson) => l.id;
+
+/** Carousel of short lessons with its own sheet, so opening one leaves the screen untouched. */
+export const LessonCarousel = memo(function LessonCarousel() {
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const close = useCallback(() => setLesson(null), []);
+  const render = useCallback((l: Lesson, i: number) => <LessonCard lesson={l} index={i} onOpen={setLesson} />, []);
+  return (
+    <>
+      <Carousel label="Short lessons" data={LESSONS} keyExtractor={lessonKey} renderItem={render} />
+      <LessonSheet lesson={lesson} onClose={close} />
+    </>
+  );
+});
+
+/** Ways to keep learning beyond courses. */
+export const GuidanceList = memo(function GuidanceList() {
+  return (
+    <ListGroup>
+      <ListItem icon={Users} tone="brand" title={OFFERINGS.mentorship.name} subtitle={OFFERINGS.mentorship.headline} onPress={() => router.push('/mentorship')} />
+      <ListItem icon={UserRound} tone="brand" title={ONE_ON_ONE.name} subtitle={ONE_ON_ONE.headline} onPress={() => router.push('/one-on-one')} />
+      <ListItem icon={Lightbulb} tone="brand" title={TIPS.name} subtitle={TIPS.headline} onPress={() => router.push('/tips')} />
+    </ListGroup>
+  );
+});
+
 export function CourseCover({ course, height = 140 }: { course: Course; height?: number }) {
   return (
     <View style={[styles.cover, { height }]}>
       {course.level === 'Beginner' ? (
-        <Image source={Images.landscape} resizeMode="cover" style={styles.image} />
+        <Photo source={Images.landscape} style={styles.image} />
       ) : (
         <ShieldContour centerX={0.78} centerY={0.55} innerSize={50} spacing={30} strokeWidth={1.2} opacityRange={[0.9, 0.25]} maxRings={16} />
       )}

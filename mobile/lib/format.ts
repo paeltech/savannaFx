@@ -15,18 +15,40 @@ export function timeAgo(value: string): string {
   return `${days} ${days === 1 ? 'day' : 'days'} ago`;
 }
 
-export function formatDate(value: string | null | undefined, options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' }): string {
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** Building a date formatter is costly, especially on Hermes, so each shape is built once. */
+function formatter(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = JSON.stringify(options);
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', options);
+    formatters.set(key, f);
+  }
+  return f;
+}
+
+function format(value: string, f: Intl.DateTimeFormat): string {
+  const date = parseDate(value);
+  return Number.isNaN(date.getTime()) ? 'Invalid Date' : f.format(date);
+}
+
+const DATE: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' };
+const DATE_TIME: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
+const TIME: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
+
+export function formatDate(value: string | null | undefined, options: Intl.DateTimeFormatOptions = DATE): string {
   if (!value) return 'Date to be announced';
-  return parseDate(value).toLocaleDateString('en-US', options);
+  return format(value, formatter(options));
 }
 
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return 'Date to be announced';
-  return parseDate(value).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return format(value, formatter(DATE_TIME));
 }
 
 export function formatTime(value: string): string {
-  return parseDate(value).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return format(value, formatter(TIME));
 }
 
 export function daysAgo(value: string): number {

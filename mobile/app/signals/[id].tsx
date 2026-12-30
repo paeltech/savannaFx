@@ -1,18 +1,17 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import { ArrowRight, ChartCandlestick, History, PencilLine } from 'lucide-react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { supabase } from '../../lib/supabase';
+import { signalQuery, usePaidQuery, useUserId } from '../../lib/queries';
 import { capitalize, formatDateTime, price } from '../../lib/format';
 import { Colors } from '../../constants/Colors';
 import type { Signal, SignalUpdate } from '../../../shared/types/signal';
-import { fetchPaidSignalAccess } from '../../../shared/utils/signal-payment';
 import SignalPaywall from '../../components/SignalPaywall';
 import NotificationBell from '../../components/app/NotificationBell';
 import PriceLadder from '../../components/app/PriceLadder';
 import { DirectionBadge, StatusBadge } from '../../components/app/SignalCard';
 import { Reveal } from '../../components/motion';
-import { Accordion, Card, Column, EmptyState, goBack, KeyValue, List, RiskNote, Row, Screen, Section, SkeletonDetail, Spacing, Text } from '../../components/ui';
+import { Accordion, Card, Column, EmptyState, goBack, KeyValue, List, RiskNote, Row, Screen, Section, SkeletonCard, SkeletonDetail, Spacing, Text } from '../../components/ui';
 
 const FIELD_LABELS: Record<string, string> = {
   trading_pair: 'Trading pair',
@@ -36,79 +35,12 @@ const renderValue = (field: string, v: unknown) => {
 
 export default function SignalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [signal, setSignal] = useState<Signal | null>(null);
-  const [updates, setUpdates] = useState<SignalUpdate[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasAccess, setHasAccess] = useState<boolean | null>(null);
-
-  const fetchSignalAndUpdates = useCallback(async (isRefreshing = false) => {
-    if (!id) return;
-    try {
-      if (!isRefreshing) setIsLoading(true);
-      const [signalRes, updatesRes] = await Promise.all([
-        supabase.from('signals').select('*').eq('id', id).single(),
-        supabase
-          .from('signal_updates')
-          .select('*')
-          .eq('signal_id', id)
-          .order('created_at', { ascending: true }),
-      ]);
-      if (signalRes.error) {
-        console.error('Error fetching signal:', signalRes.error);
-        setSignal(null);
-      } else {
-        setSignal(signalRes.data);
-      }
-      if (updatesRes.error) {
-        console.error('Error fetching signal updates:', updatesRes.error);
-        setUpdates([]);
-      } else {
-        setUpdates(updatesRes.data || []);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      if (!isRefreshing) setIsLoading(false);
-    }
-  }, [id]);
-
-  const refreshAccess = useCallback(async () => {
-    const deny = () => {
-      setHasAccess(false);
-      setSignal(null);
-      setUpdates([]);
-      setIsLoading(false);
-      return false;
-    };
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user) return deny();
-    try {
-      const paid = await fetchPaidSignalAccess(supabase, session.user.id);
-      setHasAccess(paid);
-      if (!paid) {
-        setSignal(null);
-        setUpdates([]);
-        setIsLoading(false);
-      }
-      return paid;
-    } catch (error) {
-      console.error('Error checking signal access:', error);
-      return deny();
-    }
-  }, []);
-
-  useEffect(() => {
-    refreshAccess();
-  }, [refreshAccess]);
-
-  useEffect(() => {
-    if (id && hasAccess) fetchSignalAndUpdates();
-  }, [id, hasAccess, fetchSignalAndUpdates]);
-
-  const onRefresh = async () => {
-    const paid = await refreshAccess();
-    if (paid) await fetchSignalAndUpdates(true);
-  };
+  const userId = useUserId();
+  const { access, data, isFetching, refresh: onRefresh } = usePaidQuery(signalQuery(userId, id));
+  const hasAccess = userId ? access : false;
+  const signal = data?.signal ?? null;
+  const historyPending = isFetching && data?.updates === null;
+  const updates: SignalUpdate[] = data?.updates ?? [];
 
   const initialSnapshot = updates.find((u) => u.revision_type === 'initial');
   const updateRevisions = updates.filter((u) => u.revision_type === 'update');
@@ -134,7 +66,7 @@ export default function SignalDetailScreen() {
 
   const frame = { title: 'Signal details', back: '/signals' as const };
 
-  if (hasAccess === null || (isLoading && !signal)) {
+  if (hasAccess === null) {
     return (
       <Screen {...frame}>
         <SkeletonDetail />
@@ -145,7 +77,7 @@ export default function SignalDetailScreen() {
   if (hasAccess === false) {
     return (
       <Screen {...frame} keyboard>
-        <SignalPaywall onPaid={refreshAccess} />
+        <SignalPaywall onPaid={onRefresh} />
       </Screen>
     );
   }
@@ -212,7 +144,7 @@ export default function SignalDetailScreen() {
 
       <Reveal index={4}>
         <Section title="Updates">
-          {updates.length === 0 && <Text tone="muted">No updates for this signal.</Text>}
+          {historyPending ? <SkeletonCard lines={2} /> : updates.length === 0 && <Text tone="muted">No updates for this signal.</Text>}
           {[...updateRevisions].reverse().map((rev) => (
             <Card key={rev.id} gap={Spacing.related}>
               <Row>

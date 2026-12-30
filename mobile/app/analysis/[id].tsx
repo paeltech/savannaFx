@@ -1,17 +1,17 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Image, View } from 'react-native';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { CalendarDays, ChartLine, Globe, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react-native';
-import { supabase } from '../../lib/supabase';
+import { analysisQuery } from '../../lib/queries';
 import { formatDate, humanize } from '../../lib/format';
-import type { TradeAnalysis } from '../../../shared/types/analysis';
+import { remoteImage } from '../../lib/images';
 import NotificationBell from '../../components/app/NotificationBell';
 import RiskBadge from '../../components/app/RiskBadge';
 import { Reveal } from '../../components/motion';
-import { Accordion, Card, Column, EmptyState, goBack, KeyValue, Meta, RiskNote, Row, Screen, Section, SkeletonDetail, Space, Spacing, Text } from '../../components/ui';
+import { Accordion, Card, Column, EmptyState, goBack, KeyValue, Meta, Photo, RiskNote, Row, Screen, Section, SkeletonDetail, Space, Spacing, Text } from '../../components/ui';
 
 type Fields = unknown;
-type AnalysisRow = TradeAnalysis & { chart_image_url?: string | null };
 
 /** Flattens free-form JSON into labelled rows. Unlabelled values get an empty key. */
 function entries(fields: Fields): [string, unknown][] {
@@ -50,35 +50,7 @@ function Notes({ fields }: { fields: Fields }) {
 
 export default function AnalysisDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [analysis, setAnalysis] = useState<AnalysisRow | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const fetchAnalysis = useCallback(async () => {
-    try {
-      const { data, error } = await supabase
-        .from('trade_analyses')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (error) {
-        console.error('Error fetching analysis:', error);
-        return;
-      }
-
-      setAnalysis(data);
-    } catch (error) {
-      console.error('Error fetching analysis:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [id]);
-
-  useEffect(() => {
-    if (id) {
-      fetchAnalysis();
-    }
-  }, [id, fetchAnalysis]);
+  const { data: analysis, isLoading, refetch: fetchAnalysis } = useQuery({ ...analysisQuery(id), enabled: Boolean(id) });
 
   const frame = { title: 'Analysis', back: '/analysis' as const };
 
@@ -132,7 +104,7 @@ export default function AnalysisDetailScreen() {
       {analysis.chart_image_url ? (
         <Reveal index={2}>
           <Card padding={0}>
-            <Image source={{ uri: analysis.chart_image_url }} resizeMode="contain" accessibilityLabel={`Chart for ${analysis.trading_pair}`} style={{ width: '100%', aspectRatio: 16 / 10 }} />
+            <Photo source={remoteImage(analysis.chart_image_url)} resizeMode="contain" resizeMethod="auto" accessibilityLabel={`Chart for ${analysis.trading_pair}`} style={{ width: '100%', aspectRatio: 16 / 10 }} />
           </Card>
         </Reveal>
       ) : null}

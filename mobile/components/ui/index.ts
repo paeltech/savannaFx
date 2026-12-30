@@ -13,6 +13,7 @@ export { default as Header, LargeTitle } from './Header';
 export { default as Input, FieldError } from './Input';
 export { Column, Divider, IconTile, KeyValue, ListGroup, ListItem, List, Meta, Row, Section } from './Layout';
 export { goBack, openEnquiry, resetTo } from './navigation';
+export { default as Photo } from './Photo';
 export { default as RiskNote } from './RiskNote';
 export { default as Screen } from './Screen';
 export { default as Skeleton, SkeletonCard, SkeletonDetail, SkeletonList } from './Skeleton';

@@ -3,6 +3,7 @@ import { AppState, Platform } from 'react-native';
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { supabase } from '../lib/supabase';
+import { refreshNotifications } from '../lib/queries';
 import {
   registerForPushNotificationsAsync,
   getPushPlatform,
@@ -62,7 +63,7 @@ export function usePushNotifications(userId: string | undefined) {
     })();
 
     const received = Notifications.addNotificationReceivedListener(() => {
-      // Optional: refresh in-app notification list or badge
+      refreshNotifications();
     });
 
     const response = Notifications.addNotificationResponseReceivedListener((response) => {
@@ -71,7 +72,7 @@ export function usePushNotifications(userId: string | undefined) {
       if (route) router.push(route as never);
       const notificationId = data?.notification_id as string | undefined;
       if (notificationId) {
-        supabase.from('notifications').update({ read: true }).eq('id', notificationId).then(() => {});
+        supabase.from('notifications').update({ read: true }).eq('id', notificationId).then(() => refreshNotifications());
       }
     });
 
@@ -108,5 +109,6 @@ export async function handleInitialNotificationResponse(): Promise<void> {
   const notificationId = data?.notification_id as string | undefined;
   if (notificationId) {
     await supabase.from('notifications').update({ read: true }).eq('id', notificationId);
+    refreshNotifications();
   }
 }

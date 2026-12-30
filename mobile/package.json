@@ -8,6 +8,7 @@
     "android": "EXPO_USE_METRO_WORKSPACE_ROOT=0 expo start --android",
     "ios": "EXPO_USE_METRO_WORKSPACE_ROOT=0 expo start --ios",
     "web": "EXPO_USE_METRO_WORKSPACE_ROOT=0 expo start --web",
+    "benchmark": "node scripts/benchmark.mjs",
     "screenshots": "node scripts/take-screenshots.mjs",
     "generate-icons": "node scripts/generate-icons.js",
     "check-worklets": "node scripts/check-worklets.js"

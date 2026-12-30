@@ -1,9 +1,13 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay } from 'react-native-reanimated';
 import type { DurationName } from '../../constants/Motion';
-import { MotionValues, Stagger, staggerDelay, tween } from './tokens';
+import { MotionValues, tween } from './tokens';
 import { useReduceMotion } from './useMotion';
+
+/** Tighter than the website's stagger, so a screen settles quickly. */
+const STEP = 30;
+const MAX_ITEMS = 5;
 
 export interface RevealProps extends Omit<ViewProps, 'style'> {
   children?: ReactNode;
@@ -18,27 +22,33 @@ export interface RevealProps extends Omit<ViewProps, 'style'> {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Fades and lifts content into place once, on mount. */
-export default function Reveal({ index = 0, delay = 0, distance = MotionValues.distance, duration = 'slow', scale = false, style, ...rest }: RevealProps) {
+function AnimatedReveal({ index = 0, delay = 0, distance = MotionValues.distanceSmall, duration = 'base', scale = false, style, ...rest }: RevealProps) {
   const reduce = useReduceMotion();
-  const skip = reduce || index >= Stagger.maxItems;
-  const progress = useSharedValue(skip ? 1 : 0);
+  const progress = useSharedValue(reduce ? 1 : 0);
 
   useEffect(() => {
-    if (skip) progress.value = 1;
-    else progress.value = withDelay(delay + staggerDelay(index), tween(1, duration, 'enter'));
+    if (reduce) progress.value = 1;
+    else progress.value = withDelay(delay + Math.max(index, 0) * STEP, tween(1, duration, 'enter'));
     // Entrance plays once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skip]);
+  }, [reduce]);
 
   const animated = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [
-      { translateY: (1 - progress.value) * distance },
-      { scale: scale ? MotionValues.enterScale + (1 - MotionValues.enterScale) * progress.value : 1 },
-    ],
+    transform: scale
+      ? [{ translateY: (1 - progress.value) * distance }, { scale: MotionValues.enterScale + (1 - MotionValues.enterScale) * progress.value }]
+      : [{ translateY: (1 - progress.value) * distance }],
   }));
 
-  if (index >= Stagger.maxItems) return <View style={style} {...rest} />;
   return <Animated.View style={[style, animated]} {...rest} />;
+}
+
+/** Fades and lifts content into place once, on mount. */
+export default function Reveal(props: RevealProps) {
+  const reduce = useReduceMotion();
+  // Fixed at mount, so a later change never remounts the content.
+  const [still] = useState(() => reduce || (props.index ?? 0) >= MAX_ITEMS);
+  if (!still) return <AnimatedReveal {...props} />;
+  const { index, delay, distance, duration, scale, ...rest } = props;
+  return <View {...rest} />;
 }

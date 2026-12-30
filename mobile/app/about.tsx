@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
-import { ChartCandlestick, ChartLine, GraduationCap, Users } from 'lucide-react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { Calculator, CalendarDays, ChartCandlestick, ChartLine, GraduationCap, Users } from 'lucide-react-native';
 import { getLogoLayout } from '../../shared/brand/logo';
 import { Colors } from '../constants/Colors';
+import { BRAND, BROKERS, OFFERINGS } from '../content/brand';
 import { LESSONS, type Lesson } from '../content/learning';
 import { Images } from '../images';
 import { appVersionLabel } from '../lib/app-version';
@@ -11,17 +12,18 @@ import BrandLogo from '../components/brand/BrandLogo';
 import ContactList from '../components/app/ContactList';
 import { LessonSheet } from '../components/app/Learning';
 import { Reveal } from '../components/motion';
-import { Card, Column, Divider, Fade, Layout, ListGroup, ListItem, Radius, RiskNote, Row, Screen, Section, Space, Spacing, Text } from '../components/ui';
+import { BrandPanel, Button, Card, Column, Fade, Layout, ListGroup, ListItem, openEnquiry, Photo, Radius, RiskNote, Screen, Section, Space, Spacing, Text, type IconType } from '../components/ui';
 
 const LOGO_WIDTH = 160;
 const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
 
-const PRINCIPLES = ['discipline', 'adaptability', 'patience', 'awareness'].map((id) => LESSONS.find((l) => l.id === id)!);
-
-const TRAITS = [
-  { trait: 'Vigilance', lesson: 'Read the environment', nature: 'Large ears help detect predators.' },
-  { trait: 'Restraint', lesson: 'Stay patient under pressure', nature: 'When alarmed, kudus may freeze and rely on camouflage.' },
-  { trait: 'Adaptability', lesson: 'Adapt to changing conditions', nature: 'In dry seasons, kudus eat moisture-rich fruit.' },
+const LINKS: { id: keyof typeof OFFERINGS; icon: IconType; href: Href }[] = [
+  { id: 'courses', icon: GraduationCap, href: '/academy' },
+  { id: 'analysis', icon: ChartLine, href: '/analysis' },
+  { id: 'signals', icon: ChartCandlestick, href: '/signals' },
+  { id: 'tools', icon: Calculator, href: '/calculator' },
+  { id: 'mentorship', icon: Users, href: '/mentorship' },
+  { id: 'events', icon: CalendarDays, href: '/events' },
 ];
 
 export default function AboutScreen() {
@@ -36,7 +38,7 @@ export default function AboutScreen() {
       hero={
         <View>
           <View style={styles.heroArt} pointerEvents="none">
-            <Image source={Images.landscape} resizeMode="cover" style={styles.fill} accessibilityIgnoresInvertColors />
+            <Photo source={Images.landscape} style={styles.fill} />
             <Fade direction="up" start={0.75} />
             <Fade start={0.5} />
             {wide && (
@@ -48,106 +50,95 @@ export default function AboutScreen() {
           </View>
           <Reveal style={styles.hero}>
             <BrandLogo width={LOGO_WIDTH} style={{ alignSelf: 'flex-start', marginLeft: -logoClear }} />
-            <Text variant="h1">
-              {'Rooted in the savanna.\nBuilt for the markets.'}
-            </Text>
+            <Text variant="h1">{BRAND.signature}</Text>
           </Reveal>
         </View>
       }
     >
       <Reveal index={1}>
-        <Column gap={Spacing.item}>
-          <Text variant="overline" tone="brand">
-            Our purpose
-          </Text>
-          <Text variant="h2">Empower traders to survive and thrive.</Text>
-          <Text variant="bodyLarge" tone="secondary">
-            Trading education for people who want to understand the market and make informed, disciplined decisions.
-          </Text>
-          <Text tone="muted">SavannaFX teaches traders to navigate market uncertainties with knowledge, preparation and self-control.</Text>
-          <Text tone="muted">SavannaFX is dedicated to empowering traders across Africa and beyond with world-class forex education, trading signals, and comprehensive market analysis.</Text>
-          <Card variant="copper">
-            <Row gap={Spacing.item}>
-              <Text variant="h1" tone="brand" tabular>
-                5+
-              </Text>
-              <Text variant="h4" style={{ flex: 1 }}>
-                Years of experience
-              </Text>
-            </Row>
-          </Card>
-        </Column>
+        <Text variant="bodyLarge" tone="secondary">
+          Inspired by the African savanna, SavannaFX was created to give traders the knowledge, practical tools and guidance they need to navigate financial markets with greater understanding and discipline.
+        </Text>
       </Reveal>
 
       <Reveal index={2}>
-        <Section title="Four principles">
-          <View style={styles.grid}>
-            {PRINCIPLES.map((p, i) => (
-              <Card key={p.id} variant={i === 0 ? 'copper' : 'default'} onPress={() => setLesson(p)} accessibilityLabel={`${p.principle}. ${p.summary} Read the lesson`} gap={Spacing.related} style={styles.cell}>
-                <Text variant="overline" tone="brand" tabular>{`0${i + 1}`}</Text>
-                <View style={{ gap: Spacing.tight }}>
-                  <Text variant="h4">{p.principle}</Text>
-                  <Text variant="bodySmall" tone="secondary">
-                    {p.summary}
-                  </Text>
-                </View>
-              </Card>
+        <Section title="Not just signals. Not just courses.">
+          <Text tone="muted">From learning the fundamentals to evaluating your next trade, SavannaFX brings knowledge, market insights, practical tools and human guidance together.</Text>
+          <ListGroup>
+            {LINKS.map(({ id, icon, href }) => (
+              <ListItem key={id} icon={icon} tone="brand" title={OFFERINGS[id].name} subtitle={OFFERINGS[id].headline} onPress={() => router.navigate(href)} />
             ))}
-          </View>
-          <Text variant="caption" tone="subtle">
-            Tap a principle to read a short lesson.
-          </Text>
+          </ListGroup>
         </Section>
       </Reveal>
+
+      <Section title="The market is a savanna.">
+        <Text variant="h4" tone="brand">
+          Opportunity and risk exist side by side.
+        </Text>
+        <Text tone="secondary">The African savanna is vast, competitive and constantly changing. Financial markets are much the same. Awareness, patience and adaptability matter more than impulse.</Text>
+        <Text tone="muted">That's why SavannaFX focuses on equipping traders with knowledge, tools and guidance — not promises of easy money.</Text>
+      </Section>
+
+      <Section title={BRAND.principlesTitle}>
+        <View style={styles.grid}>
+          {LESSONS.map((p, i) => (
+            <Card key={p.id} variant={i === 0 ? 'copper' : 'default'} onPress={() => setLesson(p)} accessibilityLabel={`${p.principle}. ${p.summary} Read the lesson`} gap={Spacing.related} style={styles.cell}>
+              <Text variant="overline" tone="brand" tabular>{`0${i + 1}`}</Text>
+              <View style={{ gap: Spacing.tight }}>
+                <Text variant="h4" numberOfLines={1} adjustsFontSizeToFit>
+                  {p.principle}
+                </Text>
+                <Text variant="bodySmall" tone="secondary">
+                  {p.summary}
+                </Text>
+              </View>
+            </Card>
+          ))}
+        </View>
+        <Text variant="caption" tone="subtle">
+          Tap a principle to read a short lesson.
+        </Text>
+      </Section>
 
       <Section title="Why the kudu?">
         <View style={styles.kudu}>
           <View style={styles.kuduArt}>
             <View style={styles.kuduImage}>
-              <Image source={Images.kuduFront} resizeMode="cover" style={styles.fill} accessibilityLabel="A greater kudu facing forward" accessibilityIgnoresInvertColors />
+              <Photo source={Images.kuduFront} style={styles.fill} accessibilityLabel="A greater kudu facing forward" />
               <Fade direction="left" start={0.85} />
               <Fade direction="right" start={0.85} />
             </View>
             <Fade color={Colors.card} start={0.72} />
           </View>
-          <Column gap={Spacing.item} style={styles.kuduBody}>
-            <Text tone="secondary">Our symbol draws on the greater kudu (Tragelaphus strepsiceros).</Text>
-            {TRAITS.map((t) => (
-              <Column key={t.trait} gap={Spacing.item}>
-                <Divider />
-                <Column gap={Spacing.tight}>
-                  <Text variant="overline" tone="brand">
-                    {t.trait}
-                  </Text>
-                  <Text variant="h4">{t.lesson}</Text>
-                  <Text variant="bodySmall" tone="muted">
-                    {t.nature}
-                  </Text>
-                </Column>
-              </Column>
-            ))}
-            <Text variant="caption" tone="subtle">
-              Sources: African Wildlife Foundation; San Diego Zoo Safari Park.
+          <Column gap={Spacing.related} style={styles.kuduBody}>
+            <Text variant="h4" tone="brand">
+              Quiet strength. Sharp awareness.
             </Text>
+            <Text tone="secondary">The kudu represents the qualities SavannaFX values: awareness, patience and the ability to adapt. Its strength is a reminder that informed, deliberate action matters more than impulse.</Text>
           </Column>
         </View>
       </Section>
 
-      <Section title="What we offer">
-        <ListGroup>
-          <ListItem icon={ChartCandlestick} tone="brand" title="Trading signals" subtitle="Real-time forex signals, complete with entry points, stop loss, and take profit levels." onPress={() => router.navigate('/signals')} />
-          <ListItem icon={ChartLine} tone="brand" title="Market analysis" subtitle="In-depth technical and fundamental analysis to help you understand market movements and make informed decisions." onPress={() => router.navigate('/analysis')} />
-          <ListItem icon={GraduationCap} tone="brand" title="Education and mentorship" subtitle="Comprehensive courses, webinars, and one-on-one mentorship to accelerate your trading journey." onPress={() => router.navigate('/academy')} />
-          <ListItem icon={Users} tone="brand" title="Community support" subtitle="Join a vibrant community of traders sharing insights and strategies." onPress={() => router.push('/events')} />
-        </ListGroup>
-      </Section>
+      <BrandPanel>
+        <Text variant="overline" tone="brand">
+          For brokers
+        </Text>
+        <Text variant="h3">{BROKERS.title}</Text>
+        <Text variant="bodySmall" tone="secondary">
+          {BROKERS.text}
+        </Text>
+        <Button label={BROKERS.cta} variant="secondary" onPress={() => openEnquiry(BROKERS.subject, 'partnership')} style={styles.action} />
+      </BrandPanel>
 
-      <Section title="Get in touch">
+      <Section title="Contact">
         <ContactList />
       </Section>
 
-      <Card variant="light" padding={Spacing.panel}>
+      <Card variant="light" padding={Spacing.panel} gap={Spacing.item}>
         <Text variant="h2">Knowledge changes everything.</Text>
+        <Text tone="secondary">New to forex or already trading? Your next step starts with the right knowledge, tools and support.</Text>
+        <Button label="Find your starting point" onPress={() => router.navigate('/home')} style={styles.action} />
       </Card>
 
       <RiskNote variant="inline" />
@@ -178,4 +169,5 @@ const styles = StyleSheet.create({
   kuduArt: { height: 280, overflow: 'hidden', alignItems: 'center', backgroundColor: Colors.background },
   kuduImage: { width: 300, height: 400, marginTop: -30 },
   kuduBody: { padding: Spacing.card, paddingTop: Space.sm },
+  action: { alignSelf: 'flex-start' },
 });

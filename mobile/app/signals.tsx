@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View } from 'react-native';
 import { ChartCandlestick, SlidersHorizontal } from 'lucide-react-native';
-import { supabase } from '../lib/supabase';
+import { useLive } from '../lib/cache';
+import { signalsLive, signalsQuery, usePaidQuery, useUserId } from '../lib/queries';
 import { capitalize, daysAgo } from '../lib/format';
 import type { Signal } from '../../shared/types/signal';
-import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
 import SignalPaywall from '../components/SignalPaywall';
+import { OFFERINGS } from '../content/brand';
 import NotificationBell from '../components/app/NotificationBell';
 import SignalCard from '../components/app/SignalCard';
 import { Reveal } from '../components/motion';
@@ -19,124 +20,20 @@ const DIRECTIONS = [
   { value: 'sell', label: 'Sell' },
 ] as const;
 
+const NO_SIGNALS: Signal[] = [];
+
 export default function SignalsScreen() {
-  const [signals, setSignals] = useState<Signal[]>([]);
-  const [updateCountBySignalId, setUpdateCountBySignalId] = useState<Record<string, number>>({});
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+  const userId = useUserId();
+  const { access, data, refresh: onRefresh } = usePaidQuery(signalsQuery(userId));
+  const hasAccess = userId ? access : false;
+  const signals = data?.signals ?? NO_SIGNALS;
+  const updateCountBySignalId = data?.updates ?? {};
   const [direction, setDirection] = useState<Direction>('all');
   const [status, setStatus] = useState<string>('all');
   const [pair, setPair] = useState<string>('all');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const fetchSignals = useCallback(async (isRefreshing = false) => {
-    try {
-      if (!isRefreshing) {
-        setIsLoading(true);
-      }
-      const { data, error } = await supabase
-        .from('signals')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(20);
-
-      if (error) {
-        console.error('Error fetching signals:', error);
-        setSignals([]);
-        setUpdateCountBySignalId({});
-        return;
-      }
-
-      const list = data || [];
-      setSignals(list);
-
-      if (list.length === 0) {
-        setUpdateCountBySignalId({});
-        return;
-      }
-
-      const signalIds = list.map((s: Signal) => s.id);
-      const { data: updatesData, error: updatesError } = await supabase
-        .from('signal_updates')
-        .select('signal_id')
-        .in('signal_id', signalIds)
-        .eq('revision_type', 'update');
-
-      const counts: Record<string, number> = {};
-      signalIds.forEach((sid: string) => { counts[sid] = 0; });
-      if (!updatesError && updatesData) {
-        updatesData.forEach((row: { signal_id: string }) => {
-          counts[row.signal_id] = (counts[row.signal_id] ?? 0) + 1;
-        });
-      }
-      setUpdateCountBySignalId(counts);
-    } catch (error) {
-      console.error('Error fetching signals:', error);
-      setSignals([]);
-      setUpdateCountBySignalId({});
-    } finally {
-      if (!isRefreshing) {
-        setIsLoading(false);
-      }
-    }
-  }, []);
-
-  const refreshAccess = useCallback(async () => {
-    const deny = () => {
-      setHasAccess(false);
-      setSignals([]);
-      setUpdateCountBySignalId({});
-      setIsLoading(false);
-      return false;
-    };
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user) return deny();
-    try {
-      const paid = await fetchPaidSignalAccess(supabase, session.user.id);
-      setHasAccess(paid);
-      if (!paid) {
-        setSignals([]);
-        setUpdateCountBySignalId({});
-        setIsLoading(false);
-      }
-      return paid;
-    } catch (error) {
-      console.error('Error checking signal access:', error);
-      return deny();
-    }
-  }, []);
-
-  useEffect(() => {
-    refreshAccess();
-  }, [refreshAccess]);
-
-  useEffect(() => {
-    if (!hasAccess) return;
-    fetchSignals();
-
-    const channel = supabase
-      .channel('signals-changes-page')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'signals' },
-        () => { fetchSignals(true); }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'signal_updates' },
-        () => { fetchSignals(true); }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [fetchSignals, hasAccess]);
-
-  const onRefresh = async () => {
-    const paid = await refreshAccess();
-    if (paid) await fetchSignals(true);
-  };
+  useLive(signalsLive, hasAccess === true);
 
   const statuses = useMemo(() => Array.from(new Set(signals.map((s) => s.status).filter(Boolean))), [signals]);
   const pairs = useMemo(() => Array.from(new Set(signals.map((s) => s.trading_pair))).sort(), [signals]);
@@ -146,20 +43,24 @@ export default function SignalsScreen() {
     setPair('all');
   };
 
-  const visible = signals.filter(
-    (s) => (direction === 'all' || s.signal_type === direction) && (status === 'all' || s.status === status) && (pair === 'all' || s.trading_pair === pair),
-  );
-  const groups = [
-    { title: 'Today', items: visible.filter((s) => daysAgo(s.created_at) <= 0) },
-    { title: 'Yesterday', items: visible.filter((s) => daysAgo(s.created_at) === 1) },
-    { title: 'Earlier', items: visible.filter((s) => daysAgo(s.created_at) > 1) },
-  ].filter((g) => g.items.length > 0);
+  const { visible, groups } = useMemo(() => {
+    const visible = signals.filter(
+      (s) => (direction === 'all' || s.signal_type === direction) && (status === 'all' || s.status === status) && (pair === 'all' || s.trading_pair === pair),
+    );
+    const aged = visible.map((s) => ({ s, age: daysAgo(s.created_at) }));
+    const groups = [
+      { title: 'Today', items: aged.filter((a) => a.age <= 0).map((a) => a.s) },
+      { title: 'Yesterday', items: aged.filter((a) => a.age === 1).map((a) => a.s) },
+      { title: 'Earlier', items: aged.filter((a) => a.age > 1).map((a) => a.s) },
+    ].filter((g) => g.items.length > 0);
+    return { visible, groups };
+  }, [signals, direction, status, pair]);
   let index = 0;
 
   if (hasAccess === false) {
     return (
-      <Screen tab title="Signals" headerRight={<NotificationBell />} onRefresh={onRefresh} keyboard>
-        <SignalPaywall onPaid={refreshAccess} />
+      <Screen tab title="Signals" subtitle={OFFERINGS.signals.text} headerRight={<NotificationBell />} onRefresh={onRefresh} keyboard>
+        <SignalPaywall onPaid={onRefresh} />
       </Screen>
     );
   }
@@ -168,7 +69,7 @@ export default function SignalsScreen() {
     <Screen
       tab
       title="Signals"
-      subtitle="Trade ideas with entry, stop loss and targets."
+      subtitle={OFFERINGS.signals.text}
       headerRight={
         <>
           {signals.length > 0 && <IconButton icon={SlidersHorizontal} label="Filter signals" badge={extraFilters} accessibilityLabel={extraFilters ? `Filter signals, ${extraFilters} active` : 'Filter signals'} onPress={() => setFiltersOpen(true)} />}
@@ -177,10 +78,10 @@ export default function SignalsScreen() {
       }
       onRefresh={onRefresh}
     >
-      {hasAccess === null || isLoading ? (
+      {hasAccess === null ? (
         <SkeletonList count={3} lines={3} />
       ) : signals.length === 0 ? (
-        <EmptyState icon={ChartCandlestick} title="No signals yet" description="New trade ideas will appear here when they are published." action={{ label: 'Refresh', onPress: onRefresh }} />
+        <EmptyState icon={ChartCandlestick} title="No signals yet" description="New trade ideas appear here when they are published." action={{ label: 'Refresh', onPress: onRefresh }} />
       ) : (
         <>
           <SegmentedControl options={DIRECTIONS} value={direction} onChange={setDirection} />

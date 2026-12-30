@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Platform } from 'react-native';
 import { router } from 'expo-router';
+import { BRAND } from '../content/brand';
 import { Reveal } from '../components/motion';
 import { Accordion, Button, Card, ChipGroup, ListGroup, Screen, Section, Spacing, Text } from '../components/ui';
 
@@ -15,32 +16,56 @@ const FAQS: { category: string; items: { question: string; answer: string }[] }[
     items: [
       {
         question: 'What is SavannaFX?',
-        answer: 'SavannaFX is a forex trading platform that provides trading signals, market analysis, educational resources, and mentorship information to help traders learn and stay informed. Content is for education only and is not financial advice.',
+        answer: 'SavannaFX is a trader development platform that brings together forex education, market analysis, signals, risk tools, mentorship and learning experiences. It helps you build skills and make more informed trading decisions. Content is for education only and is not financial advice.',
+      },
+      {
+        question: "Is SavannaFX suitable if I've never traded?",
+        answer: "Yes. You can start by learning what forex is, how it works and what the risks are. You don't have to start by placing a trade.",
+      },
+      {
+        question: 'What does SavannaFX offer experienced traders?',
+        answer: 'Market analysis, potential trade ideas, tools for understanding risk, mentorship and community learning. These offerings are designed to support your own trading approach rather than replace your judgement.',
+      },
+      {
+        question: 'How do I get started?',
+        answer: 'Choose the offering that matches your needs and level of experience. You can explore courses, analysis, signals, tools, mentorship or events.',
       },
       {
         question: 'How do I sign up?',
-        answer: 'Tap "Start learning" on the welcome screen and fill in your full name, email and password. A phone number for WhatsApp updates is optional. We will send you an email to confirm your account.',
+        answer: `Tap "${BRAND.cta}" on the welcome screen and fill in your full name, email and password. A phone number for WhatsApp updates is optional. We will send you an email to confirm your account.`,
       },
       {
         question: 'Is the app free to use?',
         answer: 'Creating an account is free, and you can use market analysis, short lessons and the tools in the app at no charge. Trading signals require a paid pass.',
       },
+      {
+        question: 'Can SavannaFX guarantee trading profits?',
+        answer: 'No. Trading involves risk, including loss of capital. No course, signal, strategy, mentor or automated tool can guarantee a profitable outcome.',
+      },
+      {
+        question: 'Can my brokerage work with SavannaFX?',
+        answer: 'We welcome conversations with brokers interested in reaching and supporting traders in Tanzania and East Africa. Open About SavannaFX in Profile and tap "Discuss a partnership" to explore a collaboration.',
+      },
     ],
   },
   {
-    category: 'Trading signals',
+    category: 'Signals',
     items: [
       {
+        question: 'What is a trading signal?',
+        answer: 'A signal highlights a potential trading setup based on a particular analysis or strategy. It is not a guarantee that the market will move in the expected direction.',
+      },
+      {
         question: 'Do I need to pay for signals or analysis in the app?',
-        answer: `Signals require a paid daily, weekly or monthly pass. Open the Signals tab to see current prices. ${PAYMENT} The app does not charge for analysis, academy content or event listings.`,
+        answer: `Signals require a paid daily, weekly or monthly pass. Open the Signals tab to see current prices. ${PAYMENT} The app does not charge for analysis, course content or event listings.`,
       },
       {
         question: 'How reliable are your trading signals?',
-        answer: 'No signal is certain, and some trades will lose money. Each signal includes an entry, a stop loss and take profit levels so you can judge the risk before you act. Past performance does not guarantee future results.',
+        answer: 'No signal is certain, and some trades will lose money. Each signal includes an entry, a stop-loss and take-profit levels so you can judge the risk before you act. Past performance does not guarantee future results.',
       },
       {
         question: 'How often do you send signals?',
-        answer: 'It depends on market conditions. Quality over quantity is our priority. All signals include entry, stop loss, and take profit levels. Turn on notifications to hear when one is published.',
+        answer: 'It depends on market conditions. Turn on notifications to hear when one is published.',
       },
       {
         question: 'What currency pairs do you cover?',
@@ -49,15 +74,15 @@ const FAQS: { category: string; items: { question: string; answer: string }[] }[
     ],
   },
   {
-    category: 'Education',
+    category: 'Learning',
     items: [
       {
-        question: 'Do you offer educational resources?',
-        answer: 'Yes. We offer a comprehensive academy with courses on forex basics, technical analysis, risk management, and advanced trading strategies. We also host regular webinars and workshops. To join a course, open it in the Academy and send an enquiry.',
+        question: 'What can I learn with SavannaFX?',
+        answer: 'Explore forex fundamentals, market behaviour, trading strategies and risk management, from the basics onwards. To join a course, open it in Courses and send an enquiry. Workshops and webinars are listed in Events.',
       },
       {
         question: 'Can I get one-on-one mentorship?',
-        answer: 'You can send an enquiry from the Mentorship and One-on-one screens. Our team will follow up when coaching places are available. There is no payment step for coaching in the app.',
+        answer: 'You can send an enquiry from the Mentorship and One-on-one mentorship screens. Our team will follow up when places are available. There is no payment step for mentorship in the app.',
       },
     ],
   },
@@ -100,7 +125,7 @@ export default function FAQScreen() {
   const groups = filter === 'all' ? FAQS : FAQS.filter((g) => g.category === filter);
 
   return (
-    <Screen header="large" title="Questions" subtitle="Answers to common questions about SavannaFX." back="/profile">
+    <Screen header="large" title="Before you begin." subtitle="Answers to common questions about SavannaFX." back="/profile">
       <ChipGroup options={FILTERS} value={filter} onChange={setFilter} />
       {groups.map((group, i) => (
         <Reveal key={group.category} index={i}>
@@ -116,9 +141,9 @@ export default function FAQScreen() {
         </Reveal>
       ))}
       <Card variant="light" gap={Spacing.item}>
-        <Text variant="h3">Still have a question?</Text>
-        <Text tone="secondary">Our support team is here to help you 24/7.</Text>
-        <Button label="Contact support" onPress={() => router.push('/help')} style={{ alignSelf: 'flex-start' }} />
+        <Text variant="h3">Another question?</Text>
+        <Text tone="secondary">Send us an enquiry from your account, or email info@savannafx.co.</Text>
+        <Button label="Send us an enquiry" onPress={() => router.push('/help')} style={{ alignSelf: 'flex-start' }} />
       </Card>
     </Screen>
   );

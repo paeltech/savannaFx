@@ -2,6 +2,7 @@ import React from 'react';
 import { router } from 'expo-router';
 import { formatAuthErrorMessage } from '../../lib/auth-errors';
 import { supabase, canReachSupabase } from '../../lib/supabase';
+import { BRAND } from '../../content/brand';
 import AuthField from '../../components/auth/AuthField';
 import AuthLayout, { AuthLink, FormError } from '../../components/auth/AuthLayout';
 import { FieldPresets, isEmail, useAuthForm, useSubmit, validateEmail } from '../../components/auth/useAuthForm';
@@ -51,13 +52,14 @@ export default function LoginScreen() {
     <AuthLayout
       back="/"
       title="Log in"
+      subtitle={'Welcome back.\nContinue where you left off.'}
       action={
         <>
           <FormError message={form.formError} errorKey={form.attempt} />
           <Button label={loading ? 'Logging in…' : 'Log in'} size="lg" fullWidth loading={loading} onPress={handleLogin} />
         </>
       }
-      secondary={<AuthLink prompt="New here?" label="Create account" disabled={loading} onPress={() => router.push('/auth/signup')} />}
+      secondary={<AuthLink prompt="New to SavannaFX?" label={BRAND.cta} disabled={loading} onPress={() => router.push('/auth/signup')} />}
     >
       <AuthField label="Email" placeholder="you@example.com" {...FieldPresets.username} {...form.field('email', 'password')} editable={!loading} />
       <AuthField label="Password" {...FieldPresets.password} {...form.field('password', handleLogin)} editable={!loading} />
