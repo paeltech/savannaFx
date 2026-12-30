@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Keyboard, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../../constants/Colors';
 import PressableScale from '../motion/PressableScale';
 import { Durations, spring, tween } from '../motion/tokens';
@@ -9,14 +8,9 @@ import { useReduceMotion } from '../motion/useMotion';
 import { switchTab, TABS, type Tab } from './navigation';
 import Text from './Text';
 import { Layout, Radius } from './theme';
+import { useBottomBarHeight } from './useBottomBarHeight';
 
 const PILL = 56;
-
-/** Total height the bar covers, including the bottom safe area. */
-export function useBottomBarHeight() {
-  const insets = useSafeAreaInsets();
-  return Layout.tabBarHeight + Math.max(insets.bottom, 8);
-}
 
 function TabItem({ tab, active, onPress }: { tab: Tab; active: boolean; onPress: () => void }) {
   const reduce = useReduceMotion();

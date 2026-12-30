@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet, TextInput, View, type StyleProp, type 
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { CircleAlert, Eye, EyeOff } from 'lucide-react-native';
 import { Fonts, tabularNums } from '../../constants/Typography';
-import { useShake } from '../motion/Swap';
+import { useShake } from '../motion/useShake';
 import { tween } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
 import Text from './Text';

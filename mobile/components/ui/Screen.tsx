@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Href } from 'expo-router';
 import { Colors } from '../../constants/Colors';
 import { haptic } from '../motion/haptics';
-import { useBottomBarHeight } from './BottomBar';
+import { useBottomBarHeight } from './useBottomBarHeight';
 import Header, { LargeTitle } from './Header';
 import { Layout, Space } from './theme';
 

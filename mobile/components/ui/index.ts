@@ -11,7 +11,7 @@ export { Select, Toggle } from './Controls';
 export { default as EmptyState } from './EmptyState';
 export { default as Header, LargeTitle } from './Header';
 export { default as Input, FieldError } from './Input';
-export { Column, Divider, IconTile, KeyValue, ListGroup, ListItem, Meta, Row, Section, SectionHeader } from './Layout';
+export { Column, Divider, IconTile, KeyValue, ListGroup, ListItem, Meta, Row, Section } from './Layout';
 export { goBack, openEnquiry, resetTo } from './navigation';
 export { default as RiskNote } from './RiskNote';
 export { default as Screen } from './Screen';

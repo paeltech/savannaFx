@@ -3,7 +3,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { Check, ChevronDown } from 'lucide-react-native';
 import PressableScale from '../motion/PressableScale';
-import { useShake } from '../motion/Swap';
+import { useShake } from '../motion/useShake';
 import { spring } from '../motion/tokens';
 import { useReduceMotion } from '../motion/useMotion';
 import BottomSheet from './BottomSheet';

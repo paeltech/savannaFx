@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChartCandlestick, ChartLine, GraduationCap, Users } from 'lucide-react-native';
 import { getLogoLayout } from '../../shared/brand/logo';
@@ -26,6 +26,7 @@ const TRAITS = [
 
 export default function AboutScreen() {
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  const wide = useWindowDimensions().width > Layout.maxWidth;
 
   return (
     <Screen
@@ -37,6 +38,12 @@ export default function AboutScreen() {
             <Image source={Images.landscape} resizeMode="cover" style={styles.fill} accessibilityIgnoresInvertColors />
             <Fade direction="up" start={0.75} />
             <Fade start={0.5} />
+            {wide && (
+              <>
+                <Fade direction="left" start={0.8} />
+                <Fade direction="right" start={0.8} />
+              </>
+            )}
           </View>
           <Reveal style={styles.hero}>
             <BrandLogo width={LOGO_WIDTH} style={{ alignSelf: 'flex-start', marginLeft: -logoClear }} />

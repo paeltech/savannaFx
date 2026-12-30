@@ -172,6 +172,7 @@ export default function HomeScreen() {
       <View style={styles.hero}>
         <View style={styles.heroArt} pointerEvents="none">
           <ShieldContour centerX={0.92} centerY={0.5} innerSize={60} spacing={34} strokeWidth={1.1} maxRings={7} opacityRange={[0.6, 0.04]} reveal />
+          <Fade direction="right" start={0.88} />
           <Fade start={0.55} />
           <Fade direction="up" start={0.8} />
         </View>

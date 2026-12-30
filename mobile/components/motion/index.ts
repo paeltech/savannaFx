@@ -1,4 +1,4 @@
-export { default as AnimatedNumber, useCountUp } from './AnimatedNumber';
+export { default as AnimatedNumber } from './AnimatedNumber';
 export { default as Collapse } from './Collapse';
 export { InteractiveContours, RippleContours } from './ContourField';
 export { default as DrawnCheck } from './DrawnCheck';
@@ -6,6 +6,7 @@ export { default as FillBar } from './FillBar';
 export { haptic, type HapticKind } from './haptics';
 export { default as PressableScale } from './PressableScale';
 export { default as Reveal } from './Reveal';
-export { Bounce, Swap, useShake } from './Swap';
+export { Bounce, Swap } from './Swap';
+export { useShake } from './useShake';
 export { Curves, Durations, MotionValues, spring, tween } from './tokens';
 export { useAmbientLoop, useMotionActive, useReduceMotion } from './useMotion';
