@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight, History } from "lucide-react";
 import type { Signal, SignalUpdate } from "@shared/types/signal";
-import { orderTypeDescription, orderTypeLabel, pipConvention } from "@shared/utils/signal-setup";
+import { orderTypeDescription, orderTypeLabel, pipConvention, revisionDirections } from "@shared/utils/signal-setup";
 import { DetailCard, DetailLayout, FactList } from "@/components/dashboard/detail";
 import { DirectionTag, ListSkeleton, LoadError, Tag } from "@/components/dashboard/ui";
 import { SignalLevels, SignalStatusTag } from "@/components/signals/SignalCard";
@@ -29,11 +29,11 @@ const isPrice = (field: string) => field === "entry_price" || field === "stop_lo
 const isText = (field: string) => field === "title" || field === "analysis";
 const labelOf = (field: string) => fields[field] ?? humanize(field);
 
-function showValue(field: string, value: unknown) {
+function showValue(field: string, value: unknown, direction?: string) {
   if (value === null || value === undefined || value === "") return "—";
   if (isPrice(field)) return formatPrice(Number(value));
   if (field === "trading_pair") return formatPair(String(value));
-  if (field === "order_type") return orderTypeLabel(value) ?? humanize(String(value));
+  if (field === "order_type") return orderTypeLabel(value, direction) ?? humanize(String(value));
   return isText(field) ? String(value) : humanize(String(value));
 }
 
@@ -43,7 +43,7 @@ const rank = (field: string) => {
 };
 const ordered = <T,>(record: Record<string, T>) => Object.entries(record).sort(([a], [b]) => rank(a) - rank(b));
 
-const SignalHistory = ({ updates }: { updates: SignalUpdate[] }) => (
+const SignalHistory = ({ updates, directions }: { updates: SignalUpdate[]; directions: ReturnType<typeof revisionDirections> }) => (
   <ol className="ml-1.5 space-y-6 border-l border-border pl-6">
     {updates.map((revision) => {
       const initial = revision.revision_type === "initial";
@@ -63,7 +63,7 @@ const SignalHistory = ({ updates }: { updates: SignalUpdate[] }) => (
                 .map(([field, value]) => (
                   <div key={field} className={cn("min-w-0", isText(field) && "col-span-full")}>
                     <dt className="type-caption text-foreground-subtle">{labelOf(field)}</dt>
-                    <dd className="type-body-small whitespace-pre-line break-words tabular-nums">{showValue(field, value)}</dd>
+                    <dd className="type-body-small whitespace-pre-line break-words tabular-nums">{showValue(field, value, directions[revision.id]?.new)}</dd>
                   </div>
                 ))}
             </dl>
@@ -74,9 +74,9 @@ const SignalHistory = ({ updates }: { updates: SignalUpdate[] }) => (
                 <div key={field} className={cn("type-body-small flex flex-col gap-1 py-2.5", !isText(field) && "sm:flex-row sm:justify-between sm:gap-6")}>
                   <dt className="shrink-0 text-muted-foreground">{labelOf(field)}</dt>
                   <dd className={cn("min-w-0 whitespace-pre-line break-words tabular-nums", !isText(field) && "sm:text-right")}>
-                    <span className="text-foreground-subtle line-through">{showValue(field, change?.old)}</span>
+                    <span className="text-foreground-subtle line-through">{showValue(field, change?.old, directions[revision.id]?.old)}</span>
                     <ArrowRight aria-label="changed to" className="mx-2 inline h-3.5 w-3.5 text-foreground-subtle" />
-                    <span className="text-foreground">{showValue(field, change?.new)}</span>
+                    <span className="text-foreground">{showValue(field, change?.new, directions[revision.id]?.new)}</span>
                   </dd>
                 </div>
               ))}
@@ -88,16 +88,13 @@ const SignalHistory = ({ updates }: { updates: SignalUpdate[] }) => (
   </ol>
 );
 
-export const SignalTags = ({ signal }: { signal: Signal }) => {
-  const order = orderTypeLabel(signal.order_type, signal.signal_type);
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <DirectionTag direction={signal.signal_type} />
-      {order && <Tag>{order === "Market" ? "Market order" : order}</Tag>}
-      <SignalStatusTag status={signal.status} />
-    </div>
-  );
-};
+export const SignalTags = ({ signal }: { signal: Signal }) => (
+  <div className="flex flex-wrap items-center gap-2">
+    <DirectionTag direction={signal.signal_type} orderType={signal.order_type} />
+    {signal.order_type === "market" && <Tag>Market order</Tag>}
+    <SignalStatusTag status={signal.status} />
+  </div>
+);
 
 /** Full view of one signal with its update history. */
 const SignalDetail = ({ signal, aside }: { signal: Signal; aside?: ReactNode }) => {
@@ -150,7 +147,7 @@ const SignalDetail = ({ signal, aside }: { signal: Signal; aside?: ReactNode }) 
             This signal hasn't changed since it was published.
           </p>
         ) : (
-          <SignalHistory updates={history} />
+          <SignalHistory updates={history} directions={revisionDirections(history, signal.signal_type)} />
         )}
       </DetailCard>
     </DetailLayout>

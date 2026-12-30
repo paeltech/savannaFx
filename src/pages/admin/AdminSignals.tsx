@@ -5,7 +5,7 @@ import { queryClient as cache } from "@/lib/query-client";
 import { observedFetch } from "@/lib/data-writes";
 import { useForm } from "react-hook-form";
 import type { Signal } from "@shared/types/signal";
-import { orderTypeLabel, signalPips } from "@shared/utils/signal-setup";
+import { executionLabel, signalPips } from "@shared/utils/signal-setup";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Check, Eye, MessageCircle, PauseCircle, Pencil, Plus, Receipt, RefreshCw, Signal as SignalIcon, Tag as TagIcon, UsersRound } from "lucide-react";
@@ -585,6 +585,7 @@ const AdminSignals: React.FC = () => {
               signal_id: signal.id,
               trading_pair: signal.trading_pair,
               signal_type: signal.signal_type,
+              order_type: signal.order_type ?? null,
             },
           });
 
@@ -899,9 +900,9 @@ const AdminSignals: React.FC = () => {
                     <RowLink to={adminLinks.signal(signal.id)}>
                       <div className="flex items-center gap-2">
                         <span className="type-label font-medium text-foreground">{formatPair(signal.trading_pair)}</span>
-                        <DirectionTag direction={signal.signal_type} />
-                        {orderTypeLabel(signal.order_type) && (
-                          <span className="type-caption truncate text-muted-foreground">{orderTypeLabel(signal.order_type, signal.signal_type)}</span>
+                        <DirectionTag direction={signal.signal_type} orderType={signal.order_type} />
+                        {executionLabel(signal.order_type) && (
+                          <span className="type-caption truncate text-muted-foreground">{executionLabel(signal.order_type)}</span>
                         )}
                       </div>
                       <p className="type-caption mt-1 truncate text-muted-foreground">{signal.title}</p>

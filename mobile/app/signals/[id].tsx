@@ -6,13 +6,13 @@ import { signalQuery, usePaidQuery, useUserId } from '../../lib/queries';
 import { capitalize, formatDateTime, price } from '../../lib/format';
 import { Colors } from '../../constants/Colors';
 import type { Signal, SignalUpdate } from '../../../shared/types/signal';
-import { orderTypeDescription } from '../../../shared/utils/signal-setup';
+import { orderTypeDescription, orderTypeLabel, revisionDirections } from '../../../shared/utils/signal-setup';
 import SignalPaywall from '../../components/SignalPaywall';
 import NotificationBell from '../../components/app/NotificationBell';
 import PriceLadder from '../../components/app/PriceLadder';
-import { DirectionBadge, OrderTypeBadge, StatusBadge } from '../../components/app/SignalCard';
+import { DirectionBadge, StatusBadge } from '../../components/app/SignalCard';
 import { Reveal } from '../../components/motion';
-import { Accordion, Card, Column, EmptyState, goBack, Intro, KeyValue, List, RiskNote, Row, Screen, Section, SkeletonCard, SkeletonDetail, Spacing, Text } from '../../components/ui';
+import { Accordion, Badge, Card, Column, EmptyState, goBack, Intro, KeyValue, List, RiskNote, Row, Screen, Section, SkeletonCard, SkeletonDetail, Spacing, Text } from '../../components/ui';
 
 const FIELD_LABELS: Record<string, string> = {
   trading_pair: 'Trading pair',
@@ -29,9 +29,10 @@ const FIELD_LABELS: Record<string, string> = {
   status: 'Status',
 };
 
-const WORD_FIELDS = ['signal_type', 'order_type', 'confidence_level', 'status'];
-const renderValue = (field: string, v: unknown) => {
+const WORD_FIELDS = ['signal_type', 'confidence_level', 'status'];
+const renderValue = (field: string, v: unknown, direction?: string) => {
   if (v == null) return '—';
+  if (field === 'order_type') return orderTypeLabel(v, direction) ?? capitalize(String(v));
   return WORD_FIELDS.includes(field) ? capitalize(String(v)) : price(String(v));
 };
 
@@ -95,6 +96,7 @@ export default function SignalDetailScreen() {
   const snapshot = initialSnapshot?.snapshot && typeof initialSnapshot.snapshot === 'object' ? initialSnapshot.snapshot : null;
 
   const orderType = orderTypeDescription(signal.order_type, signal.signal_type);
+  const directions = revisionDirections(updates, signal.signal_type);
 
   return (
     <Screen {...frame} headerRight={<NotificationBell />} onRefresh={onRefresh}>
@@ -102,8 +104,8 @@ export default function SignalDetailScreen() {
         <Reveal>
           <Column gap={Spacing.related}>
             <Row wrap>
-              <DirectionBadge type={signal.signal_type} />
-              <OrderTypeBadge signal={signal} />
+              <DirectionBadge type={signal.signal_type} orderType={signal.order_type} />
+              {signal.order_type === 'market' && <Badge label="Market order" />}
               <StatusBadge status={signal.status} />
             </Row>
             <Text variant="display" tone={currentChangedFields.has('trading_pair') ? 'brand' : 'default'}>
@@ -170,11 +172,11 @@ export default function SignalDetailScreen() {
                     </Text>
                     <Row gap={Spacing.tight} style={{ flexShrink: 1 }}>
                       <Text variant="bodySmall" tone="subtle" tabular style={{ textDecorationLine: 'line-through', flexShrink: 1 }}>
-                        {renderValue(field, change?.old)}
+                        {renderValue(field, change?.old, directions[rev.id]?.old)}
                       </Text>
                       <ArrowRight size={14} color={Colors.foregroundSubtle} />
                       <Text variant="bodySmall" weight="bold" tabular style={{ flexShrink: 1 }}>
-                        {renderValue(field, change?.new)}
+                        {renderValue(field, change?.new, directions[rev.id]?.new)}
                       </Text>
                     </Row>
                   </Row>
@@ -188,7 +190,7 @@ export default function SignalDetailScreen() {
               </Text>
               <View>
                 {Object.entries(snapshot).filter(([key, val]) => key !== 'order_type' || val != null).map(([key, val]) => (
-                  <KeyValue key={key} label={FIELD_LABELS[key] || key} value={renderValue(key, val)} />
+                  <KeyValue key={key} label={FIELD_LABELS[key] || key} value={renderValue(key, val, directions[initialSnapshot.id]?.new)} />
                 ))}
               </View>
             </Accordion>

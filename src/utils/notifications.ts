@@ -1,3 +1,4 @@
+import { directionLabel, isPendingOrder } from "@shared/utils/signal-setup";
 import supabase from "@/integrations/supabase/client";
 import { Signal, CalendarDays, Megaphone, Settings, Lightbulb } from "lucide-react";
 import { analysisHref, eventHref, formatDate, signalHref, tipHref } from "./dashboard";
@@ -135,8 +136,8 @@ export function formatSignalNotification(signal: {
   entry_price: string;
   order_type?: string | null;
 }) {
-  const direction = signal.signal_type === 'buy' ? 'Buy' : 'Sell';
-  const order = signal.order_type === 'limit' || signal.order_type === 'stop' ? `${direction} ${signal.order_type}` : `${direction} entry`;
+  const direction = directionLabel(signal.signal_type, signal.order_type);
+  const order = isPendingOrder(signal.order_type) ? direction : `${direction} entry`;
   return {
     title: `New signal: ${signal.trading_pair}`,
     message: `${signal.title}. ${order} at ${signal.entry_price}.`,
