@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { PushNotificationProvider } from '../components/PushNotificationProvider';
 import { recoverFromInvalidRefreshToken } from '../lib/supabase';
+import { Colors } from '../constants/Colors';
+import { FontAssets } from '../constants/Typography';
 
 // Keep splash screen visible while loading fonts
 SplashScreen.preventAutoHideAsync();
@@ -30,13 +32,7 @@ function ErrorFallback({ error }: { error: Error }) {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    'Axiforma-Regular': require('../assets/fonts/Kastelov - Axiforma Regular.otf'),
-    'Axiforma-Medium': require('../assets/fonts/Kastelov - Axiforma Medium.otf'),
-    'Axiforma-SemiBold': require('../assets/fonts/Kastelov - Axiforma SemiBold.otf'),
-    'Axiforma-Bold': require('../assets/fonts/Kastelov - Axiforma Bold.otf'),
-    'Axiforma-Book': require('../assets/fonts/Kastelov - Axiforma Book.otf'),
-  });
+  const [fontsLoaded, fontError] = useFonts(FontAssets);
 
   const [bootstrapReady, setBootstrapReady] = useState(false);
 
@@ -81,7 +77,7 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <QueryClientProvider client={queryClient}>
           <PushNotificationProvider>
-          <View style={{ flex: 1, backgroundColor: '#000000' }}>
+          <View style={{ flex: 1, backgroundColor: Colors.background }}>
             <Stack screenOptions={screenOptions}>
               <Stack.Screen name="index" />
               <Stack.Screen name="auth/login" options={{ animation: 'slide_from_right' }} />
@@ -123,7 +119,7 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   errorContainer: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -131,12 +127,12 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#F4C464',
+    color: Colors.primary,
     marginBottom: 16,
   },
   errorMessage: {
     fontSize: 16,
-    color: '#FFFFFF',
+    color: Colors.foreground,
     textAlign: 'center',
   },
 });

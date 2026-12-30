@@ -17,6 +17,7 @@ import type { Signal, SignalUpdate } from '../../../shared/types/signal';
 import { fetchPaidSignalAccess } from '../../../shared/utils/signal-payment';
 import SignalPaywall from '../../components/SignalPaywall';
 import { useUnreadNotificationsCount } from '../../hooks/use-unread-notifications';
+import { Fonts, tabularNums } from '../../constants/Typography';
 
 const FIELD_LABELS: Record<string, string> = {
   trading_pair: 'Trading pair',
@@ -115,7 +116,7 @@ export default function SignalDetailScreen() {
   const initialSnapshot = updates.find((u) => u.revision_type === 'initial');
   const updateRevisions = updates.filter((u) => u.revision_type === 'update');
 
-  // Fields that differ from initial snapshot → highlight in gold on Current card
+  // Fields that differ from initial snapshot → highlight in copper on Current card
   const currentChangedFields = (() => {
     const base = initialSnapshot?.snapshot;
     if (!signal || !base || typeof base !== 'object') return new Set<string>();
@@ -154,14 +155,14 @@ export default function SignalDetailScreen() {
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-            <ChevronLeft size={28} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={28} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Signal details</Text>
           <TouchableOpacity
             style={styles.notificationIcon}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
+            <Bell size={20} color={Colors.primary} strokeWidth={2} />
             {unreadCount > 0 && (
               <View style={styles.notificationBadge}>
                 <Text style={styles.notificationBadgeText}>
@@ -172,7 +173,7 @@ export default function SignalDetailScreen() {
           </TouchableOpacity>
         </View>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.gold} />
+          <ActivityIndicator size="large" color={Colors.primary} />
         </View>
       </SafeAreaView>
     );
@@ -183,7 +184,7 @@ export default function SignalDetailScreen() {
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-            <ChevronLeft size={28} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={28} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Signal details</Text>
           <View style={styles.headerPlaceholder} />
@@ -200,7 +201,7 @@ export default function SignalDetailScreen() {
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-            <ChevronLeft size={28} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={28} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Signal details</Text>
           <View style={styles.headerPlaceholder} />
@@ -216,14 +217,14 @@ export default function SignalDetailScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={28} color={Colors.gold} strokeWidth={2.5} />
+          <ChevronLeft size={28} color={Colors.primary} strokeWidth={2.5} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Signal details</Text>
         <TouchableOpacity
           style={styles.notificationIcon}
           onPress={() => router.push('/notifications')}
         >
-          <Bell size={20} color={Colors.gold} strokeWidth={2} />
+          <Bell size={20} color={Colors.primary} strokeWidth={2} />
           {unreadCount > 0 && (
             <View style={styles.notificationBadge}>
               <Text style={styles.notificationBadgeText}>
@@ -241,8 +242,8 @@ export default function SignalDetailScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={Colors.gold}
-            colors={[Colors.gold]}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
           />
         }
       >
@@ -364,13 +365,13 @@ export default function SignalDetailScreen() {
         {updateRevisions.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionTitleRow}>
-              <History size={18} color={Colors.gold} strokeWidth={2} />
+              <History size={18} color={Colors.primary} strokeWidth={2} />
               <Text style={styles.sectionTitle}>Updates ({updateRevisions.length})</Text>
             </View>
             {updateRevisions.map((rev, idx) => (
               <View key={rev.id} style={styles.updateCard}>
                 <View style={styles.updateHeader}>
-                  <Edit3 size={16} color={Colors.gold} strokeWidth={2} />
+                  <Edit3 size={16} color={Colors.primary} strokeWidth={2} />
                   <Text style={styles.updateTime}>{formatTime(rev.created_at)}</Text>
                 </View>
                 {rev.changes &&
@@ -402,7 +403,7 @@ export default function SignalDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -419,9 +420,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   headerPlaceholder: { width: 44, height: 44 },
   notificationIcon: {
@@ -429,10 +430,10 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
   },
   notificationBadge: {
@@ -442,27 +443,27 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   scrollView: { flex: 1 },
   scrollContent: { padding: 16, paddingBottom: 40 },
   loadingContainer: { paddingVertical: 60, alignItems: 'center' },
   emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  emptyText: { color: '#A0A0A0', fontSize: 16, fontFamily: 'Axiforma-Regular' },
+  emptyText: { color: Colors.mutedForeground, fontSize: 16, fontFamily: Fonts.regular },
   section: { marginBottom: 24 },
   sectionTitle: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginBottom: 12,
@@ -474,19 +475,19 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   card: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
   },
   updateCard: {
-    backgroundColor: '#1E1E1E',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
     borderLeftWidth: 3,
-    borderLeftColor: Colors.gold,
+    borderLeftColor: Colors.primary,
   },
   updateHeader: {
     flexDirection: 'row',
@@ -495,9 +496,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   updateTime: {
-    color: '#9A9A9A',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginBottom: 8,
   },
   signalHeader: {
@@ -507,9 +508,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   signalPair: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 22,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   typeBadge: {
@@ -517,12 +518,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 20,
   },
-  buyBadge: { backgroundColor: '#22C55E' },
-  sellBadge: { backgroundColor: '#FF4444' },
+  buyBadge: { backgroundColor: Colors.gain },
+  sellBadge: { backgroundColor: Colors.loss },
   typeBadgeText: {
-    color: '#FFFFFF',
+    color: Colors.statusForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 1,
   },
   row: {
@@ -531,43 +532,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#333',
+    borderBottomColor: Colors.border,
   },
   changeRow: { paddingVertical: 4 },
   label: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   value: {
-    color: '#FFFFFF',
+    ...tabularNums,
+    color: Colors.foreground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
   },
   valueChanged: {
-    color: Colors.gold,
-    fontFamily: 'Axiforma-Bold',
+    color: Colors.primary,
+    fontFamily: Fonts.bold,
   },
   typeBadgeChanged: {
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
   },
   changeText: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginLeft: 4,
   },
   meta: {
-    color: '#6A6A6A',
+    color: Colors.foregroundSubtle,
     fontSize: 11,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginTop: 12,
   },
   noUpdates: {
-    color: '#6A6A6A',
+    color: Colors.foregroundSubtle,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     marginTop: 16,
   },

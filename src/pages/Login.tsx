@@ -83,10 +83,10 @@ const Login: React.FC = () => {
   // Show loading state while checking auth
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-gold border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-rainy-grey">Loading...</p>
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
@@ -98,12 +98,12 @@ const Login: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center px-4 py-8">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         {/* Back button */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-rainy-grey hover:text-gold transition-colors mb-6 min-h-[44px]"
+          className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6 min-h-[44px]"
         >
           <ArrowLeft className="h-5 w-5" />
           <span className="text-sm font-medium">Back to home</span>
@@ -116,16 +116,16 @@ const Login: React.FC = () => {
             alt="SavannaFX logo" 
             className="w-32 mx-auto rounded-lg mb-6" 
           />
-          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2 font-heading">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 font-heading">
             Sign in
           </h1>
-          <p className="text-sm sm:text-base text-rainy-grey">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Sign in to your SavannaFX account
           </p>
         </div>
 
         {/* Login Form */}
-        <div className="bg-nero border border-steel-wool rounded-lg p-6 sm:p-8">
+        <div className="bg-card border border-border rounded-lg p-6 sm:p-8">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
               <FormField
@@ -133,14 +133,14 @@ const Login: React.FC = () => {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-white">
+                    <FormLabel className="text-sm font-medium text-foreground">
                       Email Address
                     </FormLabel>
                     <FormControl>
                       <Input
                         type="email"
                         placeholder="Enter your email"
-                        className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-12 text-base"
+                        className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary h-12 text-base"
                         {...field}
                       />
                     </FormControl>
@@ -154,7 +154,7 @@ const Login: React.FC = () => {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-white">
+                    <FormLabel className="text-sm font-medium text-foreground">
                       Password
                     </FormLabel>
                     <FormControl>
@@ -162,13 +162,13 @@ const Login: React.FC = () => {
                         <Input
                           type={showPassword ? "text" : "password"}
                           placeholder="Enter your password"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold pr-12 h-12 text-base"
+                          className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary pr-12 h-12 text-base"
                           {...field}
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-rainy-grey hover:text-gold transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                           aria-label={showPassword ? "Hide password" : "Show password"}
                         >
                           {showPassword ? (
@@ -187,7 +187,7 @@ const Login: React.FC = () => {
               <div className="flex items-center justify-end">
                 <Link
                   to="/forgot-password"
-                  className="text-sm text-gold hover:underline transition-colors min-h-[32px] flex items-center"
+                  className="text-sm text-primary hover:underline transition-colors min-h-[32px] flex items-center"
                 >
                   Forgot password?
                 </Link>
@@ -195,7 +195,7 @@ const Login: React.FC = () => {
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-to-r from-gold-dark to-gold text-cursed-black h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-gold/20 transition-all duration-300 text-base"
+                className="w-full bg-gradient-to-r from-copper-dark to-primary text-primary-foreground h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 text-base"
               >
                 Sign in
               </Button>
@@ -203,11 +203,11 @@ const Login: React.FC = () => {
           </Form>
 
           <div className="mt-6 text-center">
-            <p className="text-sm text-rainy-grey">
+            <p className="text-sm text-muted-foreground">
               Don't have an account?{" "}
               <Link
                 to="/"
-                className="text-gold hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
+                className="text-primary hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
               >
                 Get Started
               </Link>

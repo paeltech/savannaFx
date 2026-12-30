@@ -115,10 +115,10 @@ const AdminPurchases: React.FC = () => {
       Purchase["payment_status"],
       { label: string; className: string }
     > = {
-      pending: { label: "Pending", className: "bg-yellow-600 text-white" },
-      completed: { label: "Completed", className: "bg-green-600 text-white" },
-      failed: { label: "Failed", className: "bg-red-600 text-white" },
-      refunded: { label: "Refunded", className: "bg-gray-600 text-white" },
+      pending: { label: "Pending", className: "bg-warning text-warning-foreground" },
+      completed: { label: "Completed", className: "bg-gain text-gain-foreground" },
+      failed: { label: "Failed", className: "bg-loss text-loss-foreground" },
+      refunded: { label: "Refunded", className: "bg-muted text-foreground" },
     };
     const variant = variants[status];
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -137,10 +137,10 @@ const AdminPurchases: React.FC = () => {
         <SavannaCard className="mb-6">
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <ShoppingCart className="text-gold" size={24} />
+              <ShoppingCart className="text-primary" size={24} />
               <div>
-                <h1 className="text-2xl font-semibold text-white">Purchase Management</h1>
-                <p className="text-rainy-grey text-sm mt-1">
+                <h1 className="text-2xl font-semibold text-foreground">Purchase Management</h1>
+                <p className="text-muted-foreground text-sm mt-1">
                   View and manage all trade analysis purchases
                 </p>
               </div>
@@ -151,10 +151,10 @@ const AdminPurchases: React.FC = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-rainy-grey text-sm mb-1">Total Revenue</p>
-                      <p className="text-2xl font-semibold text-white">${totalRevenue.toFixed(2)}</p>
+                      <p className="text-muted-foreground text-sm mb-1">Total Revenue</p>
+                      <p className="text-2xl font-semibold text-foreground">${totalRevenue.toFixed(2)}</p>
                     </div>
-                    <DollarSign className="text-gold" size={32} />
+                    <DollarSign className="text-primary" size={32} />
                   </div>
                 </CardContent>
               </SavannaCard>
@@ -162,10 +162,10 @@ const AdminPurchases: React.FC = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-rainy-grey text-sm mb-1">Total Purchases</p>
-                      <p className="text-2xl font-semibold text-white">{totalPurchases}</p>
+                      <p className="text-muted-foreground text-sm mb-1">Total Purchases</p>
+                      <p className="text-2xl font-semibold text-foreground">{totalPurchases}</p>
                     </div>
-                    <ShoppingCart className="text-gold" size={32} />
+                    <ShoppingCart className="text-primary" size={32} />
                   </div>
                 </CardContent>
               </SavannaCard>
@@ -173,10 +173,10 @@ const AdminPurchases: React.FC = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-rainy-grey text-sm mb-1">Completed</p>
-                      <p className="text-2xl font-semibold text-white">{completedPurchases}</p>
+                      <p className="text-muted-foreground text-sm mb-1">Completed</p>
+                      <p className="text-2xl font-semibold text-foreground">{completedPurchases}</p>
                     </div>
-                    <DollarSign className="text-green-500" size={32} />
+                    <DollarSign className="text-gain" size={32} />
                   </div>
                 </CardContent>
               </SavannaCard>
@@ -184,16 +184,16 @@ const AdminPurchases: React.FC = () => {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-rainy-grey" size={18} />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
                 <Input
                   placeholder="Search by pair, title, reference..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-nero border-steel-wool text-white">
+                <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
                   <Filter className="mr-2 h-4 w-4" />
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -212,48 +212,48 @@ const AdminPurchases: React.FC = () => {
         <SavannaCard>
           <CardContent className="p-0">
             {isLoading ? (
-              <div className="p-8 text-center text-rainy-grey">Loading...</div>
+              <div className="p-8 text-center text-muted-foreground">Loading...</div>
             ) : filteredPurchases?.length === 0 ? (
-              <div className="p-8 text-center text-rainy-grey">No purchases found</div>
+              <div className="p-8 text-center text-muted-foreground">No purchases found</div>
             ) : (
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-steel-wool hover:bg-nero/50">
-                      <TableHead className="text-white">Trading Pair</TableHead>
-                      <TableHead className="text-white">Title</TableHead>
-                      <TableHead className="text-white">User ID</TableHead>
-                      <TableHead className="text-white">Amount</TableHead>
-                      <TableHead className="text-white">Status</TableHead>
-                      <TableHead className="text-white">Payment Method</TableHead>
-                      <TableHead className="text-white">Reference</TableHead>
-                      <TableHead className="text-white">Date</TableHead>
-                      <TableHead className="text-white">Actions</TableHead>
+                    <TableRow className="border-border hover:bg-surface-raised/50">
+                      <TableHead className="text-foreground">Trading Pair</TableHead>
+                      <TableHead className="text-foreground">Title</TableHead>
+                      <TableHead className="text-foreground">User ID</TableHead>
+                      <TableHead className="text-foreground">Amount</TableHead>
+                      <TableHead className="text-foreground">Status</TableHead>
+                      <TableHead className="text-foreground">Payment Method</TableHead>
+                      <TableHead className="text-foreground">Reference</TableHead>
+                      <TableHead className="text-foreground">Date</TableHead>
+                      <TableHead className="text-foreground">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredPurchases?.map((purchase) => (
-                      <TableRow key={purchase.id} className="border-steel-wool hover:bg-nero/50">
-                        <TableCell className="text-white font-medium">
+                      <TableRow key={purchase.id} className="border-border hover:bg-surface-raised/50">
+                        <TableCell className="text-foreground font-medium">
                           {purchase.trade_analysis.trading_pair}
                         </TableCell>
-                        <TableCell className="text-white">
+                        <TableCell className="text-foreground">
                           {purchase.trade_analysis.title}
                         </TableCell>
-                        <TableCell className="text-rainy-grey font-mono text-xs">
+                        <TableCell className="text-muted-foreground font-mono text-xs">
                           {purchase.user_id.substring(0, 8)}...
                         </TableCell>
-                        <TableCell className="text-white font-medium">
+                        <TableCell className="text-foreground font-medium">
                           ${purchase.amount_paid.toFixed(2)}
                         </TableCell>
                         <TableCell>{getStatusBadge(purchase.payment_status)}</TableCell>
-                        <TableCell className="text-rainy-grey">
+                        <TableCell className="text-muted-foreground">
                           {purchase.payment_method || "N/A"}
                         </TableCell>
-                        <TableCell className="text-rainy-grey font-mono text-xs">
+                        <TableCell className="text-muted-foreground font-mono text-xs">
                           {purchase.payment_reference || "N/A"}
                         </TableCell>
-                        <TableCell className="text-rainy-grey">
+                        <TableCell className="text-muted-foreground">
                           {format(new Date(purchase.purchased_at), "MMM dd, yyyy")}
                         </TableCell>
                         <TableCell>
@@ -267,7 +267,7 @@ const AdminPurchases: React.FC = () => {
                                 })
                               }
                             >
-                              <SelectTrigger className="w-[140px] bg-nero border-steel-wool text-white text-xs h-8">
+                              <SelectTrigger className="w-[140px] bg-card border-border text-foreground text-xs h-8">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>

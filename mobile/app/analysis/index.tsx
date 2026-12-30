@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../../shared/constants/colors';
+import { Colors, withAlpha } from '../../../shared/constants/colors';
 import { ChevronLeft, Bell, Calendar, TrendingUp, AlertCircle } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../../lib/supabase';
 import type { TradeAnalysis } from '../../../shared/types/analysis';
 import { useUnreadNotificationsCount } from '../../hooks/use-unread-notifications';
+import { Fonts } from '../../constants/Typography';
 
 export default function AnalysisScreen() {
   const [analyses, setAnalyses] = useState<TradeAnalysis[]>([]);
@@ -100,24 +101,24 @@ export default function AnalysisScreen() {
   const getRiskColor = (riskLevel: string | null) => {
     switch (riskLevel) {
       case 'high':
-        return '#FF4444';
+        return Colors.loss;
       case 'medium':
-        return '#FFA500';
+        return Colors.warning;
       case 'low':
-        return '#22C55E';
+        return Colors.gain;
       default:
-        return '#A0A0A0';
+        return Colors.mutedForeground;
     }
   };
 
   const getRiskIcon = (riskLevel: string | null) => {
     switch (riskLevel) {
       case 'high':
-        return <AlertCircle size={16} color="#FF4444" strokeWidth={2} />;
+        return <AlertCircle size={16} color={Colors.loss} strokeWidth={2} />;
       case 'medium':
-        return <AlertCircle size={16} color="#FFA500" strokeWidth={2} />;
+        return <AlertCircle size={16} color={Colors.warning} strokeWidth={2} />;
       case 'low':
-        return <AlertCircle size={16} color="#22C55E" strokeWidth={2} />;
+        return <AlertCircle size={16} color={Colors.gain} strokeWidth={2} />;
       default:
         return null;
     }
@@ -142,7 +143,7 @@ export default function AnalysisScreen() {
           )}
         </View>
         <View style={styles.cardHeaderMeta}>
-          <Calendar size={14} color="#A0A0A0" strokeWidth={2} />
+          <Calendar size={14} color={Colors.mutedForeground} strokeWidth={2} />
           <Text style={styles.cardHeaderMetaText}>{formatDate(analysis.analysis_date)}</Text>
         </View>
       </View>
@@ -159,7 +160,7 @@ export default function AnalysisScreen() {
 
       <View style={styles.cardFooter}>
         <View style={styles.dateContainer}>
-          <Calendar size={14} color="#A0A0A0" strokeWidth={2} />
+          <Calendar size={14} color={Colors.mutedForeground} strokeWidth={2} />
           <Text style={styles.dateText}>{formatDate(analysis.analysis_date)}</Text>
         </View>
         <TouchableOpacity 
@@ -180,14 +181,14 @@ export default function AnalysisScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <ChevronLeft size={28} color={Colors.gold} strokeWidth={2.5} />
+          <ChevronLeft size={28} color={Colors.primary} strokeWidth={2.5} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Analysis</Text>
         <TouchableOpacity 
           style={styles.notificationIcon}
           onPress={() => router.push('/notifications')}
         >
-          <Bell size={20} color={Colors.gold} strokeWidth={2} />
+          <Bell size={20} color={Colors.primary} strokeWidth={2} />
           {unreadCount > 0 && (
             <View style={styles.notificationBadge}>
               <Text style={styles.notificationBadgeText}>
@@ -206,8 +207,8 @@ export default function AnalysisScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={Colors.gold}
-            colors={[Colors.gold]}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
           />
         }
       >
@@ -219,7 +220,7 @@ export default function AnalysisScreen() {
 
         {isLoading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.gold} />
+            <ActivityIndicator size="large" color={Colors.primary} />
           </View>
         ) : (
           <>
@@ -249,7 +250,7 @@ export default function AnalysisScreen() {
 
             {analyses.length === 0 && (
               <View style={styles.emptyContainer}>
-                <TrendingUp size={48} color="#3A3A3A" strokeWidth={2} />
+                <TrendingUp size={48} color={Colors.borderStrong} strokeWidth={2} />
                 <Text style={styles.emptyText}>No analyses available yet</Text>
                 <Text style={styles.emptySubtext}>Check back soon for daily trading insights</Text>
               </View>
@@ -264,7 +265,7 @@ export default function AnalysisScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -281,19 +282,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   notificationIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     position: 'relative',
   },
   notificationBadge: {
@@ -303,15 +304,15 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   scrollView: {
@@ -322,15 +323,15 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   pageTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 28,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 8,
   },
   pageSubtitle: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginBottom: 24,
     lineHeight: 20,
   },
@@ -338,20 +339,20 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   sectionTitle: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginBottom: 16,
   },
   analysisCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: Colors.border,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -364,9 +365,9 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   tradingPair: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
     marginBottom: 8,
   },
@@ -378,11 +379,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: withAlpha(Colors.background, 0.3),
   },
   riskText: {
     fontSize: 11,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
     marginLeft: 4,
   },
@@ -394,24 +395,24 @@ const styles = StyleSheet.create({
     maxWidth: '42%',
   },
   cardHeaderMetaText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginLeft: 6,
     flexShrink: 1,
     textAlign: 'right',
   },
   analysisTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     lineHeight: 22,
     marginBottom: 12,
   },
   analysisSummary: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
     marginBottom: 16,
   },
@@ -421,28 +422,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: '#2A2A2A',
+    borderTopColor: Colors.border,
   },
   dateContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   dateText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginLeft: 6,
   },
   viewButton: {
     paddingVertical: 6,
     paddingHorizontal: 16,
     borderRadius: 8,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
   },
   viewButtonText: {
-    color: '#000000',
+    color: Colors.primaryForeground,
     fontSize: 13,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   loadingContainer: {
@@ -454,16 +455,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginTop: 16,
     marginBottom: 8,
   },
   emptySubtext: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
   },
 });

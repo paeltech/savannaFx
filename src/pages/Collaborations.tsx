@@ -110,12 +110,12 @@ const Collaborations: React.FC = () => {
                   variants={fadeInUp}
                   className="flex items-center gap-4"
                 >
-                  <div className="w-12 h-12 rounded-lg bg-nero flex items-center justify-center">
-                    <Handshake className="text-gold" size={24} />
+                  <div className="w-12 h-12 rounded-lg bg-card flex items-center justify-center">
+                    <Handshake className="text-primary" size={24} />
                   </div>
                   <div>
-                    <h1 className="text-2xl md:text-3xl font-semibold text-white">Collaborations</h1>
-                    <p className="text-rainy-grey mt-1">
+                    <h1 className="text-2xl md:text-3xl font-semibold text-foreground">Collaborations</h1>
+                    <p className="text-muted-foreground mt-1">
                       Partner with SavannaFX. Let's explore opportunities to grow together and create value.
                     </p>
                   </div>
@@ -129,12 +129,12 @@ const Collaborations: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-nero flex items-center justify-center">
-                    <Users className="text-gold" size={18} />
+                  <div className="w-10 h-10 rounded-lg bg-card flex items-center justify-center">
+                    <Users className="text-primary" size={18} />
                   </div>
                   <div>
-                    <div className="text-white font-medium text-sm">Partnership</div>
-                    <div className="text-rainy-grey text-xs">Strategic alliances</div>
+                    <div className="text-foreground font-medium text-sm">Partnership</div>
+                    <div className="text-muted-foreground text-xs">Strategic alliances</div>
                   </div>
                 </div>
               </CardContent>
@@ -142,12 +142,12 @@ const Collaborations: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-nero flex items-center justify-center">
-                    <Briefcase className="text-gold" size={18} />
+                  <div className="w-10 h-10 rounded-lg bg-card flex items-center justify-center">
+                    <Briefcase className="text-primary" size={18} />
                   </div>
                   <div>
-                    <div className="text-white font-medium text-sm">Business Growth</div>
-                    <div className="text-rainy-grey text-xs">Mutual benefits</div>
+                    <div className="text-foreground font-medium text-sm">Business Growth</div>
+                    <div className="text-muted-foreground text-xs">Mutual benefits</div>
                   </div>
                 </div>
               </CardContent>
@@ -155,12 +155,12 @@ const Collaborations: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-nero flex items-center justify-center">
-                    <Target className="text-gold" size={18} />
+                  <div className="w-10 h-10 rounded-lg bg-card flex items-center justify-center">
+                    <Target className="text-primary" size={18} />
                   </div>
                   <div>
-                    <div className="text-white font-medium text-sm">Win-Win</div>
-                    <div className="text-rainy-grey text-xs">Shared success</div>
+                    <div className="text-foreground font-medium text-sm">Win-Win</div>
+                    <div className="text-muted-foreground text-xs">Shared success</div>
                   </div>
                 </div>
               </CardContent>
@@ -179,11 +179,11 @@ const Collaborations: React.FC = () => {
                         name="name"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Full Name</FormLabel>
+                            <FormLabel className="text-foreground">Full Name</FormLabel>
                             <FormControl>
                               <Input
                                 placeholder="Enter your full name"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                                className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                                 {...field}
                               />
                             </FormControl>
@@ -196,12 +196,12 @@ const Collaborations: React.FC = () => {
                         name="email"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Email Address</FormLabel>
+                            <FormLabel className="text-foreground">Email Address</FormLabel>
                             <FormControl>
                               <Input
                                 type="email"
                                 placeholder="your.email@example.com"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                                className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                                 {...field}
                               />
                             </FormControl>
@@ -217,12 +217,12 @@ const Collaborations: React.FC = () => {
                         name="phone"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Phone Number (Optional)</FormLabel>
+                            <FormLabel className="text-foreground">Phone Number (Optional)</FormLabel>
                             <FormControl>
                               <Input
                                 type="tel"
                                 placeholder="+1234567890"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                                className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                                 {...field}
                               />
                             </FormControl>
@@ -235,11 +235,11 @@ const Collaborations: React.FC = () => {
                         name="company"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Company/Organization</FormLabel>
+                            <FormLabel className="text-foreground">Company/Organization</FormLabel>
                             <FormControl>
                               <Input
                                 placeholder="Your company name"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                                className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                                 {...field}
                               />
                             </FormControl>
@@ -255,10 +255,10 @@ const Collaborations: React.FC = () => {
                         name="collaborationType"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Collaboration Type</FormLabel>
+                            <FormLabel className="text-foreground">Collaboration Type</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
                               <FormControl>
-                                <SelectTrigger className="bg-nero border-steel-wool text-white focus:ring-gold">
+                                <SelectTrigger className="bg-card border-border text-foreground focus:ring-primary">
                                   <SelectValue placeholder="Select collaboration type" />
                                 </SelectTrigger>
                               </FormControl>
@@ -267,7 +267,7 @@ const Collaborations: React.FC = () => {
                                   <SelectItem
                                     key={type.value}
                                     value={type.value}
-                                    className="text-white focus:bg-nero"
+                                    className="text-foreground focus:bg-surface-raised"
                                   >
                                     {type.label}
                                   </SelectItem>
@@ -283,12 +283,12 @@ const Collaborations: React.FC = () => {
                         name="website"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Website (Optional)</FormLabel>
+                            <FormLabel className="text-foreground">Website (Optional)</FormLabel>
                             <FormControl>
                               <Input
                                 type="url"
                                 placeholder="https://yourwebsite.com"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                                className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                                 {...field}
                               />
                             </FormControl>
@@ -303,11 +303,11 @@ const Collaborations: React.FC = () => {
                       name="subject"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Subject</FormLabel>
+                          <FormLabel className="text-foreground">Subject</FormLabel>
                           <FormControl>
                             <Input
                               placeholder="Brief description of your collaboration proposal"
-                              className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                              className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                               {...field}
                             />
                           </FormControl>
@@ -321,11 +321,11 @@ const Collaborations: React.FC = () => {
                       name="message"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Collaboration Proposal</FormLabel>
+                          <FormLabel className="text-foreground">Collaboration Proposal</FormLabel>
                           <FormControl>
                             <Textarea
                               placeholder="Please provide details about your collaboration proposal, including goals, benefits, and how we can work together..."
-                              className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold min-h-[200px] resize-none"
+                              className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary min-h-[200px] resize-none"
                               {...field}
                             />
                           </FormControl>
@@ -339,13 +339,13 @@ const Collaborations: React.FC = () => {
                         type="button"
                         variant="outline"
                         onClick={() => form.reset()}
-                        className="border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40"
+                        className="border-border text-muted-foreground hover:bg-surface-raised/50 hover:border-primary/40"
                       >
                         Clear Form
                       </Button>
                       <Button
                         type="submit"
-                        className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold"
+                        className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold"
                       >
                         <Send className="mr-2 h-4 w-4" />
                         Submit Collaboration Enquiry
@@ -367,14 +367,14 @@ const Collaborations: React.FC = () => {
                   variants={fadeInUp}
                   className="space-y-4"
                 >
-                  <h3 className="text-lg font-semibold text-white">Why Collaborate with SavannaFX?</h3>
+                  <h3 className="text-lg font-semibold text-foreground">Why Collaborate with SavannaFX?</h3>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <div className="flex items-start gap-3">
-                        <Building className="text-gold mt-0.5" size={18} />
+                        <Building className="text-primary mt-0.5" size={18} />
                         <div>
-                          <div className="text-white font-medium text-sm">Established Brand</div>
-                          <div className="text-rainy-grey text-xs">
+                          <div className="text-foreground font-medium text-sm">Established Brand</div>
+                          <div className="text-muted-foreground text-xs">
                             Join a trusted platform with a growing community of traders
                           </div>
                         </div>
@@ -382,10 +382,10 @@ const Collaborations: React.FC = () => {
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-start gap-3">
-                        <Users className="text-gold mt-0.5" size={18} />
+                        <Users className="text-primary mt-0.5" size={18} />
                         <div>
-                          <div className="text-white font-medium text-sm">Active Community</div>
-                          <div className="text-rainy-grey text-xs">
+                          <div className="text-foreground font-medium text-sm">Active Community</div>
+                          <div className="text-muted-foreground text-xs">
                             Reach engaged traders looking for quality content and partnerships
                           </div>
                         </div>
@@ -393,10 +393,10 @@ const Collaborations: React.FC = () => {
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-start gap-3">
-                        <Target className="text-gold mt-0.5" size={18} />
+                        <Target className="text-primary mt-0.5" size={18} />
                         <div>
-                          <div className="text-white font-medium text-sm">Mutual Growth</div>
-                          <div className="text-rainy-grey text-xs">
+                          <div className="text-foreground font-medium text-sm">Mutual Growth</div>
+                          <div className="text-muted-foreground text-xs">
                             Partnerships designed to benefit both parties
                           </div>
                         </div>
@@ -404,10 +404,10 @@ const Collaborations: React.FC = () => {
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-start gap-3">
-                        <Briefcase className="text-gold mt-0.5" size={18} />
+                        <Briefcase className="text-primary mt-0.5" size={18} />
                         <div>
-                          <div className="text-white font-medium text-sm">Flexible Partnerships</div>
-                          <div className="text-rainy-grey text-xs">
+                          <div className="text-foreground font-medium text-sm">Flexible Partnerships</div>
+                          <div className="text-muted-foreground text-xs">
                             Customized collaboration models to fit your needs
                           </div>
                         </div>

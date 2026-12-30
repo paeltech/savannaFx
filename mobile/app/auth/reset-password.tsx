@@ -17,6 +17,7 @@ import * as Linking from 'expo-linking';
 import { supabase } from '../../lib/supabase';
 import { Colors } from '../../../shared/constants/colors';
 import { Lock, Eye, EyeOff } from 'lucide-react-native';
+import { Fonts } from '../../constants/Typography';
 
 function parseHashFragment(url: string | null): Record<string, string> {
   if (!url || !url.includes('#')) return {};
@@ -150,7 +151,7 @@ export default function ResetPasswordScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color={Colors.gold} />
+          <ActivityIndicator size="large" color={Colors.primary} />
           <Text style={styles.loadingText}>Validating reset link...</Text>
         </View>
       </SafeAreaView>
@@ -203,17 +204,17 @@ export default function ResetPasswordScreen() {
 
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <Lock size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <Lock size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="New password"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
               editable={!submitting}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoCapitalize="none"
               autoComplete="new-password"
             />
@@ -222,26 +223,26 @@ export default function ResetPasswordScreen() {
               onPress={() => setShowPassword(!showPassword)}
             >
               {showPassword ? (
-                <EyeOff size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <EyeOff size={20} color={Colors.mutedForeground} strokeWidth={2} />
               ) : (
-                <Eye size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <Eye size={20} color={Colors.mutedForeground} strokeWidth={2} />
               )}
             </TouchableOpacity>
           </View>
 
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <Lock size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <Lock size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="Confirm password"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               secureTextEntry={!showConfirmPassword}
               editable={!submitting}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoCapitalize="none"
               autoComplete="new-password"
             />
@@ -250,9 +251,9 @@ export default function ResetPasswordScreen() {
               onPress={() => setShowConfirmPassword(!showConfirmPassword)}
             >
               {showConfirmPassword ? (
-                <EyeOff size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <EyeOff size={20} color={Colors.mutedForeground} strokeWidth={2} />
               ) : (
-                <Eye size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <Eye size={20} color={Colors.mutedForeground} strokeWidth={2} />
               )}
             </TouchableOpacity>
           </View>
@@ -283,7 +284,7 @@ export default function ResetPasswordScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   keyboardView: {
     flex: 1,
@@ -302,20 +303,20 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
   },
   errorTitle: {
     fontSize: 22,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 12,
     textAlign: 'center',
   },
   errorMessage: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     textAlign: 'center',
     marginBottom: 24,
   },
@@ -324,40 +325,40 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     marginBottom: 16,
     paddingHorizontal: 16,
     height: 56,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: Colors.border,
   },
   inputIconContainer: {
     marginRight: 12,
   },
   input: {
     flex: 1,
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   eyeIcon: {
     padding: 4,
   },
   primaryButton: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     height: 56,
     justifyContent: 'center',
@@ -369,25 +370,25 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   primaryButtonText: {
-    color: '#000000',
+    color: Colors.primaryForeground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   secondaryButton: {
     marginTop: 8,
   },
   secondaryButtonText: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
   },
   backLink: {
     alignSelf: 'center',
   },
   backLinkText: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
   },
 });

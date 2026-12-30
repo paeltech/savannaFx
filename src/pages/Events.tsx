@@ -121,8 +121,8 @@ const EventsPage: React.FC = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <h1 className="text-white text-xl md:text-2xl font-semibold">Events</h1>
-                  <p className="text-slate-400 text-sm">
+                  <h1 className="text-foreground text-xl md:text-2xl font-semibold">Events</h1>
+                  <p className="text-muted-foreground text-sm">
                     {isLoading ? "Loading..." : `${filtered.length} event${filtered.length !== 1 ? "s" : ""} available`}
                   </p>
                 </div>
@@ -135,16 +135,16 @@ const EventsPage: React.FC = () => {
         <ScrollReveal>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-subtle" />
               <Input
                 placeholder="Search events..."
-                className="pl-9 bg-slate-900/60 border-slate-800 text-slate-200"
+                className="pl-9 bg-card/60 border-border text-foreground"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
-              <SelectTrigger className="bg-slate-900/60 border-slate-800 text-slate-200">
+              <SelectTrigger className="bg-card/60 border-border text-foreground">
                 <SelectValue placeholder="All Types" />
               </SelectTrigger>
               <SelectContent>
@@ -155,7 +155,7 @@ const EventsPage: React.FC = () => {
               </SelectContent>
             </Select>
             <Select value={pricingFilter} onValueChange={(v) => setPricingFilter(v as typeof pricingFilter)}>
-              <SelectTrigger className="bg-slate-900/60 border-slate-800 text-slate-200">
+              <SelectTrigger className="bg-card/60 border-border text-foreground">
                 <SelectValue placeholder="All Pricing" />
               </SelectTrigger>
               <SelectContent>
@@ -165,7 +165,7 @@ const EventsPage: React.FC = () => {
               </SelectContent>
             </Select>
             <Select value={categoryFilter} onValueChange={(v) => setCategoryFilter(v as typeof categoryFilter)}>
-              <SelectTrigger className="bg-slate-900/60 border-slate-800 text-slate-200">
+              <SelectTrigger className="bg-card/60 border-border text-foreground">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
@@ -191,8 +191,8 @@ const EventsPage: React.FC = () => {
         {/* Event list */}
         {isLoading ? (
           <SavannaCard>
-            <CardContent className="p-6 text-center text-slate-400">
-              <div className="w-12 h-12 border-4 border-gold border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <CardContent className="p-6 text-center text-muted-foreground">
+              <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
               Loading events...
             </CardContent>
           </SavannaCard>
@@ -203,7 +203,7 @@ const EventsPage: React.FC = () => {
             ))}
             {filtered.length === 0 && (
               <SavannaCard>
-                <CardContent className="p-6 text-center text-slate-400">
+                <CardContent className="p-6 text-center text-muted-foreground">
                   {events && events.length === 0
                     ? "No events available at the moment. Check back soon!"
                     : "No events match your filters."}

@@ -53,9 +53,9 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -100 }}
       className={cn(
-        "group relative p-4 border border-steel-wool rounded-lg transition-all duration-200",
-        notification.read ? "bg-nero" : "bg-nero/80 border-gold/30",
-        notification.action_url && "cursor-pointer hover:border-gold/50 hover:bg-nero",
+        "group relative p-4 border border-border rounded-lg transition-all duration-200",
+        notification.read ? "bg-card" : "bg-card/80 border-primary/30",
+        notification.action_url && "cursor-pointer hover:border-primary/50 hover:bg-surface-raised",
         compact && "p-3"
       )}
       onClick={handleClick}
@@ -65,7 +65,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
         <div
           className={cn(
             "flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center",
-            notification.read ? "bg-cursed-black/50" : "bg-cursed-black"
+            notification.read ? "bg-background/50" : "bg-background"
           )}
         >
           <Icon className={cn(iconColor, "w-5 h-5")} />
@@ -77,7 +77,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
             <h3
               className={cn(
                 "text-sm font-medium line-clamp-1",
-                notification.read ? "text-rainy-grey" : "text-white"
+                notification.read ? "text-muted-foreground" : "text-foreground"
               )}
             >
               {notification.title}
@@ -85,7 +85,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
             
             {/* Unread indicator */}
             {!notification.read && (
-              <div className="flex-shrink-0 w-2 h-2 bg-gold rounded-full mt-1" />
+              <div className="flex-shrink-0 w-2 h-2 bg-primary rounded-full mt-1" />
             )}
           </div>
 
@@ -93,24 +93,24 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
             className={cn(
               "text-xs mt-1",
               compact ? "line-clamp-1" : "line-clamp-2",
-              notification.read ? "text-rainy-grey/70" : "text-rainy-grey"
+              notification.read ? "text-muted-foreground/70" : "text-muted-foreground"
             )}
           >
             {notification.message}
           </p>
 
           <div className="flex items-center justify-between mt-2">
-            <span className="text-xs text-rainy-grey/60">
+            <span className="text-xs text-muted-foreground/60">
               {formatRelativeTime(notification.created_at)}
             </span>
 
             {/* Delete button (visible on hover) */}
             <button
               onClick={handleDelete}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-cursed-black rounded"
+              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-background rounded"
               aria-label="Delete notification"
             >
-              <X className="w-3 h-3 text-rainy-grey hover:text-white" />
+              <X className="w-3 h-3 text-muted-foreground hover:text-foreground" />
             </button>
           </div>
         </div>

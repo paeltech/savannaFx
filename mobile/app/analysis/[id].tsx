@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../../shared/constants/colors';
+import { Colors, withAlpha } from '../../../shared/constants/colors';
 import {
   ChevronLeft,
   Bell,
@@ -17,6 +17,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { supabase } from '../../lib/supabase';
 import type { TradeAnalysis } from '../../../shared/types/analysis';
 import { useUnreadNotificationsCount } from '../../hooks/use-unread-notifications';
+import { Fonts, tabularNums } from '../../constants/Typography';
 
 export default function AnalysisDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -67,13 +68,13 @@ export default function AnalysisDetailScreen() {
   const getRiskColor = (riskLevel: string | null) => {
     switch (riskLevel) {
       case 'high':
-        return '#FF4444';
+        return Colors.loss;
       case 'medium':
-        return '#FFA500';
+        return Colors.warning;
       case 'low':
-        return '#22C55E';
+        return Colors.gain;
       default:
-        return '#A0A0A0';
+        return Colors.mutedForeground;
     }
   };
 
@@ -86,7 +87,7 @@ export default function AnalysisDetailScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.gold} />
+          <ActivityIndicator size="large" color={Colors.primary} />
         </View>
       </SafeAreaView>
     );
@@ -113,14 +114,14 @@ export default function AnalysisDetailScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <ChevronLeft size={28} color={Colors.gold} strokeWidth={2.5} />
+          <ChevronLeft size={28} color={Colors.primary} strokeWidth={2.5} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Analysis Details</Text>
         <TouchableOpacity
           style={styles.notificationIcon}
           onPress={() => router.push('/notifications')}
         >
-          <Bell size={20} color={Colors.gold} strokeWidth={2} />
+          <Bell size={20} color={Colors.primary} strokeWidth={2} />
           {unreadCount > 0 && (
             <View style={styles.notificationBadge}>
               <Text style={styles.notificationBadgeText}>
@@ -151,7 +152,7 @@ export default function AnalysisDetailScreen() {
 
         {/* Date */}
         <View style={styles.dateContainer}>
-          <Calendar size={16} color="#A0A0A0" strokeWidth={2} />
+          <Calendar size={16} color={Colors.mutedForeground} strokeWidth={2} />
           <Text style={styles.dateText}>
             Analysis posted on: {formatDate(analysis.analysis_date)}
           </Text>
@@ -164,7 +165,7 @@ export default function AnalysisDetailScreen() {
         {analysis.summary != null && (
           <View style={styles.summaryCard}>
             <View style={styles.sectionHeader}>
-              <FileText size={20} color={Colors.gold} strokeWidth={2} />
+              <FileText size={20} color={Colors.primary} strokeWidth={2} />
               <Text style={styles.sectionTitle}>Summary</Text>
             </View>
             <Text style={styles.summaryText}>{analysis.summary}</Text>
@@ -175,7 +176,7 @@ export default function AnalysisDetailScreen() {
         {analysis.entry_levels != null && Object.keys(analysis.entry_levels).length > 0 && (
           <View style={styles.card}>
             <View style={styles.sectionHeader}>
-              <ArrowDown size={20} color="#22C55E" strokeWidth={2} />
+              <ArrowDown size={20} color={Colors.gain} strokeWidth={2} />
               <Text style={styles.sectionTitle}>Entry Levels</Text>
             </View>
             <View style={styles.levelsContainer}>
@@ -193,7 +194,7 @@ export default function AnalysisDetailScreen() {
         {analysis.exit_levels != null && Object.keys(analysis.exit_levels).length > 0 && (
           <View style={styles.card}>
             <View style={styles.sectionHeader}>
-              <ArrowUp size={20} color="#FF4444" strokeWidth={2} />
+              <ArrowUp size={20} color={Colors.loss} strokeWidth={2} />
               <Text style={styles.sectionTitle}>Exit Levels</Text>
             </View>
             <View style={styles.levelsContainer}>
@@ -211,7 +212,7 @@ export default function AnalysisDetailScreen() {
         {analysis.technical_analysis != null && Object.keys(analysis.technical_analysis).length > 0 && (
           <View style={styles.card}>
             <View style={styles.sectionHeader}>
-              <TrendingUp size={20} color={Colors.gold} strokeWidth={2} />
+              <TrendingUp size={20} color={Colors.primary} strokeWidth={2} />
               <Text style={styles.sectionTitle}>Technical Analysis</Text>
             </View>
             <View style={styles.contentContainer}>
@@ -231,7 +232,7 @@ export default function AnalysisDetailScreen() {
         {analysis.fundamental_analysis != null && Object.keys(analysis.fundamental_analysis).length > 0 && (
           <View style={styles.card}>
             <View style={styles.sectionHeader}>
-              <Target size={20} color={Colors.gold} strokeWidth={2} />
+              <Target size={20} color={Colors.primary} strokeWidth={2} />
               <Text style={styles.sectionTitle}>Fundamental Analysis</Text>
             </View>
             <View style={styles.contentContainer}>
@@ -250,7 +251,7 @@ export default function AnalysisDetailScreen() {
         {/* Detailed Analysis */}
         <View style={styles.card}>
           <View style={styles.sectionHeader}>
-            <FileText size={20} color={Colors.gold} strokeWidth={2} />
+            <FileText size={20} color={Colors.primary} strokeWidth={2} />
             <Text style={styles.sectionTitle}>Detailed Analysis</Text>
           </View>
           <Text style={styles.contentText}>{analysis.content}</Text>
@@ -263,7 +264,7 @@ export default function AnalysisDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -280,19 +281,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   notificationIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     position: 'relative',
   },
   notificationBadge: {
@@ -302,15 +303,15 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   scrollView: {
@@ -332,21 +333,21 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   errorText: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 16,
   },
   backToListButton: {
     paddingVertical: 12,
     paddingHorizontal: 24,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
   },
   backToListText: {
-    color: '#000000',
+    color: Colors.primaryForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   pairHeader: {
     flexDirection: 'row',
@@ -355,9 +356,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   tradingPair: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 32,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   riskBadge: {
@@ -367,11 +368,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 8,
     borderWidth: 1,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: withAlpha(Colors.background, 0.3),
   },
   riskText: {
     fontSize: 12,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
     marginLeft: 6,
   },
@@ -381,33 +382,33 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   dateText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginLeft: 8,
   },
   title: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 32,
     marginBottom: 24,
   },
   summaryCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
   },
   card: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: Colors.border,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -415,15 +416,15 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sectionTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginLeft: 10,
   },
   summaryText: {
-    color: '#E0E0E0',
+    color: Colors.foregroundSecondary,
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 24,
   },
   levelsContainer: {
@@ -435,18 +436,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: Colors.background,
     borderRadius: 8,
   },
   levelLabel: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 13,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
   },
   levelValue: {
-    color: '#FFFFFF',
+    ...tabularNums,
+    color: Colors.foreground,
     fontSize: 15,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   contentContainer: {
     gap: 16,
@@ -454,24 +456,24 @@ const styles = StyleSheet.create({
   analysisItem: {
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#2A2A2A',
+    borderBottomColor: Colors.border,
   },
   analysisKey: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
     marginBottom: 6,
   },
   analysisValue: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
   },
   contentText: {
-    color: '#E0E0E0',
+    color: Colors.foregroundSecondary,
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 24,
   },
 });

@@ -30,9 +30,9 @@ const FeatureSystem: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="space-y-4 sm:space-y-6">
-            <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight font-heading">
+            <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-foreground leading-tight font-heading">
               The{" "}
-              <span className="text-transparent font-heading bg-clip-text bg-gradient-to-r from-gold via-gold-light to-gold drop-shadow-[0_0_20px_rgba(244,196,100,0.4)]">
+              <span className="text-transparent font-heading bg-clip-text bg-gradient-to-r from-primary via-copper-light to-primary drop-shadow-[0_0_20px_rgba(196,159,140,0.4)]">
                 System
               </span>{" "}
               That Works
@@ -42,7 +42,7 @@ const FeatureSystem: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-lg sm:text-xl font-semibold text-gold/90 max-w-2xl leading-relaxed"
+              className="text-lg sm:text-xl font-semibold text-primary/90 max-w-2xl leading-relaxed"
             >
               Master the mindset and mechanics that the markets reward: skill, timing, and awareness.
             </motion.p>
@@ -71,12 +71,12 @@ const FeatureSystem: React.FC = () => {
               }}
               whileHover={{ y: -8, transition: { duration: 0.3 } }}
             >
-              <Card className="bg-nero border border-steel-wool/30 hover:border-gold/60 hover:shadow-xl hover:shadow-gold/20 transition-all duration-300 group relative overflow-hidden">
+              <Card className="bg-card border border-border/30 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 group relative overflow-hidden">
                 {/* Animated gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-gold/0 via-gold/0 to-gold/0 group-hover:from-gold/10 group-hover:via-gold/5 group-hover:to-gold/10 transition-all duration-500 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/0 group-hover:from-primary/10 group-hover:via-primary/5 group-hover:to-primary/10 transition-all duration-500 pointer-events-none" />
                 
                 <CardHeader className="pb-3 sm:pb-4 relative z-10">
-                  <CardTitle className="flex items-center gap-2 sm:gap-3 text-white text-lg sm:text-xl group-hover:text-gold transition-colors duration-300">
+                  <CardTitle className="flex items-center gap-2 sm:gap-3 text-foreground text-lg sm:text-xl group-hover:text-primary transition-colors duration-300">
                     <motion.div
                       whileHover={{ 
                         scale: 1.2, 
@@ -92,14 +92,14 @@ const FeatureSystem: React.FC = () => {
                         delay: index * 0.3
                       }}
                     >
-                      <Icon className="text-gold flex-shrink-0" size={20} />
+                      <Icon className="text-primary flex-shrink-0" size={20} />
                     </motion.div>
                     <span>{title}</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="relative z-10">
                   <motion.p 
-                    className="text-sm sm:text-base text-rainy-grey leading-relaxed group-hover:text-gold/80 transition-colors duration-300"
+                    className="text-sm sm:text-base text-muted-foreground leading-relaxed group-hover:text-primary/80 transition-colors duration-300"
                     initial={{ opacity: 0.8 }}
                     whileHover={{ opacity: 1 }}
                   >

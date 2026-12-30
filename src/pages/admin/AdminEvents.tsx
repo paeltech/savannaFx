@@ -395,10 +395,10 @@ const AdminEvents: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { label: string; className: string }> = {
-      draft: { label: "Draft", className: "bg-gray-600 text-white" },
-      published: { label: "Published", className: "bg-green-600 text-white" },
-      cancelled: { label: "Cancelled", className: "bg-red-600 text-white" },
-      completed: { label: "Completed", className: "bg-blue-600 text-white" },
+      draft: { label: "Draft", className: "bg-muted text-foreground" },
+      published: { label: "Published", className: "bg-gain text-gain-foreground" },
+      cancelled: { label: "Cancelled", className: "bg-loss text-loss-foreground" },
+      completed: { label: "Completed", className: "bg-info text-info-foreground" },
     };
     const variant = variants[status] || variants.draft;
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -471,17 +471,17 @@ const AdminEvents: React.FC = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <CalendarIcon className="text-gold" size={24} />
+                <CalendarIcon className="text-primary" size={24} />
                 <div>
-                  <h1 className="text-2xl font-semibold text-white">Manage Events</h1>
-                  <p className="text-rainy-grey text-sm mt-1">
+                  <h1 className="text-2xl font-semibold text-foreground">Manage Events</h1>
+                  <p className="text-muted-foreground text-sm mt-1">
                     Create and manage platform events
                   </p>
                 </div>
               </div>
               <Button
                 onClick={handleCreate}
-                className="bg-gold text-cursed-black hover:bg-gold-dark"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 <Plus className="mr-2 h-4 w-4" />
                 Create Event
@@ -490,16 +490,16 @@ const AdminEvents: React.FC = () => {
 
             <div className="flex flex-col sm:flex-row gap-4 mt-6">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-rainy-grey" size={18} />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
                 <Input
                   placeholder="Search by title, organizer, location..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-nero border-steel-wool text-white">
+                <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
                   <Filter className="mr-2 h-4 w-4" />
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -518,36 +518,36 @@ const AdminEvents: React.FC = () => {
         <SavannaCard>
           <CardContent className="p-0">
             {isLoading ? (
-              <div className="p-8 text-center text-rainy-grey">Loading...</div>
+              <div className="p-8 text-center text-muted-foreground">Loading...</div>
             ) : filteredEvents?.length === 0 ? (
-              <div className="p-8 text-center text-rainy-grey">No events found</div>
+              <div className="p-8 text-center text-muted-foreground">No events found</div>
             ) : (
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-steel-wool hover:bg-nero/50">
-                      <TableHead className="text-white">Title</TableHead>
-                      <TableHead className="text-white">Organizer</TableHead>
-                      <TableHead className="text-white">Category</TableHead>
-                      <TableHead className="text-white">Type</TableHead>
-                      <TableHead className="text-white">Status</TableHead>
-                      <TableHead className="text-white">Registrations</TableHead>
-                      <TableHead className="text-white">Start Date</TableHead>
-                      <TableHead className="text-white">Actions</TableHead>
+                    <TableRow className="border-border hover:bg-surface-raised/50">
+                      <TableHead className="text-foreground">Title</TableHead>
+                      <TableHead className="text-foreground">Organizer</TableHead>
+                      <TableHead className="text-foreground">Category</TableHead>
+                      <TableHead className="text-foreground">Type</TableHead>
+                      <TableHead className="text-foreground">Status</TableHead>
+                      <TableHead className="text-foreground">Registrations</TableHead>
+                      <TableHead className="text-foreground">Start Date</TableHead>
+                      <TableHead className="text-foreground">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredEvents?.map((event) => (
-                      <TableRow key={event.id} className="border-steel-wool hover:bg-nero/50">
-                        <TableCell className="text-white font-medium">{event.title}</TableCell>
-                        <TableCell className="text-rainy-grey">{event.organizer}</TableCell>
-                        <TableCell className="text-rainy-grey">{event.category}</TableCell>
-                        <TableCell className="text-rainy-grey">{event.type}</TableCell>
+                      <TableRow key={event.id} className="border-border hover:bg-surface-raised/50">
+                        <TableCell className="text-foreground font-medium">{event.title}</TableCell>
+                        <TableCell className="text-muted-foreground">{event.organizer}</TableCell>
+                        <TableCell className="text-muted-foreground">{event.category}</TableCell>
+                        <TableCell className="text-muted-foreground">{event.type}</TableCell>
                         <TableCell>{getStatusBadge(event.status)}</TableCell>
-                        <TableCell className="text-white">
+                        <TableCell className="text-foreground">
                           {event.registration_count || 0} / {event.capacity}
                         </TableCell>
-                        <TableCell className="text-rainy-grey">
+                        <TableCell className="text-muted-foreground">
                           {event.start_date ? format(new Date(event.start_date), "MMM dd, yyyy") : "TBA"}
                         </TableCell>
                         <TableCell>
@@ -556,7 +556,7 @@ const AdminEvents: React.FC = () => {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleEdit(event)}
-                              className="text-gold hover:text-gold-dark"
+                              className="text-primary hover:text-primary-hover"
                             >
                               <Edit size={16} />
                             </Button>
@@ -568,7 +568,7 @@ const AdminEvents: React.FC = () => {
                                   deleteMutation.mutate(event.id);
                                 }
                               }}
-                              className="text-red-500 hover:text-red-400"
+                              className="text-loss hover:text-loss/80"
                             >
                               <Trash2 size={16} />
                             </Button>
@@ -584,12 +584,12 @@ const AdminEvents: React.FC = () => {
         </SavannaCard>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="bg-black border-steel-wool text-white max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="bg-background border-border text-foreground max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-white">
+              <DialogTitle className="text-foreground">
                 {isEditMode ? "Edit Event" : "Create Event"}
               </DialogTitle>
-              <DialogDescription className="text-rainy-grey">
+              <DialogDescription className="text-muted-foreground">
                 {isEditMode ? "Update the event details" : "Create a new platform event"}
               </DialogDescription>
             </DialogHeader>
@@ -601,11 +601,11 @@ const AdminEvents: React.FC = () => {
                     name="title"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Title</FormLabel>
+                        <FormLabel className="text-foreground">Title</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="Event title"
-                            className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+                            className="bg-card border-border text-foreground placeholder:text-muted-foreground"
                             {...field}
                           />
                         </FormControl>
@@ -618,11 +618,11 @@ const AdminEvents: React.FC = () => {
                     name="organizer"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Organizer</FormLabel>
+                        <FormLabel className="text-foreground">Organizer</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="Organizer name"
-                            className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+                            className="bg-card border-border text-foreground placeholder:text-muted-foreground"
                             {...field}
                           />
                         </FormControl>
@@ -637,11 +637,11 @@ const AdminEvents: React.FC = () => {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white">Description</FormLabel>
+                      <FormLabel className="text-foreground">Description</FormLabel>
                       <FormControl>
                         <Textarea
                           placeholder="Event description"
-                          className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey min-h-[100px]"
+                          className="bg-card border-border text-foreground placeholder:text-muted-foreground min-h-[100px]"
                           {...field}
                         />
                       </FormControl>
@@ -656,10 +656,10 @@ const AdminEvents: React.FC = () => {
                     name="category"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Category</FormLabel>
+                        <FormLabel className="text-foreground">Category</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-nero border-steel-wool text-white">
+                            <SelectTrigger className="bg-card border-border text-foreground">
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
@@ -680,10 +680,10 @@ const AdminEvents: React.FC = () => {
                     name="type"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Type</FormLabel>
+                        <FormLabel className="text-foreground">Type</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-nero border-steel-wool text-white">
+                            <SelectTrigger className="bg-card border-border text-foreground">
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
@@ -704,10 +704,10 @@ const AdminEvents: React.FC = () => {
                     name="status"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Status</FormLabel>
+                        <FormLabel className="text-foreground">Status</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-nero border-steel-wool text-white">
+                            <SelectTrigger className="bg-card border-border text-foreground">
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
@@ -731,10 +731,10 @@ const AdminEvents: React.FC = () => {
                     name="price_type"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Pricing Type</FormLabel>
+                        <FormLabel className="text-foreground">Pricing Type</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="bg-nero border-steel-wool text-white">
+                            <SelectTrigger className="bg-card border-border text-foreground">
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
@@ -753,12 +753,12 @@ const AdminEvents: React.FC = () => {
                       name="price"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Price ($)</FormLabel>
+                          <FormLabel className="text-foreground">Price ($)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
                               step="0.01"
-                              className="bg-nero border-steel-wool text-white"
+                              className="bg-card border-border text-foreground"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
@@ -773,11 +773,11 @@ const AdminEvents: React.FC = () => {
                     name="capacity"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Capacity</FormLabel>
+                        <FormLabel className="text-foreground">Capacity</FormLabel>
                         <FormControl>
                           <Input
                             type="number"
-                            className="bg-nero border-steel-wool text-white"
+                            className="bg-card border-border text-foreground"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value))}
                           />
@@ -791,11 +791,11 @@ const AdminEvents: React.FC = () => {
                     name="location"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Location</FormLabel>
+                        <FormLabel className="text-foreground">Location</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="Event location"
-                            className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+                            className="bg-card border-border text-foreground placeholder:text-muted-foreground"
                             {...field}
                             value={field.value || ""}
                           />
@@ -812,11 +812,11 @@ const AdminEvents: React.FC = () => {
                     name="start_date"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Start Date</FormLabel>
+                        <FormLabel className="text-foreground">Start Date</FormLabel>
                         <FormControl>
                           <Input
                             type="datetime-local"
-                            className="bg-nero border-steel-wool text-white"
+                            className="bg-card border-border text-foreground"
                             {...field}
                             value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ""}
                             onChange={(e) => {
@@ -834,11 +834,11 @@ const AdminEvents: React.FC = () => {
                     name="end_date"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">End Date</FormLabel>
+                        <FormLabel className="text-foreground">End Date</FormLabel>
                         <FormControl>
                           <Input
                             type="datetime-local"
-                            className="bg-nero border-steel-wool text-white"
+                            className="bg-card border-border text-foreground"
                             {...field}
                             value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ""}
                             onChange={(e) => {
@@ -859,11 +859,11 @@ const AdminEvents: React.FC = () => {
                     name="registration_start_date"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Registration Start</FormLabel>
+                        <FormLabel className="text-foreground">Registration Start</FormLabel>
                         <FormControl>
                           <Input
                             type="datetime-local"
-                            className="bg-nero border-steel-wool text-white"
+                            className="bg-card border-border text-foreground"
                             {...field}
                             value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ""}
                             onChange={(e) => {
@@ -881,11 +881,11 @@ const AdminEvents: React.FC = () => {
                     name="registration_end_date"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-white">Registration End</FormLabel>
+                        <FormLabel className="text-foreground">Registration End</FormLabel>
                         <FormControl>
                           <Input
                             type="datetime-local"
-                            className="bg-nero border-steel-wool text-white"
+                            className="bg-card border-border text-foreground"
                             {...field}
                             value={field.value ? new Date(field.value).toISOString().slice(0, 16) : ""}
                             onChange={(e) => {
@@ -905,7 +905,7 @@ const AdminEvents: React.FC = () => {
                   name="cover_image_url"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white">Cover Image (Optional)</FormLabel>
+                      <FormLabel className="text-foreground">Cover Image (Optional)</FormLabel>
                       <FormControl>
                         <div className="space-y-4">
                           {imagePreview ? (
@@ -913,22 +913,22 @@ const AdminEvents: React.FC = () => {
                               <img
                                 src={imagePreview}
                                 alt="Cover preview"
-                                className="w-full h-auto max-h-64 object-contain rounded-lg border border-steel-wool bg-nero"
+                                className="w-full h-auto max-h-64 object-contain rounded-lg border border-border bg-card"
                               />
                               <Button
                                 type="button"
                                 variant="ghost"
                                 size="sm"
                                 onClick={removeImage}
-                                className="absolute top-2 right-2 bg-black/70 hover:bg-black/90 text-white"
+                                className="absolute top-2 right-2 bg-background/70 hover:bg-background/90 text-foreground"
                               >
                                 <X size={16} />
                               </Button>
                             </div>
                           ) : (
-                            <div className="border-2 border-dashed border-steel-wool rounded-lg p-6 text-center">
-                              <ImageIcon className="mx-auto h-12 w-12 text-rainy-grey mb-2" />
-                              <p className="text-rainy-grey text-sm mb-2">
+                            <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
+                              <ImageIcon className="mx-auto h-12 w-12 text-muted-foreground mb-2" />
+                              <p className="text-muted-foreground text-sm mb-2">
                                 Upload a cover image (PNG, JPG, max 5MB)
                               </p>
                               <label>
@@ -942,7 +942,7 @@ const AdminEvents: React.FC = () => {
                                 <Button
                                   type="button"
                                   variant="outline"
-                                  className="border-steel-wool text-rainy-grey hover:bg-nero"
+                                  className="border-border text-muted-foreground hover:bg-surface-raised"
                                   disabled={uploadingImage}
                                   asChild
                                 >
@@ -972,11 +972,11 @@ const AdminEvents: React.FC = () => {
                           type="checkbox"
                           checked={field.value}
                           onChange={field.onChange}
-                          className="w-4 h-4 rounded border-steel-wool bg-nero text-gold focus:ring-gold"
+                          className="w-4 h-4 rounded border-border bg-card text-primary focus:ring-primary"
                         />
                       </FormControl>
                       <div className="space-y-1 leading-none">
-                        <FormLabel className="text-white cursor-pointer">
+                        <FormLabel className="text-foreground cursor-pointer">
                           Featured Event
                         </FormLabel>
                       </div>
@@ -996,13 +996,13 @@ const AdminEvents: React.FC = () => {
                       setImageFile(null);
                       setImagePreview(null);
                     }}
-                    className="border-steel-wool text-rainy-grey"
+                    className="border-border text-muted-foreground"
                   >
                     Cancel
                   </Button>
                   <Button
                     type="submit"
-                    className="bg-gold text-cursed-black hover:bg-gold-dark"
+                    className="bg-primary text-primary-foreground hover:bg-primary-hover"
                     disabled={createMutation.isPending || updateMutation.isPending}
                   >
                     {isEditMode ? "Update" : "Create"}

@@ -6,6 +6,7 @@ import { formatAuthErrorMessage } from '../../lib/auth-errors';
 import { supabase, canReachSupabase } from '../../lib/supabase';
 import { Colors } from '../../../shared/constants/colors';
 import { Mail, Lock, User as UserIcon, Phone, Eye, EyeOff, ChevronLeft } from 'lucide-react-native';
+import { Fonts } from '../../constants/Typography';
 
 export default function SignupScreen() {
   const [fullName, setFullName] = useState('');
@@ -134,7 +135,7 @@ export default function SignupScreen() {
             style={styles.backButton}
             onPress={() => router.back()}
           >
-            <ChevronLeft size={28} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={28} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
 
           {/* Header */}
@@ -146,16 +147,16 @@ export default function SignupScreen() {
           {/* Full Name Input */}
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <UserIcon size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <UserIcon size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="Full Name"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={fullName}
               onChangeText={setFullName}
               editable={!loading}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoComplete="name"
             />
           </View>
@@ -163,18 +164,18 @@ export default function SignupScreen() {
           {/* Email Input */}
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <Mail size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <Mail size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="Email"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
               editable={!loading}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoComplete="email"
             />
           </View>
@@ -182,17 +183,17 @@ export default function SignupScreen() {
           {/* Phone Number Input */}
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <Phone size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <Phone size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="Phone Number (optional)"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={phone}
               onChangeText={setPhone}
               keyboardType="phone-pad"
               editable={!loading}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoComplete="tel"
             />
           </View>
@@ -200,17 +201,17 @@ export default function SignupScreen() {
           {/* Password Input */}
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <Lock size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <Lock size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="Password (min 8 characters)"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
               editable={!loading}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoComplete="password-new"
             />
             <TouchableOpacity
@@ -218,9 +219,9 @@ export default function SignupScreen() {
               onPress={() => setShowPassword(!showPassword)}
             >
               {showPassword ? (
-                <EyeOff size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <EyeOff size={20} color={Colors.mutedForeground} strokeWidth={2} />
               ) : (
-                <Eye size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <Eye size={20} color={Colors.mutedForeground} strokeWidth={2} />
               )}
             </TouchableOpacity>
           </View>
@@ -228,17 +229,17 @@ export default function SignupScreen() {
           {/* Confirm Password Input */}
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <Lock size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <Lock size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="Confirm Password"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               secureTextEntry={!showConfirmPassword}
               editable={!loading}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoComplete="password-new"
             />
             <TouchableOpacity
@@ -246,9 +247,9 @@ export default function SignupScreen() {
               onPress={() => setShowConfirmPassword(!showConfirmPassword)}
             >
               {showConfirmPassword ? (
-                <EyeOff size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <EyeOff size={20} color={Colors.mutedForeground} strokeWidth={2} />
               ) : (
-                <Eye size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <Eye size={20} color={Colors.mutedForeground} strokeWidth={2} />
               )}
             </TouchableOpacity>
           </View>
@@ -285,7 +286,7 @@ export default function SignupScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   keyboardView: {
     flex: 1,
@@ -305,47 +306,47 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 32,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 8,
   },
   headerSubtitle: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     marginBottom: 16,
     paddingHorizontal: 16,
     height: 56,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: Colors.border,
   },
   inputIconContainer: {
     marginRight: 12,
   },
   input: {
     flex: 1,
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   eyeIcon: {
     padding: 4,
   },
   requiredNote: {
-    color: Colors.rainyGrey,
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginBottom: 24,
     fontStyle: 'italic',
   },
   signupButton: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     height: 56,
     justifyContent: 'center',
@@ -356,9 +357,9 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   signupButtonText: {
-    color: '#000000',
+    color: Colors.primaryForeground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   loginContainer: {
@@ -368,13 +369,13 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   loginText: {
-    color: Colors.rainyGrey,
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   loginLink: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 14,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
 });

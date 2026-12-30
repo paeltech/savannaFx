@@ -15,7 +15,7 @@ const NotFound = () => {
 
   return (
     <PageTransition>
-      <div className="min-h-screen flex items-center justify-center bg-[#14241f]">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <motion.div
           initial="hidden"
           animate="visible"
@@ -26,7 +26,7 @@ const NotFound = () => {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", delay: 0.2 }}
-            className="text-6xl md:text-8xl font-bold mb-4 text-white"
+            className="text-6xl md:text-8xl font-bold mb-4 text-foreground"
           >
             404
           </motion.h1>
@@ -35,7 +35,7 @@ const NotFound = () => {
             animate="visible"
             variants={fadeInUp}
             transition={{ delay: 0.4 }}
-            className="text-xl md:text-2xl text-[#f4c464]/80 mb-4"
+            className="text-xl md:text-2xl text-primary/80 mb-4"
           >
             Oops! Page not found
           </motion.p>
@@ -47,7 +47,7 @@ const NotFound = () => {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             href="/"
-            className="text-[#f4c464] hover:text-[#f4c464]/80 underline text-lg"
+            className="text-primary hover:text-primary/80 underline text-lg"
           >
             Return to Home
           </motion.a>

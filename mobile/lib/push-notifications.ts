@@ -2,6 +2,7 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { Colors } from '../constants/Colors';
 
 const DEFAULT_CHANNEL_ID = 'default';
 
@@ -32,7 +33,7 @@ export async function setupAndroidChannel(): Promise<void> {
     name: 'Default',
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
-    lightColor: '#F4C464',
+    lightColor: Colors.primary,
   });
 }
 

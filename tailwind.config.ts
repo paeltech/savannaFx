@@ -1,4 +1,72 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
+import animate from "tailwindcss-animate";
+import { Palette, Themes, hexToHslTriplet, type ThemeColors } from "./shared/constants/colors";
+import { FontWeights, TypeScale } from "./shared/constants/typography";
+import { Durations, Easings, toCssEasing } from "./shared/constants/motion";
+
+const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+const token = (name: keyof ThemeColors) => `hsl(var(--${kebab(name)}))`;
+const pair = (name: keyof ThemeColors, foreground: keyof ThemeColors) => ({
+  DEFAULT: token(name),
+  foreground: token(foreground),
+});
+const status = (name: "gain" | "loss" | "warning" | "info") => ({
+  DEFAULT: token(name),
+  muted: token(`${name}Muted`),
+  foreground: token("statusForeground"),
+});
+
+const themeVars = (theme: ThemeColors) => ({
+  ...Object.fromEntries(
+    Object.entries(theme).map(([name, hex]) => [`--${kebab(name)}`, hexToHslTriplet(hex)]),
+  ),
+  "--sidebar-background": hexToHslTriplet(theme.background),
+  "--sidebar-foreground": hexToHslTriplet(theme.mutedForeground),
+  "--sidebar-primary": hexToHslTriplet(theme.primary),
+  "--sidebar-primary-foreground": hexToHslTriplet(theme.primaryForeground),
+  "--sidebar-accent": hexToHslTriplet(theme.card),
+  "--sidebar-accent-foreground": hexToHslTriplet(theme.foreground),
+  "--sidebar-border": hexToHslTriplet(theme.border),
+  "--sidebar-ring": hexToHslTriplet(theme.ring),
+});
+
+const durations = Object.fromEntries(
+  Object.entries(Durations).map(([name, ms]) => [name, `${ms}ms`]),
+);
+const easings = Object.fromEntries(
+  Object.entries(Easings).map(([name, curve]) => [kebab(name), toCssEasing(curve)]),
+);
+
+/** Emits CSS variables and type utilities from the shared tokens. */
+const designTokens = plugin(({ addBase, addComponents }) => {
+  addBase({
+    ":root, .dark, .theme-dark": { ...themeVars(Themes.dark), colorScheme: "dark" },
+    ".theme-light": { ...themeVars(Themes.light), colorScheme: "light" },
+    ".theme-copper": { ...themeVars(Themes.copper), colorScheme: "light" },
+    ":root": {
+      ...Object.fromEntries(Object.entries(durations).map(([n, v]) => [`--duration-${n}`, v])),
+      ...Object.fromEntries(Object.entries(easings).map(([n, v]) => [`--ease-${n}`, v])),
+    },
+  });
+  addComponents(
+    Object.fromEntries(
+      Object.entries(TypeScale).map(([name, style]) => [
+        `.type-${kebab(name)}`,
+        {
+          fontSize: `${style.fontSize / 16}rem`,
+          lineHeight: `${style.lineHeight / 16}rem`,
+          fontWeight: String(FontWeights[style.weight]),
+          letterSpacing: `${style.letterSpacing}em`,
+          ...(style.uppercase ? { textTransform: "uppercase" } : {}),
+          ...(style.tabular ? { fontVariantNumeric: "tabular-nums" } : {}),
+        },
+      ]),
+    ),
+  );
+});
+
+const fontSans = ["var(--font-sans)"];
 
 export default {
   darkMode: ["class"],
@@ -17,41 +85,62 @@ export default {
         "2xl": "1400px",
       },
     },
+    // Snap every weight utility onto one of the four brand weights.
+    fontWeight: {
+      thin: String(FontWeights.light),
+      extralight: String(FontWeights.light),
+      light: String(FontWeights.light),
+      normal: String(FontWeights.regular),
+      medium: String(FontWeights.regular),
+      semibold: String(FontWeights.bold),
+      bold: String(FontWeights.bold),
+      extrabold: String(FontWeights.extrabold),
+      black: String(FontWeights.extrabold),
+    },
     extend: {
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+        // Fixed brand colors
+        copper: {
+          DEFAULT: Palette.copper,
+          light: Palette.copperLight,
+          dark: Palette.copperDark,
+        },
+        charcoal: Palette.charcoal,
+        obsidian: Palette.obsidian,
+        "soft-white": Palette.softWhite,
+
+        // Theme-aware colors
+        border: {
+          DEFAULT: token("border"),
+          strong: token("borderStrong"),
+        },
+        input: token("input"),
+        ring: token("ring"),
+        background: token("background"),
+        foreground: {
+          DEFAULT: token("foreground"),
+          secondary: token("foregroundSecondary"),
+          subtle: token("foregroundSubtle"),
+        },
+        surface: {
+          DEFAULT: token("card"),
+          raised: token("surfaceRaised"),
+        },
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          ...pair("primary", "primaryForeground"),
+          hover: token("primaryHover"),
+          muted: token("primaryMuted"),
         },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
+        secondary: pair("secondary", "secondaryForeground"),
+        destructive: pair("destructive", "destructiveForeground"),
+        muted: pair("muted", "mutedForeground"),
+        accent: pair("accent", "accentForeground"),
+        popover: pair("popover", "popoverForeground"),
+        card: pair("card", "cardForeground"),
+        gain: status("gain"),
+        loss: status("loss"),
+        warning: status("warning"),
+        info: status("info"),
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -62,22 +151,19 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
-        // Luxury color palette
-        gold: {
-          DEFAULT: "#F4C464",
-          light: "#F5D085",
-          dark: "#D4A854",
-        },
-        "rainy-grey": "#A4A4A4",
-        "steel-wool": "#777674",
-        "dark-green": "#14241F",
-        nero: "#262625",
-        "cursed-black": "#000000",
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      transitionDuration: {
+        DEFAULT: durations.fast,
+        ...durations,
+      },
+      transitionTimingFunction: {
+        DEFAULT: easings.standard,
+        ...easings,
       },
       keyframes: {
         "accordion-down": {
@@ -98,32 +184,14 @@ export default {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        "accordion-down": `accordion-down ${durations.base} ${easings.enter}`,
+        "accordion-up": `accordion-up ${durations.base} ${easings.exit}`,
       },
       fontFamily: {
-        heading: [
-          "Plus Jakarta Sans",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          '"Segoe UI"',
-          "Roboto",
-          '"Helvetica Neue"',
-          "Arial",
-          "sans-serif",
-        ],
-        sans: [
-          "Plus Jakarta Sans",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          '"Segoe UI"',
-          "Roboto",
-          '"Helvetica Neue"',
-          "Arial",
-          "sans-serif",
-        ],
+        heading: fontSans,
+        sans: fontSans,
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [designTokens, animate],
 } satisfies Config;

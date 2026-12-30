@@ -435,13 +435,13 @@ const SignupForm: React.FC<SignupFormProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-nero border-steel-wool text-white p-0 sm:rounded-lg [&>button]:text-rainy-grey [&>button]:hover:text-gold mx-4 sm:mx-auto max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-md bg-card border-border text-foreground p-0 sm:rounded-lg [&>button]:text-muted-foreground [&>button]:hover:text-primary mx-4 sm:mx-auto max-h-[90vh] overflow-y-auto">
         <div className="p-5 sm:p-6 md:p-8">
           <DialogHeader className="text-left mb-5 sm:mb-6">
-            <DialogTitle className="text-xl sm:text-2xl font-bold text-white mb-1 font-heading">
+            <DialogTitle className="text-xl sm:text-2xl font-bold text-foreground mb-1 font-heading">
               Get Started
             </DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm text-rainy-grey">
+            <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
               Create your SavannaFX account
             </DialogDescription>
           </DialogHeader>
@@ -454,13 +454,13 @@ const SignupForm: React.FC<SignupFormProps> = ({
                   name="firstName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs sm:text-sm font-medium text-white">
+                      <FormLabel className="text-xs sm:text-sm font-medium text-foreground">
                         First Name
                       </FormLabel>
                       <FormControl>
                         <Input
                           placeholder="First name"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-11 sm:h-12 text-sm sm:text-base"
+                          className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary h-11 sm:h-12 text-sm sm:text-base"
                           {...field}
                         />
                       </FormControl>
@@ -473,13 +473,13 @@ const SignupForm: React.FC<SignupFormProps> = ({
                   name="lastName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs sm:text-sm font-medium text-white">
+                      <FormLabel className="text-xs sm:text-sm font-medium text-foreground">
                         Last Name
                       </FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Last name"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-11 sm:h-12 text-sm sm:text-base"
+                          className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary h-11 sm:h-12 text-sm sm:text-base"
                           {...field}
                         />
                       </FormControl>
@@ -494,14 +494,14 @@ const SignupForm: React.FC<SignupFormProps> = ({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs sm:text-sm font-medium text-white">
+                    <FormLabel className="text-xs sm:text-sm font-medium text-foreground">
                       Email Address
                     </FormLabel>
                     <FormControl>
                       <Input
                         type="email"
                         placeholder="Enter your email"
-                        className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-11 sm:h-12 text-sm sm:text-base"
+                        className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary h-11 sm:h-12 text-sm sm:text-base"
                         {...field}
                       />
                     </FormControl>
@@ -511,9 +511,9 @@ const SignupForm: React.FC<SignupFormProps> = ({
               />
 
               <div className="space-y-2">
-                <Label className="text-xs sm:text-sm font-medium text-white">
+                <Label className="text-xs sm:text-sm font-medium text-foreground">
                   WhatsApp Number{" "}
-                  <span className="text-rainy-grey font-normal">(optional)</span>
+                  <span className="text-muted-foreground font-normal">(optional)</span>
                 </Label>
                 <div className="flex gap-2">
                   <FormField
@@ -526,15 +526,15 @@ const SignupForm: React.FC<SignupFormProps> = ({
                             value={field.value}
                             onValueChange={field.onChange}
                           >
-                            <SelectTrigger className="w-[120px] sm:w-[140px] bg-black border-steel-wool text-white focus:ring-gold focus:border-gold h-11 sm:h-12 text-sm sm:text-base">
+                            <SelectTrigger className="w-[120px] sm:w-[140px] bg-background border-border text-foreground focus:ring-primary focus:border-primary h-11 sm:h-12 text-sm sm:text-base">
                               <SelectValue placeholder="Code" />
                             </SelectTrigger>
-                            <SelectContent className="bg-nero border-steel-wool">
+                            <SelectContent className="bg-card border-border">
                               {countryCodes.map((country) => (
                                 <SelectItem
                                   key={country.code}
                                   value={country.code}
-                                  className="text-white hover:bg-black hover:text-gold focus:bg-black focus:text-gold cursor-pointer"
+                                  className="text-foreground hover:bg-background hover:text-primary focus:bg-background focus:text-primary cursor-pointer"
                                 >
                                   <span className="flex items-center gap-2">
                                     <span>{country.flag}</span>
@@ -557,7 +557,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
                         <FormControl>
                           <Input
                             placeholder="Enter phone number only"
-                            className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-11 sm:h-12 text-sm sm:text-base"
+                            className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary h-11 sm:h-12 text-sm sm:text-base"
                             {...field}
                           />
                         </FormControl>
@@ -566,7 +566,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
                     )}
                   />
                 </div>
-                <p className="text-xs text-rainy-grey mt-1 leading-relaxed">
+                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                   Optional — add your number for WhatsApp updates. Select your
                   country code, then enter digits only without the country code
                   or leading zeros (max 15 digits).
@@ -578,7 +578,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs sm:text-sm font-medium text-white">
+                    <FormLabel className="text-xs sm:text-sm font-medium text-foreground">
                       Password
                     </FormLabel>
                     <FormControl>
@@ -586,13 +586,13 @@ const SignupForm: React.FC<SignupFormProps> = ({
                         <Input
                           type={showPassword ? "text" : "password"}
                           placeholder="Create a password"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold pr-12 h-11 sm:h-12 text-sm sm:text-base"
+                          className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary pr-12 h-11 sm:h-12 text-sm sm:text-base"
                           {...field}
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-rainy-grey hover:text-gold transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                           aria-label={showPassword ? "Hide password" : "Show password"}
                         >
                           {showPassword ? (
@@ -613,7 +613,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
                 name="verifyPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs sm:text-sm font-medium text-white">
+                    <FormLabel className="text-xs sm:text-sm font-medium text-foreground">
                       Verify Password
                     </FormLabel>
                     <FormControl>
@@ -621,13 +621,13 @@ const SignupForm: React.FC<SignupFormProps> = ({
                         <Input
                           type={showPassword ? "text" : "password"}
                           placeholder="Confirm your password"
-                          className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold pr-12 h-11 sm:h-12 text-sm sm:text-base"
+                          className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary pr-12 h-11 sm:h-12 text-sm sm:text-base"
                           {...field}
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-rainy-grey hover:text-gold transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                           aria-label={showPassword ? "Hide password" : "Show password"}
                         >
                           {showPassword ? (
@@ -652,15 +652,15 @@ const SignupForm: React.FC<SignupFormProps> = ({
                       <Checkbox
                         checked={field.value}
                         onCheckedChange={field.onChange}
-                        className="mt-1 border-steel-wool data-[state=checked]:bg-gold data-[state=checked]:border-gold"
+                        className="mt-1 border-border data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
                     </FormControl>
                     <div className="space-y-1 leading-none">
-                      <FormLabel className="text-xs sm:text-sm text-rainy-grey font-normal cursor-pointer">
+                      <FormLabel className="text-xs sm:text-sm text-muted-foreground font-normal cursor-pointer">
                         I agree to the{" "}
                         <a
                           href="/terms"
-                          className="text-gold hover:underline transition-colors"
+                          className="text-primary hover:underline transition-colors"
                           target="_blank"
                           rel="noopener noreferrer"
                         >
@@ -669,7 +669,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
                         ,{" "}
                         <a
                           href="/privacy"
-                          className="text-gold hover:underline transition-colors"
+                          className="text-primary hover:underline transition-colors"
                           target="_blank"
                           rel="noopener noreferrer"
                         >
@@ -678,7 +678,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
                         and{" "}
                         <a
                           href="/email-policy"
-                          className="text-gold hover:underline transition-colors"
+                          className="text-primary hover:underline transition-colors"
                           target="_blank"
                           rel="noopener noreferrer"
                         >
@@ -696,7 +696,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-gradient-to-r from-gold-dark to-gold text-cursed-black h-12 sm:h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-gold/20 transition-all duration-300 text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-gradient-to-r from-copper-dark to-primary text-primary-foreground h-12 sm:h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? "Creating Account..." : "Create Account"}
               </Button>
@@ -704,14 +704,14 @@ const SignupForm: React.FC<SignupFormProps> = ({
           </Form>
 
           <div className="mt-5 sm:mt-6 text-center">
-            <p className="text-xs sm:text-sm text-rainy-grey">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Already have an account?{" "}
               <button
                 onClick={() => {
                   onOpenChange(false);
                   onSwitchToLogin?.();
                 }}
-                className="text-gold hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
+                className="text-primary hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
               >
                 Sign in
               </button>

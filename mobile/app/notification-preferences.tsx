@@ -5,6 +5,7 @@ import { Colors } from '../../shared/constants/colors';
 import { ChevronLeft, Bell, TrendingUp, Calendar, GraduationCap, Users, Lightbulb } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
+import { Fonts } from '../constants/Typography';
 
 export default function NotificationPreferencesScreen() {
   const [preferences, setPreferences] = useState({
@@ -175,7 +176,7 @@ export default function NotificationPreferencesScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
+          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Notification Preferences</Text>
         <View style={styles.headerPlaceholder} />
@@ -200,7 +201,7 @@ export default function NotificationPreferencesScreen() {
             {group.items.map((item, itemIndex) => (
               <View key={itemIndex} style={styles.preferenceItem}>
                 <View style={styles.preferenceIconContainer}>
-                  <item.icon size={20} color={Colors.gold} strokeWidth={2} />
+                  <item.icon size={20} color={Colors.primary} strokeWidth={2} />
                 </View>
                 <View style={styles.preferenceTextContainer}>
                   <Text style={styles.preferenceLabel}>{item.label}</Text>
@@ -209,9 +210,9 @@ export default function NotificationPreferencesScreen() {
                 <Switch
                   value={item.value}
                   onValueChange={(value) => updatePreference(item.key, value)}
-                  trackColor={{ false: '#3A3A3A', true: Colors.gold }}
-                  thumbColor={item.value ? '#FFFFFF' : '#A0A0A0'}
-                  ios_backgroundColor="#3A3A3A"
+                  trackColor={{ false: Colors.muted, true: Colors.primary }}
+                  thumbColor={item.value ? Colors.primaryForeground : Colors.mutedForeground}
+                  ios_backgroundColor={Colors.muted}
                 />
               </View>
             ))}
@@ -231,7 +232,7 @@ export default function NotificationPreferencesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -240,15 +241,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
+    borderBottomColor: Colors.border,
   },
   backButton: {
     padding: 8,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   headerPlaceholder: {
     width: 40,
@@ -261,9 +262,9 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   pageDescription: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
     marginBottom: 24,
   },
@@ -274,20 +275,20 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sectionTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 4,
   },
   sectionSubtitle: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   preferenceItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -296,7 +297,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -305,31 +306,31 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   preferenceLabel: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     marginBottom: 2,
   },
   preferenceDescription: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   noteContainer: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     borderLeftWidth: 3,
-    borderLeftColor: Colors.gold,
+    borderLeftColor: Colors.primary,
   },
   noteText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
   },
   noteBold: {
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
 });

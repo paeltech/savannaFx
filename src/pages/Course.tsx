@@ -95,8 +95,8 @@ const CoursePage: React.FC = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <h1 className="text-white text-xl md:text-2xl font-semibold">Courses</h1>
-                  <p className="text-slate-400 text-sm">{initialCourses.length} courses available</p>
+                  <h1 className="text-foreground text-xl md:text-2xl font-semibold">Courses</h1>
+                  <p className="text-muted-foreground text-sm">{initialCourses.length} courses available</p>
                 </div>
               </div>
             </CardContent>
@@ -107,11 +107,11 @@ const CoursePage: React.FC = () => {
         <ScrollReveal>
           <div className="mb-4">
             <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
-              <TabsList className="bg-slate-800">
-                <TabsTrigger value="all" className="data-[state=active]:bg-slate-900 data-[state=active]:text-white">
+              <TabsList className="bg-surface-raised">
+                <TabsTrigger value="all" className="data-[state=active]:bg-card data-[state=active]:text-foreground">
                   All Courses
                 </TabsTrigger>
-                <TabsTrigger value="mine" className="data-[state=active]:bg-slate-900 data-[state=active]:text-white">
+                <TabsTrigger value="mine" className="data-[state=active]:bg-card data-[state=active]:text-foreground">
                   My Courses
                 </TabsTrigger>
               </TabsList>
@@ -123,10 +123,10 @@ const CoursePage: React.FC = () => {
         <ScrollReveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-subtle" />
               <Input
                 placeholder="Search courses..."
-                className="pl-9 bg-slate-900/60 border-slate-800 text-slate-200"
+                className="pl-9 bg-card/60 border-border text-foreground"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -135,7 +135,7 @@ const CoursePage: React.FC = () => {
               value={categoryFilter}
               onValueChange={(v) => setCategoryFilter(v as typeof categoryFilter)}
             >
-              <SelectTrigger className="bg-slate-900/60 border-slate-800 text-slate-200">
+              <SelectTrigger className="bg-card/60 border-border text-foreground">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
@@ -148,7 +148,7 @@ const CoursePage: React.FC = () => {
               value={levelFilter}
               onValueChange={(v) => setLevelFilter(v as typeof levelFilter)}
             >
-              <SelectTrigger className="bg-slate-900/60 border-slate-800 text-slate-200">
+              <SelectTrigger className="bg-card/60 border-border text-foreground">
                 <SelectValue placeholder="All Levels" />
               </SelectTrigger>
               <SelectContent>
@@ -179,12 +179,12 @@ const CoursePage: React.FC = () => {
           ))}
           {filtered.length === 0 && (
             <SavannaCard>
-              <CardContent className="p-6 text-center text-slate-400">
+              <CardContent className="p-6 text-center text-muted-foreground">
                 No courses match your filters.
                 <div className="mt-3">
                   <Button
                     variant="outline"
-                    className="border-slate-700 text-slate-200 hover:bg-slate-800"
+                    className="border-border-strong text-foreground hover:bg-surface-raised"
                     onClick={() => {
                       setSearchTerm("");
                       setLevelFilter("all");

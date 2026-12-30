@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, TextInput, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
+import { Colors, withAlpha } from '../../shared/constants/colors';
 import { 
   ChevronLeft, 
   Bell, 
@@ -22,6 +22,7 @@ import {
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
+import { Fonts } from '../constants/Typography';
 
 export default function ProfileScreen() {
   const [user, setUser] = useState<any>(null);
@@ -204,7 +205,7 @@ export default function ProfileScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
+          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Profile</Text>
         <TouchableOpacity 
@@ -231,7 +232,7 @@ export default function ProfileScreen() {
         {/* Profile Info Card */}
         <View style={styles.profileCard}>
           <View style={styles.profileIconLarge}>
-            <User size={48} color={Colors.gold} strokeWidth={2} />
+            <User size={48} color={Colors.primary} strokeWidth={2} />
           </View>
           
           {isEditing ? (
@@ -243,15 +244,15 @@ export default function ProfileScreen() {
                   value={fullName}
                   onChangeText={setFullName}
                   placeholder="Enter your full name"
-                  placeholderTextColor="#666666"
-                  selectionColor={Colors.gold}
+                  placeholderTextColor={Colors.foregroundSubtle}
+                  selectionColor={Colors.primary}
                 />
               </View>
 
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Email</Text>
                 <View style={styles.disabledInput}>
-                  <Mail size={16} color="#666666" strokeWidth={2} />
+                  <Mail size={16} color={Colors.foregroundSubtle} strokeWidth={2} />
                   <Text style={styles.disabledInputText}>
                     {user?.email || 'Not available'}
                   </Text>
@@ -266,9 +267,9 @@ export default function ProfileScreen() {
                   value={phoneNumber}
                   onChangeText={setPhoneNumber}
                   placeholder="Enter your phone number"
-                  placeholderTextColor="#666666"
+                  placeholderTextColor={Colors.foregroundSubtle}
                   keyboardType="phone-pad"
-                  selectionColor={Colors.gold}
+                  selectionColor={Colors.primary}
                 />
               </View>
             </>
@@ -277,7 +278,7 @@ export default function ProfileScreen() {
               <Text style={styles.profileName}>{fullName || 'User'}</Text>
               
               <View style={styles.profileDetail}>
-                <Mail size={16} color="#A0A0A0" strokeWidth={2} />
+                <Mail size={16} color={Colors.mutedForeground} strokeWidth={2} />
                 <Text style={styles.profileDetailText}>
                   {user?.email || 'Not available'}
                 </Text>
@@ -285,7 +286,7 @@ export default function ProfileScreen() {
 
               {phoneNumber && (
                 <View style={styles.profileDetail}>
-                  <Phone size={16} color="#A0A0A0" strokeWidth={2} />
+                  <Phone size={16} color={Colors.mutedForeground} strokeWidth={2} />
                   <Text style={styles.profileDetailText}>{phoneNumber}</Text>
                 </View>
               )}
@@ -316,20 +317,20 @@ export default function ProfileScreen() {
               onPress={() => router.push(item.route as any)}
             >
               <View style={styles.menuIconContainer}>
-                <item.icon size={22} color={Colors.gold} strokeWidth={2} />
+                <item.icon size={22} color={Colors.primary} strokeWidth={2} />
               </View>
               <View style={styles.menuTextContainer}>
                 <Text style={styles.menuTitle}>{item.title}</Text>
                 <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
               </View>
-              <ChevronRight size={20} color="#666666" strokeWidth={2} />
+              <ChevronRight size={20} color={Colors.foregroundSubtle} strokeWidth={2} />
             </TouchableOpacity>
           ))}
         </View>
 
         {/* Logout Button */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <LogOut size={20} color="#FFFFFF" strokeWidth={2} />
+          <LogOut size={20} color={Colors.statusForeground} strokeWidth={2} />
           <Text style={styles.logoutButtonText}>Log Out</Text>
         </TouchableOpacity>
 
@@ -342,7 +343,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -351,24 +352,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
+    borderBottomColor: Colors.border,
   },
   backButton: {
     padding: 8,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   editButton: {
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
   editButtonText: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
   },
   scrollView: {
     flex: 1,
@@ -378,7 +379,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   profileCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 20,
     padding: 24,
     alignItems: 'center',
@@ -389,16 +390,16 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 50,
     borderWidth: 3,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     marginBottom: 20,
   },
   profileName: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 12,
   },
   profileDetail: {
@@ -407,9 +408,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   profileDetailText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginLeft: 8,
   },
   accountStatusBadge: {
@@ -418,23 +419,23 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.45)',
-    backgroundColor: '#0F0F0F',
+    borderColor: withAlpha(Colors.primary, 0.45),
+    backgroundColor: Colors.background,
     alignItems: 'center',
     maxWidth: '100%',
   },
   accountStatusTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.3,
     marginBottom: 6,
     textAlign: 'center',
   },
   accountStatusHint: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 18,
     textAlign: 'center',
   },
@@ -443,42 +444,42 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   inputLabel: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 14,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     marginBottom: 8,
   },
   input: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
   },
   disabledInput: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: Colors.border,
   },
   disabledInputText: {
-    color: '#666666',
+    color: Colors.foregroundSubtle,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginLeft: 10,
   },
   helperText: {
-    color: '#666666',
+    color: Colors.foregroundSubtle,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginTop: 4,
     marginLeft: 4,
   },
@@ -486,9 +487,9 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 12,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 1,
     marginBottom: 16,
     marginLeft: 4,
@@ -496,7 +497,7 @@ const styles = StyleSheet.create({
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -505,7 +506,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -514,35 +515,35 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   menuTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     marginBottom: 2,
   },
   menuSubtitle: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     borderRadius: 12,
     paddingVertical: 16,
     marginBottom: 16,
   },
   logoutButtonText: {
-    color: '#FFFFFF',
+    color: Colors.statusForeground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginLeft: 10,
   },
   versionText: {
-    color: '#666666',
+    color: Colors.foregroundSubtle,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     marginTop: 8,
   },

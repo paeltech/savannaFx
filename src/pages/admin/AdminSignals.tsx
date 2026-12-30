@@ -810,12 +810,12 @@ const AdminSignals: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { label: string; className: string }> = {
-      active: { label: "Active", className: "bg-green-600 text-white" },
-      closed: { label: "Closed", className: "bg-blue-600 text-white" },
-      inactive: { label: "Inactive", className: "bg-gray-600 text-white" },
-      cancelled: { label: "Cancelled", className: "bg-red-600 text-white" },
-      expired: { label: "Expired", className: "bg-gray-600 text-white" },
-      pending: { label: "Pending", className: "bg-yellow-600 text-white" },
+      active: { label: "Active", className: "bg-gain text-gain-foreground" },
+      closed: { label: "Closed", className: "bg-info text-info-foreground" },
+      inactive: { label: "Inactive", className: "bg-muted text-foreground" },
+      cancelled: { label: "Cancelled", className: "bg-loss text-loss-foreground" },
+      expired: { label: "Expired", className: "bg-muted text-foreground" },
+      pending: { label: "Pending", className: "bg-warning text-warning-foreground" },
     };
     const variant = variants[status] || variants.pending;
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -823,12 +823,12 @@ const AdminSignals: React.FC = () => {
 
   const getPaymentStatusBadge = (status: string) => {
     const variants: Record<string, { label: string; className: string }> = {
-      completed: { label: "Completed", className: "bg-green-600 text-white" },
-      pending: { label: "Pending", className: "bg-yellow-600 text-white" },
-      failed: { label: "Failed", className: "bg-red-600 text-white" },
-      expired: { label: "Expired", className: "bg-gray-600 text-white" },
-      voided: { label: "Voided", className: "bg-gray-600 text-white" },
-      refunded: { label: "Refunded", className: "bg-blue-600 text-white" },
+      completed: { label: "Completed", className: "bg-gain text-gain-foreground" },
+      pending: { label: "Pending", className: "bg-warning text-warning-foreground" },
+      failed: { label: "Failed", className: "bg-loss text-loss-foreground" },
+      expired: { label: "Expired", className: "bg-muted text-foreground" },
+      voided: { label: "Voided", className: "bg-muted text-foreground" },
+      refunded: { label: "Refunded", className: "bg-info text-info-foreground" },
     };
     const variant = variants[status] || variants.pending;
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -859,10 +859,10 @@ const AdminSignals: React.FC = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
-                <SignalHigh className="text-gold" size={24} />
+                <SignalHigh className="text-primary" size={24} />
                 <div>
-                  <h1 className="text-2xl font-semibold text-white">Signals</h1>
-                  <p className="text-rainy-grey text-sm mt-1">
+                  <h1 className="text-2xl font-semibold text-foreground">Signals</h1>
+                  <p className="text-muted-foreground text-sm mt-1">
                     Publish signals, set the prices members pay, and see who has access.
                   </p>
                 </div>
@@ -871,40 +871,40 @@ const AdminSignals: React.FC = () => {
 
             {/* Statistics Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div className="bg-nero border border-steel-wool rounded-lg p-4">
+              <div className="bg-card border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Users className="text-gold" size={18} />
-                  <span className="text-rainy-grey text-sm">Total Subscriptions</span>
+                  <Users className="text-primary" size={18} />
+                  <span className="text-muted-foreground text-sm">Total Subscriptions</span>
                 </div>
-                <div className="text-2xl font-bold text-white">{stats.totalSubscriptions}</div>
+                <div className="text-2xl font-bold text-foreground">{stats.totalSubscriptions}</div>
               </div>
-              <div className="bg-nero border border-steel-wool rounded-lg p-4">
+              <div className="bg-card border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <TrendingUp className="text-green-500" size={18} />
-                  <span className="text-rainy-grey text-sm">Active</span>
+                  <TrendingUp className="text-gain" size={18} />
+                  <span className="text-muted-foreground text-sm">Active</span>
                 </div>
-                <div className="text-2xl font-bold text-white">{stats.activeSubscriptions}</div>
+                <div className="text-2xl font-bold text-foreground">{stats.activeSubscriptions}</div>
               </div>
-              <div className="bg-nero border border-steel-wool rounded-lg p-4">
+              <div className="bg-card border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <DollarSign className="text-gold" size={18} />
-                  <span className="text-rainy-grey text-sm">Total Revenue</span>
+                  <DollarSign className="text-primary" size={18} />
+                  <span className="text-muted-foreground text-sm">Total Revenue</span>
                 </div>
-                <div className="text-2xl font-bold text-white">{stats.totalRevenue.toLocaleString()} TZS</div>
+                <div className="text-2xl font-bold text-foreground">{stats.totalRevenue.toLocaleString()} TZS</div>
               </div>
-              <div className="bg-nero border border-steel-wool rounded-lg p-4">
+              <div className="bg-card border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <SignalHigh className="text-blue-500" size={18} />
-                  <span className="text-rainy-grey text-sm">Monthly Plans</span>
+                  <SignalHigh className="text-info" size={18} />
+                  <span className="text-muted-foreground text-sm">Monthly Plans</span>
                 </div>
-                <div className="text-2xl font-bold text-white">{stats.monthlySubscribers}</div>
+                <div className="text-2xl font-bold text-foreground">{stats.monthlySubscribers}</div>
               </div>
-              <div className="bg-nero border border-steel-wool rounded-lg p-4">
+              <div className="bg-card border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <SignalHigh className="text-purple-500" size={18} />
-                  <span className="text-rainy-grey text-sm">Daily & Weekly</span>
+                  <SignalHigh className="text-primary" size={18} />
+                  <span className="text-muted-foreground text-sm">Daily & Weekly</span>
                 </div>
-                <div className="text-2xl font-bold text-white">{stats.perPipSubscribers}</div>
+                <div className="text-2xl font-bold text-foreground">{stats.perPipSubscribers}</div>
               </div>
             </div>
           </CardContent>
@@ -912,22 +912,22 @@ const AdminSignals: React.FC = () => {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6 bg-nero border border-steel-wool">
+          <TabsList className="grid w-full grid-cols-3 mb-6 bg-card border border-border">
             <TabsTrigger
               value="signals"
-              className="data-[state=active]:bg-gold data-[state=active]:text-cursed-black text-rainy-grey"
+              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground"
             >
               Signals Management
             </TabsTrigger>
             <TabsTrigger
               value="subscriptions"
-              className="data-[state=active]:bg-gold data-[state=active]:text-cursed-black text-rainy-grey"
+              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground"
             >
               Plans & access
             </TabsTrigger>
             <TabsTrigger
               value="groups"
-              className="data-[state=active]:bg-gold data-[state=active]:text-cursed-black text-rainy-grey"
+              className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground"
             >
               WhatsApp Groups
             </TabsTrigger>
@@ -942,7 +942,7 @@ const AdminSignals: React.FC = () => {
                   signalForm.reset();
                   setIsSignalDialogOpen(true);
                 }}
-                className="bg-gold text-cursed-black hover:bg-gold-dark"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 <Plus className="mr-2 h-4 w-4" />
                 Create Signal
@@ -952,46 +952,46 @@ const AdminSignals: React.FC = () => {
             <ScrollReveal>
               <SavannaCard className="mb-6">
                 <CardContent className="p-6">
-                  <h2 className="text-slate-200 font-medium mb-4">All Signals</h2>
+                  <h2 className="text-foreground font-medium mb-4">All Signals</h2>
                   {signalsLoading ? (
-                    <div className="text-center py-8 text-rainy-grey">Loading signals...</div>
+                    <div className="text-center py-8 text-muted-foreground">Loading signals...</div>
                   ) : !signals || signals.length === 0 ? (
-                    <div className="text-center py-8 text-rainy-grey">No signals created yet</div>
+                    <div className="text-center py-8 text-muted-foreground">No signals created yet</div>
                   ) : (
                     <div className="overflow-x-auto">
                       <Table>
                         <TableHeader>
-                          <TableRow className="border-steel-wool">
-                            <TableHead className="text-rainy-grey">Pair</TableHead>
-                            <TableHead className="text-rainy-grey">Type</TableHead>
-                            <TableHead className="text-rainy-grey">Entry</TableHead>
-                            <TableHead className="text-rainy-grey">SL</TableHead>
-                            <TableHead className="text-rainy-grey">TP1</TableHead>
-                            <TableHead className="text-rainy-grey">Confidence</TableHead>
-                            <TableHead className="text-rainy-grey">Status</TableHead>
-                            <TableHead className="text-rainy-grey">Updates</TableHead>
-                            <TableHead className="text-rainy-grey">Created</TableHead>
-                            <TableHead className="text-rainy-grey text-right">Actions</TableHead>
+                          <TableRow className="border-border">
+                            <TableHead className="text-muted-foreground">Pair</TableHead>
+                            <TableHead className="text-muted-foreground">Type</TableHead>
+                            <TableHead className="text-muted-foreground">Entry</TableHead>
+                            <TableHead className="text-muted-foreground">SL</TableHead>
+                            <TableHead className="text-muted-foreground">TP1</TableHead>
+                            <TableHead className="text-muted-foreground">Confidence</TableHead>
+                            <TableHead className="text-muted-foreground">Status</TableHead>
+                            <TableHead className="text-muted-foreground">Updates</TableHead>
+                            <TableHead className="text-muted-foreground">Created</TableHead>
+                            <TableHead className="text-muted-foreground text-right">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {signals.map((signal) => (
-                            <TableRow key={signal.id} className="border-steel-wool">
-                              <TableCell className="text-white font-medium">{signal.trading_pair}</TableCell>
+                            <TableRow key={signal.id} className="border-border">
+                              <TableCell className="text-foreground font-medium">{signal.trading_pair}</TableCell>
                               <TableCell>
-                                <Badge className={signal.signal_type === 'buy' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}>
+                                <Badge className={signal.signal_type === 'buy' ? 'bg-gain text-gain-foreground' : 'bg-loss text-loss-foreground'}>
                                   {signal.signal_type.toUpperCase()}
                                 </Badge>
                               </TableCell>
-                              <TableCell className="text-white">{signal.entry_price}</TableCell>
-                              <TableCell className="text-white">{signal.stop_loss}</TableCell>
-                              <TableCell className="text-white">{signal.take_profit_1 || '-'}</TableCell>
+                              <TableCell className="text-foreground">{signal.entry_price}</TableCell>
+                              <TableCell className="text-foreground">{signal.stop_loss}</TableCell>
+                              <TableCell className="text-foreground">{signal.take_profit_1 || '-'}</TableCell>
                               <TableCell>
                                 {signal.confidence_level && (
                                   <Badge className={
-                                    signal.confidence_level === 'high' ? 'bg-green-600 text-white' :
-                                      signal.confidence_level === 'medium' ? 'bg-yellow-600 text-white' :
-                                        'bg-gray-600 text-white'
+                                    signal.confidence_level === 'high' ? 'bg-gain text-gain-foreground' :
+                                      signal.confidence_level === 'medium' ? 'bg-warning text-warning-foreground' :
+                                        'bg-muted text-foreground'
                                   }>
                                     {signal.confidence_level.toUpperCase()}
                                   </Badge>
@@ -1000,14 +1000,14 @@ const AdminSignals: React.FC = () => {
                               <TableCell>{getStatusBadge(signal.status)}</TableCell>
                               <TableCell>
                                 {(signalUpdateCounts?.[signal.id] ?? 0) > 0 ? (
-                                  <Badge className="bg-gold text-cursed-black font-medium">
+                                  <Badge className="bg-primary text-primary-foreground font-medium">
                                     {(signalUpdateCounts?.[signal.id] ?? 0)} update{(signalUpdateCounts?.[signal.id] ?? 0) === 1 ? "" : "s"}
                                   </Badge>
                                 ) : (
-                                  <span className="text-rainy-grey text-sm">—</span>
+                                  <span className="text-muted-foreground text-sm">—</span>
                                 )}
                               </TableCell>
-                              <TableCell className="text-rainy-grey">
+                              <TableCell className="text-muted-foreground">
                                 {format(new Date(signal.created_at), "MMM dd, yyyy")}
                               </TableCell>
                               <TableCell className="text-right">
@@ -1016,7 +1016,7 @@ const AdminSignals: React.FC = () => {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => openHistoryDialog(signal)}
-                                    className="border-steel-wool text-gold hover:bg-steel-wool"
+                                    className="border-border text-primary hover:bg-muted"
                                     title="View update history"
                                   >
                                     <History className="h-4 w-4" />
@@ -1025,7 +1025,7 @@ const AdminSignals: React.FC = () => {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => handleEditSignal(signal)}
-                                    className="border-steel-wool text-gold hover:bg-steel-wool"
+                                    className="border-border text-primary hover:bg-muted"
                                   >
                                     <Edit className="h-4 w-4" />
                                   </Button>
@@ -1033,7 +1033,7 @@ const AdminSignals: React.FC = () => {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => handleDeleteSignal(signal.id)}
-                                    className="border-steel-wool text-red-500 hover:bg-steel-wool"
+                                    className="border-border text-loss hover:bg-muted"
                                     disabled={deleteSignalMutation.isPending}
                                   >
                                     <Trash2 className="h-4 w-4" />
@@ -1059,13 +1059,13 @@ const AdminSignals: React.FC = () => {
             <SavannaCard className="mb-6">
               <CardContent className="p-6">
                 <div className="mb-4">
-                  <h2 className="text-xl font-semibold text-white">Plans members can buy</h2>
-                  <p className="text-rainy-grey text-sm mt-1">
+                  <h2 className="text-xl font-semibold text-foreground">Plans members can buy</h2>
+                  <p className="text-muted-foreground text-sm mt-1">
                     A plan appears at checkout only when it is active, priced in TZS, and at least 500 TZS.
                   </p>
                 </div>
                 {pricingLoading ? (
-                  <div className="text-center text-rainy-grey py-8">Loading pricing...</div>
+                  <div className="text-center text-muted-foreground py-8">Loading pricing...</div>
                 ) : (
                   <div className="grid md:grid-cols-3 gap-4">
                     {[...(pricingData ?? [])]
@@ -1075,33 +1075,33 @@ const AdminSignals: React.FC = () => {
                         return (
                       <div
                         key={pricing.id}
-                        className="bg-nero border border-steel-wool rounded-lg p-6 space-y-4"
+                        className="bg-card border border-border rounded-lg p-6 space-y-4"
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div>
-                            <h3 className="text-lg font-semibold text-white capitalize">
+                            <h3 className="text-lg font-semibold text-foreground capitalize">
                               {planLabel(pricing.pricing_type)}
                             </h3>
-                            <p className="text-rainy-grey text-sm mt-1">{pricing.description}</p>
+                            <p className="text-muted-foreground text-sm mt-1">{pricing.description}</p>
                           </div>
-                          <Badge className={issue ? "bg-yellow-700" : "bg-green-600"}>
+                          <Badge className={issue ? "bg-warning" : "bg-gain"}>
                             {issue ? "Hidden" : "At checkout"}
                           </Badge>
                         </div>
                         <div className="flex items-baseline gap-2">
-                          <span className="text-3xl font-bold text-gold">
+                          <span className="text-3xl font-bold text-primary">
                             {pricing.currency} {Number(pricing.price).toLocaleString()}
                           </span>
-                          <span className="text-rainy-grey">
+                          <span className="text-muted-foreground">
                             {planSuffix(pricing.pricing_type)}
                           </span>
                         </div>
-                        <p className="text-sm text-rainy-grey">{issue || "Members can pay for this plan."}</p>
+                        <p className="text-sm text-muted-foreground">{issue || "Members can pay for this plan."}</p>
                         {pricing.features && Array.isArray(pricing.features) && (
                           <ul className="space-y-2">
                             {pricing.features.map((feature, idx) => (
-                              <li key={idx} className="text-sm text-rainy-grey flex items-start gap-2">
-                                <span className="text-gold mt-1">•</span>
+                              <li key={idx} className="text-sm text-muted-foreground flex items-start gap-2">
+                                <span className="text-primary mt-1">•</span>
                                 <span>{feature}</span>
                               </li>
                             ))}
@@ -1109,7 +1109,7 @@ const AdminSignals: React.FC = () => {
                         )}
                         <Button
                           onClick={() => handleEdit(pricing)}
-                          className="w-full bg-gold text-cursed-black hover:bg-gold-dark"
+                          className="w-full bg-primary text-primary-foreground hover:bg-primary-hover"
                         >
                           <Edit className="mr-2 h-4 w-4" />
                           Edit plan
@@ -1125,45 +1125,45 @@ const AdminSignals: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-6">
                 <div className="mb-4">
-                  <h2 className="text-xl font-semibold text-white">Payment attempts</h2>
-                  <p className="text-rainy-grey text-sm mt-1">
+                  <h2 className="text-xl font-semibold text-foreground">Payment attempts</h2>
+                  <p className="text-muted-foreground text-sm mt-1">
                     Each mobile-money prompt, including ones still waiting for a PIN or that failed.
                   </p>
                 </div>
                 {paymentsLoading ? (
-                  <div className="text-center text-rainy-grey py-8">Loading payments...</div>
+                  <div className="text-center text-muted-foreground py-8">Loading payments...</div>
                 ) : paymentsResult?.error ? (
-                  <p className="text-sm text-rainy-grey">{paymentsResult.error}</p>
+                  <p className="text-sm text-muted-foreground">{paymentsResult.error}</p>
                 ) : !paymentsResult?.rows.length ? (
-                  <div className="text-center text-rainy-grey py-8">No payments yet</div>
+                  <div className="text-center text-muted-foreground py-8">No payments yet</div>
                 ) : (
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
-                        <TableRow className="border-steel-wool">
-                          <TableHead className="text-white">When</TableHead>
-                          <TableHead className="text-white">Phone</TableHead>
-                          <TableHead className="text-white">Plan</TableHead>
-                          <TableHead className="text-white">Provider</TableHead>
-                          <TableHead className="text-white">Amount</TableHead>
-                          <TableHead className="text-white">Status</TableHead>
-                          <TableHead className="text-white">Note</TableHead>
+                        <TableRow className="border-border">
+                          <TableHead className="text-foreground">When</TableHead>
+                          <TableHead className="text-foreground">Phone</TableHead>
+                          <TableHead className="text-foreground">Plan</TableHead>
+                          <TableHead className="text-foreground">Provider</TableHead>
+                          <TableHead className="text-foreground">Amount</TableHead>
+                          <TableHead className="text-foreground">Status</TableHead>
+                          <TableHead className="text-foreground">Note</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {paymentsResult.rows.map((payment) => (
-                          <TableRow key={payment.id} className="border-steel-wool">
-                            <TableCell className="text-rainy-grey whitespace-nowrap">
+                          <TableRow key={payment.id} className="border-border">
+                            <TableCell className="text-muted-foreground whitespace-nowrap">
                               {format(new Date(payment.created_at), "MMM dd, HH:mm")}
                             </TableCell>
-                            <TableCell className="text-white">{payment.phone_number}</TableCell>
-                            <TableCell className="text-white">{planLabel(payment.subscription_type)}</TableCell>
-                            <TableCell className="text-white capitalize">{payment.provider}</TableCell>
-                            <TableCell className="text-white">
+                            <TableCell className="text-foreground">{payment.phone_number}</TableCell>
+                            <TableCell className="text-foreground">{planLabel(payment.subscription_type)}</TableCell>
+                            <TableCell className="text-foreground capitalize">{payment.provider}</TableCell>
+                            <TableCell className="text-foreground">
                               {Number(payment.amount).toLocaleString()} {payment.currency}
                             </TableCell>
                             <TableCell>{getPaymentStatusBadge(payment.status)}</TableCell>
-                            <TableCell className="text-rainy-grey max-w-[220px]">{payment.failure_reason || "—"}</TableCell>
+                            <TableCell className="text-muted-foreground max-w-[220px]">{payment.failure_reason || "—"}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -1178,73 +1178,73 @@ const AdminSignals: React.FC = () => {
               <CardContent className="p-6">
                 <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-4">
                   <div>
-                    <h2 className="text-xl font-semibold text-white">Member access</h2>
-                    <p className="text-rainy-grey text-sm mt-1">Who currently has a signal subscription.</p>
+                    <h2 className="text-xl font-semibold text-foreground">Member access</h2>
+                    <p className="text-muted-foreground text-sm mt-1">Who currently has a signal subscription.</p>
                   </div>
                   <div className="flex gap-2">
                     <Input
                       value={memberQuery}
                       onChange={(event) => setMemberQuery(event.target.value)}
                       placeholder="Search phone"
-                      className="bg-nero border-steel-wool text-white w-40"
+                      className="bg-card border-border text-foreground w-40"
                     />
                     <Select value={memberStatus} onValueChange={setMemberStatus}>
-                      <SelectTrigger className="bg-nero border-steel-wool text-white w-36">
+                      <SelectTrigger className="bg-card border-border text-foreground w-36">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="bg-nero border-steel-wool">
-                        <SelectItem value="all" className="text-white">All statuses</SelectItem>
-                        <SelectItem value="active" className="text-white">Active</SelectItem>
-                        <SelectItem value="expired" className="text-white">Expired</SelectItem>
-                        <SelectItem value="pending" className="text-white">Pending</SelectItem>
-                        <SelectItem value="cancelled" className="text-white">Cancelled</SelectItem>
+                      <SelectContent className="bg-card border-border">
+                        <SelectItem value="all" className="text-foreground">All statuses</SelectItem>
+                        <SelectItem value="active" className="text-foreground">Active</SelectItem>
+                        <SelectItem value="expired" className="text-foreground">Expired</SelectItem>
+                        <SelectItem value="pending" className="text-foreground">Pending</SelectItem>
+                        <SelectItem value="cancelled" className="text-foreground">Cancelled</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
                 {subscriptionsLoading ? (
-                  <div className="text-center text-rainy-grey py-8">Loading subscriptions...</div>
+                  <div className="text-center text-muted-foreground py-8">Loading subscriptions...</div>
                 ) : (subscriptions?.length ?? 0) === 0 ? (
-                  <div className="text-center text-rainy-grey py-8">No subscriptions yet</div>
+                  <div className="text-center text-muted-foreground py-8">No subscriptions yet</div>
                 ) : visibleSubscriptions.length === 0 ? (
-                  <div className="text-center text-rainy-grey py-8">No subscriptions match this filter</div>
+                  <div className="text-center text-muted-foreground py-8">No subscriptions match this filter</div>
                 ) : (
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
-                        <TableRow className="border-steel-wool hover:bg-nero/50">
-                          <TableHead className="text-white">Phone Number</TableHead>
-                          <TableHead className="text-white">Type</TableHead>
-                          <TableHead className="text-white">Status</TableHead>
-                          <TableHead className="text-white">Payment</TableHead>
-                          <TableHead className="text-white">Amount</TableHead>
-                          <TableHead className="text-white">Pips</TableHead>
-                          <TableHead className="text-white">Start Date</TableHead>
-                          <TableHead className="text-white">End Date</TableHead>
-                          <TableHead className="text-white text-right">Actions</TableHead>
+                        <TableRow className="border-border hover:bg-surface-raised/50">
+                          <TableHead className="text-foreground">Phone Number</TableHead>
+                          <TableHead className="text-foreground">Type</TableHead>
+                          <TableHead className="text-foreground">Status</TableHead>
+                          <TableHead className="text-foreground">Payment</TableHead>
+                          <TableHead className="text-foreground">Amount</TableHead>
+                          <TableHead className="text-foreground">Pips</TableHead>
+                          <TableHead className="text-foreground">Start Date</TableHead>
+                          <TableHead className="text-foreground">End Date</TableHead>
+                          <TableHead className="text-foreground text-right">Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {visibleSubscriptions.map((subscription) => (
-                          <TableRow key={subscription.id} className="border-steel-wool hover:bg-nero/50">
-                            <TableCell className="text-white">
+                          <TableRow key={subscription.id} className="border-border hover:bg-surface-raised/50">
+                            <TableCell className="text-foreground">
                               {subscription.user_profiles?.phone_number || "N/A"}
                             </TableCell>
-                            <TableCell className="text-white capitalize">
+                            <TableCell className="text-foreground capitalize">
                               {planLabel(subscription.subscription_type)}
                             </TableCell>
                             <TableCell>{getStatusBadge(subscription.status)}</TableCell>
                             <TableCell>{getPaymentStatusBadge(subscription.payment_status)}</TableCell>
-                            <TableCell className="text-white">{Number(subscription.amount_paid).toLocaleString()} TZS</TableCell>
-                            <TableCell className="text-white">
+                            <TableCell className="text-foreground">{Number(subscription.amount_paid).toLocaleString()} TZS</TableCell>
+                            <TableCell className="text-foreground">
                               {subscription.subscription_type === "per_pip"
                                 ? `${subscription.pips_used}/${subscription.pips_purchased}`
                                 : "N/A"}
                             </TableCell>
-                            <TableCell className="text-rainy-grey">
+                            <TableCell className="text-muted-foreground">
                               {format(new Date(subscription.start_date), "MMM dd, yyyy")}
                             </TableCell>
-                            <TableCell className="text-rainy-grey">
+                            <TableCell className="text-muted-foreground">
                               {subscription.end_date
                                 ? format(new Date(subscription.end_date), "MMM dd, yyyy")
                                 : "N/A"}
@@ -1255,7 +1255,7 @@ const AdminSignals: React.FC = () => {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleEditSubscription(subscription)}
-                                  className="border-steel-wool text-gold hover:bg-steel-wool"
+                                  className="border-border text-primary hover:bg-muted"
                                 >
                                   <Edit className="h-4 w-4" />
                                 </Button>
@@ -1263,7 +1263,7 @@ const AdminSignals: React.FC = () => {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleDeleteSubscription(subscription.id)}
-                                  className="border-steel-wool text-red-500 hover:bg-steel-wool"
+                                  className="border-border text-loss hover:bg-muted"
                                   disabled={deleteSubscriptionMutation.isPending}
                                 >
                                   <Trash2 className="h-4 w-4" />
@@ -1281,12 +1281,12 @@ const AdminSignals: React.FC = () => {
 
             {/* Edit Pricing Dialog */}
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogContent className="bg-black border-steel-wool text-white max-w-md">
+              <DialogContent className="bg-background border-border text-foreground max-w-md">
                 <DialogHeader>
-                  <DialogTitle className="text-white">
+                  <DialogTitle className="text-foreground">
                     Edit {planLabel(selectedPricing?.pricing_type || "")} plan
                   </DialogTitle>
-                  <DialogDescription className="text-rainy-grey">
+                  <DialogDescription className="text-muted-foreground">
                     Members only see this plan when it is active, in TZS, and at least 500.
                   </DialogDescription>
                 </DialogHeader>
@@ -1297,14 +1297,14 @@ const AdminSignals: React.FC = () => {
                       name="price"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">
+                          <FormLabel className="text-foreground">
                             Price {planSuffix(selectedPricing?.pricing_type || "")}
                           </FormLabel>
                           <FormControl>
                             <Input
                               type="number"
                               step="0.01"
-                              className="bg-nero border-steel-wool text-white"
+                              className="bg-card border-border text-foreground"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
@@ -1316,7 +1316,7 @@ const AdminSignals: React.FC = () => {
                             is_active: form.watch("is_active"),
                             pricing_type: selectedPricing.pricing_type,
                           }) && (
-                            <p className="text-sm text-yellow-400">
+                            <p className="text-sm text-warning">
                               {checkoutIssue({
                                 price: Number(form.watch("price")) || 0,
                                 currency: form.watch("currency"),
@@ -1333,16 +1333,16 @@ const AdminSignals: React.FC = () => {
                       name="currency"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Currency</FormLabel>
+                          <FormLabel className="text-foreground">Currency</FormLabel>
                           <Select value={field.value} onValueChange={field.onChange}>
                             <FormControl>
-                              <SelectTrigger className="bg-nero border-steel-wool text-white">
+                              <SelectTrigger className="bg-card border-border text-foreground">
                                 <SelectValue />
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="bg-nero border-steel-wool">
-                              <SelectItem value="TZS" className="text-white">TZS</SelectItem>
-                              <SelectItem value="USD" className="text-white">USD</SelectItem>
+                            <SelectContent className="bg-card border-border">
+                              <SelectItem value="TZS" className="text-foreground">TZS</SelectItem>
+                              <SelectItem value="USD" className="text-foreground">USD</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -1354,11 +1354,11 @@ const AdminSignals: React.FC = () => {
                       name="description"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Description</FormLabel>
+                          <FormLabel className="text-foreground">Description</FormLabel>
                           <FormControl>
                             <Textarea
                               placeholder="Brief description of this pricing plan"
-                              className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+                              className="bg-card border-border text-foreground placeholder:text-muted-foreground"
                               {...field}
                             />
                           </FormControl>
@@ -1370,10 +1370,10 @@ const AdminSignals: React.FC = () => {
                       control={form.control}
                       name="is_active"
                       render={({ field }) => (
-                        <FormItem className="flex items-center justify-between rounded-lg border border-steel-wool p-4">
+                        <FormItem className="flex items-center justify-between rounded-lg border border-border p-4">
                           <div className="space-y-0.5">
-                            <FormLabel className="text-white">Active Status</FormLabel>
-                            <div className="text-sm text-rainy-grey">
+                            <FormLabel className="text-foreground">Active Status</FormLabel>
+                            <div className="text-sm text-muted-foreground">
                               Enable or disable this pricing option
                             </div>
                           </div>
@@ -1395,13 +1395,13 @@ const AdminSignals: React.FC = () => {
                           setSelectedPricing(null);
                           form.reset();
                         }}
-                        className="border-steel-wool text-rainy-grey"
+                        className="border-border text-muted-foreground"
                       >
                         Cancel
                       </Button>
                       <Button
                         type="submit"
-                        className="bg-gold text-cursed-black hover:bg-gold-dark"
+                        className="bg-primary text-primary-foreground hover:bg-primary-hover"
                         disabled={updatePricingMutation.isPending}
                       >
                         Update Pricing
@@ -1414,10 +1414,10 @@ const AdminSignals: React.FC = () => {
 
             {/* Edit Subscription Dialog */}
             <Dialog open={isSubscriptionDialogOpen} onOpenChange={setIsSubscriptionDialogOpen}>
-              <DialogContent className="bg-black border-steel-wool text-white max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogContent className="bg-background border-border text-foreground max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="text-white">Edit Subscription</DialogTitle>
-                  <DialogDescription className="text-rainy-grey">
+                  <DialogTitle className="text-foreground">Edit Subscription</DialogTitle>
+                  <DialogDescription className="text-muted-foreground">
                     Update subscription details for user: {selectedSubscription?.user_profiles?.phone_number || "N/A"}
                   </DialogDescription>
                 </DialogHeader>
@@ -1429,18 +1429,18 @@ const AdminSignals: React.FC = () => {
                         name="status"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Status</FormLabel>
+                            <FormLabel className="text-foreground">Status</FormLabel>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <FormControl>
-                                <SelectTrigger className="bg-nero border-steel-wool text-white">
+                                <SelectTrigger className="bg-card border-border text-foreground">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-nero border-steel-wool">
-                                <SelectItem value="active" className="text-white">Active</SelectItem>
-                                <SelectItem value="cancelled" className="text-white">Cancelled</SelectItem>
-                                <SelectItem value="expired" className="text-white">Expired</SelectItem>
-                                <SelectItem value="pending" className="text-white">Pending</SelectItem>
+                              <SelectContent className="bg-card border-border">
+                                <SelectItem value="active" className="text-foreground">Active</SelectItem>
+                                <SelectItem value="cancelled" className="text-foreground">Cancelled</SelectItem>
+                                <SelectItem value="expired" className="text-foreground">Expired</SelectItem>
+                                <SelectItem value="pending" className="text-foreground">Pending</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -1452,18 +1452,18 @@ const AdminSignals: React.FC = () => {
                         name="payment_status"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Payment Status</FormLabel>
+                            <FormLabel className="text-foreground">Payment Status</FormLabel>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <FormControl>
-                                <SelectTrigger className="bg-nero border-steel-wool text-white">
+                                <SelectTrigger className="bg-card border-border text-foreground">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-nero border-steel-wool">
-                                <SelectItem value="pending" className="text-white">Pending</SelectItem>
-                                <SelectItem value="completed" className="text-white">Completed</SelectItem>
-                                <SelectItem value="failed" className="text-white">Failed</SelectItem>
-                                <SelectItem value="refunded" className="text-white">Refunded</SelectItem>
+                              <SelectContent className="bg-card border-border">
+                                <SelectItem value="pending" className="text-foreground">Pending</SelectItem>
+                                <SelectItem value="completed" className="text-foreground">Completed</SelectItem>
+                                <SelectItem value="failed" className="text-foreground">Failed</SelectItem>
+                                <SelectItem value="refunded" className="text-foreground">Refunded</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -1477,12 +1477,12 @@ const AdminSignals: React.FC = () => {
                       name="amount_paid"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Amount Paid</FormLabel>
+                          <FormLabel className="text-foreground">Amount Paid</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
                               step="0.01"
-                              className="bg-nero border-steel-wool text-white"
+                              className="bg-card border-border text-foreground"
                               {...field}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
@@ -1499,11 +1499,11 @@ const AdminSignals: React.FC = () => {
                           name="pips_purchased"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-white">Pips Purchased</FormLabel>
+                              <FormLabel className="text-foreground">Pips Purchased</FormLabel>
                               <FormControl>
                                 <Input
                                   type="number"
-                                  className="bg-nero border-steel-wool text-white"
+                                  className="bg-card border-border text-foreground"
                                   {...field}
                                   onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                                   value={field.value || 0}
@@ -1518,11 +1518,11 @@ const AdminSignals: React.FC = () => {
                           name="pips_used"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-white">Pips Used</FormLabel>
+                              <FormLabel className="text-foreground">Pips Used</FormLabel>
                               <FormControl>
                                 <Input
                                   type="number"
-                                  className="bg-nero border-steel-wool text-white"
+                                  className="bg-card border-border text-foreground"
                                   {...field}
                                   onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                                   value={field.value || 0}
@@ -1541,11 +1541,11 @@ const AdminSignals: React.FC = () => {
                         name="start_date"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Start Date</FormLabel>
+                            <FormLabel className="text-foreground">Start Date</FormLabel>
                             <FormControl>
                               <Input
                                 type="date"
-                                className="bg-nero border-steel-wool text-white"
+                                className="bg-card border-border text-foreground"
                                 {...field}
                               />
                             </FormControl>
@@ -1558,11 +1558,11 @@ const AdminSignals: React.FC = () => {
                         name="end_date"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">End Date (Optional)</FormLabel>
+                            <FormLabel className="text-foreground">End Date (Optional)</FormLabel>
                             <FormControl>
                               <Input
                                 type="date"
-                                className="bg-nero border-steel-wool text-white"
+                                className="bg-card border-border text-foreground"
                                 {...field}
                                 value={field.value || ""}
                                 onChange={(e) => field.onChange(e.target.value || null)}
@@ -1583,13 +1583,13 @@ const AdminSignals: React.FC = () => {
                           setSelectedSubscription(null);
                           subscriptionForm.reset();
                         }}
-                        className="border-steel-wool text-rainy-grey"
+                        className="border-border text-muted-foreground"
                       >
                         Cancel
                       </Button>
                       <Button
                         type="submit"
-                        className="bg-gold text-cursed-black hover:bg-gold-dark"
+                        className="bg-primary text-primary-foreground hover:bg-primary-hover"
                         disabled={updateSubscriptionMutation.isPending}
                       >
                         {updateSubscriptionMutation.isPending ? "Updating..." : "Update Subscription"}
@@ -1602,12 +1602,12 @@ const AdminSignals: React.FC = () => {
 
             {/* Create / Edit Signal Dialog */}
             <Dialog open={isSignalDialogOpen} onOpenChange={setIsSignalDialogOpen}>
-              <DialogContent className="bg-black border-steel-wool text-white max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogContent className="bg-background border-border text-foreground max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="text-white">
+                  <DialogTitle className="text-foreground">
                     {selectedSignal ? "Edit Signal" : "Create New Signal"}
                   </DialogTitle>
-                  <DialogDescription className="text-rainy-grey">
+                  <DialogDescription className="text-muted-foreground">
                     {selectedSignal
                       ? "Update the signal. Changes are stored in history and in-app notifications are sent to subscribers."
                       : "Create a new trading signal. WhatsApp notifications will be sent automatically to all active subscribers."}
@@ -1621,11 +1621,11 @@ const AdminSignals: React.FC = () => {
                         name="trading_pair"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Trading Pair</FormLabel>
+                            <FormLabel className="text-foreground">Trading Pair</FormLabel>
                             <FormControl>
                               <Input
                                 placeholder="e.g., EUR/USD"
-                                className="bg-nero border-steel-wool text-white"
+                                className="bg-card border-border text-foreground"
                                 {...field}
                               />
                             </FormControl>
@@ -1638,16 +1638,16 @@ const AdminSignals: React.FC = () => {
                         name="signal_type"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Signal Type</FormLabel>
+                            <FormLabel className="text-foreground">Signal Type</FormLabel>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <FormControl>
-                                <SelectTrigger className="bg-nero border-steel-wool text-white">
+                                <SelectTrigger className="bg-card border-border text-foreground">
                                   <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent className="bg-nero border-steel-wool">
-                                <SelectItem value="buy" className="text-white">Buy</SelectItem>
-                                <SelectItem value="sell" className="text-white">Sell</SelectItem>
+                              <SelectContent className="bg-card border-border">
+                                <SelectItem value="buy" className="text-foreground">Buy</SelectItem>
+                                <SelectItem value="sell" className="text-foreground">Sell</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -1661,11 +1661,11 @@ const AdminSignals: React.FC = () => {
                       name="title"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Title</FormLabel>
+                          <FormLabel className="text-foreground">Title</FormLabel>
                           <FormControl>
                             <Input
                               placeholder="e.g., EUR/USD Bullish Breakout"
-                              className="bg-nero border-steel-wool text-white"
+                              className="bg-card border-border text-foreground"
                               {...field}
                             />
                           </FormControl>
@@ -1680,13 +1680,13 @@ const AdminSignals: React.FC = () => {
                         name="entry_price"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Entry Price</FormLabel>
+                            <FormLabel className="text-foreground">Entry Price</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.08500"
-                                className="bg-nero border-steel-wool text-white"
+                                className="bg-card border-border text-foreground"
                                 {...field}
                                 onChange={(e) => field.onChange(parseFloat(e.target.value))}
                               />
@@ -1700,13 +1700,13 @@ const AdminSignals: React.FC = () => {
                         name="stop_loss"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Stop Loss</FormLabel>
+                            <FormLabel className="text-foreground">Stop Loss</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.08200"
-                                className="bg-nero border-steel-wool text-white"
+                                className="bg-card border-border text-foreground"
                                 {...field}
                                 onChange={(e) => field.onChange(parseFloat(e.target.value))}
                               />
@@ -1723,13 +1723,13 @@ const AdminSignals: React.FC = () => {
                         name="take_profit_1"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">TP1 (Optional)</FormLabel>
+                            <FormLabel className="text-foreground">TP1 (Optional)</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.09000"
-                                className="bg-nero border-steel-wool text-white"
+                                className="bg-card border-border text-foreground"
                                 {...field}
                                 value={field.value || ''}
                                 onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
@@ -1744,13 +1744,13 @@ const AdminSignals: React.FC = () => {
                         name="take_profit_2"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">TP2 (Optional)</FormLabel>
+                            <FormLabel className="text-foreground">TP2 (Optional)</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.09500"
-                                className="bg-nero border-steel-wool text-white"
+                                className="bg-card border-border text-foreground"
                                 {...field}
                                 value={field.value || ''}
                                 onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
@@ -1765,13 +1765,13 @@ const AdminSignals: React.FC = () => {
                         name="take_profit_3"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">TP3 (Optional)</FormLabel>
+                            <FormLabel className="text-foreground">TP3 (Optional)</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 step="0.00001"
                                 placeholder="1.10000"
-                                className="bg-nero border-steel-wool text-white"
+                                className="bg-card border-border text-foreground"
                                 {...field}
                                 value={field.value || ''}
                                 onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
@@ -1788,17 +1788,17 @@ const AdminSignals: React.FC = () => {
                       name="confidence_level"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Confidence Level</FormLabel>
+                          <FormLabel className="text-foreground">Confidence Level</FormLabel>
                           <Select value={field.value} onValueChange={field.onChange}>
                             <FormControl>
-                              <SelectTrigger className="bg-nero border-steel-wool text-white">
+                              <SelectTrigger className="bg-card border-border text-foreground">
                                 <SelectValue />
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="bg-nero border-steel-wool">
-                              <SelectItem value="low" className="text-white">Low</SelectItem>
-                              <SelectItem value="medium" className="text-white">Medium</SelectItem>
-                              <SelectItem value="high" className="text-white">High</SelectItem>
+                            <SelectContent className="bg-card border-border">
+                              <SelectItem value="low" className="text-foreground">Low</SelectItem>
+                              <SelectItem value="medium" className="text-foreground">Medium</SelectItem>
+                              <SelectItem value="high" className="text-foreground">High</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -1811,11 +1811,11 @@ const AdminSignals: React.FC = () => {
                       name="analysis"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Analysis (Optional)</FormLabel>
+                          <FormLabel className="text-foreground">Analysis (Optional)</FormLabel>
                           <FormControl>
                             <Textarea
                               placeholder="Provide detailed analysis of the signal..."
-                              className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey min-h-[100px]"
+                              className="bg-card border-border text-foreground placeholder:text-muted-foreground min-h-[100px]"
                               {...field}
                             />
                           </FormControl>
@@ -1833,13 +1833,13 @@ const AdminSignals: React.FC = () => {
                           setIsSignalDialogOpen(false);
                           signalForm.reset();
                         }}
-                        className="border-steel-wool text-rainy-grey"
+                        className="border-border text-muted-foreground"
                       >
                         Cancel
                       </Button>
                       <Button
                         type="submit"
-                        className="bg-gold text-cursed-black hover:bg-gold-dark"
+                        className="bg-primary text-primary-foreground hover:bg-primary-hover"
                         disabled={createSignalMutation.isPending || updateSignalMutation.isPending}
                       >
                         {selectedSignal
@@ -1854,38 +1854,38 @@ const AdminSignals: React.FC = () => {
 
             {/* Signal Update History Dialog */}
             <Dialog open={isHistoryDialogOpen} onOpenChange={closeHistoryDialog}>
-              <DialogContent className="bg-black border-steel-wool text-white max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogContent className="bg-background border-border text-foreground max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="text-white flex items-center gap-2">
-                    <History className="h-5 w-5 text-gold" />
+                  <DialogTitle className="text-foreground flex items-center gap-2">
+                    <History className="h-5 w-5 text-primary" />
                     Update history {signalForHistory && `— ${signalForHistory.trading_pair}`}
                   </DialogTitle>
-                  <DialogDescription className="text-rainy-grey">
+                  <DialogDescription className="text-muted-foreground">
                     Initial state and all changes (SL, TP, etc.) are stored separately. Subscribers receive notifications on each update.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   {historyLoading ? (
-                    <div className="text-center py-8 text-rainy-grey">Loading history...</div>
+                    <div className="text-center py-8 text-muted-foreground">Loading history...</div>
                   ) : historyError ? (
-                    <div className="rounded-lg border border-red-500/50 bg-red-500/10 p-4">
-                      <p className="text-red-400 text-sm">{historyError}</p>
-                      <p className="text-rainy-grey text-xs mt-2">Run the migration 20260207000000_create_signal_updates.sql if the signal_updates table does not exist yet.</p>
+                    <div className="rounded-lg border border-loss/50 bg-loss/10 p-4">
+                      <p className="text-loss text-sm">{historyError}</p>
+                      <p className="text-muted-foreground text-xs mt-2">Run the migration 20260207000000_create_signal_updates.sql if the signal_updates table does not exist yet.</p>
                     </div>
                   ) : signalUpdates.length === 0 ? (
-                    <p className="text-rainy-grey text-sm">No updates recorded for this signal yet.</p>
+                    <p className="text-muted-foreground text-sm">No updates recorded for this signal yet.</p>
                   ) : (
                     <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
                       {signalUpdates.map((rev) => (
                         <div
                           key={rev.id}
-                          className="rounded-lg border border-steel-wool bg-nero/50 p-4"
+                          className="rounded-lg border border-border bg-card/50 p-4"
                         >
                           <div className="flex items-center justify-between mb-2">
-                            <Badge variant="outline" className="border-gold text-gold text-xs">
+                            <Badge variant="outline" className="border-primary text-primary text-xs">
                               {rev.revision_type === "initial" ? "Initial state (before first update)" : "Update"}
                             </Badge>
-                            <span className="text-rainy-grey text-xs">
+                            <span className="text-muted-foreground text-xs">
                               {format(new Date(rev.created_at), "MMM dd, yyyy HH:mm")}
                             </span>
                           </div>
@@ -1893,8 +1893,8 @@ const AdminSignals: React.FC = () => {
                             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
                               {Object.entries(rev.snapshot).map(([key, val]) => (
                                 <div key={key} className="flex justify-between">
-                                  <span className="text-rainy-grey">{SIGNAL_UPDATE_FIELD_LABELS[key] ?? key}</span>
-                                  <span className="text-white">{val != null ? String(val) : "—"}</span>
+                                  <span className="text-muted-foreground">{SIGNAL_UPDATE_FIELD_LABELS[key] ?? key}</span>
+                                  <span className="text-foreground">{val != null ? String(val) : "—"}</span>
                                 </div>
                               ))}
                             </div>
@@ -1905,8 +1905,8 @@ const AdminSignals: React.FC = () => {
                                 const c = change as { old?: number | string | null; new?: number | string | null };
                                 return (
                                   <div key={field} className="flex justify-between items-center">
-                                    <span className="text-rainy-grey">{SIGNAL_UPDATE_FIELD_LABELS[field] ?? field}</span>
-                                    <span className="text-gold">
+                                    <span className="text-muted-foreground">{SIGNAL_UPDATE_FIELD_LABELS[field] ?? field}</span>
+                                    <span className="text-primary">
                                       {c.old != null ? String(c.old) : "—"} → {c.new != null ? String(c.new) : "—"}
                                     </span>
                                   </div>
@@ -1924,14 +1924,14 @@ const AdminSignals: React.FC = () => {
                     type="button"
                     variant="outline"
                     onClick={() => closeHistoryDialog(false)}
-                    className="border-steel-wool text-rainy-grey"
+                    className="border-border text-muted-foreground"
                   >
                     Close
                   </Button>
                   {signalForHistory && (
                     <Button
                       type="button"
-                      className="bg-gold text-cursed-black hover:bg-gold-dark"
+                      className="bg-primary text-primary-foreground hover:bg-primary-hover"
                       onClick={() => {
                         closeHistoryDialog(false);
                         handleEditSignal(signalForHistory);
@@ -1953,11 +1953,11 @@ const AdminSignals: React.FC = () => {
               <SavannaCard className="mb-6">
                 <CardContent className="p-6">
                   <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-slate-200 font-medium">WhatsApp Groups Management</h2>
+                    <h2 className="text-foreground font-medium">WhatsApp Groups Management</h2>
                     <Button
                       onClick={handleRefreshGroups}
                       disabled={isRefreshingGroups}
-                      className="bg-gold text-cursed-black hover:bg-gold-dark"
+                      className="bg-primary text-primary-foreground hover:bg-primary-hover"
                     >
                       <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshingGroups ? 'animate-spin' : ''}`} />
                       {isRefreshingGroups ? "Refreshing..." : "Refresh Groups"}
@@ -1965,9 +1965,9 @@ const AdminSignals: React.FC = () => {
                   </div>
 
                   {groupsLoading ? (
-                    <div className="text-center py-8 text-rainy-grey">Loading groups...</div>
+                    <div className="text-center py-8 text-muted-foreground">Loading groups...</div>
                   ) : !whatsappGroups || whatsappGroups.length === 0 ? (
-                    <div className="text-center py-8 text-rainy-grey">
+                    <div className="text-center py-8 text-muted-foreground">
                       <MessageSquare className="mx-auto h-12 w-12 mb-4 opacity-50" />
                       <p>No active WhatsApp groups found for this month.</p>
                       <p className="text-sm mt-2">Click "Refresh Groups" to create groups and migrate subscribers.</p>
@@ -1978,41 +1978,41 @@ const AdminSignals: React.FC = () => {
                         {whatsappGroups.map((group) => (
                           <div
                             key={group.id}
-                            className="bg-nero border border-steel-wool rounded-lg p-4"
+                            className="bg-card border border-border rounded-lg p-4"
                           >
                             <div className="flex items-start justify-between mb-2">
                               <div>
-                                <h3 className="text-white font-medium">{group.group_name}</h3>
-                                <p className="text-rainy-grey text-sm">Group #{group.group_number}</p>
+                                <h3 className="text-foreground font-medium">{group.group_name}</h3>
+                                <p className="text-muted-foreground text-sm">Group #{group.group_number}</p>
                               </div>
                               <Badge
-                                className={group.is_active ? "bg-green-600" : "bg-gray-600"}
+                                className={group.is_active ? "bg-gain" : "bg-muted text-foreground"}
                               >
                                 {group.is_active ? "Active" : "Inactive"}
                               </Badge>
                             </div>
                             <div className="mt-4 space-y-2">
                               <div className="flex justify-between text-sm">
-                                <span className="text-rainy-grey">Members:</span>
-                                <span className="text-white font-medium">
+                                <span className="text-muted-foreground">Members:</span>
+                                <span className="text-foreground font-medium">
                                   {group.member_count} / {group.max_members}
                                 </span>
                               </div>
                               <div className="flex justify-between text-sm">
-                                <span className="text-rainy-grey">Month:</span>
-                                <span className="text-white">{group.month_year}</span>
+                                <span className="text-muted-foreground">Month:</span>
+                                <span className="text-foreground">{group.month_year}</span>
                               </div>
-                              <div className="w-full bg-steel-wool rounded-full h-2 mt-2">
+                              <div className="w-full bg-muted rounded-full h-2 mt-2">
                                 <div
-                                  className="bg-gold h-2 rounded-full"
+                                  className="bg-primary h-2 rounded-full"
                                   style={{
                                     width: `${Math.min((group.member_count / group.max_members) * 100, 100)}%`,
                                   }}
                                 />
                               </div>
                             </div>
-                            <div className="mt-4 pt-4 border-t border-steel-wool">
-                              <p className="text-xs text-rainy-grey break-all">
+                            <div className="mt-4 pt-4 border-t border-border">
+                              <p className="text-xs text-muted-foreground break-all">
                                 JID: {group.group_jid}
                               </p>
                             </div>
@@ -2020,22 +2020,22 @@ const AdminSignals: React.FC = () => {
                         ))}
                       </div>
 
-                      <div className="mt-6 p-4 bg-nero border border-steel-wool rounded-lg">
-                        <h3 className="text-white font-medium mb-2">Summary</h3>
+                      <div className="mt-6 p-4 bg-card border border-border rounded-lg">
+                        <h3 className="text-foreground font-medium mb-2">Summary</h3>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                           <div>
-                            <span className="text-rainy-grey">Total Groups:</span>
-                            <span className="text-white font-medium ml-2">{whatsappGroups.length}</span>
+                            <span className="text-muted-foreground">Total Groups:</span>
+                            <span className="text-foreground font-medium ml-2">{whatsappGroups.length}</span>
                           </div>
                           <div>
-                            <span className="text-rainy-grey">Total Members:</span>
-                            <span className="text-white font-medium ml-2">
+                            <span className="text-muted-foreground">Total Members:</span>
+                            <span className="text-foreground font-medium ml-2">
                               {whatsappGroups.reduce((sum, g) => sum + g.member_count, 0)}
                             </span>
                           </div>
                           <div>
-                            <span className="text-rainy-grey">Capacity Used:</span>
-                            <span className="text-white font-medium ml-2">
+                            <span className="text-muted-foreground">Capacity Used:</span>
+                            <span className="text-foreground font-medium ml-2">
                               {(
                                 (whatsappGroups.reduce((sum, g) => sum + g.member_count, 0) /
                                   (whatsappGroups.reduce((sum, g) => sum + g.max_members, 0))) *
@@ -2044,8 +2044,8 @@ const AdminSignals: React.FC = () => {
                             </span>
                           </div>
                           <div>
-                            <span className="text-rainy-grey">Current Month:</span>
-                            <span className="text-white font-medium ml-2">
+                            <span className="text-muted-foreground">Current Month:</span>
+                            <span className="text-foreground font-medium ml-2">
                               {whatsappGroups[0]?.month_year || "N/A"}
                             </span>
                           </div>

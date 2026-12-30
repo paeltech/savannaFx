@@ -30,7 +30,7 @@ const DashboardFeature: React.FC = () => {
                   initial="hidden"
                   animate="visible"
                   variants={fadeInUp}
-                  className="text-2xl md:text-3xl font-semibold text-white"
+                  className="text-2xl md:text-3xl font-semibold text-foreground"
                 >
                   {title}
                 </motion.h2>
@@ -39,7 +39,7 @@ const DashboardFeature: React.FC = () => {
                   animate="visible"
                   variants={fadeInUp}
                   transition={{ delay: 0.2 }}
-                  className="text-rainy-grey"
+                  className="text-muted-foreground"
                 >
                   This is a placeholder page for {title}. We can plug in real data and tools here.
                 </motion.p>
@@ -51,9 +51,9 @@ const DashboardFeature: React.FC = () => {
                   className="flex gap-3"
                 >
                   <Link to="/dashboard">
-                    <Button variant="outline" className="border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40">Back to Dashboard</Button>
+                    <Button variant="outline" className="border-border text-muted-foreground hover:bg-surface-raised/50 hover:border-primary/40">Back to Dashboard</Button>
                   </Link>
-                  <Button className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold">Open Tool</Button>
+                  <Button className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold">Open Tool</Button>
                 </motion.div>
               </CardContent>
             </SavannaCard>

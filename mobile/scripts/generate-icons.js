@@ -17,8 +17,8 @@ const fs = require('fs');
 const SOURCE_LOGO = path.join(__dirname, '../../public/assets/logo.png');
 const OUTPUT_DIR = path.join(__dirname, '../assets');
 const BRAND_COLORS = {
-  gold: '#F4C464',
-  black: '#000000',
+  copper: '#C49F8C',
+  obsidian: '#161616',
 };
 
 // Ensure output directory exists
@@ -91,7 +91,7 @@ async function generateAllIcons() {
       SOURCE_LOGO,
       path.join(OUTPUT_DIR, 'icon.png'),
       1024,
-      { backgroundColor: BRAND_COLORS.black }
+      { backgroundColor: BRAND_COLORS.obsidian }
     );
     
     // 2. Android adaptive icon (1024x1024) - With safe zone (80% of size)
@@ -100,7 +100,7 @@ async function generateAllIcons() {
       path.join(OUTPUT_DIR, 'adaptive-icon.png'),
       1024,
       { 
-        backgroundColor: BRAND_COLORS.black,
+        backgroundColor: BRAND_COLORS.obsidian,
         safeZone: true // 80% safe zone for Android adaptive icons
       }
     );
@@ -110,7 +110,7 @@ async function generateAllIcons() {
       SOURCE_LOGO,
       path.join(OUTPUT_DIR, 'splash-icon.png'),
       1024,
-      { backgroundColor: BRAND_COLORS.black }
+      { backgroundColor: BRAND_COLORS.obsidian }
     );
     
     // 4. Favicon (48x48) - Smaller size for web
@@ -118,7 +118,7 @@ async function generateAllIcons() {
       SOURCE_LOGO,
       path.join(OUTPUT_DIR, 'favicon.png'),
       48,
-      { backgroundColor: BRAND_COLORS.black }
+      { backgroundColor: BRAND_COLORS.obsidian }
     );
     
     console.log('\n✨ All icons generated successfully!');

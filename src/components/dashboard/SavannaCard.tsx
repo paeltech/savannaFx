@@ -15,9 +15,9 @@ const SavannaCard: React.FC<Props> = ({ className, hoverable = true, rounded = "
     <Card
       className={cn(
         // SavannaFX dark card style with enhanced mobile-friendly design
-        "bg-nero/95 border-steel-wool/50 backdrop-blur-sm",
+        "bg-card/95 border-border/50 backdrop-blur-sm",
         roundedClass,
-        hoverable && "transition-all duration-300 hover:border-gold/40 hover:bg-nero hover:shadow-lg hover:shadow-gold/5",
+        hoverable && "transition-all duration-300 hover:border-primary/40 hover:bg-surface-raised hover:shadow-lg hover:shadow-primary/5",
         className
       )}
       {...props}

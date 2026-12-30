@@ -8,6 +8,7 @@ import { BarChart3, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import supabase from "@/integrations/supabase/client";
 import { PageTransition } from "@/lib/animations";
+import { Colors } from "@shared/constants/colors";
 import {
   BarChart,
   Bar,
@@ -41,9 +42,9 @@ const CURRENCY_PAIRS = [
 ];
 
 const COLORS = {
-  bullish: "#10b981",
-  bearish: "#ef4444",
-  neutral: "#6b7280",
+  bullish: Colors.gain,
+  bearish: Colors.loss,
+  neutral: Colors.foregroundSubtle,
 };
 
 const AdminSentiment: React.FC = () => {
@@ -112,10 +113,10 @@ const AdminSentiment: React.FC = () => {
         <SavannaCard className="mb-6">
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <BarChart3 className="text-gold" size={24} />
+              <BarChart3 className="text-primary" size={24} />
               <div>
-                <h1 className="text-2xl font-semibold text-white">Sentiment Analytics</h1>
-                <p className="text-rainy-grey text-sm mt-1">
+                <h1 className="text-2xl font-semibold text-foreground">Sentiment Analytics</h1>
+                <p className="text-muted-foreground text-sm mt-1">
                   View community sentiment voting data and analytics
                 </p>
               </div>
@@ -126,10 +127,10 @@ const AdminSentiment: React.FC = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-rainy-grey text-sm mb-1">Total Votes</p>
-                      <p className="text-2xl font-semibold text-white">{overallStats.total}</p>
+                      <p className="text-muted-foreground text-sm mb-1">Total Votes</p>
+                      <p className="text-2xl font-semibold text-foreground">{overallStats.total}</p>
                     </div>
-                    <BarChart3 className="text-gold" size={32} />
+                    <BarChart3 className="text-primary" size={32} />
                   </div>
                 </CardContent>
               </SavannaCard>
@@ -137,10 +138,10 @@ const AdminSentiment: React.FC = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-rainy-grey text-sm mb-1">Bullish</p>
-                      <p className="text-2xl font-semibold text-green-500">{overallStats.bullish}</p>
+                      <p className="text-muted-foreground text-sm mb-1">Bullish</p>
+                      <p className="text-2xl font-semibold text-gain">{overallStats.bullish}</p>
                     </div>
-                    <TrendingUp className="text-green-500" size={32} />
+                    <TrendingUp className="text-gain" size={32} />
                   </div>
                 </CardContent>
               </SavannaCard>
@@ -148,10 +149,10 @@ const AdminSentiment: React.FC = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-rainy-grey text-sm mb-1">Bearish</p>
-                      <p className="text-2xl font-semibold text-red-500">{overallStats.bearish}</p>
+                      <p className="text-muted-foreground text-sm mb-1">Bearish</p>
+                      <p className="text-2xl font-semibold text-loss">{overallStats.bearish}</p>
                     </div>
-                    <TrendingDown className="text-red-500" size={32} />
+                    <TrendingDown className="text-loss" size={32} />
                   </div>
                 </CardContent>
               </SavannaCard>
@@ -159,10 +160,10 @@ const AdminSentiment: React.FC = () => {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-rainy-grey text-sm mb-1">Neutral</p>
-                      <p className="text-2xl font-semibold text-gray-500">{overallStats.neutral}</p>
+                      <p className="text-muted-foreground text-sm mb-1">Neutral</p>
+                      <p className="text-2xl font-semibold text-foreground-subtle">{overallStats.neutral}</p>
                     </div>
-                    <Minus className="text-gray-500" size={32} />
+                    <Minus className="text-foreground-subtle" size={32} />
                   </div>
                 </CardContent>
               </SavannaCard>
@@ -173,22 +174,22 @@ const AdminSentiment: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <SavannaCard>
             <CardContent className="p-6">
-              <h2 className="text-white font-semibold mb-4">Sentiment by Currency Pair</h2>
+              <h2 className="text-foreground font-semibold mb-4">Sentiment by Currency Pair</h2>
               {isLoading ? (
-                <div className="h-[400px] flex items-center justify-center text-rainy-grey">
+                <div className="h-[400px] flex items-center justify-center text-muted-foreground">
                   Loading...
                 </div>
               ) : (
                 <ResponsiveContainer width="100%" height={400}>
                   <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                    <XAxis dataKey="pair" stroke="#9ca3af" />
-                    <YAxis stroke="#9ca3af" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={Colors.border} />
+                    <XAxis dataKey="pair" stroke={Colors.mutedForeground} />
+                    <YAxis stroke={Colors.mutedForeground} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#1f2937",
-                        border: "1px solid #374151",
-                        color: "#fff",
+                        backgroundColor: Colors.surfaceRaised,
+                        border: `1px solid ${Colors.border}`,
+                        color: Colors.foreground,
                       }}
                     />
                     <Legend />
@@ -203,9 +204,9 @@ const AdminSentiment: React.FC = () => {
 
           <SavannaCard>
             <CardContent className="p-6">
-              <h2 className="text-white font-semibold mb-4">Overall Sentiment Distribution</h2>
+              <h2 className="text-foreground font-semibold mb-4">Overall Sentiment Distribution</h2>
               {isLoading ? (
-                <div className="h-[400px] flex items-center justify-center text-rainy-grey">
+                <div className="h-[400px] flex items-center justify-center text-muted-foreground">
                   Loading...
                 </div>
               ) : (
@@ -218,7 +219,7 @@ const AdminSentiment: React.FC = () => {
                       labelLine={false}
                       label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                       outerRadius={120}
-                      fill="#8884d8"
+                      fill={Colors.primary}
                       dataKey="value"
                     >
                       {pieData.map((entry, index) => (
@@ -227,9 +228,9 @@ const AdminSentiment: React.FC = () => {
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "#1f2937",
-                        border: "1px solid #374151",
-                        color: "#fff",
+                        backgroundColor: Colors.surfaceRaised,
+                        border: `1px solid ${Colors.border}`,
+                        color: Colors.foreground,
                       }}
                     />
                   </PieChart>
@@ -241,30 +242,30 @@ const AdminSentiment: React.FC = () => {
 
         <SavannaCard>
           <CardContent className="p-6">
-            <h2 className="text-white font-semibold mb-4">Detailed Sentiment Breakdown</h2>
+            <h2 className="text-foreground font-semibold mb-4">Detailed Sentiment Breakdown</h2>
             {isLoading ? (
-              <div className="text-center py-8 text-rainy-grey">Loading...</div>
+              <div className="text-center py-8 text-muted-foreground">Loading...</div>
             ) : (
               <div className="space-y-4">
                 {sentimentData.map((item) => (
                   <div
                     key={item.pair}
-                    className="bg-nero p-4 rounded-lg border border-steel-wool"
+                    className="bg-card p-4 rounded-lg border border-border"
                   >
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-white font-medium">{item.pair}</h3>
-                      <span className="text-rainy-grey text-sm">{item.total} votes</span>
+                      <h3 className="text-foreground font-medium">{item.pair}</h3>
+                      <span className="text-muted-foreground text-sm">{item.total} votes</span>
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-green-500 text-sm">Bullish</span>
-                            <span className="text-white text-sm">{item.bullishPercent}%</span>
+                            <span className="text-gain text-sm">Bullish</span>
+                            <span className="text-foreground text-sm">{item.bullishPercent}%</span>
                           </div>
-                          <div className="w-full bg-steel-wool rounded-full h-2">
+                          <div className="w-full bg-muted rounded-full h-2">
                             <div
-                              className="bg-green-500 h-2 rounded-full"
+                              className="bg-gain h-2 rounded-full"
                               style={{ width: `${item.bullishPercent}%` }}
                             />
                           </div>
@@ -273,12 +274,12 @@ const AdminSentiment: React.FC = () => {
                       <div className="flex items-center gap-3">
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-red-500 text-sm">Bearish</span>
-                            <span className="text-white text-sm">{item.bearishPercent}%</span>
+                            <span className="text-loss text-sm">Bearish</span>
+                            <span className="text-foreground text-sm">{item.bearishPercent}%</span>
                           </div>
-                          <div className="w-full bg-steel-wool rounded-full h-2">
+                          <div className="w-full bg-muted rounded-full h-2">
                             <div
-                              className="bg-red-500 h-2 rounded-full"
+                              className="bg-loss h-2 rounded-full"
                               style={{ width: `${item.bearishPercent}%` }}
                             />
                           </div>
@@ -287,12 +288,12 @@ const AdminSentiment: React.FC = () => {
                       <div className="flex items-center gap-3">
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-gray-500 text-sm">Neutral</span>
-                            <span className="text-white text-sm">{item.neutralPercent}%</span>
+                            <span className="text-foreground-subtle text-sm">Neutral</span>
+                            <span className="text-foreground text-sm">{item.neutralPercent}%</span>
                           </div>
-                          <div className="w-full bg-steel-wool rounded-full h-2">
+                          <div className="w-full bg-muted rounded-full h-2">
                             <div
-                              className="bg-gray-500 h-2 rounded-full"
+                              className="bg-foreground-subtle h-2 rounded-full"
                               style={{ width: `${item.neutralPercent}%` }}
                             />
                           </div>

@@ -217,8 +217,8 @@ const Sentiment: React.FC = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
-                  <h1 className="text-xl md:text-2xl font-semibold text-white">Market Sentiment Voting</h1>
-                  <p className="text-slate-400 text-sm mt-1">
+                  <h1 className="text-xl md:text-2xl font-semibold text-foreground">Market Sentiment Voting</h1>
+                  <p className="text-muted-foreground text-sm mt-1">
                     Vote on currency pair directions and see community sentiment
                   </p>
                 </div>
@@ -230,7 +230,7 @@ const Sentiment: React.FC = () => {
                     fetchAllSentimentData().finally(() => setIsPolling(false));
                   }}
                   disabled={isPolling}
-                  className="border-slate-700 text-slate-200"
+                  className="border-border-strong text-foreground"
                 >
                   <RefreshCw className={`w-4 h-4 mr-2 ${isPolling ? "animate-spin" : ""}`} />
                   Refresh
@@ -243,22 +243,22 @@ const Sentiment: React.FC = () => {
         {/* Table Error Message */}
         {tableError && (
           <ScrollReveal>
-            <SavannaCard className="mb-6 border-yellow-600/50 bg-yellow-900/20">
+            <SavannaCard className="mb-6 border-warning/50 bg-warning/10">
               <CardContent className="p-6">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-yellow-600/20 flex items-center justify-center shrink-0">
-                    <BarChart3 className="text-yellow-400" size={20} />
+                  <div className="w-10 h-10 rounded-lg bg-warning/20 flex items-center justify-center shrink-0">
+                    <BarChart3 className="text-warning" size={20} />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-yellow-400 font-semibold mb-2">Database Table Not Found</h3>
-                    <p className="text-slate-300 text-sm mb-3">
-                      The <code className="bg-slate-800 px-2 py-1 rounded">sentiment_votes</code> table needs to be created in Supabase.
+                    <h3 className="text-warning font-semibold mb-2">Database Table Not Found</h3>
+                    <p className="text-foreground-secondary text-sm mb-3">
+                      The <code className="bg-surface-raised px-2 py-1 rounded">sentiment_votes</code> table needs to be created in Supabase.
                     </p>
-                    <div className="bg-slate-900/60 rounded-lg p-4 mb-3">
-                      <p className="text-slate-400 text-xs mb-2 font-semibold">Quick Setup:</p>
-                      <ol className="text-slate-300 text-xs space-y-1 list-decimal list-inside">
+                    <div className="bg-card/60 rounded-lg p-4 mb-3">
+                      <p className="text-muted-foreground text-xs mb-2 font-semibold">Quick Setup:</p>
+                      <ol className="text-foreground-secondary text-xs space-y-1 list-decimal list-inside">
                         <li>Go to Supabase Dashboard → SQL Editor</li>
-                        <li>Open <code className="bg-slate-800 px-1 rounded">supabase/migrations/create_sentiment_votes.sql</code></li>
+                        <li>Open <code className="bg-surface-raised px-1 rounded">supabase/migrations/create_sentiment_votes.sql</code></li>
                         <li>Copy and run the SQL migration</li>
                         <li>Refresh this page</li>
                       </ol>
@@ -267,7 +267,7 @@ const Sentiment: React.FC = () => {
                       href="https://supabase.com/dashboard"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-yellow-400 hover:text-yellow-300 text-sm underline"
+                      className="text-warning hover:text-warning/80 text-sm underline"
                     >
                       Open Supabase Dashboard →
                     </a>
@@ -287,12 +287,12 @@ const Sentiment: React.FC = () => {
                   <SavannaCard>
                     <CardContent className="p-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-blue-600/20 flex items-center justify-center">
-                          <CheckSquare className="text-blue-400" size={20} />
+                        <div className="w-10 h-10 rounded-lg bg-info/20 flex items-center justify-center">
+                          <CheckSquare className="text-info" size={20} />
                         </div>
                         <div>
-                          <div className="text-2xl font-bold text-white">{activePolls}</div>
-                          <div className="text-slate-400 text-sm">Active Polls</div>
+                          <div className="text-2xl font-bold text-foreground">{activePolls}</div>
+                          <div className="text-muted-foreground text-sm">Active Polls</div>
                         </div>
                       </div>
                     </CardContent>
@@ -304,12 +304,12 @@ const Sentiment: React.FC = () => {
                   <SavannaCard>
                     <CardContent className="p-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-teal-600/20 flex items-center justify-center">
-                          <BarChart3 className="text-teal-400" size={20} />
+                        <div className="w-10 h-10 rounded-lg bg-gain/20 flex items-center justify-center">
+                          <BarChart3 className="text-gain" size={20} />
                         </div>
                         <div>
-                          <div className="text-2xl font-bold text-white">{totalVotes}</div>
-                          <div className="text-slate-400 text-sm">Total Votes</div>
+                          <div className="text-2xl font-bold text-foreground">{totalVotes}</div>
+                          <div className="text-muted-foreground text-sm">Total Votes</div>
                         </div>
                       </div>
                     </CardContent>
@@ -321,12 +321,12 @@ const Sentiment: React.FC = () => {
                   <SavannaCard>
                     <CardContent className="p-6">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-purple-600/20 flex items-center justify-center">
-                          <LineChart className="text-purple-400" size={20} />
+                        <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center">
+                          <LineChart className="text-primary" size={20} />
                         </div>
                         <div>
-                          <div className="text-2xl font-bold text-white">{userVotes}</div>
-                          <div className="text-slate-400 text-sm">Your Votes</div>
+                          <div className="text-2xl font-bold text-foreground">{userVotes}</div>
+                          <div className="text-muted-foreground text-sm">Your Votes</div>
                         </div>
                       </div>
                     </CardContent>
@@ -344,16 +344,16 @@ const Sentiment: React.FC = () => {
               <CardContent className="p-6">
                 <div className="flex items-center gap-4 flex-wrap">
                   <div className="relative flex-1 min-w-[200px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-subtle" />
                     <Input
                       placeholder="Search polls..."
-                      className="pl-9 bg-slate-900/60 border-slate-800 text-slate-200"
+                      className="pl-9 bg-card/60 border-border text-foreground"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
                   </div>
                   <Select value={filterPair} onValueChange={(v) => setFilterPair(v as typeof filterPair)}>
-                    <SelectTrigger className="w-[150px] bg-slate-900/60 border-slate-800 text-slate-200">
+                    <SelectTrigger className="w-[150px] bg-card/60 border-border text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -387,24 +387,24 @@ const Sentiment: React.FC = () => {
                     <SavannaCard className="h-full flex flex-col">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-white text-lg">{stats.pair}</CardTitle>
+                          <CardTitle className="text-foreground text-lg">{stats.pair}</CardTitle>
                           <Badge
                             variant={isOpen ? "default" : "secondary"}
-                            className={isOpen ? "bg-green-600 text-white" : "bg-slate-700 text-slate-300"}
+                            className={isOpen ? "bg-gain text-gain-foreground" : "bg-muted text-foreground-secondary"}
                           >
                             {isOpen ? "Open" : "Closed"}
                           </Badge>
                         </div>
                       </CardHeader>
                       <CardContent className="flex-1 flex flex-col">
-                        <p className="text-slate-400 text-sm mb-4 flex-1">
+                        <p className="text-muted-foreground text-sm mb-4 flex-1">
                           {PAIR_QUESTIONS[stats.pair]}
                         </p>
 
                         {/* Voting Section */}
                         {isVoting ? (
                           <div className="space-y-3 mb-4">
-                            <p className="text-slate-300 text-sm font-medium">Cast your vote:</p>
+                            <p className="text-foreground-secondary text-sm font-medium">Cast your vote:</p>
                             <div className="grid grid-cols-3 gap-2">
                               <Button
                                 size="sm"
@@ -412,8 +412,8 @@ const Sentiment: React.FC = () => {
                                 disabled={isLoading}
                                 className={`h-10 text-xs ${
                                   voteSentiment === "bullish" || stats.userVote === "bullish"
-                                    ? "bg-green-600 hover:bg-green-700 text-white"
-                                    : "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                                    ? "bg-gain hover:bg-gain/90 text-gain-foreground"
+                                    : "bg-surface-raised hover:bg-muted text-foreground"
                                 }`}
                               >
                                 <TrendingUp className="w-3 h-3 mr-1" />
@@ -425,8 +425,8 @@ const Sentiment: React.FC = () => {
                                 disabled={isLoading}
                                 className={`h-10 text-xs ${
                                   voteSentiment === "neutral" || stats.userVote === "neutral"
-                                    ? "bg-yellow-600 hover:bg-yellow-700 text-white"
-                                    : "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                                    ? "bg-warning hover:bg-warning/90 text-warning-foreground"
+                                    : "bg-surface-raised hover:bg-muted text-foreground"
                                 }`}
                               >
                                 <BarChart3 className="w-3 h-3 mr-1" />
@@ -438,8 +438,8 @@ const Sentiment: React.FC = () => {
                                 disabled={isLoading}
                                 className={`h-10 text-xs ${
                                   voteSentiment === "bearish" || stats.userVote === "bearish"
-                                    ? "bg-red-600 hover:bg-red-700 text-white"
-                                    : "bg-slate-800 hover:bg-slate-700 text-slate-200"
+                                    ? "bg-loss hover:bg-loss/90 text-loss-foreground"
+                                    : "bg-surface-raised hover:bg-muted text-foreground"
                                 }`}
                               >
                                 <TrendingDown className="w-3 h-3 mr-1" />
@@ -453,7 +453,7 @@ const Sentiment: React.FC = () => {
                                 setSelectedPairForVote(null);
                                 setVoteSentiment(null);
                               }}
-                              className="w-full border-slate-700 text-slate-300"
+                              className="w-full border-border-strong text-foreground-secondary"
                             >
                               Cancel
                             </Button>
@@ -462,40 +462,40 @@ const Sentiment: React.FC = () => {
                           <div className="space-y-3 mb-4">
                             {stats.total > 0 ? (
                               <>
-                                <div className="flex items-center justify-between text-xs text-slate-400">
+                                <div className="flex items-center justify-between text-xs text-muted-foreground">
                                   <span>{stats.total} votes</span>
                                   <span>{isOpen ? "Poll Open" : "Poll Closed"}</span>
                                 </div>
-                                <div className="relative h-6 bg-slate-800 rounded-md overflow-hidden">
+                                <div className="relative h-6 bg-surface-raised rounded-md overflow-hidden">
                                   <div
-                                    className="absolute left-0 top-0 h-full bg-green-600 flex items-center justify-end pr-2"
+                                    className="absolute left-0 top-0 h-full bg-gain flex items-center justify-end pr-2"
                                     style={{ width: `${bullishPercent}%` }}
                                   >
                                     {bullishPercent > 10 && (
-                                      <span className="text-white text-xs font-semibold">{bullishPercent}%</span>
+                                      <span className="text-gain-foreground text-xs font-semibold">{bullishPercent}%</span>
                                     )}
                                   </div>
                                   <div
-                                    className="absolute right-0 top-0 h-full bg-red-600 flex items-center justify-start pl-2"
+                                    className="absolute right-0 top-0 h-full bg-loss flex items-center justify-start pl-2"
                                     style={{ width: `${bearishPercent}%` }}
                                   >
                                     {bearishPercent > 10 && (
-                                      <span className="text-white text-xs font-semibold">{bearishPercent}%</span>
+                                      <span className="text-loss-foreground text-xs font-semibold">{bearishPercent}%</span>
                                     )}
                                   </div>
                                 </div>
                                 <div className="flex items-center justify-between text-xs">
-                                  <span className="text-green-500">Bullish {bullishPercent}%</span>
-                                  <span className="text-red-500">Bearish {bearishPercent}%</span>
+                                  <span className="text-gain">Bullish {bullishPercent}%</span>
+                                  <span className="text-loss">Bearish {bearishPercent}%</span>
                                 </div>
                                 {dominantSentiment && (
                                   <Badge
                                     className={`w-full justify-center ${
                                       dominantSentiment === "bullish"
-                                        ? "bg-green-600 text-white"
+                                        ? "bg-gain text-gain-foreground"
                                         : dominantSentiment === "bearish"
-                                        ? "bg-red-600 text-white"
-                                        : "bg-yellow-600 text-white"
+                                        ? "bg-loss text-loss-foreground"
+                                        : "bg-warning text-warning-foreground"
                                     }`}
                                   >
                                     {dominantSentiment === "bullish" ? "📈 BULLISH" : dominantSentiment === "bearish" ? "📉 BEARISH" : "➡️ NEUTRAL"}
@@ -503,7 +503,7 @@ const Sentiment: React.FC = () => {
                                 )}
                               </>
                             ) : (
-                              <div className="text-center py-4 text-slate-500 text-sm">
+                              <div className="text-center py-4 text-foreground-subtle text-sm">
                                 No votes yet. Be the first!
                               </div>
                             )}
@@ -519,7 +519,7 @@ const Sentiment: React.FC = () => {
                                 setSelectedPairForVote(stats.pair);
                                 setVoteSentiment(stats.userVote);
                               }}
-                              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                              className="flex-1 bg-primary hover:bg-primary-hover text-primary-foreground"
                             >
                               {stats.userVote ? "Change Vote" : "Vote Now"}
                             </Button>
@@ -528,7 +528,7 @@ const Sentiment: React.FC = () => {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="border-slate-700 text-slate-300"
+                              className="border-border-strong text-foreground-secondary"
                             >
                               <MessageSquare className="w-4 h-4 mr-1" />
                               Comments
@@ -548,8 +548,8 @@ const Sentiment: React.FC = () => {
           <ScrollReveal>
             <SavannaCard>
               <CardContent className="p-12 text-center">
-                <BarChart3 className="w-12 h-12 mx-auto mb-3 text-slate-500 opacity-50" />
-                <p className="text-slate-400">No polls match your search criteria.</p>
+                <BarChart3 className="w-12 h-12 mx-auto mb-3 text-foreground-subtle opacity-50" />
+                <p className="text-muted-foreground">No polls match your search criteria.</p>
               </CardContent>
             </SavannaCard>
           </ScrollReveal>

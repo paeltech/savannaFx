@@ -219,26 +219,26 @@ const SignalPaywall: React.FC<{ onPaid: () => void }> = ({ onPaid }) => {
   if (phase === "waiting") {
     const shownAmount = waiting?.amount != null ? formatMoney(waiting.amount, waiting.currency) : null;
     return (
-      <div className="rounded-lg border border-gold/30 bg-nero/40 p-6 space-y-4">
+      <div className="rounded-lg border border-primary/30 bg-card/40 p-6 space-y-4">
         <div>
-          <p className="text-gold text-xs font-medium uppercase tracking-wide">Step 2 of 2</p>
-          <h2 className="text-xl font-semibold text-white mt-1">Approve the prompt on your phone</h2>
-          <p className="text-rainy-grey text-sm mt-2">
+          <p className="text-primary text-xs font-medium uppercase tracking-wide">Step 2 of 2</p>
+          <h2 className="text-xl font-semibold text-foreground mt-1">Approve the prompt on your phone</h2>
+          <p className="text-muted-foreground text-sm mt-2">
             A mobile-money prompt is on its way. Enter your PIN to finish. This page updates on its own.
           </p>
         </div>
         <dl className="grid sm:grid-cols-3 gap-3 text-sm">
-          <div className="rounded-lg border border-steel-wool p-3">
-            <dt className="text-rainy-grey">Plan</dt>
-            <dd className="text-white font-medium mt-1">{planLabel(waiting?.duration || duration)}</dd>
+          <div className="rounded-lg border border-border p-3">
+            <dt className="text-muted-foreground">Plan</dt>
+            <dd className="text-foreground font-medium mt-1">{planLabel(waiting?.duration || duration)}</dd>
           </div>
-          <div className="rounded-lg border border-steel-wool p-3">
-            <dt className="text-rainy-grey">Amount</dt>
-            <dd className="text-white font-medium mt-1">{shownAmount || "—"}</dd>
+          <div className="rounded-lg border border-border p-3">
+            <dt className="text-muted-foreground">Amount</dt>
+            <dd className="text-foreground font-medium mt-1">{shownAmount || "—"}</dd>
           </div>
-          <div className="rounded-lg border border-steel-wool p-3">
-            <dt className="text-rainy-grey">Phone</dt>
-            <dd className="text-white font-medium mt-1">{waiting?.phone || phone}</dd>
+          <div className="rounded-lg border border-border p-3">
+            <dt className="text-muted-foreground">Phone</dt>
+            <dd className="text-foreground font-medium mt-1">{waiting?.phone || phone}</dd>
           </div>
         </dl>
       </div>
@@ -246,17 +246,17 @@ const SignalPaywall: React.FC<{ onPaid: () => void }> = ({ onPaid }) => {
   }
 
   return (
-    <div className="rounded-lg border border-steel-wool/50 bg-nero/40 p-6 space-y-6">
+    <div className="rounded-lg border border-border/50 bg-card/40 p-6 space-y-6">
       <div>
-        <p className="text-gold text-xs font-medium uppercase tracking-wide">Step 1 of 2</p>
-        <h2 className="text-xl font-semibold text-white mt-1">Pay for signals</h2>
-        <p className="text-rainy-grey text-sm mt-1">
+        <p className="text-primary text-xs font-medium uppercase tracking-wide">Step 1 of 2</p>
+        <h2 className="text-xl font-semibold text-foreground mt-1">Pay for signals</h2>
+        <p className="text-muted-foreground text-sm mt-1">
           Choose a plan, then confirm the phone that should receive the mobile-money prompt.
         </p>
       </div>
 
       {sellablePlans.length === 0 ? (
-        <p className="text-sm text-rainy-grey">No signal plans are available for payment right now.</p>
+        <p className="text-sm text-muted-foreground">No signal plans are available for payment right now.</p>
       ) : (
         <div className="grid sm:grid-cols-3 gap-3">
           {SIGNAL_DURATIONS.map((option) => {
@@ -271,17 +271,17 @@ const SignalPaywall: React.FC<{ onPaid: () => void }> = ({ onPaid }) => {
                 onClick={() => setDuration(option.id)}
                 className={`rounded-lg border p-4 text-left ${
                   issue
-                    ? "border-steel-wool opacity-50 cursor-not-allowed"
+                    ? "border-border opacity-50 cursor-not-allowed"
                     : active
-                      ? "border-gold bg-gold/10"
-                      : "border-steel-wool"
+                      ? "border-primary bg-primary/10"
+                      : "border-border"
                 }`}
               >
-                <div className="text-white font-semibold">{option.label}</div>
-                <div className="text-gold mt-1">
+                <div className="text-foreground font-semibold">{option.label}</div>
+                <div className="text-primary mt-1">
                   {plan ? formatMoney(Number(plan.price), plan.currency) : "Not set up"}
                 </div>
-                <div className="text-rainy-grey text-xs mt-1">
+                <div className="text-muted-foreground text-xs mt-1">
                   {issue || `${option.days} day${option.days === 1 ? "" : "s"}`}
                 </div>
               </button>
@@ -291,14 +291,14 @@ const SignalPaywall: React.FC<{ onPaid: () => void }> = ({ onPaid }) => {
       )}
 
       <div className="space-y-2">
-        <Label className="text-white">Mobile money provider</Label>
+        <Label className="text-foreground">Mobile money provider</Label>
         <div className="grid grid-cols-2 gap-2">
           {SIGNAL_PROVIDERS.map((option) => (
             <button
               key={option.id}
               type="button"
               onClick={() => setProvider(option.id)}
-              className={`rounded-lg border px-3 py-2 text-left text-sm ${provider === option.id ? "border-gold text-white bg-gold/10" : "border-steel-wool text-rainy-grey"}`}
+              className={`rounded-lg border px-3 py-2 text-left text-sm ${provider === option.id ? "border-primary text-foreground bg-primary/10" : "border-border text-muted-foreground"}`}
             >
               <span className="block">{option.label}</span>
               <span className="block text-xs mt-0.5 opacity-80">
@@ -310,25 +310,25 @@ const SignalPaywall: React.FC<{ onPaid: () => void }> = ({ onPaid }) => {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="signal-pay-phone" className="text-white">Phone number for the prompt</Label>
+        <Label htmlFor="signal-pay-phone" className="text-foreground">Phone number for the prompt</Label>
         <Input
           id="signal-pay-phone"
           value={phone}
           onChange={(event) => onPhoneChange(event.target.value)}
           placeholder="0712345678"
           inputMode="tel"
-          className="bg-nero border-steel-wool text-white"
+          className="bg-card border-border text-foreground"
         />
-        <p className="text-xs text-rainy-grey">The provider is selected automatically when the number matches one.</p>
+        <p className="text-xs text-muted-foreground">The provider is selected automatically when the number matches one.</p>
       </div>
 
-      {message && <p className="text-sm text-red-400">{message}</p>}
+      {message && <p className="text-sm text-loss">{message}</p>}
 
       <Button
         type="button"
         onClick={confirm}
         disabled={submitting || !!selectedIssue || sellablePlans.length === 0}
-        className="w-full bg-gold text-cursed-black hover:bg-gold-dark"
+        className="w-full bg-primary text-primary-foreground hover:bg-primary-hover"
       >
         {submitting
           ? "Sending prompt…"

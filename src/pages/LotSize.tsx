@@ -122,12 +122,12 @@ const LotSize: React.FC = () => {
                   variants={fadeInUp}
                   className="flex items-center gap-4"
                 >
-                  <div className="w-12 h-12 rounded-lg bg-nero flex items-center justify-center">
-                    <Calculator className="text-gold" size={24} />
+                  <div className="w-12 h-12 rounded-lg bg-card flex items-center justify-center">
+                    <Calculator className="text-primary" size={24} />
                   </div>
                   <div>
-                    <h1 className="text-2xl md:text-3xl font-semibold text-white">Lot Size Calculator</h1>
-                    <p className="text-rainy-grey mt-1">
+                    <h1 className="text-2xl md:text-3xl font-semibold text-foreground">Lot Size Calculator</h1>
+                    <p className="text-muted-foreground mt-1">
                       Calculate the optimal position size based on your risk management parameters.
                     </p>
                   </div>
@@ -145,14 +145,14 @@ const LotSize: React.FC = () => {
                     initial="hidden"
                     animate="visible"
                     variants={fadeInUp}
-                    className="text-xl font-semibold text-white mb-4"
+                    className="text-xl font-semibold text-foreground mb-4"
                   >
                     Calculator Parameters
                   </motion.h2>
 
                   <div className="space-y-4">
                     <div>
-                      <Label htmlFor="balance" className="text-white mb-2 block">
+                      <Label htmlFor="balance" className="text-foreground mb-2 block">
                         Account Balance ({accountCurrency})
                       </Label>
                       <Input
@@ -161,14 +161,14 @@ const LotSize: React.FC = () => {
                         value={accountBalance}
                         onChange={(e) => setAccountBalance(e.target.value)}
                         placeholder="10000"
-                        className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                        className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                         min="0"
                         step="0.01"
                       />
                     </div>
 
                     <div>
-                      <Label htmlFor="risk" className="text-white mb-2 block">
+                      <Label htmlFor="risk" className="text-foreground mb-2 block">
                         Risk Percentage (%)
                       </Label>
                       <Input
@@ -177,18 +177,18 @@ const LotSize: React.FC = () => {
                         value={riskPercentage}
                         onChange={(e) => setRiskPercentage(e.target.value)}
                         placeholder="2"
-                        className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                        className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                         min="0"
                         max="100"
                         step="0.1"
                       />
-                      <p className="text-rainy-grey text-xs mt-1">
+                      <p className="text-muted-foreground text-xs mt-1">
                         Recommended: 1-2% per trade
                       </p>
                     </div>
 
                     <div>
-                      <Label htmlFor="stopLoss" className="text-white mb-2 block">
+                      <Label htmlFor="stopLoss" className="text-foreground mb-2 block">
                         Stop Loss (Pips)
                       </Label>
                       <Input
@@ -197,18 +197,18 @@ const LotSize: React.FC = () => {
                         value={stopLossPips}
                         onChange={(e) => setStopLossPips(e.target.value)}
                         placeholder="50"
-                        className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                        className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                         min="0"
                         step="0.1"
                       />
                     </div>
 
                     <div>
-                      <Label htmlFor="pair" className="text-white mb-2 block">
+                      <Label htmlFor="pair" className="text-foreground mb-2 block">
                         Currency Pair
                       </Label>
                       <Select value={currencyPair} onValueChange={setCurrencyPair}>
-                        <SelectTrigger className="bg-nero border-steel-wool text-white focus:ring-gold">
+                        <SelectTrigger className="bg-card border-border text-foreground focus:ring-primary">
                           <SelectValue placeholder="Select currency pair" />
                         </SelectTrigger>
                         <SelectContent>
@@ -216,7 +216,7 @@ const LotSize: React.FC = () => {
                             <SelectItem
                               key={pair.value}
                               value={pair.value}
-                              className="text-white focus:bg-nero"
+                              className="text-foreground focus:bg-surface-raised"
                             >
                               {pair.label}
                             </SelectItem>
@@ -226,11 +226,11 @@ const LotSize: React.FC = () => {
                     </div>
 
                     <div>
-                      <Label htmlFor="accountCurrency" className="text-white mb-2 block">
+                      <Label htmlFor="accountCurrency" className="text-foreground mb-2 block">
                         Account Currency
                       </Label>
                       <Select value={accountCurrency} onValueChange={setAccountCurrency}>
-                        <SelectTrigger className="bg-nero border-steel-wool text-white focus:ring-gold">
+                        <SelectTrigger className="bg-card border-border text-foreground focus:ring-primary">
                           <SelectValue placeholder="Select account currency" />
                         </SelectTrigger>
                         <SelectContent>
@@ -238,7 +238,7 @@ const LotSize: React.FC = () => {
                             <SelectItem
                               key={currency}
                               value={currency}
-                              className="text-white focus:bg-nero"
+                              className="text-foreground focus:bg-surface-raised"
                             >
                               {currency}
                             </SelectItem>
@@ -251,7 +251,7 @@ const LotSize: React.FC = () => {
                       type="button"
                       onClick={handleReset}
                       variant="outline"
-                      className="w-full border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40"
+                      className="w-full border-border text-muted-foreground hover:bg-surface-raised/50 hover:border-primary/40"
                     >
                       Reset to Defaults
                     </Button>
@@ -268,66 +268,66 @@ const LotSize: React.FC = () => {
                     initial="hidden"
                     animate="visible"
                     variants={fadeInUp}
-                    className="text-xl font-semibold text-white mb-4"
+                    className="text-xl font-semibold text-foreground mb-4"
                   >
                     Calculation Results
                   </motion.h2>
 
                   {calculation ? (
                     <div className="space-y-4">
-                      <div className="rounded-lg border-0 bg-nero/50 p-4 hover:border hover:border-gold/40 transition-all">
+                      <div className="rounded-lg border-0 bg-card/50 p-4 hover:border hover:border-primary/40 transition-all">
                         <div className="flex items-center gap-3 mb-2">
-                          <DollarSign className="text-gold" size={18} />
-                          <span className="text-rainy-grey text-sm">Risk Amount</span>
+                          <DollarSign className="text-primary" size={18} />
+                          <span className="text-muted-foreground text-sm">Risk Amount</span>
                         </div>
-                        <div className="text-2xl font-bold text-white">
+                        <div className="text-2xl font-bold text-foreground">
                           {accountCurrency} {calculation.riskAmount.toFixed(2)}
                         </div>
                       </div>
 
-                      <div className="rounded-lg border-0 bg-nero/50 p-4 hover:border hover:border-gold/40 transition-all">
+                      <div className="rounded-lg border-0 bg-card/50 p-4 hover:border hover:border-primary/40 transition-all">
                         <div className="flex items-center gap-3 mb-2">
-                          <Calculator className="text-gold" size={18} />
-                          <span className="text-rainy-grey text-sm">Standard Lots</span>
+                          <Calculator className="text-primary" size={18} />
+                          <span className="text-muted-foreground text-sm">Standard Lots</span>
                         </div>
-                        <div className="text-2xl font-bold text-white">
+                        <div className="text-2xl font-bold text-foreground">
                           {calculation.standardLots.toFixed(2)}
                         </div>
-                        <div className="text-rainy-grey text-xs mt-1">
+                        <div className="text-muted-foreground text-xs mt-1">
                           {calculation.miniLots.toFixed(2)} mini lots • {calculation.microLots.toFixed(2)} micro lots
                         </div>
                       </div>
 
-                      <div className="rounded-lg border-0 bg-nero/50 p-4 hover:border hover:border-gold/40 transition-all">
+                      <div className="rounded-lg border-0 bg-card/50 p-4 hover:border hover:border-primary/40 transition-all">
                         <div className="flex items-center gap-3 mb-2">
-                          <TrendingUp className="text-gold" size={18} />
-                          <span className="text-rainy-grey text-sm">Position Value</span>
+                          <TrendingUp className="text-primary" size={18} />
+                          <span className="text-muted-foreground text-sm">Position Value</span>
                         </div>
-                        <div className="text-2xl font-bold text-white">
+                        <div className="text-2xl font-bold text-foreground">
                           {accountCurrency} {calculation.positionValue.toFixed(2)}
                         </div>
                       </div>
 
-                      <div className="rounded-lg border border-steel-wool bg-nero/30 p-4 mt-4">
+                      <div className="rounded-lg border border-border bg-card/30 p-4 mt-4">
                         <div className="flex items-start gap-3">
-                          <Info className="text-gold mt-0.5" size={18} />
-                          <div className="text-rainy-grey text-sm space-y-1">
-                            <p className="font-medium text-white">Calculation Formula:</p>
+                          <Info className="text-primary mt-0.5" size={18} />
+                          <div className="text-muted-foreground text-sm space-y-1">
+                            <p className="font-medium text-foreground">Calculation Formula:</p>
                             <p>Lot Size = (Balance × Risk %) ÷ (Stop Loss × Pip Value)</p>
                             <p className="mt-2">
-                              <span className="font-medium text-white">Risk Amount:</span> {accountCurrency} {calculation.riskAmount.toFixed(2)}
+                              <span className="font-medium text-foreground">Risk Amount:</span> {accountCurrency} {calculation.riskAmount.toFixed(2)}
                             </p>
                             <p>
-                              <span className="font-medium text-white">Pip Value:</span> ${calculation.pipValuePerStandardLot.toFixed(2)} per standard lot
+                              <span className="font-medium text-foreground">Pip Value:</span> ${calculation.pipValuePerStandardLot.toFixed(2)} per standard lot
                             </p>
                           </div>
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-lg border border-steel-wool bg-nero/30 p-6 text-center">
-                      <AlertTriangle className="text-gold mx-auto mb-3" size={32} />
-                      <p className="text-rainy-grey">
+                    <div className="rounded-lg border border-border bg-card/30 p-6 text-center">
+                      <AlertTriangle className="text-primary mx-auto mb-3" size={32} />
+                      <p className="text-muted-foreground">
                         Please enter valid values to calculate lot size.
                       </p>
                     </div>
@@ -347,19 +347,19 @@ const LotSize: React.FC = () => {
                   variants={fadeInUp}
                   className="space-y-3"
                 >
-                  <h3 className="text-lg font-semibold text-white">About Lot Size Calculation</h3>
-                  <div className="text-rainy-grey space-y-2 text-sm">
+                  <h3 className="text-lg font-semibold text-foreground">About Lot Size Calculation</h3>
+                  <div className="text-muted-foreground space-y-2 text-sm">
                     <p>
-                      <span className="text-gold font-medium">Standard Lot:</span> 100,000 units of the base currency
+                      <span className="text-primary font-medium">Standard Lot:</span> 100,000 units of the base currency
                     </p>
                     <p>
-                      <span className="text-gold font-medium">Mini Lot:</span> 10,000 units of the base currency
+                      <span className="text-primary font-medium">Mini Lot:</span> 10,000 units of the base currency
                     </p>
                     <p>
-                      <span className="text-gold font-medium">Micro Lot:</span> 1,000 units of the base currency
+                      <span className="text-primary font-medium">Micro Lot:</span> 1,000 units of the base currency
                     </p>
                     <p className="mt-4">
-                      <span className="text-gold font-medium">Risk Management Tip:</span> Never risk more than 1-2% of your account balance per trade. 
+                      <span className="text-primary font-medium">Risk Management Tip:</span> Never risk more than 1-2% of your account balance per trade. 
                       This calculator helps you determine the appropriate position size to maintain proper risk management.
                     </p>
                   </div>

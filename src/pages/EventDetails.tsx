@@ -172,8 +172,8 @@ const EventDetails: React.FC = () => {
         <DashboardLayout>
           <SavannaCard>
             <CardContent className="p-8 text-center">
-              <Loader2 className="h-8 w-8 animate-spin text-gold mx-auto mb-4" />
-              <p className="text-rainy-grey">Loading event details...</p>
+              <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+              <p className="text-muted-foreground">Loading event details...</p>
             </CardContent>
           </SavannaCard>
         </DashboardLayout>
@@ -187,12 +187,12 @@ const EventDetails: React.FC = () => {
         <DashboardLayout>
           <SavannaCard>
             <CardContent className="p-8 text-center">
-              <XCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-white mb-2">Event Not Found</h2>
-              <p className="text-rainy-grey mb-4">The event you're looking for doesn't exist or is no longer available.</p>
+              <XCircle className="h-12 w-12 text-loss mx-auto mb-4" />
+              <h2 className="text-xl font-semibold text-foreground mb-2">Event Not Found</h2>
+              <p className="text-muted-foreground mb-4">The event you're looking for doesn't exist or is no longer available.</p>
               <Button
                 onClick={() => navigate("/dashboard/events")}
-                className="bg-gold text-cursed-black hover:bg-gold-dark"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Events
@@ -222,7 +222,7 @@ const EventDetails: React.FC = () => {
           <Button
             variant="ghost"
             onClick={() => navigate("/dashboard/events")}
-            className="mb-4 text-rainy-grey hover:text-white"
+            className="mb-4 text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Events
@@ -250,16 +250,16 @@ const EventDetails: React.FC = () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     {event.is_featured && (
-                      <Badge className="bg-gold text-cursed-black">Featured</Badge>
+                      <Badge className="bg-primary text-primary-foreground">Featured</Badge>
                     )}
-                    <Badge variant="secondary" className="bg-nero text-white">
+                    <Badge variant="secondary" className="bg-card text-foreground">
                       {event.category}
                     </Badge>
-                    <Badge className="bg-gold text-cursed-black">{event.type}</Badge>
-                    <Badge className="bg-gold text-cursed-black">{event.price_type}</Badge>
+                    <Badge className="bg-primary text-primary-foreground">{event.type}</Badge>
+                    <Badge className="bg-primary text-primary-foreground">{event.price_type}</Badge>
                   </div>
-                  <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">{event.title}</h1>
-                  <p className="text-rainy-grey">By {event.organizer}</p>
+                  <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">{event.title}</h1>
+                  <p className="text-muted-foreground">By {event.organizer}</p>
                 </div>
               </div>
             </CardContent>
@@ -273,8 +273,8 @@ const EventDetails: React.FC = () => {
             <ScrollReveal>
               <SavannaCard>
                 <CardContent className="p-6">
-                  <h2 className="text-xl font-semibold text-white mb-4">About This Event</h2>
-                  <p className="text-rainy-grey whitespace-pre-line leading-relaxed">
+                  <h2 className="text-xl font-semibold text-foreground mb-4">About This Event</h2>
+                  <p className="text-muted-foreground whitespace-pre-line leading-relaxed">
                     {event.description}
                   </p>
                 </CardContent>
@@ -285,14 +285,14 @@ const EventDetails: React.FC = () => {
             <ScrollReveal>
               <SavannaCard>
                 <CardContent className="p-6">
-                  <h2 className="text-xl font-semibold text-white mb-4">Event Details</h2>
+                  <h2 className="text-xl font-semibold text-foreground mb-4">Event Details</h2>
                   <div className="space-y-4">
                     {event.start_date && (
                       <div className="flex items-start gap-3">
-                        <Calendar className="h-5 w-5 text-gold mt-0.5 flex-shrink-0" />
+                        <Calendar className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                         <div>
-                          <p className="text-white font-medium">Start Date</p>
-                          <p className="text-rainy-grey">
+                          <p className="text-foreground font-medium">Start Date</p>
+                          <p className="text-muted-foreground">
                             {format(new Date(event.start_date), "EEEE, MMMM dd, yyyy 'at' h:mm a")}
                           </p>
                         </div>
@@ -300,10 +300,10 @@ const EventDetails: React.FC = () => {
                     )}
                     {event.end_date && (
                       <div className="flex items-start gap-3">
-                        <Clock className="h-5 w-5 text-gold mt-0.5 flex-shrink-0" />
+                        <Clock className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                         <div>
-                          <p className="text-white font-medium">End Date</p>
-                          <p className="text-rainy-grey">
+                          <p className="text-foreground font-medium">End Date</p>
+                          <p className="text-muted-foreground">
                             {format(new Date(event.end_date), "EEEE, MMMM dd, yyyy 'at' h:mm a")}
                           </p>
                         </div>
@@ -311,19 +311,19 @@ const EventDetails: React.FC = () => {
                     )}
                     {event.location && (
                       <div className="flex items-start gap-3">
-                        <MapPin className="h-5 w-5 text-gold mt-0.5 flex-shrink-0" />
+                        <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                         <div>
-                          <p className="text-white font-medium">Location</p>
-                          <p className="text-rainy-grey">{event.location}</p>
+                          <p className="text-foreground font-medium">Location</p>
+                          <p className="text-muted-foreground">{event.location}</p>
                         </div>
                       </div>
                     )}
                     {event.price_type === "Paid" && (
                       <div className="flex items-start gap-3">
-                        <DollarSign className="h-5 w-5 text-gold mt-0.5 flex-shrink-0" />
+                        <DollarSign className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                         <div>
-                          <p className="text-white font-medium">Price</p>
-                          <p className="text-rainy-grey">${event.price.toFixed(2)}</p>
+                          <p className="text-foreground font-medium">Price</p>
+                          <p className="text-muted-foreground">${event.price.toFixed(2)}</p>
                         </div>
                       </div>
                     )}
@@ -342,15 +342,15 @@ const EventDetails: React.FC = () => {
                   <div className="space-y-4">
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg font-semibold text-white">Registration</h3>
+                        <h3 className="text-lg font-semibold text-foreground">Registration</h3>
                         {isRegistered && (
-                          <Badge className="bg-green-600 text-white">
+                          <Badge className="bg-gain text-gain-foreground">
                             <CheckCircle2 className="mr-1 h-3 w-3" />
                             Registered
                           </Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 text-rainy-grey text-sm mb-4">
+                      <div className="flex items-center gap-2 text-muted-foreground text-sm mb-4">
                         <Users className="h-4 w-4" />
                         <span>
                           {event.registration_count || 0} / {event.capacity} registered
@@ -358,16 +358,16 @@ const EventDetails: React.FC = () => {
                       </div>
                       <Progress
                         value={progressValue}
-                        className={cn("h-2 rounded-md", isFull ? "[&>div]:bg-red-500" : "[&>div]:bg-gold")}
+                        className={cn("h-2 rounded-md", isFull ? "[&>div]:bg-loss" : "[&>div]:bg-primary")}
                       />
-                      <p className={cn("text-xs mt-2", isFull ? "text-red-400" : "text-rainy-grey")}>
+                      <p className={cn("text-xs mt-2", isFull ? "text-loss" : "text-muted-foreground")}>
                         {isFull ? "Fully booked" : `${event.capacity - (event.registration_count || 0)} spots remaining`}
                       </p>
                     </div>
 
                     {!registrationOpen && (
-                      <div className="p-3 bg-nero rounded-lg border border-steel-wool">
-                        <p className="text-sm text-rainy-grey">
+                      <div className="p-3 bg-card rounded-lg border border-border">
+                        <p className="text-sm text-muted-foreground">
                           {event.registration_start_date && new Date(event.registration_start_date) > now
                             ? `Registration opens ${format(new Date(event.registration_start_date), "MMM dd, yyyy")}`
                             : "Registration has closed"}
@@ -379,7 +379,7 @@ const EventDetails: React.FC = () => {
                       <Button
                         onClick={handleRegister}
                         disabled={isRegistering || registrationMutation.isPending}
-                        className="w-full bg-gold text-cursed-black hover:bg-gold-dark font-semibold"
+                        className="w-full bg-primary text-primary-foreground hover:bg-primary-hover font-semibold"
                       >
                         {isRegistering || registrationMutation.isPending ? (
                           <>
@@ -393,12 +393,12 @@ const EventDetails: React.FC = () => {
                     )}
 
                     {isRegistered && (
-                      <div className="p-3 bg-green-900/20 rounded-lg border border-green-700/30">
-                        <p className="text-sm text-green-400">
+                      <div className="p-3 bg-gain/10 rounded-lg border border-gain/40">
+                        <p className="text-sm text-gain">
                           You're registered! We'll send you updates about this event.
                         </p>
                         {event.user_registration?.payment_status === "pending" && event.price_type === "Paid" && (
-                          <p className="text-xs text-yellow-400 mt-2">
+                          <p className="text-xs text-warning mt-2">
                             Payment pending. Complete payment to confirm your registration.
                           </p>
                         )}
@@ -406,8 +406,8 @@ const EventDetails: React.FC = () => {
                     )}
 
                     {isFull && !isRegistered && (
-                      <div className="p-3 bg-red-900/20 rounded-lg border border-red-700/30">
-                        <p className="text-sm text-red-400">This event is fully booked.</p>
+                      <div className="p-3 bg-loss/10 rounded-lg border border-loss/40">
+                        <p className="text-sm text-loss">This event is fully booked.</p>
                       </div>
                     )}
                   </div>
@@ -419,25 +419,25 @@ const EventDetails: React.FC = () => {
             <ScrollReveal>
               <SavannaCard>
                 <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold text-white mb-4">Quick Info</h3>
+                  <h3 className="text-lg font-semibold text-foreground mb-4">Quick Info</h3>
                   <div className="space-y-3 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-rainy-grey">Category</span>
-                      <span className="text-white">{event.category}</span>
+                      <span className="text-muted-foreground">Category</span>
+                      <span className="text-foreground">{event.category}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-rainy-grey">Type</span>
-                      <span className="text-white">{event.type}</span>
+                      <span className="text-muted-foreground">Type</span>
+                      <span className="text-foreground">{event.type}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-rainy-grey">Pricing</span>
-                      <span className="text-white">
+                      <span className="text-muted-foreground">Pricing</span>
+                      <span className="text-foreground">
                         {event.price_type === "Free" ? "Free" : `$${event.price.toFixed(2)}`}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-rainy-grey">Capacity</span>
-                      <span className="text-white">{event.capacity} attendees</span>
+                      <span className="text-muted-foreground">Capacity</span>
+                      <span className="text-foreground">{event.capacity} attendees</span>
                     </div>
                   </div>
                 </CardContent>

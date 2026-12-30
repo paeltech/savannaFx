@@ -34,7 +34,7 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, onEnroll }) => {
   const isFree = course.price === 0;
 
   return (
-        <Card className="bg-nero overflow-hidden hover:border-gold/30">
+        <Card className="bg-card overflow-hidden hover:border-primary/30">
       <div className="relative">
         <img
           src={course.coverUrl}
@@ -44,33 +44,33 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, onEnroll }) => {
         {/* Top overlay labels */}
         <div className="absolute top-2 left-2">
           {course.premium ? (
-            <span className="px-2 py-1 text-xs rounded-full bg-gold text-cursed-black">Premium</span>
+            <span className="px-2 py-1 text-xs rounded-full bg-primary text-primary-foreground">Premium</span>
           ) : (
-            <span className="px-2 py-1 text-xs rounded-full bg-gold text-cursed-black">Free</span>
+            <span className="px-2 py-1 text-xs rounded-full bg-primary text-primary-foreground">Free</span>
           )}
         </div>
-        <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/60 text-white px-2 py-1 text-xs">
+        <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-background/60 text-foreground px-2 py-1 text-xs">
           <Clock className="h-3 w-3" />
           <span>{Math.max(1, Math.round(course.durationMinutes))}m</span>
         </div>
       </div>
 
       <CardHeader className="pb-2">
-        <CardTitle className="text-white text-base leading-tight uppercase">
+        <CardTitle className="text-foreground text-base leading-tight uppercase">
           {course.title}
         </CardTitle>
-        <div className="text-rainy-grey text-xs">By {course.author}</div>
+        <div className="text-muted-foreground text-xs">By {course.author}</div>
       </CardHeader>
 
       <CardContent className="space-y-3">
-        <p className="text-rainy-grey text-sm line-clamp-3">{course.description}</p>
+        <p className="text-muted-foreground text-sm line-clamp-3">{course.description}</p>
 
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className={cn("bg-nero text-white")}>{course.level}</Badge>
-          <Badge variant="secondary" className={cn("bg-nero text-white")}>{course.category}</Badge>
+          <Badge variant="secondary" className={cn("bg-card text-foreground")}>{course.level}</Badge>
+          <Badge variant="secondary" className={cn("bg-card text-foreground")}>{course.category}</Badge>
         </div>
 
-        <div className="flex items-center justify-between text-rainy-grey">
+        <div className="flex items-center justify-between text-muted-foreground">
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4" />
             <span className="text-sm">{course.lessonsCount}</span>
@@ -79,7 +79,7 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, onEnroll }) => {
           <div className="flex items-center gap-2">
             {isFree ? (
               <Button
-                className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold"
+                className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold"
                 onClick={() => onEnroll(course.id)}
               >
                 Enroll Free
@@ -87,7 +87,7 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, onEnroll }) => {
             ) : (
               <>
                 <Button
-                  className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold"
+                  className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold"
                   onClick={() => onEnroll(course.id)}
                 >
                   $ {course.price}
@@ -96,7 +96,7 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, onEnroll }) => {
             )}
             <Button
               variant="outline"
-              className="border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40"
+              className="border-border text-muted-foreground hover:bg-surface-raised/50 hover:border-primary/40"
               onClick={() => setDetailsOpen(true)}
             >
               Details
@@ -105,7 +105,7 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, onEnroll }) => {
         </div>
 
         {!isFree && (
-          <div className="text-center text-xs text-steel-wool pt-2">
+          <div className="text-center text-xs text-foreground-subtle pt-2">
             Already have an account?
           </div>
         )}
@@ -119,14 +119,14 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, onEnroll }) => {
             <DialogDescription>By {course.author}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-sm">
-            <p className="text-rainy-grey">{course.description}</p>
+            <p className="text-muted-foreground">{course.description}</p>
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{course.level}</Badge>
               <Badge variant="secondary">{course.category}</Badge>
-              <span className="inline-flex items-center gap-1 rounded-md bg-nero px-2 py-1 text-xs text-rainy-grey">
+              <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
                 <BookOpen className="h-3 w-3" /> {course.lessonsCount} lessons
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-nero px-2 py-1 text-xs text-rainy-grey">
+              <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
                 <Clock className="h-3 w-3" /> {course.durationMinutes} min
               </span>
             </div>
@@ -134,13 +134,13 @@ const CourseCard: React.FC<Props> = ({ course, enrolled, onEnroll }) => {
           <DialogFooter className="sm:justify-between">
             <Button
               variant="outline"
-              className="border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40"
+              className="border-border text-muted-foreground hover:bg-surface-raised/50 hover:border-primary/40"
               onClick={() => setDetailsOpen(false)}
             >
               Close
             </Button>
             <Button
-              className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold"
+              className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold"
               onClick={() => {
                 onEnroll(course.id);
                 setDetailsOpen(false);

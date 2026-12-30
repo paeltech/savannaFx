@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
+import { Colors, Palette, withAlpha } from '../../shared/constants/colors';
 import { 
   ChevronLeft, 
   Bell, 
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { Fonts } from '../constants/Typography';
 
 interface Feature {
   icon: typeof UserRound;
@@ -111,14 +112,14 @@ export default function OneOnOneScreen() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>One-on-One</Text>
           <TouchableOpacity 
             style={styles.notificationIcon}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
+            <Bell size={20} color={Colors.primary} strokeWidth={2} />
             {unreadCount > 0 && (
               <View style={styles.notificationBadge}>
                 <Text style={styles.notificationBadgeText}>
@@ -132,7 +133,7 @@ export default function OneOnOneScreen() {
         {/* Hero Section */}
         <View style={styles.heroCard}>
           <View style={styles.heroIcon}>
-            <UserRound size={32} color={'#000000'} strokeWidth={2} />
+            <UserRound size={32} color={Colors.primaryForeground} strokeWidth={2} />
           </View>
           <Text style={styles.heroTitle}>Personal Trading Coaching</Text>
           <Text style={styles.heroDescription}>
@@ -149,7 +150,7 @@ export default function OneOnOneScreen() {
               return (
                 <View key={index} style={styles.featureCard}>
                   <View style={styles.featureIconContainer}>
-                    <Icon size={22} color={Colors.gold} strokeWidth={2} />
+                    <Icon size={22} color={Colors.primary} strokeWidth={2} />
                   </View>
                   <Text style={styles.featureTitle}>{feature.title}</Text>
                   <Text style={styles.featureDescription}>{feature.description}</Text>
@@ -181,7 +182,7 @@ export default function OneOnOneScreen() {
               <View style={styles.packageDivider} />
               {pkg.features.map((feature, idx) => (
                 <View key={idx} style={styles.packageFeatureRow}>
-                  <CheckCircle2 size={16} color={Colors.gold} strokeWidth={2.5} />
+                  <CheckCircle2 size={16} color={Colors.primary} strokeWidth={2.5} />
                   <Text style={styles.packageFeatureText}>{feature}</Text>
                 </View>
               ))}
@@ -192,7 +193,7 @@ export default function OneOnOneScreen() {
                 ]}
                 onPress={() => handleExpressInterest(pkg.name)}
               >
-                <Text style={styles.bookButtonText}>Express interest · {pkg.name}</Text>
+                <Text style={[styles.bookButtonText, pkg.popular && { color: Colors.primaryForeground }]}>Express interest · {pkg.name}</Text>
               </TouchableOpacity>
             </View>
           ))}
@@ -205,7 +206,7 @@ export default function OneOnOneScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -225,25 +226,25 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
   },
   headerTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
   },
   notificationBadge: {
@@ -253,19 +254,19 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   heroCard: {
-    backgroundColor: '#EBEBEB',
+    backgroundColor: Palette.softWhite,
     borderRadius: 20,
     padding: 24,
     alignItems: 'center',
@@ -275,22 +276,22 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
   },
   heroTitle: {
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    color: '#000000',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
     textAlign: 'center',
     marginBottom: 8,
   },
   heroDescription: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: '#1A1A1A',
+    fontFamily: Fonts.regular,
+    color: Colors.primaryForeground,
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -299,8 +300,8 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 16,
   },
   featuresGrid: {
@@ -310,7 +311,7 @@ const styles = StyleSheet.create({
   },
   featureCard: {
     width: '48%',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -320,29 +321,29 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
+    backgroundColor: withAlpha(Colors.primary, 0.1),
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
   },
   featureTitle: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 4,
     textAlign: 'center',
   },
   featureDescription: {
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     textAlign: 'center',
     lineHeight: 16,
   },
   packageCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
@@ -350,43 +351,43 @@ const styles = StyleSheet.create({
   },
   packageCardPopular: {
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
   },
   popularBadge: {
     position: 'absolute',
     top: 16,
     right: 16,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   popularBadgeText: {
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
-    color: '#000000',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
   },
   packageName: {
     fontSize: 22,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 8,
   },
   packageDuration: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginBottom: 6,
   },
   packageSessions: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginBottom: 16,
   },
   packageDivider: {
     height: 1,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
     marginVertical: 16,
   },
   packageFeatureRow: {
@@ -397,23 +398,23 @@ const styles = StyleSheet.create({
   packageFeatureText: {
     flex: 1,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSecondary,
     marginLeft: 12,
   },
   bookButton: {
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: 8,
   },
   bookButtonPopular: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
   },
   bookButtonText: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
 });

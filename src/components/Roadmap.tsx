@@ -24,9 +24,9 @@ const Roadmap: React.FC<RoadmapProps> = ({ onOpenSignup }) => {
     <section className="py-12 sm:py-16 md:py-20 relative overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <ScrollReveal>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-heading text-white leading-tight">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-heading text-foreground leading-tight">
             Your Roadmap to{" "}
-            <span className="text-transparent font-heading bg-clip-text bg-gradient-to-r from-gold via-gold-light to-gold drop-shadow-[0_0_20px_rgba(244,196,100,0.4)]">
+            <span className="text-transparent font-heading bg-clip-text bg-gradient-to-r from-primary via-copper-light to-primary drop-shadow-[0_0_20px_rgba(196,159,140,0.4)]">
               Survival
             </span>
           </h2>
@@ -35,7 +35,7 @@ const Roadmap: React.FC<RoadmapProps> = ({ onOpenSignup }) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-gold/90 font-semibold mt-4 sm:mt-6 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto px-4"
+            className="text-primary/90 font-semibold mt-4 sm:mt-6 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto px-4"
           >
             Follow a disciplined, step-by-step path to survive and thrive in the markets.
           </motion.p>
@@ -43,7 +43,7 @@ const Roadmap: React.FC<RoadmapProps> = ({ onOpenSignup }) => {
 
         <div className="relative mt-10 sm:mt-12 md:mt-16">
           {/* Connecting line for desktop */}
-          <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-gold/30 to-transparent transform -translate-y-1/2" />
+          <div className="hidden lg:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary/30 to-transparent transform -translate-y-1/2" />
           
           <StaggerChildren className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
             {steps.map((s, index) => (
@@ -77,14 +77,14 @@ const Roadmap: React.FC<RoadmapProps> = ({ onOpenSignup }) => {
                       viewport={{ once: true }}
                       transition={{ delay: index * 0.15 + 0.3 }}
                     >
-                      <ArrowRight className="w-6 h-6 text-gold/40" />
+                      <ArrowRight className="w-6 h-6 text-primary/40" />
                     </motion.div>
                   </div>
                 )}
                 
-                <Card className="bg-nero border border-steel-wool/30 hover:border-gold/60 hover:shadow-xl hover:shadow-gold/20 transition-all duration-300 group relative overflow-hidden">
+                <Card className="bg-card border border-border/30 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 group relative overflow-hidden">
                   {/* Animated background glow */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-gold/0 via-gold/0 to-gold/0 group-hover:from-gold/10 group-hover:via-gold/5 group-hover:to-gold/10 transition-all duration-500 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/0 group-hover:from-primary/10 group-hover:via-primary/5 group-hover:to-primary/10 transition-all duration-500 pointer-events-none" />
                   
                   <CardHeader className="pb-3 sm:pb-4 relative z-10">
                     <motion.div 
@@ -92,7 +92,7 @@ const Roadmap: React.FC<RoadmapProps> = ({ onOpenSignup }) => {
                       whileHover={{ scale: 1.1, rotate: [0, -5, 5, 0] }}
                       transition={{ duration: 0.3 }}
                     >
-                      <div className="text-3xl sm:text-4xl font-extrabold text-gold mb-2 font-heading relative">
+                      <div className="text-3xl sm:text-4xl font-extrabold text-primary mb-2 font-heading relative">
                         {s.number}
                         <motion.div
                           className="absolute -top-1 -right-1"
@@ -106,17 +106,17 @@ const Roadmap: React.FC<RoadmapProps> = ({ onOpenSignup }) => {
                             delay: index * 0.2
                           }}
                         >
-                          <CheckCircle2 className="w-4 h-4 text-gold" />
+                          <CheckCircle2 className="w-4 h-4 text-primary" />
                         </motion.div>
                       </div>
                     </motion.div>
-                    <CardTitle className="text-white text-base sm:text-lg group-hover:text-gold transition-colors duration-300">
+                    <CardTitle className="text-foreground text-base sm:text-lg group-hover:text-primary transition-colors duration-300">
                       {s.title}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="relative z-10">
                     <motion.div 
-                      className="text-xs tracking-widest text-rainy-grey opacity-80 group-hover:opacity-100 group-hover:text-gold/80 transition-all duration-300"
+                      className="text-xs tracking-widest text-muted-foreground opacity-80 group-hover:opacity-100 group-hover:text-primary/80 transition-all duration-300"
                       whileHover={{ scale: 1.05 }}
                     >
                       {s.subtitle}
@@ -132,7 +132,7 @@ const Roadmap: React.FC<RoadmapProps> = ({ onOpenSignup }) => {
           <div className="mt-8 sm:mt-12">
             <Button 
               onClick={onOpenSignup}
-              className="bg-gradient-to-r from-gold via-gold-light to-gold text-cursed-black rounded-full px-8 sm:px-10 py-6 sm:py-7 font-extrabold hover:shadow-[0_0_40px_rgba(244,196,100,0.6)] hover:shadow-gold/50 transition-all duration-300 min-h-[64px] text-base sm:text-lg group relative overflow-hidden border-2 border-gold/30"
+              className="bg-gradient-to-r from-primary via-copper-light to-primary text-primary-foreground rounded-full px-8 sm:px-10 py-6 sm:py-7 font-extrabold hover:shadow-[0_0_40px_rgba(196,159,140,0.6)] hover:shadow-primary/50 transition-all duration-300 min-h-[64px] text-base sm:text-lg group relative overflow-hidden border-2 border-primary/30"
               asChild
             >
               <motion.button
@@ -144,7 +144,7 @@ const Roadmap: React.FC<RoadmapProps> = ({ onOpenSignup }) => {
                   <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-2" />
                 </span>
                 <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-gold-light via-gold to-gold-light"
+                  className="absolute inset-0 bg-gradient-to-r from-copper-light via-primary to-copper-light"
                   initial={{ x: "-100%" }}
                   whileHover={{ x: 0 }}
                   transition={{ duration: 0.4 }}

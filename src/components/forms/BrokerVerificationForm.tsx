@@ -62,7 +62,7 @@ const BrokerVerificationForm: React.FC<{ onSubmitted?: () => void }> = ({ onSubm
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="you@example.com" className="bg-nero border-steel-wool text-white" {...field} />
+                <Input placeholder="you@example.com" className="bg-card border-border text-foreground" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -76,7 +76,7 @@ const BrokerVerificationForm: React.FC<{ onSubmitted?: () => void }> = ({ onSubm
               <FormItem>
                 <FormLabel>Broker Account ID (optional)</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g., 12345678" className="bg-slate-900/60 border-slate-800 text-slate-200" {...field} />
+                  <Input placeholder="e.g., 12345678" className="bg-card/60 border-border text-foreground" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -89,7 +89,7 @@ const BrokerVerificationForm: React.FC<{ onSubmitted?: () => void }> = ({ onSubm
               <FormItem>
                 <FormLabel>Telegram Username (optional)</FormLabel>
                 <FormControl>
-                  <Input placeholder="@yourhandle" className="bg-slate-900/60 border-slate-800 text-slate-200" {...field} />
+                  <Input placeholder="@yourhandle" className="bg-card/60 border-border text-foreground" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -97,7 +97,7 @@ const BrokerVerificationForm: React.FC<{ onSubmitted?: () => void }> = ({ onSubm
           />
         </div>
         <div className="flex justify-end">
-          <Button type="submit" className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold">
+          <Button type="submit" className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold">
             Submit Verification
           </Button>
         </div>

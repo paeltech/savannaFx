@@ -10,14 +10,14 @@ import Galaxy from "./Galaxy";
 
 const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({ onOpenMenu, onOpenSignup }) => {
   return (
-    <section className="relative min-h-screen flex items-center bg-black overflow-hidden">
+    <section className="relative min-h-screen flex items-center bg-background overflow-hidden">
       <Galaxy 
         mouseRepulsion={true}
         mouseInteraction={true}
         density={0.3}
         speed={0.2}
         glowIntensity={0.2}
-        saturation={0.8}
+        saturation={0}
         hueShift={240}
         transparent={true}
       />
@@ -52,9 +52,9 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
                     ease: "linear"
                   }}
                 >
-                  <Sparkles className="w-4 h-4 text-gold" />
+                  <Sparkles className="w-4 h-4 text-primary" />
                 </motion.div>
-                <span className="text-gold/80 text-xs font-medium tracking-wider uppercase">Welcome to the Savanna</span>
+                <span className="text-primary/80 text-xs font-medium tracking-wider uppercase">Welcome to the Savanna</span>
               </motion.div>
 
               <motion.h1
@@ -62,10 +62,10 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
                 animate="visible"
                 variants={fadeInUp}
                 transition={{ ...defaultTransition, delay: 0.2 }}
-                className="text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white leading-[1.1] tracking-tight font-heading"
+                className="text-4xl lg:text-5xl xl:text-6xl font-extrabold text-foreground leading-[1.1] tracking-tight font-heading"
               >
                 <span className="block mb-0">
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold via-gold-light to-gold font-heading drop-shadow-[0_0_30px_rgba(244,196,100,0.5)] leading-none">
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-copper-light to-primary font-heading drop-shadow-[0_0_30px_rgba(196,159,140,0.5)] leading-none">
                     Train like a predator.
                   </span>
                 </span>
@@ -75,7 +75,7 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
                     typingSpeed={100}
                     deletingSpeed={50}
                     pauseDuration={2000}
-                    className="text-white font-heading text-4xl lg:text-5xl xl:text-6xl drop-shadow-[0_0_20px_rgba(255,255,255,0.3)] leading-none"
+                    className="text-foreground font-heading text-4xl lg:text-5xl xl:text-6xl drop-shadow-[0_0_20px_rgba(239,239,239,0.3)] leading-none"
                   />
                 </span>
               </motion.h1>
@@ -85,7 +85,7 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
                 animate="visible"
                 variants={fadeInUp}
                 transition={{ ...defaultTransition, delay: 0.4 }}
-                className="text-lg lg:text-xl font-semibold text-white/60 max-w-2xl leading-relaxed mt-3"
+                className="text-lg lg:text-xl font-semibold text-foreground/60 max-w-2xl leading-relaxed mt-3"
               >
                 The savanna is vast, harsh, and unforgiving — only the disciplined, adaptive, and patient thrive. SavannaFX empowers you to survive and thrive in the savanna we call market.
               </motion.p>
@@ -99,7 +99,7 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
               >
                 <Button 
                   onClick={onOpenSignup}
-                  className="group bg-gradient-to-r from-gold via-gold-light to-gold text-cursed-black font-extrabold px-8 lg:px-12 py-4 lg:py-4 text-base lg:text-lg rounded-full transition-all duration-300 shadow-2xl hover:shadow-[0_0_40px_rgba(244,196,100,0.6)] hover:shadow-gold/50 flex items-center justify-center gap-3 min-h-[56px] lg:min-h-[64px] relative overflow-hidden border-2 border-gold/30"
+                  className="group bg-gradient-to-r from-primary via-copper-light to-primary text-primary-foreground font-extrabold px-8 lg:px-12 py-4 lg:py-4 text-base lg:text-lg rounded-full transition-all duration-300 shadow-2xl hover:shadow-[0_0_40px_rgba(196,159,140,0.6)] hover:shadow-primary/50 flex items-center justify-center gap-3 min-h-[56px] lg:min-h-[64px] relative overflow-hidden border-2 border-primary/30"
                   asChild
                 >
                   <motion.button
@@ -111,7 +111,7 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
                       <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-2" />
                     </span>
                     <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-gold-light via-gold to-gold-light"
+                      className="absolute inset-0 bg-gradient-to-r from-copper-light via-primary to-copper-light"
                       initial={{ x: "-100%" }}
                       whileHover={{ x: 0 }}
                       transition={{ duration: 0.4 }}
@@ -143,7 +143,7 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
                 style={{ maxHeight: '75vh', display: 'block', borderRadius: '1rem' }}
               />
               {/* Overlay gradient for better text contrast if needed */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none rounded-2xl" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent pointer-events-none rounded-2xl" />
             </motion.div>
           </motion.div>
         </div>
@@ -179,24 +179,24 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
                 ease: "linear"
               }}
             >
-              <Sparkles className="w-4 h-4 text-gold" />
+              <Sparkles className="w-4 h-4 text-primary" />
             </motion.div>
-            <span className="text-gold/80 text-xs font-medium tracking-wider uppercase">Welcome to the Savanna</span>
+            <span className="text-primary/80 text-xs font-medium tracking-wider uppercase">Welcome to the Savanna</span>
           </motion.div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight tracking-tight font-heading px-2">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-foreground leading-tight tracking-tight font-heading px-2">
             <span className="block">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold via-gold-light to-gold font-heading drop-shadow-[0_0_20px_rgba(244,196,100,0.4)] leading-none">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-copper-light to-primary font-heading drop-shadow-[0_0_20px_rgba(196,159,140,0.4)] leading-none">
                 Train like a predator.
               </span>
             </span>
-            <span className="block -mt-1 text-white font-heading drop-shadow-[0_0_15px_rgba(255,255,255,0.2)] leading-none">Trade with patience.</span>
+            <span className="block -mt-1 text-foreground font-heading drop-shadow-[0_0_15px_rgba(239,239,239,0.2)] leading-none">Trade with patience.</span>
             <TypewriterText
               texts={["Survive the markets", "Profit consistently.", "Win the game."]}
               typingSpeed={100}
               deletingSpeed={50}
               pauseDuration={2000}
-              className="text-white font-heading text-4xl sm:text-5xl md:text-6xl drop-shadow-[0_0_15px_rgba(255,255,255,0.2)] -mt-2 leading-none"
+              className="text-foreground font-heading text-4xl sm:text-5xl md:text-6xl drop-shadow-[0_0_15px_rgba(239,239,239,0.2)] -mt-2 leading-none"
             />
           </h1>
           
@@ -204,7 +204,7 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.5 }}
-            className="text-base sm:text-lg md:text-xl font-semibold text-gold/90 leading-relaxed px-4"
+            className="text-base sm:text-lg md:text-xl font-semibold text-primary/90 leading-relaxed px-4"
           >
             SavannaFX helps you build discipline, timing, and awareness to survive and thrive in the markets.
           </motion.p>
@@ -212,7 +212,7 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
           <div className="flex justify-center pt-3 sm:pt-4">
             <Button 
               onClick={onOpenSignup}
-              className="group bg-gradient-to-r from-gold via-gold-light to-gold text-cursed-black font-extrabold px-8 sm:px-10 py-2 sm:py-2 text-base sm:text-lg rounded-full transition-all duration-300 shadow-2xl hover:shadow-[0_0_35px_rgba(244,196,100,0.6)] hover:shadow-gold/50 flex items-center justify-center gap-2 min-h-[56px] sm:min-h-[64px] w-full max-w-sm mx-auto relative overflow-hidden border-2 border-gold/30"
+              className="group bg-gradient-to-r from-primary via-copper-light to-primary text-primary-foreground font-extrabold px-8 sm:px-10 py-2 sm:py-2 text-base sm:text-lg rounded-full transition-all duration-300 shadow-2xl hover:shadow-[0_0_35px_rgba(196,159,140,0.6)] hover:shadow-primary/50 flex items-center justify-center gap-2 min-h-[56px] sm:min-h-[64px] w-full max-w-sm mx-auto relative overflow-hidden border-2 border-primary/30"
               asChild
             >
               <motion.button
@@ -224,7 +224,7 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
                   <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-2" />
                 </span>
                 <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-gold-light via-gold to-gold-light"
+                  className="absolute inset-0 bg-gradient-to-r from-copper-light via-primary to-copper-light"
                   initial={{ x: "-100%" }}
                   whileHover={{ x: 0 }}
                   transition={{ duration: 0.4 }}
@@ -245,12 +245,12 @@ const Hero: React.FC<{ onOpenMenu: () => void; onOpenSignup?: () => void }> = ({
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          className="w-6 h-10 border-2 border-gold/40 rounded-full flex justify-center backdrop-blur-sm bg-black/20"
+          className="w-6 h-10 border-2 border-primary/40 rounded-full flex justify-center backdrop-blur-sm bg-background/20"
         >
           <motion.div
             animate={{ y: [0, 12, 0] }}
             transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-            className="w-1.5 h-3 bg-gold rounded-full mt-2"
+            className="w-1.5 h-3 bg-primary rounded-full mt-2"
           />
         </motion.div>
       </motion.div>

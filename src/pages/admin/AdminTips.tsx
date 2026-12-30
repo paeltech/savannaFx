@@ -180,19 +180,19 @@ const AdminTips: React.FC = () => {
         <SavannaCard className="mb-6">
           <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-lg bg-nero flex items-center justify-center border border-steel-wool">
-                <Lightbulb className="text-gold" size={24} />
+              <div className="w-12 h-12 rounded-lg bg-card flex items-center justify-center border border-border">
+                <Lightbulb className="text-primary" size={24} />
               </div>
               <div>
-                <CardTitle className="text-white text-xl">Tips & Quotes</CardTitle>
-                <p className="text-rainy-grey text-sm mt-1">
+                <CardTitle className="text-foreground text-xl">Tips & Quotes</CardTitle>
+                <p className="text-muted-foreground text-sm mt-1">
                   Content shown in the mobile app and rotated for daily tip notifications.
                 </p>
               </div>
             </div>
             <Button
               onClick={openCreate}
-              className="bg-gold text-cursed-black hover:bg-gold/90 shrink-0"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 shrink-0"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add tip / quote
@@ -204,16 +204,16 @@ const AdminTips: React.FC = () => {
           <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col lg:flex-row gap-4 mb-6">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-rainy-grey" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search title or body..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 bg-cursed-black border-steel-wool text-white"
+                  className="pl-9 bg-background border-border text-foreground"
                 />
               </div>
               <Select value={kindFilter} onValueChange={setKindFilter}>
-                <SelectTrigger className="w-full lg:w-44 bg-cursed-black border-steel-wool text-white">
+                <SelectTrigger className="w-full lg:w-44 bg-background border-border text-foreground">
                   <SelectValue placeholder="Kind" />
                 </SelectTrigger>
                 <SelectContent>
@@ -223,7 +223,7 @@ const AdminTips: React.FC = () => {
                 </SelectContent>
               </Select>
               <Select value={activeFilter} onValueChange={setActiveFilter}>
-                <SelectTrigger className="w-full lg:w-44 bg-cursed-black border-steel-wool text-white">
+                <SelectTrigger className="w-full lg:w-44 bg-background border-border text-foreground">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -235,60 +235,60 @@ const AdminTips: React.FC = () => {
             </div>
 
             {isLoading ? (
-              <p className="text-rainy-grey py-8 text-center">Loading…</p>
+              <p className="text-muted-foreground py-8 text-center">Loading…</p>
             ) : filtered.length === 0 ? (
-              <p className="text-rainy-grey py-8 text-center">No tips match your filters.</p>
+              <p className="text-muted-foreground py-8 text-center">No tips match your filters.</p>
             ) : (
-              <div className="rounded-lg border border-steel-wool overflow-x-auto">
+              <div className="rounded-lg border border-border overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-steel-wool hover:bg-transparent">
-                      <TableHead className="text-rainy-grey">Order</TableHead>
-                      <TableHead className="text-rainy-grey">Kind</TableHead>
-                      <TableHead className="text-rainy-grey">Title</TableHead>
-                      <TableHead className="text-rainy-grey max-w-md">Preview</TableHead>
-                      <TableHead className="text-rainy-grey">Status</TableHead>
-                      <TableHead className="text-rainy-grey">Created</TableHead>
-                      <TableHead className="text-rainy-grey text-right">Actions</TableHead>
+                    <TableRow className="border-border hover:bg-transparent">
+                      <TableHead className="text-muted-foreground">Order</TableHead>
+                      <TableHead className="text-muted-foreground">Kind</TableHead>
+                      <TableHead className="text-muted-foreground">Title</TableHead>
+                      <TableHead className="text-muted-foreground max-w-md">Preview</TableHead>
+                      <TableHead className="text-muted-foreground">Status</TableHead>
+                      <TableHead className="text-muted-foreground">Created</TableHead>
+                      <TableHead className="text-muted-foreground text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filtered.map((tip) => (
-                      <TableRow key={tip.id} className="border-steel-wool">
-                        <TableCell className="text-white font-mono text-sm">{tip.sort_order}</TableCell>
+                      <TableRow key={tip.id} className="border-border">
+                        <TableCell className="text-foreground font-mono text-sm">{tip.sort_order}</TableCell>
                         <TableCell>
                           <Badge
                             variant="outline"
                             className={
                               tip.content_kind === "quote"
-                                ? "border-purple-400 text-purple-300"
-                                : "border-gold text-gold"
+                                ? "border-info text-info"
+                                : "border-primary text-primary"
                             }
                           >
                             {tip.content_kind}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-white font-medium max-w-[200px] truncate">
+                        <TableCell className="text-foreground font-medium max-w-[200px] truncate">
                           {tip.title}
                         </TableCell>
-                        <TableCell className="text-rainy-grey text-sm max-w-md truncate">
+                        <TableCell className="text-muted-foreground text-sm max-w-md truncate">
                           {tip.body}
                         </TableCell>
                         <TableCell>
                           {tip.active ? (
-                            <Badge className="bg-green-700 text-white">Active</Badge>
+                            <Badge className="bg-gain text-gain-foreground">Active</Badge>
                           ) : (
-                            <Badge className="bg-steel-wool text-white">Inactive</Badge>
+                            <Badge className="bg-muted text-foreground">Inactive</Badge>
                           )}
                         </TableCell>
-                        <TableCell className="text-rainy-grey text-sm whitespace-nowrap">
+                        <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
                           {format(new Date(tip.created_at), "MMM d, yyyy")}
                         </TableCell>
                         <TableCell className="text-right">
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="text-gold hover:text-gold hover:bg-nero"
+                            className="text-primary hover:text-primary hover:bg-surface-raised"
                             onClick={() => openEdit(tip)}
                             aria-label="Edit"
                           >
@@ -297,7 +297,7 @@ const AdminTips: React.FC = () => {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="text-red-400 hover:text-red-300 hover:bg-nero"
+                            className="text-loss hover:text-loss/80 hover:bg-surface-raised"
                             onClick={() => {
                               if (
                                 window.confirm(
@@ -322,10 +322,10 @@ const AdminTips: React.FC = () => {
         </SavannaCard>
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="bg-nero border-steel-wool text-white max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogContent className="bg-card border-border text-foreground max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editing ? "Edit tip / quote" : "New tip / quote"}</DialogTitle>
-              <DialogDescription className="text-rainy-grey">
+              <DialogDescription className="text-muted-foreground">
                 Inactive items are hidden from the app but remain in the database.
               </DialogDescription>
             </DialogHeader>
@@ -336,7 +336,7 @@ const AdminTips: React.FC = () => {
                   id="tip-title"
                   value={form.title}
                   onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                  className="bg-cursed-black border-steel-wool text-white"
+                  className="bg-background border-border text-foreground"
                   placeholder="Short headline"
                 />
               </div>
@@ -346,7 +346,7 @@ const AdminTips: React.FC = () => {
                   id="tip-body"
                   value={form.body}
                   onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
-                  className="bg-cursed-black border-steel-wool text-white min-h-[140px]"
+                  className="bg-background border-border text-foreground min-h-[140px]"
                   placeholder="Full tip or quote text"
                 />
               </div>
@@ -359,7 +359,7 @@ const AdminTips: React.FC = () => {
                       setForm((f) => ({ ...f, content_kind: v as TradingTipContentKind }))
                     }
                   >
-                    <SelectTrigger className="bg-cursed-black border-steel-wool text-white">
+                    <SelectTrigger className="bg-background border-border text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -377,7 +377,7 @@ const AdminTips: React.FC = () => {
                     onChange={(e) =>
                       setForm((f) => ({ ...f, sort_order: parseInt(e.target.value, 10) || 0 }))
                     }
-                    className="bg-cursed-black border-steel-wool text-white"
+                    className="bg-background border-border text-foreground"
                   />
                 </div>
               </div>
@@ -395,7 +395,7 @@ const AdminTips: React.FC = () => {
             <DialogFooter className="gap-2 sm:gap-0">
               <Button
                 variant="outline"
-                className="border-steel-wool text-white hover:bg-cursed-black"
+                className="border-border text-foreground hover:bg-background"
                 onClick={() => {
                   setDialogOpen(false);
                   setEditing(null);
@@ -407,7 +407,7 @@ const AdminTips: React.FC = () => {
               <Button
                 onClick={handleSave}
                 disabled={saveMutation.isPending}
-                className="bg-gold text-cursed-black hover:bg-gold/90"
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 {saveMutation.isPending ? "Saving…" : "Save"}
               </Button>

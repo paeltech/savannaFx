@@ -5,6 +5,7 @@ import { Colors } from '../../shared/constants/colors';
 import { ChevronLeft, Bell, Search, GraduationCap, Clock, BookOpen } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { Fonts } from '../constants/Typography';
 
 interface Course {
   id: string;
@@ -61,14 +62,14 @@ export default function AcademyScreen() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Academy</Text>
           <TouchableOpacity 
             style={styles.notificationIcon}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
+            <Bell size={20} color={Colors.primary} strokeWidth={2} />
             {unreadCount > 0 && (
               <View style={styles.notificationBadge}>
                 <Text style={styles.notificationBadgeText}>
@@ -81,14 +82,14 @@ export default function AcademyScreen() {
 
         {/* Search */}
         <View style={styles.searchContainer}>
-          <Search size={18} color="#A0A0A0" strokeWidth={2} />
+          <Search size={18} color={Colors.mutedForeground} strokeWidth={2} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search courses..."
-            placeholderTextColor="#A0A0A0"
+            placeholderTextColor={Colors.mutedForeground}
             value={searchQuery}
             onChangeText={setSearchQuery}
-            selectionColor={Colors.gold}
+            selectionColor={Colors.primary}
           />
         </View>
 
@@ -125,7 +126,7 @@ export default function AcademyScreen() {
           {filteredCourses.map((course) => (
             <View key={course.id} style={styles.courseCard}>
               <View style={styles.courseImage}>
-                <GraduationCap size={48} color={Colors.rainyGrey} strokeWidth={2} />
+                <GraduationCap size={48} color={Colors.mutedForeground} strokeWidth={2} />
               </View>
               <View style={styles.courseContent}>
                 <View style={styles.courseBadgeRow}>
@@ -141,11 +142,11 @@ export default function AcademyScreen() {
                 <Text style={styles.courseDescription}>{course.description}</Text>
                 <View style={styles.courseMetaRow}>
                   <View style={styles.courseMeta}>
-                    <BookOpen size={14} color="#A0A0A0" strokeWidth={2} />
+                    <BookOpen size={14} color={Colors.mutedForeground} strokeWidth={2} />
                     <Text style={styles.courseMetaText}>{course.lessonsCount} lessons</Text>
                   </View>
                   <View style={styles.courseMeta}>
-                    <Clock size={14} color="#A0A0A0" strokeWidth={2} />
+                    <Clock size={14} color={Colors.mutedForeground} strokeWidth={2} />
                     <Text style={styles.courseMetaText}>{course.durationMinutes}h</Text>
                   </View>
                 </View>
@@ -153,7 +154,7 @@ export default function AcademyScreen() {
                   style={styles.enrollButton}
                   onPress={() => handleEnroll(course)}
                 >
-                  <GraduationCap size={18} color="#FFFFFF" strokeWidth={2} />
+                  <GraduationCap size={18} color={Colors.primaryForeground} strokeWidth={2} />
                   <Text style={styles.enrollButtonText}>Start course</Text>
                 </TouchableOpacity>
               </View>
@@ -163,7 +164,7 @@ export default function AcademyScreen() {
 
         {filteredCourses.length === 0 && (
           <View style={styles.emptyState}>
-            <GraduationCap size={48} color={Colors.rainyGrey} />
+            <GraduationCap size={48} color={Colors.mutedForeground} />
             <Text style={styles.emptyStateText}>No courses found</Text>
           </View>
         )}
@@ -175,7 +176,7 @@ export default function AcademyScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -195,25 +196,25 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
   },
   headerTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
   },
   notificationBadge: {
@@ -223,21 +224,21 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -247,8 +248,8 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 12,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: '#FFFFFF',
+    fontFamily: Fonts.regular,
+    color: Colors.foreground,
   },
   filterContainer: {
     flexDirection: 'row',
@@ -258,25 +259,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     marginRight: 8,
   },
   filterPillActive: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
   },
   filterPillText: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
   },
   filterPillTextActive: {
-    color: '#000000',
+    color: Colors.primaryForeground,
   },
   courseList: {
     marginTop: 8,
   },
   courseCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     marginBottom: 16,
     overflow: 'hidden',
@@ -284,7 +285,7 @@ const styles = StyleSheet.create({
   courseImage: {
     width: '100%',
     height: 180,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -303,33 +304,33 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   levelBadgeBeginner: {
-    backgroundColor: '#22C55E',
+    backgroundColor: Colors.gain,
   },
   levelBadgeAdvanced: {
-    backgroundColor: '#FF4444',
+    backgroundColor: Colors.loss,
   },
   levelBadgeText: {
     fontSize: 11,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.statusForeground,
     textTransform: 'uppercase',
   },
   courseTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 4,
   },
   courseAuthor: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginBottom: 8,
   },
   courseDescription: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSecondary,
     lineHeight: 20,
     marginBottom: 12,
   },
@@ -344,22 +345,22 @@ const styles = StyleSheet.create({
   },
   courseMetaText: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginLeft: 6,
   },
   enrollButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingVertical: 12,
   },
   enrollButtonText: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
     marginLeft: 8,
   },
   emptyState: {
@@ -369,8 +370,8 @@ const styles = StyleSheet.create({
   },
   emptyStateText: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginTop: 16,
   },
 });

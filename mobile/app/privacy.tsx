@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../../shared/constants/colors';
 import { ChevronLeft, Shield } from 'lucide-react-native';
 import { router } from 'expo-router';
+import { Fonts } from '../constants/Typography';
 
 export default function PrivacyScreen() {
   return (
@@ -14,7 +15,7 @@ export default function PrivacyScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
+          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Privacy Policy</Text>
         <View style={styles.headerPlaceholder} />
@@ -26,7 +27,7 @@ export default function PrivacyScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.iconContainer}>
-          <Shield size={48} color={Colors.gold} strokeWidth={1.5} />
+          <Shield size={48} color={Colors.primary} strokeWidth={1.5} />
         </View>
 
         <Text style={styles.lastUpdated}>Last updated: January 15, 2026</Text>
@@ -142,7 +143,7 @@ export default function PrivacyScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -151,15 +152,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
+    borderBottomColor: Colors.border,
   },
   backButton: {
     padding: 8,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   headerPlaceholder: {
     width: 40,
@@ -177,80 +178,80 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   lastUpdated: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     marginBottom: 24,
   },
   introText: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 24,
     marginBottom: 24,
     textAlign: 'center',
   },
   sectionTitle: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginTop: 24,
     marginBottom: 12,
   },
   subsectionTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     marginTop: 16,
     marginBottom: 8,
   },
   paragraph: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 22,
     marginBottom: 12,
   },
   bulletPoint: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 22,
     marginBottom: 6,
     paddingLeft: 10,
   },
   securityBox: {
-    backgroundColor: '#1A2A1A',
+    backgroundColor: Colors.gainMuted,
     borderLeftWidth: 3,
-    borderLeftColor: '#22C55E',
+    borderLeftColor: Colors.gain,
     borderRadius: 8,
     padding: 16,
     marginVertical: 12,
   },
   securityText: {
-    color: '#22C55E',
+    color: Colors.gain,
     fontSize: 13,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     lineHeight: 20,
   },
   contactInfo: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 14,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     marginBottom: 4,
   },
   footer: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     marginTop: 32,
     marginBottom: 20,
   },
   footerText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
     textAlign: 'center',
   },

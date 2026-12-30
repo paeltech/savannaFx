@@ -106,10 +106,10 @@ const AdminEnquiries: React.FC = () => {
 
   const getStatusBadge = (status: Enquiry["status"]) => {
     const variants: Record<Enquiry["status"], { label: string; className: string }> = {
-      pending: { label: "Pending", className: "bg-yellow-600 text-white" },
-      in_progress: { label: "In Progress", className: "bg-blue-600 text-white" },
-      resolved: { label: "Resolved", className: "bg-green-600 text-white" },
-      closed: { label: "Closed", className: "bg-gray-600 text-white" },
+      pending: { label: "Pending", className: "bg-warning text-warning-foreground" },
+      in_progress: { label: "In Progress", className: "bg-info text-info-foreground" },
+      resolved: { label: "Resolved", className: "bg-gain text-gain-foreground" },
+      closed: { label: "Closed", className: "bg-muted text-foreground" },
     };
     const variant = variants[status];
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -136,10 +136,10 @@ const AdminEnquiries: React.FC = () => {
         <SavannaCard className="mb-6">
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <MessageSquare className="text-gold" size={24} />
+              <MessageSquare className="text-primary" size={24} />
               <div>
-                <h1 className="text-2xl font-semibold text-white">Manage Enquiries</h1>
-                <p className="text-rainy-grey text-sm mt-1">
+                <h1 className="text-2xl font-semibold text-foreground">Manage Enquiries</h1>
+                <p className="text-muted-foreground text-sm mt-1">
                   View and manage all user enquiries and support requests
                 </p>
               </div>
@@ -147,16 +147,16 @@ const AdminEnquiries: React.FC = () => {
 
             <div className="flex flex-col sm:flex-row gap-4 mt-6">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-rainy-grey" size={18} />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
                 <Input
                   placeholder="Search by name, email, subject..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-nero border-steel-wool text-white">
+                <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
                   <Filter className="mr-2 h-4 w-4" />
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -175,34 +175,34 @@ const AdminEnquiries: React.FC = () => {
         <SavannaCard>
           <CardContent className="p-0">
             {isLoading ? (
-              <div className="p-8 text-center text-rainy-grey">Loading...</div>
+              <div className="p-8 text-center text-muted-foreground">Loading...</div>
             ) : filteredEnquiries?.length === 0 ? (
-              <div className="p-8 text-center text-rainy-grey">No enquiries found</div>
+              <div className="p-8 text-center text-muted-foreground">No enquiries found</div>
             ) : (
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-steel-wool hover:bg-nero/50">
-                      <TableHead className="text-white">Name</TableHead>
-                      <TableHead className="text-white">Email</TableHead>
-                      <TableHead className="text-white">Type</TableHead>
-                      <TableHead className="text-white">Subject</TableHead>
-                      <TableHead className="text-white">Status</TableHead>
-                      <TableHead className="text-white">Date</TableHead>
-                      <TableHead className="text-white">Actions</TableHead>
+                    <TableRow className="border-border hover:bg-surface-raised/50">
+                      <TableHead className="text-foreground">Name</TableHead>
+                      <TableHead className="text-foreground">Email</TableHead>
+                      <TableHead className="text-foreground">Type</TableHead>
+                      <TableHead className="text-foreground">Subject</TableHead>
+                      <TableHead className="text-foreground">Status</TableHead>
+                      <TableHead className="text-foreground">Date</TableHead>
+                      <TableHead className="text-foreground">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredEnquiries?.map((enquiry) => (
-                      <TableRow key={enquiry.id} className="border-steel-wool hover:bg-nero/50">
-                        <TableCell className="text-rainy-grey">{enquiry.name}</TableCell>
-                        <TableCell className="text-rainy-grey">{enquiry.email}</TableCell>
-                        <TableCell className="text-rainy-grey">
+                      <TableRow key={enquiry.id} className="border-border hover:bg-surface-raised/50">
+                        <TableCell className="text-muted-foreground">{enquiry.name}</TableCell>
+                        <TableCell className="text-muted-foreground">{enquiry.email}</TableCell>
+                        <TableCell className="text-muted-foreground">
                           {getTypeLabel(enquiry.enquiry_type)}
                         </TableCell>
-                        <TableCell className="text-white font-medium">{enquiry.subject}</TableCell>
+                        <TableCell className="text-foreground font-medium">{enquiry.subject}</TableCell>
                         <TableCell>{getStatusBadge(enquiry.status)}</TableCell>
-                        <TableCell className="text-rainy-grey">
+                        <TableCell className="text-muted-foreground">
                           {format(new Date(enquiry.created_at), "MMM dd, yyyy")}
                         </TableCell>
                         <TableCell>
@@ -214,7 +214,7 @@ const AdminEnquiries: React.FC = () => {
                                 setSelectedEnquiry(enquiry);
                                 setIsDialogOpen(true);
                               }}
-                              className="text-gold hover:text-gold-dark"
+                              className="text-primary hover:text-primary-hover"
                             >
                               <Eye size={16} />
                             </Button>
@@ -228,7 +228,7 @@ const AdminEnquiries: React.FC = () => {
                                     status: "resolved",
                                   })
                                 }
-                                className="text-green-500 hover:text-green-400"
+                                className="text-gain hover:text-gain/80"
                               >
                                 <CheckCircle2 size={16} />
                               </Button>
@@ -243,7 +243,7 @@ const AdminEnquiries: React.FC = () => {
                                     status: "closed",
                                   })
                                 }
-                                className="text-gray-500 hover:text-gray-400"
+                                className="text-foreground-subtle hover:text-foreground"
                               >
                                 <XCircle size={16} />
                               </Button>
@@ -260,10 +260,10 @@ const AdminEnquiries: React.FC = () => {
         </SavannaCard>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="bg-black border-steel-wool text-white max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogContent className="bg-background border-border text-foreground max-w-2xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-white">Enquiry Details</DialogTitle>
-              <DialogDescription className="text-rainy-grey">
+              <DialogTitle className="text-foreground">Enquiry Details</DialogTitle>
+              <DialogDescription className="text-muted-foreground">
                 Full details of the enquiry
               </DialogDescription>
             </DialogHeader>
@@ -271,39 +271,39 @@ const AdminEnquiries: React.FC = () => {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-rainy-grey text-sm">Name</label>
-                    <p className="text-white">{selectedEnquiry.name}</p>
+                    <label className="text-muted-foreground text-sm">Name</label>
+                    <p className="text-foreground">{selectedEnquiry.name}</p>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Email</label>
-                    <p className="text-white">{selectedEnquiry.email}</p>
+                    <label className="text-muted-foreground text-sm">Email</label>
+                    <p className="text-foreground">{selectedEnquiry.email}</p>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Phone</label>
-                    <p className="text-white">{selectedEnquiry.phone || "N/A"}</p>
+                    <label className="text-muted-foreground text-sm">Phone</label>
+                    <p className="text-foreground">{selectedEnquiry.phone || "N/A"}</p>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Type</label>
-                    <p className="text-white">{getTypeLabel(selectedEnquiry.enquiry_type)}</p>
+                    <label className="text-muted-foreground text-sm">Type</label>
+                    <p className="text-foreground">{getTypeLabel(selectedEnquiry.enquiry_type)}</p>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Status</label>
+                    <label className="text-muted-foreground text-sm">Status</label>
                     <div className="mt-1">{getStatusBadge(selectedEnquiry.status)}</div>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Date</label>
-                    <p className="text-white">
+                    <label className="text-muted-foreground text-sm">Date</label>
+                    <p className="text-foreground">
                       {format(new Date(selectedEnquiry.created_at), "MMM dd, yyyy HH:mm")}
                     </p>
                   </div>
                 </div>
                 <div>
-                  <label className="text-rainy-grey text-sm">Subject</label>
-                  <p className="text-white font-medium">{selectedEnquiry.subject}</p>
+                  <label className="text-muted-foreground text-sm">Subject</label>
+                  <p className="text-foreground font-medium">{selectedEnquiry.subject}</p>
                 </div>
                 <div>
-                  <label className="text-rainy-grey text-sm">Message</label>
-                  <p className="text-white whitespace-pre-wrap bg-nero p-4 rounded-lg mt-1">
+                  <label className="text-muted-foreground text-sm">Message</label>
+                  <p className="text-foreground whitespace-pre-wrap bg-card p-4 rounded-lg mt-1">
                     {selectedEnquiry.message}
                   </p>
                 </div>
@@ -317,7 +317,7 @@ const AdminEnquiries: React.FC = () => {
                       })
                     }
                   >
-                    <SelectTrigger className="bg-nero border-steel-wool text-white">
+                    <SelectTrigger className="bg-card border-border text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -334,7 +334,7 @@ const AdminEnquiries: React.FC = () => {
               <Button
                 variant="outline"
                 onClick={() => setIsDialogOpen(false)}
-                className="border-steel-wool text-rainy-grey"
+                className="border-border text-muted-foreground"
               >
                 Close
               </Button>

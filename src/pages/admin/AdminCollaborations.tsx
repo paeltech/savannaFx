@@ -120,11 +120,11 @@ const AdminCollaborations: React.FC = () => {
       Collaboration["status"],
       { label: string; className: string }
     > = {
-      pending: { label: "Pending", className: "bg-yellow-600 text-white" },
-      reviewing: { label: "Reviewing", className: "bg-blue-600 text-white" },
-      approved: { label: "Approved", className: "bg-green-600 text-white" },
-      rejected: { label: "Rejected", className: "bg-red-600 text-white" },
-      closed: { label: "Closed", className: "bg-gray-600 text-white" },
+      pending: { label: "Pending", className: "bg-warning text-warning-foreground" },
+      reviewing: { label: "Reviewing", className: "bg-info text-info-foreground" },
+      approved: { label: "Approved", className: "bg-gain text-gain-foreground" },
+      rejected: { label: "Rejected", className: "bg-loss text-loss-foreground" },
+      closed: { label: "Closed", className: "bg-muted text-foreground" },
     };
     const variant = variants[status];
     return <Badge className={variant.className}>{variant.label}</Badge>;
@@ -151,10 +151,10 @@ const AdminCollaborations: React.FC = () => {
         <SavannaCard className="mb-6">
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <Handshake className="text-gold" size={24} />
+              <Handshake className="text-primary" size={24} />
               <div>
-                <h1 className="text-2xl font-semibold text-white">Manage Collaborations</h1>
-                <p className="text-rainy-grey text-sm mt-1">
+                <h1 className="text-2xl font-semibold text-foreground">Manage Collaborations</h1>
+                <p className="text-muted-foreground text-sm mt-1">
                   Review and manage partnership and collaboration requests
                 </p>
               </div>
@@ -162,16 +162,16 @@ const AdminCollaborations: React.FC = () => {
 
             <div className="flex flex-col sm:flex-row gap-4 mt-6">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-rainy-grey" size={18} />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
                 <Input
                   placeholder="Search by name, email, company..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-nero border-steel-wool text-white">
+                <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
                   <Filter className="mr-2 h-4 w-4" />
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -191,34 +191,34 @@ const AdminCollaborations: React.FC = () => {
         <SavannaCard>
           <CardContent className="p-0">
             {isLoading ? (
-              <div className="p-8 text-center text-rainy-grey">Loading...</div>
+              <div className="p-8 text-center text-muted-foreground">Loading...</div>
             ) : filteredCollaborations?.length === 0 ? (
-              <div className="p-8 text-center text-rainy-grey">No collaborations found</div>
+              <div className="p-8 text-center text-muted-foreground">No collaborations found</div>
             ) : (
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-steel-wool hover:bg-nero/50">
-                      <TableHead className="text-white">Name</TableHead>
-                      <TableHead className="text-white">Company</TableHead>
-                      <TableHead className="text-white">Type</TableHead>
-                      <TableHead className="text-white">Email</TableHead>
-                      <TableHead className="text-white">Status</TableHead>
-                      <TableHead className="text-white">Date</TableHead>
-                      <TableHead className="text-white">Actions</TableHead>
+                    <TableRow className="border-border hover:bg-surface-raised/50">
+                      <TableHead className="text-foreground">Name</TableHead>
+                      <TableHead className="text-foreground">Company</TableHead>
+                      <TableHead className="text-foreground">Type</TableHead>
+                      <TableHead className="text-foreground">Email</TableHead>
+                      <TableHead className="text-foreground">Status</TableHead>
+                      <TableHead className="text-foreground">Date</TableHead>
+                      <TableHead className="text-foreground">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredCollaborations?.map((collab) => (
-                      <TableRow key={collab.id} className="border-steel-wool hover:bg-nero/50">
-                        <TableCell className="text-rainy-grey">{collab.name}</TableCell>
-                        <TableCell className="text-white font-medium">{collab.company}</TableCell>
-                        <TableCell className="text-rainy-grey">
+                      <TableRow key={collab.id} className="border-border hover:bg-surface-raised/50">
+                        <TableCell className="text-muted-foreground">{collab.name}</TableCell>
+                        <TableCell className="text-foreground font-medium">{collab.company}</TableCell>
+                        <TableCell className="text-muted-foreground">
                           {getTypeLabel(collab.collaboration_type)}
                         </TableCell>
-                        <TableCell className="text-rainy-grey">{collab.email}</TableCell>
+                        <TableCell className="text-muted-foreground">{collab.email}</TableCell>
                         <TableCell>{getStatusBadge(collab.status)}</TableCell>
-                        <TableCell className="text-rainy-grey">
+                        <TableCell className="text-muted-foreground">
                           {format(new Date(collab.created_at), "MMM dd, yyyy")}
                         </TableCell>
                         <TableCell>
@@ -230,7 +230,7 @@ const AdminCollaborations: React.FC = () => {
                                 setSelectedCollaboration(collab);
                                 setIsDialogOpen(true);
                               }}
-                              className="text-gold hover:text-gold-dark"
+                              className="text-primary hover:text-primary-hover"
                             >
                               <Eye size={16} />
                             </Button>
@@ -244,7 +244,7 @@ const AdminCollaborations: React.FC = () => {
                                     status: "approved",
                                   })
                                 }
-                                className="text-green-500 hover:text-green-400"
+                                className="text-gain hover:text-gain/80"
                               >
                                 <CheckCircle2 size={16} />
                               </Button>
@@ -259,7 +259,7 @@ const AdminCollaborations: React.FC = () => {
                                     status: "rejected",
                                   })
                                 }
-                                className="text-red-500 hover:text-red-400"
+                                className="text-loss hover:text-loss/80"
                               >
                                 <XCircle size={16} />
                               </Button>
@@ -276,10 +276,10 @@ const AdminCollaborations: React.FC = () => {
         </SavannaCard>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent className="bg-black border-steel-wool text-white max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogContent className="bg-background border-border text-foreground max-w-2xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-white">Collaboration Details</DialogTitle>
-              <DialogDescription className="text-rainy-grey">
+              <DialogTitle className="text-foreground">Collaboration Details</DialogTitle>
+              <DialogDescription className="text-muted-foreground">
                 Full details of the collaboration request
               </DialogDescription>
             </DialogHeader>
@@ -287,59 +287,59 @@ const AdminCollaborations: React.FC = () => {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-rainy-grey text-sm">Name</label>
-                    <p className="text-white">{selectedCollaboration.name}</p>
+                    <label className="text-muted-foreground text-sm">Name</label>
+                    <p className="text-foreground">{selectedCollaboration.name}</p>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Email</label>
-                    <p className="text-white">{selectedCollaboration.email}</p>
+                    <label className="text-muted-foreground text-sm">Email</label>
+                    <p className="text-foreground">{selectedCollaboration.email}</p>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Phone</label>
-                    <p className="text-white">{selectedCollaboration.phone || "N/A"}</p>
+                    <label className="text-muted-foreground text-sm">Phone</label>
+                    <p className="text-foreground">{selectedCollaboration.phone || "N/A"}</p>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Company</label>
-                    <p className="text-white font-medium">{selectedCollaboration.company}</p>
+                    <label className="text-muted-foreground text-sm">Company</label>
+                    <p className="text-foreground font-medium">{selectedCollaboration.company}</p>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Type</label>
-                    <p className="text-white">{getTypeLabel(selectedCollaboration.collaboration_type)}</p>
+                    <label className="text-muted-foreground text-sm">Type</label>
+                    <p className="text-foreground">{getTypeLabel(selectedCollaboration.collaboration_type)}</p>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Website</label>
+                    <label className="text-muted-foreground text-sm">Website</label>
                     {selectedCollaboration.website ? (
                       <a
                         href={selectedCollaboration.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-gold hover:underline flex items-center gap-1"
+                        className="text-primary hover:underline flex items-center gap-1"
                       >
                         {selectedCollaboration.website}
                         <ExternalLink size={14} />
                       </a>
                     ) : (
-                      <p className="text-white">N/A</p>
+                      <p className="text-foreground">N/A</p>
                     )}
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Status</label>
+                    <label className="text-muted-foreground text-sm">Status</label>
                     <div className="mt-1">{getStatusBadge(selectedCollaboration.status)}</div>
                   </div>
                   <div>
-                    <label className="text-rainy-grey text-sm">Date</label>
-                    <p className="text-white">
+                    <label className="text-muted-foreground text-sm">Date</label>
+                    <p className="text-foreground">
                       {format(new Date(selectedCollaboration.created_at), "MMM dd, yyyy HH:mm")}
                     </p>
                   </div>
                 </div>
                 <div>
-                  <label className="text-rainy-grey text-sm">Subject</label>
-                  <p className="text-white font-medium">{selectedCollaboration.subject}</p>
+                  <label className="text-muted-foreground text-sm">Subject</label>
+                  <p className="text-foreground font-medium">{selectedCollaboration.subject}</p>
                 </div>
                 <div>
-                  <label className="text-rainy-grey text-sm">Message</label>
-                  <p className="text-white whitespace-pre-wrap bg-nero p-4 rounded-lg mt-1">
+                  <label className="text-muted-foreground text-sm">Message</label>
+                  <p className="text-foreground whitespace-pre-wrap bg-card p-4 rounded-lg mt-1">
                     {selectedCollaboration.message}
                   </p>
                 </div>
@@ -353,7 +353,7 @@ const AdminCollaborations: React.FC = () => {
                       })
                     }
                   >
-                    <SelectTrigger className="bg-nero border-steel-wool text-white">
+                    <SelectTrigger className="bg-card border-border text-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -371,7 +371,7 @@ const AdminCollaborations: React.FC = () => {
               <Button
                 variant="outline"
                 onClick={() => setIsDialogOpen(false)}
-                className="border-steel-wool text-rainy-grey"
+                className="border-border text-muted-foreground"
               >
                 Close
               </Button>

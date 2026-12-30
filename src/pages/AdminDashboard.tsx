@@ -66,14 +66,14 @@ function isCurrentAccess(row: SubscriptionRow) {
 }
 
 const statusClass: Record<string, string> = {
-  completed: "text-green-400",
-  pending: "text-yellow-400",
-  failed: "text-red-400",
-  expired: "text-rainy-grey",
-  voided: "text-rainy-grey",
-  active: "text-green-400",
-  buy: "text-green-400",
-  sell: "text-red-400",
+  completed: "text-gain",
+  pending: "text-warning",
+  failed: "text-loss",
+  expired: "text-muted-foreground",
+  voided: "text-muted-foreground",
+  active: "text-gain",
+  buy: "text-gain",
+  sell: "text-loss",
 };
 
 const AdminDashboard: React.FC = () => {
@@ -188,16 +188,16 @@ const AdminDashboard: React.FC = () => {
       <DashboardLayout>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6">
           <div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-white">
+            <h1 className="text-xl sm:text-2xl font-semibold text-foreground">
               {format(new Date(), "EEEE, d MMMM")}
             </h1>
-            <p className="text-rainy-grey text-sm mt-1">Welcome back, {firstName}.</p>
+            <p className="text-muted-foreground text-sm mt-1">Welcome back, {firstName}.</p>
           </div>
           <a
             href="/dashboard?view=member"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded-lg border border-gold/40 px-4 py-2 text-sm text-gold hover:bg-gold/10"
+            className="inline-flex items-center justify-center rounded-lg border border-primary/40 px-4 py-2 text-sm text-primary hover:bg-primary/10"
           >
             Open member app
           </a>
@@ -207,11 +207,11 @@ const AdminDashboard: React.FC = () => {
           {metrics.map((metric) => (
             <SavannaCard key={metric.label}>
               <CardContent className="p-4">
-                <p className="text-rainy-grey text-xs">{metric.label}</p>
-                <p className="text-white text-xl sm:text-2xl font-semibold mt-1">
+                <p className="text-muted-foreground text-xs">{metric.label}</p>
+                <p className="text-foreground text-xl sm:text-2xl font-semibold mt-1">
                   {isLoading ? "…" : metric.value}
                 </p>
-                <p className="text-rainy-grey text-xs mt-1">{metric.detail}</p>
+                <p className="text-muted-foreground text-xs mt-1">{metric.detail}</p>
               </CardContent>
             </SavannaCard>
           ))}
@@ -221,29 +221,29 @@ const AdminDashboard: React.FC = () => {
           <SavannaCard className="lg:col-span-3">
             <CardContent className="p-4 sm:p-5">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-white font-medium">Latest payments</h2>
-                <Link to="/admin/signals" className="text-gold text-sm hover:underline">Plans & access</Link>
+                <h2 className="text-foreground font-medium">Latest payments</h2>
+                <Link to="/admin/signals" className="text-primary text-sm hover:underline">Plans & access</Link>
               </div>
               {data?.paymentsError ? (
-                <p className="text-sm text-rainy-grey">{data.paymentsError}</p>
+                <p className="text-sm text-muted-foreground">{data.paymentsError}</p>
               ) : !data?.payments.length ? (
-                <p className="text-sm text-rainy-grey">{isLoading ? "Loading…" : "No payments yet."}</p>
+                <p className="text-sm text-muted-foreground">{isLoading ? "Loading…" : "No payments yet."}</p>
               ) : (
-                <ul className="divide-y divide-steel-wool/40">
+                <ul className="divide-y divide-border/40">
                   {data.payments.map((payment) => (
                     <li key={payment.id} className="flex items-start justify-between gap-3 py-3 text-sm">
                       <div>
-                        <p className="text-white">{payment.phone_number}</p>
-                        <p className="text-rainy-grey text-xs mt-0.5 capitalize">
+                        <p className="text-foreground">{payment.phone_number}</p>
+                        <p className="text-muted-foreground text-xs mt-0.5 capitalize">
                           {payment.subscription_type} · {format(new Date(payment.created_at), "d MMM, HH:mm")}
                         </p>
                         {payment.failure_reason && (
-                          <p className="text-red-400 text-xs mt-1">{payment.failure_reason}</p>
+                          <p className="text-loss text-xs mt-1">{payment.failure_reason}</p>
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="text-white">{Number(payment.amount).toLocaleString()} {payment.currency}</p>
-                        <p className={`text-xs capitalize mt-0.5 ${statusClass[payment.status] || "text-rainy-grey"}`}>
+                        <p className="text-foreground">{Number(payment.amount).toLocaleString()} {payment.currency}</p>
+                        <p className={`text-xs capitalize mt-0.5 ${statusClass[payment.status] || "text-muted-foreground"}`}>
                           {payment.status}
                         </p>
                       </div>
@@ -258,17 +258,17 @@ const AdminDashboard: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-white font-medium">Open enquiries</h2>
-                  <Link to="/admin/enquiries" className="text-gold text-sm hover:underline">All</Link>
+                  <h2 className="text-foreground font-medium">Open enquiries</h2>
+                  <Link to="/admin/enquiries" className="text-primary text-sm hover:underline">All</Link>
                 </div>
                 {!data?.enquiries.length ? (
-                  <p className="text-sm text-rainy-grey">{isLoading ? "Loading…" : "Nothing waiting."}</p>
+                  <p className="text-sm text-muted-foreground">{isLoading ? "Loading…" : "Nothing waiting."}</p>
                 ) : (
                   <ul className="space-y-3">
                     {data.enquiries.map((enquiry) => (
                       <li key={enquiry.id}>
-                        <p className="text-white text-sm">{enquiry.subject}</p>
-                        <p className="text-rainy-grey text-xs mt-0.5">
+                        <p className="text-foreground text-sm">{enquiry.subject}</p>
+                        <p className="text-muted-foreground text-xs mt-0.5">
                           {enquiry.name} · {enquiry.status.replace("_", " ")} · {format(new Date(enquiry.created_at), "d MMM")}
                         </p>
                       </li>
@@ -281,20 +281,20 @@ const AdminDashboard: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-white font-medium">Recent signals</h2>
-                  <Link to="/admin/signals" className="text-gold text-sm hover:underline">Manage</Link>
+                  <h2 className="text-foreground font-medium">Recent signals</h2>
+                  <Link to="/admin/signals" className="text-primary text-sm hover:underline">Manage</Link>
                 </div>
                 {!data?.signals.length ? (
-                  <p className="text-sm text-rainy-grey">{isLoading ? "Loading…" : "No signals published."}</p>
+                  <p className="text-sm text-muted-foreground">{isLoading ? "Loading…" : "No signals published."}</p>
                 ) : (
                   <ul className="space-y-3">
                     {data.signals.map((signal) => (
                       <li key={signal.id} className="flex items-center justify-between gap-3 text-sm">
                         <div>
-                          <p className="text-white">{signal.trading_pair}</p>
-                          <p className="text-rainy-grey text-xs mt-0.5">{format(new Date(signal.created_at), "d MMM, HH:mm")}</p>
+                          <p className="text-foreground">{signal.trading_pair}</p>
+                          <p className="text-muted-foreground text-xs mt-0.5">{format(new Date(signal.created_at), "d MMM, HH:mm")}</p>
                         </div>
-                        <p className={`uppercase text-xs ${statusClass[signal.signal_type] || "text-rainy-grey"}`}>
+                        <p className={`uppercase text-xs ${statusClass[signal.signal_type] || "text-muted-foreground"}`}>
                           {signal.signal_type} · {signal.status}
                         </p>
                       </li>

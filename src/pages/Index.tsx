@@ -57,7 +57,7 @@ const Index: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-background">
       <SiteHeader 
         onOpenMenu={() => setMenuOpen(true)}
         onOpenSignup={() => setSignupOpen(true)}

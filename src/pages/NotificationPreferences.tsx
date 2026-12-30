@@ -90,7 +90,7 @@ const NotificationPreferences: React.FC = () => {
         return (
             <DashboardLayout>
                 <div className="flex items-center justify-center h-64">
-                    <div className="text-rainy-grey">Loading...</div>
+                    <div className="text-muted-foreground">Loading...</div>
                 </div>
             </DashboardLayout>
         );
@@ -102,10 +102,10 @@ const NotificationPreferences: React.FC = () => {
                 <SavannaCard className="mb-6">
                     <CardContent className="p-6">
                         <div className="flex items-center gap-3 mb-6">
-                            <Bell className="text-gold" size={24} />
+                            <Bell className="text-primary" size={24} />
                             <div>
-                                <h1 className="text-2xl font-semibold text-white">Notification Preferences</h1>
-                                <p className="text-rainy-grey text-sm mt-1">
+                                <h1 className="text-2xl font-semibold text-foreground">Notification Preferences</h1>
+                                <p className="text-muted-foreground text-sm mt-1">
                                     Manage how you receive trading signal notifications
                                 </p>
                             </div>
@@ -113,43 +113,43 @@ const NotificationPreferences: React.FC = () => {
 
                         <div className="space-y-6">
                             {/* Phone Number Section */}
-                            <div className="bg-nero border border-steel-wool rounded-lg p-6">
+                            <div className="bg-card border border-border rounded-lg p-6">
                                 <div className="flex items-center gap-2 mb-4">
-                                    <Phone className="text-gold" size={20} />
-                                    <h2 className="text-lg font-semibold text-white">WhatsApp Number</h2>
+                                    <Phone className="text-primary" size={20} />
+                                    <h2 className="text-lg font-semibold text-foreground">WhatsApp Number</h2>
                                 </div>
 
                                 <div className="space-y-4">
                                     <div>
-                                        <Label className="text-white mb-2">Phone Number</Label>
+                                        <Label className="text-foreground mb-2">Phone Number</Label>
                                         <div className="flex gap-2">
                                             <Input
                                                 type="tel"
                                                 value={phoneNumber}
                                                 onChange={(e) => setPhoneNumber(e.target.value)}
                                                 placeholder="+255123456789"
-                                                className="bg-black border-steel-wool text-white flex-1"
+                                                className="bg-background border-border text-foreground flex-1"
                                             />
                                             <Button
                                                 onClick={handlePhoneUpdate}
                                                 disabled={updateProfileMutation.isPending}
-                                                className="bg-gold text-cursed-black hover:bg-gold-dark"
+                                                className="bg-primary text-primary-foreground hover:bg-primary-hover"
                                             >
                                                 Update
                                             </Button>
                                         </div>
-                                        <p className="text-xs text-rainy-grey mt-2">
+                                        <p className="text-xs text-muted-foreground mt-2">
                                             Include country code (e.g., +255 for Tanzania)
                                         </p>
                                     </div>
 
                                     {profile?.phone_verified ? (
-                                        <div className="flex items-center gap-2 text-green-500 text-sm">
+                                        <div className="flex items-center gap-2 text-gain text-sm">
                                             <Shield size={16} />
                                             <span>Phone number verified</span>
                                         </div>
                                     ) : (
-                                        <div className="flex items-center gap-2 text-yellow-500 text-sm">
+                                        <div className="flex items-center gap-2 text-warning text-sm">
                                             <Shield size={16} />
                                             <span>Phone number not verified - verification coming soon</span>
                                         </div>
@@ -158,17 +158,17 @@ const NotificationPreferences: React.FC = () => {
                             </div>
 
                             {/* Notification Channels */}
-                            <div className="bg-nero border border-steel-wool rounded-lg p-6">
-                                <h2 className="text-lg font-semibold text-white mb-4">Notification Channels</h2>
+                            <div className="bg-card border border-border rounded-lg p-6">
+                                <h2 className="text-lg font-semibold text-foreground mb-4">Notification Channels</h2>
 
                                 <div className="space-y-4">
                                     {/* WhatsApp */}
-                                    <div className="flex items-center justify-between p-4 bg-black border border-steel-wool rounded-lg">
+                                    <div className="flex items-center justify-between p-4 bg-background border border-border rounded-lg">
                                         <div className="flex items-center gap-3">
-                                            <MessageSquare className="text-green-500" size={20} />
+                                            <MessageSquare className="text-gain" size={20} />
                                             <div>
-                                                <div className="text-white font-medium">WhatsApp Notifications</div>
-                                                <div className="text-sm text-rainy-grey">
+                                                <div className="text-foreground font-medium">WhatsApp Notifications</div>
+                                                <div className="text-sm text-muted-foreground">
                                                     Receive instant signal alerts on WhatsApp
                                                 </div>
                                             </div>
@@ -183,12 +183,12 @@ const NotificationPreferences: React.FC = () => {
                                     </div>
 
                                     {/* Email */}
-                                    <div className="flex items-center justify-between p-4 bg-black border border-steel-wool rounded-lg">
+                                    <div className="flex items-center justify-between p-4 bg-background border border-border rounded-lg">
                                         <div className="flex items-center gap-3">
-                                            <Mail className="text-blue-500" size={20} />
+                                            <Mail className="text-info" size={20} />
                                             <div>
-                                                <div className="text-white font-medium">Email Notifications</div>
-                                                <div className="text-sm text-rainy-grey">
+                                                <div className="text-foreground font-medium">Email Notifications</div>
+                                                <div className="text-sm text-muted-foreground">
                                                     Receive signal summaries via email
                                                 </div>
                                             </div>
@@ -203,12 +203,12 @@ const NotificationPreferences: React.FC = () => {
                                     </div>
 
                                     {/* Telegram */}
-                                    <div className="flex items-center justify-between p-4 bg-black border border-steel-wool rounded-lg">
+                                    <div className="flex items-center justify-between p-4 bg-background border border-border rounded-lg">
                                         <div className="flex items-center gap-3">
-                                            <MessageSquare className="text-blue-400" size={20} />
+                                            <MessageSquare className="text-info" size={20} />
                                             <div>
-                                                <div className="text-white font-medium">Telegram Notifications</div>
-                                                <div className="text-sm text-rainy-grey">
+                                                <div className="text-foreground font-medium">Telegram Notifications</div>
+                                                <div className="text-sm text-muted-foreground">
                                                     Receive signals on Telegram (coming soon)
                                                 </div>
                                             </div>
@@ -225,26 +225,26 @@ const NotificationPreferences: React.FC = () => {
                             </div>
 
                             {/* Info Box */}
-                            <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4">
-                                <p className="text-sm text-blue-200">
+                            <div className="bg-info/10 border border-info/40 rounded-lg p-4">
+                                <p className="text-sm text-info">
                                     <strong>Note:</strong> You must have an active signal subscription to receive
                                     notifications. WhatsApp notifications require a verified phone number.
                                 </p>
                             </div>
 
                             {/* Account Deletion Section */}
-                            <div className="bg-red-900/20 border border-red-700/50 rounded-lg p-6">
+                            <div className="bg-loss/10 border border-loss/40 rounded-lg p-6">
                                 <div className="flex items-center gap-2 mb-3">
-                                    <Shield className="text-red-500" size={20} />
-                                    <h2 className="text-lg font-semibold text-white">Account Management</h2>
+                                    <Shield className="text-loss" size={20} />
+                                    <h2 className="text-lg font-semibold text-foreground">Account Management</h2>
                                 </div>
-                                <p className="text-sm text-red-200 mb-4">
+                                <p className="text-sm text-loss mb-4">
                                     You have the right to request deletion of your account and all associated data
                                     in accordance with our Privacy Policy.
                                 </p>
                                 <Link
                                     to="/dashboard/delete-account"
-                                    className="inline-flex items-center gap-2 text-red-400 hover:text-red-300 text-sm font-medium transition-colors"
+                                    className="inline-flex items-center gap-2 text-loss hover:text-loss/80 text-sm font-medium transition-colors"
                                 >
                                     <span>Request Account Deletion</span>
                                     <span>→</span>

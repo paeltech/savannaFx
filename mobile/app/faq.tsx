@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../../shared/constants/colors';
 import { ChevronLeft, HelpCircle, ChevronDown, ChevronUp } from 'lucide-react-native';
 import { router } from 'expo-router';
+import { Fonts } from '../constants/Typography';
 
 interface FAQItem {
   question: string;
@@ -117,7 +118,7 @@ export default function FAQScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
+          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>FAQ</Text>
         <View style={styles.headerPlaceholder} />
@@ -129,7 +130,7 @@ export default function FAQScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.introSection}>
-          <HelpCircle size={48} color={Colors.gold} strokeWidth={1.5} />
+          <HelpCircle size={48} color={Colors.primary} strokeWidth={1.5} />
           <Text style={styles.introTitle}>Frequently Asked Questions</Text>
           <Text style={styles.introText}>
             Find answers to common questions about SavannaFX. Can't find what you're looking for? Contact our support team.
@@ -149,9 +150,9 @@ export default function FAQScreen() {
                 >
                   <Text style={styles.question}>{item.question}</Text>
                   {expandedItems.includes(item.index) ? (
-                    <ChevronUp size={20} color={Colors.gold} strokeWidth={2} />
+                    <ChevronUp size={20} color={Colors.primary} strokeWidth={2} />
                   ) : (
-                    <ChevronDown size={20} color={Colors.gold} strokeWidth={2} />
+                    <ChevronDown size={20} color={Colors.primary} strokeWidth={2} />
                   )}
                 </TouchableOpacity>
                 
@@ -186,7 +187,7 @@ export default function FAQScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -195,15 +196,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
+    borderBottomColor: Colors.border,
   },
   backButton: {
     padding: 8,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   headerPlaceholder: {
     width: 40,
@@ -221,16 +222,16 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   introTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginTop: 16,
     marginBottom: 12,
   },
   introText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     lineHeight: 22,
     paddingHorizontal: 20,
@@ -239,15 +240,15 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   categoryTitle: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
     marginBottom: 12,
     textTransform: 'uppercase',
   },
   faqCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     marginBottom: 12,
     overflow: 'hidden',
@@ -260,9 +261,9 @@ const styles = StyleSheet.create({
   },
   question: {
     flex: 1,
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 15,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     marginRight: 12,
     lineHeight: 22,
   },
@@ -271,46 +272,46 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     paddingTop: 0,
     borderTopWidth: 1,
-    borderTopColor: '#2A2A2A',
+    borderTopColor: Colors.border,
   },
   answer: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 22,
     marginTop: 12,
   },
   supportCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 24,
     alignItems: 'center',
     marginTop: 20,
     borderWidth: 1,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
   },
   supportTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 8,
   },
   supportText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     marginBottom: 20,
   },
   supportButton: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 10,
   },
   supportButtonText: {
-    color: '#000000',
+    color: Colors.primaryForeground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
 });

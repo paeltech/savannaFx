@@ -12,7 +12,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors } from '../../../shared/constants/colors';
+import { Colors, withAlpha } from '../../../shared/constants/colors';
 import {
   ChevronLeft,
   Bell,
@@ -26,6 +26,7 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { supabase } from '../../lib/supabase';
 import { useUnreadNotificationsCount } from '../../hooks/use-unread-notifications';
+import { Fonts } from '../../constants/Typography';
 
 interface EventDetail {
   id: string;
@@ -252,7 +253,7 @@ export default function EventDetailScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.gold} />
+          <ActivityIndicator size="large" color={Colors.primary} />
         </View>
       </SafeAreaView>
     );
@@ -263,15 +264,15 @@ export default function EventDetailScreen() {
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Event</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.loadingContainer}>
           <Text style={styles.notFoundText}>This event is not available.</Text>
-          <TouchableOpacity style={styles.primaryButtonGold} onPress={() => router.back()}>
-            <Text style={styles.primaryButtonGoldText}>Back to events</Text>
+          <TouchableOpacity style={styles.primaryButtonAccent} onPress={() => router.back()}>
+            <Text style={styles.primaryButtonAccentText}>Back to events</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -296,14 +297,14 @@ export default function EventDetailScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
+          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Event Details</Text>
         <TouchableOpacity
           style={styles.notificationIcon}
           onPress={() => router.push('/notifications')}
         >
-          <Bell size={20} color={Colors.gold} strokeWidth={2} />
+          <Bell size={20} color={Colors.primary} strokeWidth={2} />
           {unreadCount > 0 && (
             <View style={styles.notificationBadge}>
               <Text style={styles.notificationBadgeText}>
@@ -319,7 +320,7 @@ export default function EventDetailScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.gold} colors={[Colors.gold]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} colors={[Colors.primary]} />
         }
       >
         <View style={styles.heroWrap}>
@@ -327,7 +328,7 @@ export default function EventDetailScreen() {
             <Image source={{ uri: event.cover_image_url }} style={styles.heroImage} resizeMode="cover" />
           ) : (
             <View style={styles.heroPlaceholder}>
-              <CalendarIcon size={56} color={Colors.rainyGrey} strokeWidth={2} />
+              <CalendarIcon size={56} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
           )}
           <View style={[styles.typeBadgeHero, getTypeBadgeStyle(event.type)]}>
@@ -340,7 +341,7 @@ export default function EventDetailScreen() {
 
         <View style={styles.chipRow}>
           <View style={styles.categoryChip}>
-            <Tag size={14} color={Colors.gold} strokeWidth={2} />
+            <Tag size={14} color={Colors.primary} strokeWidth={2} />
             <Text style={styles.categoryChipText}>{event.category}</Text>
           </View>
         </View>
@@ -352,7 +353,7 @@ export default function EventDetailScreen() {
 
         <View style={styles.infoCard}>
           <View style={styles.infoRow}>
-            <CalendarIcon size={20} color={Colors.gold} strokeWidth={2} />
+            <CalendarIcon size={20} color={Colors.primary} strokeWidth={2} />
             <View style={styles.infoTextCol}>
               <Text style={styles.infoLabel}>When</Text>
               <Text style={styles.infoValue}>{formatDateMedium(event.start_date)}</Text>
@@ -368,7 +369,7 @@ export default function EventDetailScreen() {
               onPress={() => event.location != null && openMaps(event.location)}
               activeOpacity={0.75}
             >
-              <MapPin size={20} color={Colors.gold} strokeWidth={2} />
+              <MapPin size={20} color={Colors.primary} strokeWidth={2} />
               <View style={styles.infoTextCol}>
                 <Text style={styles.infoLabel}>Location</Text>
                 <Text style={styles.infoValue}>{event.location ?? ''}</Text>
@@ -379,7 +380,7 @@ export default function EventDetailScreen() {
 
           {showVirtualNotice && (
             <View style={styles.infoRow}>
-              <Building2 size={20} color={Colors.gold} strokeWidth={2} />
+              <Building2 size={20} color={Colors.primary} strokeWidth={2} />
               <View style={styles.infoTextCol}>
                 <Text style={styles.infoLabel}>Format</Text>
                 <Text style={styles.infoValue}>
@@ -392,7 +393,7 @@ export default function EventDetailScreen() {
           )}
 
           <View style={styles.infoRow}>
-            <Users size={20} color={Colors.gold} strokeWidth={2} />
+            <Users size={20} color={Colors.primary} strokeWidth={2} />
             <View style={styles.infoTextCol}>
               <Text style={styles.infoLabel}>Attendance</Text>
               <Text style={styles.infoValue}>
@@ -408,7 +409,7 @@ export default function EventDetailScreen() {
 
           {(event.registration_start_date != null || event.registration_end_date != null) && (
             <View style={[styles.infoRow, { marginBottom: 0 }]}>
-              <Clock size={20} color={Colors.gold} strokeWidth={2} />
+              <Clock size={20} color={Colors.primary} strokeWidth={2} />
               <View style={styles.infoTextCol}>
                 <Text style={styles.infoLabel}>Registration window</Text>
                 <Text style={styles.infoValue}>
@@ -447,7 +448,7 @@ export default function EventDetailScreen() {
           onPress={handleRegister}
         >
           {submittingReg ? (
-            <ActivityIndicator color="#000000" />
+            <ActivityIndicator color={Colors.primaryForeground} />
           ) : (
             <Text
               style={[
@@ -470,7 +471,7 @@ export default function EventDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -482,8 +483,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   headerSpacer: {
     width: 40,
@@ -493,20 +494,20 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     position: 'relative',
   },
   notificationBadge: {
@@ -516,15 +517,15 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   scroll: {
@@ -542,8 +543,8 @@ const styles = StyleSheet.create({
   },
   notFoundText: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -551,20 +552,20 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     borderRadius: 16,
     overflow: 'hidden',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
   },
   heroImage: {
     width: '100%',
     aspectRatio: 16 / 9,
     minHeight: 200,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
   },
   heroPlaceholder: {
     aspectRatio: 16 / 9,
     minHeight: 200,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
   },
   typeBadgeHero: {
     position: 'absolute',
@@ -576,24 +577,24 @@ const styles = StyleSheet.create({
   },
   typeBadgeHeroText: {
     fontSize: 11,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.statusForeground,
     textTransform: 'uppercase',
   },
-  typeBadgeVirtual: { backgroundColor: '#3B82F6' },
-  typeBadgePhysical: { backgroundColor: '#10B981' },
-  typeBadgeHybrid: { backgroundColor: '#8B5CF6' },
+  typeBadgeVirtual: { backgroundColor: Colors.info },
+  typeBadgePhysical: { backgroundColor: Colors.gain },
+  typeBadgeHybrid: { backgroundColor: Colors.primary },
   title: {
     fontSize: 26,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 6,
     lineHeight: 32,
   },
   organizer: {
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginBottom: 14,
   },
   chipRow: {
@@ -605,40 +606,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
   categoryChipText: {
     fontSize: 13,
-    fontFamily: 'Axiforma-SemiBold',
-    color: Colors.gold,
+    fontFamily: Fonts.bold,
+    color: Colors.primary,
   },
   section: {
     marginBottom: 24,
   },
   sectionHeading: {
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-    color: Colors.gold,
+    fontFamily: Fonts.bold,
+    color: Colors.primary,
     marginBottom: 10,
   },
   bodyText: {
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSecondary,
     lineHeight: 24,
   },
   infoCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     borderRadius: 16,
     padding: 18,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
   },
   infoRow: {
     flexDirection: 'row',
@@ -654,42 +655,42 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 12,
-    fontFamily: 'Axiforma-Medium',
-    color: '#707070',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSubtle,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginBottom: 4,
   },
   infoValue: {
     fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     lineHeight: 22,
   },
   infoSub: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginTop: 4,
   },
   mapsHint: {
     fontSize: 12,
-    fontFamily: 'Axiforma-Medium',
-    color: Colors.gold,
+    fontFamily: Fonts.regular,
+    color: Colors.primary,
     marginTop: 6,
   },
   outlineBtn: {
     marginTop: 14,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',
   },
   outlineBtnText: {
     fontSize: 15,
-    fontFamily: 'Axiforma-Bold',
-    color: Colors.gold,
+    fontFamily: Fonts.bold,
+    color: Colors.primary,
   },
   ctaFooter: {
     position: 'absolute',
@@ -698,49 +699,49 @@ const styles = StyleSheet.create({
     right: 0,
     paddingHorizontal: 16,
     paddingTop: 16,
-    backgroundColor: '#0A0A0AEE',
+    backgroundColor: withAlpha(Colors.background, 0.93),
     borderTopWidth: 1,
-    borderTopColor: '#2A2A2A',
+    borderTopColor: Colors.border,
   },
   primaryButton: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 14,
     paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryButtonGold: {
-    backgroundColor: Colors.gold,
+  primaryButtonAccent: {
+    backgroundColor: Colors.primary,
     borderRadius: 14,
     paddingVertical: 14,
     paddingHorizontal: 24,
     marginTop: 8,
   },
-  primaryButtonGoldText: {
+  primaryButtonAccentText: {
     fontSize: 15,
-    fontFamily: 'Axiforma-Bold',
-    color: '#000000',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
   },
   primaryButtonDisabled: {
     opacity: 0.55,
   },
   primaryButtonSuccess: {
-    backgroundColor: '#14532d',
+    backgroundColor: Colors.gainMuted,
     borderWidth: 1,
-    borderColor: '#22C55E',
+    borderColor: Colors.gain,
   },
   primaryButtonText: {
     fontSize: 17,
-    fontFamily: 'Axiforma-Bold',
-    color: '#000000',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
   },
   primaryButtonTextOnSuccess: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
   },
   ctaFootnote: {
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
-    color: '#888888',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSubtle,
     textAlign: 'center',
     marginTop: 8,
   },

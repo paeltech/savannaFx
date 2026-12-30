@@ -88,17 +88,17 @@ export function getNotificationIcon(type: NotificationType) {
 export function getNotificationColor(type: NotificationType): string {
   switch (type) {
     case 'signal':
-      return 'text-gold';
+      return 'text-primary';
     case 'event':
-      return 'text-blue-400';
+      return 'text-info';
     case 'announcement':
-      return 'text-purple-400';
+      return 'text-warning';
     case 'system':
-      return 'text-gray-400';
+      return 'text-muted-foreground';
     case 'tip':
-      return 'text-amber-400';
+      return 'text-foreground';
     default:
-      return 'text-gray-400';
+      return 'text-muted-foreground';
   }
 }
 

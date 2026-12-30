@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
+import { Colors, withAlpha } from '../../shared/constants/colors';
 import { ChevronLeft, Bell, Calculator as CalculatorIcon, TrendingUp, DollarSign, AlertTriangle, Info } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { Picker } from '@react-native-picker/picker';
 import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { Fonts, tabularNums } from '../constants/Typography';
 
 const currencyPairs = [
   { value: 'EUR/USD', label: 'EUR/USD' },
@@ -58,14 +59,14 @@ export default function CalculatorScreen() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Calculator</Text>
           <TouchableOpacity 
             style={styles.notificationIcon}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
+            <Bell size={20} color={Colors.primary} strokeWidth={2} />
             {unreadCount > 0 && (
               <View style={styles.notificationBadge}>
                 <Text style={styles.notificationBadgeText}>
@@ -78,7 +79,7 @@ export default function CalculatorScreen() {
 
         {/* Info Card */}
         <View style={styles.infoCard}>
-          <Info size={20} color={Colors.gold} strokeWidth={2} />
+          <Info size={20} color={Colors.primary} strokeWidth={2} />
           <Text style={styles.infoText}>
             Calculate your optimal lot size based on your account balance and risk tolerance
           </Text>
@@ -96,8 +97,8 @@ export default function CalculatorScreen() {
               onChangeText={setAccountBalance}
               keyboardType="numeric"
               placeholder="10000"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
+              placeholderTextColor={Colors.mutedForeground}
+              selectionColor={Colors.primary}
             />
           </View>
 
@@ -109,8 +110,8 @@ export default function CalculatorScreen() {
               onChangeText={setRiskPercentage}
               keyboardType="numeric"
               placeholder="2"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
+              placeholderTextColor={Colors.mutedForeground}
+              selectionColor={Colors.primary}
             />
           </View>
 
@@ -122,8 +123,8 @@ export default function CalculatorScreen() {
               onChangeText={setStopLossPips}
               keyboardType="numeric"
               placeholder="50"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
+              placeholderTextColor={Colors.mutedForeground}
+              selectionColor={Colors.primary}
             />
           </View>
 
@@ -134,7 +135,7 @@ export default function CalculatorScreen() {
                 selectedValue={currencyPair}
                 onValueChange={(itemValue) => setCurrencyPair(itemValue)}
                 style={styles.picker}
-                dropdownIconColor={Colors.gold}
+                dropdownIconColor={Colors.primary}
               >
                 {currencyPairs.map((pair) => (
                   <Picker.Item key={pair.value} label={pair.label} value={pair.value} />
@@ -151,7 +152,7 @@ export default function CalculatorScreen() {
 
             <View style={styles.resultCard}>
               <View style={styles.resultRow}>
-                <DollarSign size={20} color={Colors.gold} strokeWidth={2} />
+                <DollarSign size={20} color={Colors.primary} strokeWidth={2} />
                 <View style={styles.resultTextContainer}>
                   <Text style={styles.resultLabel}>Risk Amount</Text>
                   <Text style={styles.resultValue}>${formatNumber(calculation.riskAmount)}</Text>
@@ -161,7 +162,7 @@ export default function CalculatorScreen() {
 
             <View style={styles.resultCard}>
               <View style={styles.resultRow}>
-                <TrendingUp size={20} color={Colors.gold} strokeWidth={2} />
+                <TrendingUp size={20} color={Colors.primary} strokeWidth={2} />
                 <View style={styles.resultTextContainer}>
                   <Text style={styles.resultLabel}>Standard Lots</Text>
                   <Text style={styles.resultValue}>{formatNumber(calculation.standardLots, 3)}</Text>
@@ -171,7 +172,7 @@ export default function CalculatorScreen() {
 
             <View style={styles.resultCard}>
               <View style={styles.resultRow}>
-                <CalculatorIcon size={20} color={Colors.gold} strokeWidth={2} />
+                <CalculatorIcon size={20} color={Colors.primary} strokeWidth={2} />
                 <View style={styles.resultTextContainer}>
                   <Text style={styles.resultLabel}>Mini Lots</Text>
                   <Text style={styles.resultValue}>{formatNumber(calculation.miniLots, 2)}</Text>
@@ -181,7 +182,7 @@ export default function CalculatorScreen() {
 
             <View style={styles.resultCard}>
               <View style={styles.resultRow}>
-                <CalculatorIcon size={20} color={Colors.gold} strokeWidth={2} />
+                <CalculatorIcon size={20} color={Colors.primary} strokeWidth={2} />
                 <View style={styles.resultTextContainer}>
                   <Text style={styles.resultLabel}>Micro Lots</Text>
                   <Text style={styles.resultValue}>{formatNumber(calculation.microLots, 1)}</Text>
@@ -191,10 +192,10 @@ export default function CalculatorScreen() {
 
             <View style={[styles.resultCard, styles.highlightCard]}>
               <View style={styles.resultRow}>
-                <DollarSign size={20} color={'#000000'} strokeWidth={2} />
+                <DollarSign size={20} color={Colors.primaryForeground} strokeWidth={2} />
                 <View style={styles.resultTextContainer}>
-                  <Text style={[styles.resultLabel, { color: '#000000' }]}>Position Value</Text>
-                  <Text style={[styles.resultValue, { color: '#000000' }]}>
+                  <Text style={[styles.resultLabel, { color: Colors.primaryForeground }]}>Position Value</Text>
+                  <Text style={[styles.resultValue, { color: Colors.primaryForeground }]}>
                     ${formatNumber(calculation.positionValue, 0)}
                   </Text>
                 </View>
@@ -202,7 +203,7 @@ export default function CalculatorScreen() {
             </View>
 
             <View style={styles.warningCard}>
-              <AlertTriangle size={18} color="#FF4444" strokeWidth={2} />
+              <AlertTriangle size={18} color={Colors.loss} strokeWidth={2} />
               <Text style={styles.warningText}>
                 Always use proper risk management. Never risk more than you can afford to lose.
               </Text>
@@ -210,7 +211,7 @@ export default function CalculatorScreen() {
           </View>
         ) : (
           <View style={styles.emptyState}>
-            <CalculatorIcon size={48} color={Colors.rainyGrey} />
+            <CalculatorIcon size={48} color={Colors.mutedForeground} />
             <Text style={styles.emptyStateText}>Enter parameters to calculate</Text>
           </View>
         )}
@@ -222,7 +223,7 @@ export default function CalculatorScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -242,25 +243,25 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
   },
   headerTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
   },
   notificationBadge: {
@@ -270,32 +271,32 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   infoCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
+    backgroundColor: withAlpha(Colors.primary, 0.1),
     borderRadius: 12,
     padding: 16,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
   },
   infoText: {
     flex: 1,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSecondary,
     marginLeft: 12,
     lineHeight: 20,
   },
@@ -304,8 +305,8 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 16,
   },
   inputGroup: {
@@ -313,43 +314,43 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginBottom: 8,
   },
   input: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: '#FFFFFF',
+    fontFamily: Fonts.regular,
+    color: Colors.foreground,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
   },
   pickerContainer: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
     overflow: 'hidden',
   },
   picker: {
-    color: '#FFFFFF',
-    backgroundColor: '#2A2A2A',
+    color: Colors.foreground,
+    backgroundColor: Colors.card,
   },
   resultsSection: {
     marginTop: 8,
   },
   resultCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
   },
   highlightCard: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
   },
   resultRow: {
     flexDirection: 'row',
@@ -364,29 +365,30 @@ const styles = StyleSheet.create({
   },
   resultLabel: {
     fontSize: 15,
-    fontFamily: 'Axiforma-Medium',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
   },
   resultValue: {
+    ...tabularNums,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   warningCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 68, 68, 0.1)',
+    backgroundColor: withAlpha(Colors.loss, 0.1),
     borderRadius: 12,
     padding: 16,
     marginTop: 8,
     borderWidth: 1,
-    borderColor: '#FF4444',
+    borderColor: Colors.loss,
   },
   warningText: {
     flex: 1,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#FF4444',
+    fontFamily: Fonts.regular,
+    color: Colors.loss,
     marginLeft: 12,
     lineHeight: 18,
   },
@@ -397,8 +399,8 @@ const styles = StyleSheet.create({
   },
   emptyStateText: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginTop: 16,
   },
 });

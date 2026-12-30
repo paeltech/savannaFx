@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../../shared/constants/colors';
 import { ChevronLeft, TrendingUp, Target, Users, Award, Mail, Phone, MapPin, Globe } from 'lucide-react-native';
 import { router } from 'expo-router';
+import { Fonts } from '../constants/Typography';
 
 export default function AboutScreen() {
   const handleContactPress = (type: 'email' | 'phone' | 'website') => {
@@ -23,7 +24,7 @@ export default function AboutScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
+          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>About SavannaFX</Text>
         <View style={styles.headerPlaceholder} />
@@ -37,7 +38,7 @@ export default function AboutScreen() {
         {/* Logo Section */}
         <View style={styles.logoSection}>
           <View style={styles.logoCircle}>
-            <TrendingUp size={64} color={Colors.gold} strokeWidth={2} />
+            <TrendingUp size={64} color={Colors.primary} strokeWidth={2} />
           </View>
           <Text style={styles.appName}>SavannaFX</Text>
           <Text style={styles.tagline}>PIPS HUNTING</Text>
@@ -57,7 +58,7 @@ export default function AboutScreen() {
           
           <View style={styles.featureCard}>
             <View style={styles.featureIcon}>
-              <TrendingUp size={24} color={Colors.gold} strokeWidth={2} />
+              <TrendingUp size={24} color={Colors.primary} strokeWidth={2} />
             </View>
             <View style={styles.featureContent}>
               <Text style={styles.featureTitle}>Trading Signals</Text>
@@ -69,7 +70,7 @@ export default function AboutScreen() {
 
           <View style={styles.featureCard}>
             <View style={styles.featureIcon}>
-              <Target size={24} color={Colors.gold} strokeWidth={2} />
+              <Target size={24} color={Colors.primary} strokeWidth={2} />
             </View>
             <View style={styles.featureContent}>
               <Text style={styles.featureTitle}>Market Analysis</Text>
@@ -81,7 +82,7 @@ export default function AboutScreen() {
 
           <View style={styles.featureCard}>
             <View style={styles.featureIcon}>
-              <Users size={24} color={Colors.gold} strokeWidth={2} />
+              <Users size={24} color={Colors.primary} strokeWidth={2} />
             </View>
             <View style={styles.featureContent}>
               <Text style={styles.featureTitle}>Education & Mentorship</Text>
@@ -93,7 +94,7 @@ export default function AboutScreen() {
 
           <View style={styles.featureCard}>
             <View style={styles.featureIcon}>
-              <Award size={24} color={Colors.gold} strokeWidth={2} />
+              <Award size={24} color={Colors.primary} strokeWidth={2} />
             </View>
             <View style={styles.featureContent}>
               <Text style={styles.featureTitle}>Community Support</Text>
@@ -130,7 +131,7 @@ export default function AboutScreen() {
             onPress={() => handleContactPress('email')}
           >
             <View style={styles.contactIcon}>
-              <Mail size={20} color={Colors.gold} strokeWidth={2} />
+              <Mail size={20} color={Colors.primary} strokeWidth={2} />
             </View>
             <View style={styles.contactContent}>
               <Text style={styles.contactLabel}>Email</Text>
@@ -143,7 +144,7 @@ export default function AboutScreen() {
             onPress={() => handleContactPress('phone')}
           >
             <View style={styles.contactIcon}>
-              <Phone size={20} color={Colors.gold} strokeWidth={2} />
+              <Phone size={20} color={Colors.primary} strokeWidth={2} />
             </View>
             <View style={styles.contactContent}>
               <Text style={styles.contactLabel}>Phone</Text>
@@ -153,7 +154,7 @@ export default function AboutScreen() {
 
           <View style={styles.contactItem}>
             <View style={styles.contactIcon}>
-              <MapPin size={20} color={Colors.gold} strokeWidth={2} />
+              <MapPin size={20} color={Colors.primary} strokeWidth={2} />
             </View>
             <View style={styles.contactContent}>
               <Text style={styles.contactLabel}>Location</Text>
@@ -166,7 +167,7 @@ export default function AboutScreen() {
             onPress={() => handleContactPress('website')}
           >
             <View style={styles.contactIcon}>
-              <Globe size={20} color={Colors.gold} strokeWidth={2} />
+              <Globe size={20} color={Colors.primary} strokeWidth={2} />
             </View>
             <View style={styles.contactContent}>
               <Text style={styles.contactLabel}>Website</Text>
@@ -190,7 +191,7 @@ export default function AboutScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -199,15 +200,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
+    borderBottomColor: Colors.border,
   },
   backButton: {
     padding: 8,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   headerPlaceholder: {
     width: 40,
@@ -227,43 +228,43 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderWidth: 3,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 20,
   },
   appName: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 32,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 8,
   },
   tagline: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     letterSpacing: 2,
   },
   section: {
     marginBottom: 32,
   },
   sectionTitle: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 16,
   },
   paragraph: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 24,
   },
   featureCard: {
     flexDirection: 'row',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -272,7 +273,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -281,39 +282,39 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   featureTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 4,
   },
   featureDescription: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
   },
   statCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 20,
     marginBottom: 12,
     alignItems: 'center',
   },
   statNumber: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 36,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 8,
   },
   statLabel: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   contactItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
@@ -322,7 +323,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -331,29 +332,29 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contactLabel: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginBottom: 2,
   },
   contactValue: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 15,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
   },
   footer: {
     marginTop: 20,
     alignItems: 'center',
   },
   footerText: {
-    color: '#666666',
+    color: Colors.foregroundSubtle,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginBottom: 4,
   },
   versionText: {
-    color: '#666666',
+    color: Colors.foregroundSubtle,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
 });

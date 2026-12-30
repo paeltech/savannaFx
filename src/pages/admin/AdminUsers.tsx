@@ -197,17 +197,17 @@ const AdminUsers: React.FC = () => {
     const variants: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
       admin: { 
         label: "Admin", 
-        className: "bg-red-600/90 hover:bg-red-600 text-white border-red-500/50 shadow-sm",
+        className: "bg-loss/90 hover:bg-loss/90 text-loss-foreground border-loss/50 shadow-sm",
         icon: <Shield className="h-3 w-3 mr-1" />
       },
       moderator: { 
         label: "Moderator", 
-        className: "bg-blue-600/90 hover:bg-blue-600 text-white border-blue-500/50 shadow-sm",
+        className: "bg-info/90 hover:bg-info/90 text-info-foreground border-info/50 shadow-sm",
         icon: <UserCheck className="h-3 w-3 mr-1" />
       },
       user: { 
         label: "User", 
-        className: "bg-gray-600/90 hover:bg-gray-600 text-white border-gray-500/50 shadow-sm",
+        className: "bg-muted/90 hover:bg-muted text-foreground border-border-strong/50 shadow-sm",
         icon: <Users className="h-3 w-3 mr-1" />
       },
     };
@@ -227,19 +227,19 @@ const AdminUsers: React.FC = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
               <div className="flex items-center gap-3">
-                <Users className="text-gold" size={24} />
+                <Users className="text-primary" size={24} />
                 <div>
-                  <h1 className="text-2xl font-semibold text-white">User Management</h1>
-                  <p className="text-rainy-grey text-sm mt-1">
+                  <h1 className="text-2xl font-semibold text-foreground">User Management</h1>
+                  <p className="text-muted-foreground text-sm mt-1">
                     Manage user roles and permissions
                   </p>
                 </div>
               </div>
               {users && users.length > 0 && (
-                <div className="flex items-center gap-2 px-4 py-2 bg-gold/10 rounded-lg border border-gold/20">
-                  <Users className="h-4 w-4 text-gold" />
-                  <span className="text-white font-semibold">{stats.total}</span>
-                  <span className="text-rainy-grey text-sm">Total Users</span>
+                <div className="flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-lg border border-primary/20">
+                  <Users className="h-4 w-4 text-primary" />
+                  <span className="text-foreground font-semibold">{stats.total}</span>
+                  <span className="text-muted-foreground text-sm">Total Users</span>
                 </div>
               )}
             </div>
@@ -247,49 +247,49 @@ const AdminUsers: React.FC = () => {
             {/* Statistics Grid */}
             {users && users.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                <div className="bg-nero border border-steel-wool rounded-lg p-4">
+                <div className="bg-card border border-border rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Users className="text-gold" size={18} />
-                    <span className="text-rainy-grey text-sm">Total Users</span>
+                    <Users className="text-primary" size={18} />
+                    <span className="text-muted-foreground text-sm">Total Users</span>
                   </div>
-                  <div className="text-2xl font-bold text-white">{stats.total}</div>
+                  <div className="text-2xl font-bold text-foreground">{stats.total}</div>
                 </div>
-                <div className="bg-nero border border-steel-wool rounded-lg p-4">
+                <div className="bg-card border border-border rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Shield className="text-red-500" size={18} />
-                    <span className="text-rainy-grey text-sm">Admins</span>
+                    <Shield className="text-loss" size={18} />
+                    <span className="text-muted-foreground text-sm">Admins</span>
                   </div>
-                  <div className="text-2xl font-bold text-white">{stats.admins}</div>
+                  <div className="text-2xl font-bold text-foreground">{stats.admins}</div>
                 </div>
-                <div className="bg-nero border border-steel-wool rounded-lg p-4">
+                <div className="bg-card border border-border rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <UserCheck className="text-blue-500" size={18} />
-                    <span className="text-rainy-grey text-sm">Moderators</span>
+                    <UserCheck className="text-info" size={18} />
+                    <span className="text-muted-foreground text-sm">Moderators</span>
                   </div>
-                  <div className="text-2xl font-bold text-white">{stats.moderators}</div>
+                  <div className="text-2xl font-bold text-foreground">{stats.moderators}</div>
                 </div>
-                <div className="bg-nero border border-steel-wool rounded-lg p-4">
+                <div className="bg-card border border-border rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Users className="text-gray-400" size={18} />
-                    <span className="text-rainy-grey text-sm">Regular Users</span>
+                    <Users className="text-muted-foreground" size={18} />
+                    <span className="text-muted-foreground text-sm">Regular Users</span>
                   </div>
-                  <div className="text-2xl font-bold text-white">{stats.regularUsers}</div>
+                  <div className="text-2xl font-bold text-foreground">{stats.regularUsers}</div>
                 </div>
               </div>
             )}
 
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-rainy-grey" size={18} />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
                 <Input
                   placeholder="Search by name, email, or phone..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-nero border-steel-wool text-white placeholder:text-rainy-grey"
+                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="w-full sm:w-[200px] bg-nero border-steel-wool text-white">
+                <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
                   <Shield className="mr-2 h-4 w-4" />
                   <SelectValue placeholder="Filter by role" />
                 </SelectTrigger>
@@ -307,102 +307,102 @@ const AdminUsers: React.FC = () => {
         <SavannaCard>
           <CardContent className="p-0">
             {isLoading ? (
-              <div className="p-8 text-center text-rainy-grey">Loading users...</div>
+              <div className="p-8 text-center text-muted-foreground">Loading users...</div>
             ) : filteredUsers?.length === 0 ? (
-              <div className="p-8 text-center text-rainy-grey">
-                <Users className="mx-auto mb-4 text-rainy-grey" size={48} />
-                <p className="text-lg font-medium text-white mb-2">No users found</p>
+              <div className="p-8 text-center text-muted-foreground">
+                <Users className="mx-auto mb-4 text-muted-foreground" size={48} />
+                <p className="text-lg font-medium text-foreground mb-2">No users found</p>
                 <p className="text-sm">
                   {searchQuery ? "Try adjusting your search criteria" : "No users in the system yet"}
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-lg border border-steel-wool/50 bg-nero/30 backdrop-blur-sm">
+              <div className="overflow-x-auto rounded-lg border border-border/50 bg-card/30 backdrop-blur-sm">
                 <div className="min-w-full">
                   <Table className="w-full">
                     <TableHeader>
-                      <TableRow className="border-steel-wool bg-nero/90 backdrop-blur-sm hover:bg-nero/95 sticky top-0 z-10 shadow-lg">
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
+                      <TableRow className="border-border bg-card/90 backdrop-blur-sm hover:bg-surface-raised/95 sticky top-0 z-10 shadow-lg">
+                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4 text-gold" />
+                            <Users className="h-4 w-4 text-primary" />
                             <span>User ID</span>
                           </div>
                         </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
+                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <User className="h-4 w-4 text-gold" />
+                            <User className="h-4 w-4 text-primary" />
                             <span>Full name</span>
                           </div>
                         </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
+                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <Mail className="h-4 w-4 text-gold" />
+                            <Mail className="h-4 w-4 text-primary" />
                             <span>Email</span>
                           </div>
                         </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
+                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <Phone className="h-4 w-4 text-gold" />
+                            <Phone className="h-4 w-4 text-primary" />
                             <span>Phone</span>
                           </div>
                         </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
+                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <Shield className="h-4 w-4 text-gold" />
+                            <Shield className="h-4 w-4 text-primary" />
                             <span>Role</span>
                           </div>
                         </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap">
+                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-gold" />
+                            <Calendar className="h-4 w-4 text-primary" />
                             <span>Created</span>
                           </div>
                         </TableHead>
-                        <TableHead className="text-white font-semibold py-4 px-4 whitespace-nowrap text-right">Actions</TableHead>
+                        <TableHead className="text-foreground font-semibold py-4 px-4 whitespace-nowrap text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {filteredUsers?.map((user) => (
                         <TableRow 
                           key={user.user_id} 
-                          className="border-steel-wool/50 hover:bg-nero/60 transition-all duration-200 group"
+                          className="border-border/50 hover:bg-surface-raised/60 transition-all duration-200 group"
                         >
-                          <TableCell className="text-white py-4 px-4">
+                          <TableCell className="text-foreground py-4 px-4">
                             <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 rounded-full bg-gold opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                              <div className="w-2 h-2 rounded-full bg-primary opacity-0 group-hover:opacity-100 transition-opacity"></div>
                               <span className="font-mono text-sm font-medium">
                                 {user.user_id.substring(0, 8)}...
                               </span>
                             </div>
                           </TableCell>
-                          <TableCell className="text-white py-4 px-4">
+                          <TableCell className="text-foreground py-4 px-4">
                             <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-rainy-grey" />
-                              <span className={user.full_name ? "" : "text-rainy-grey italic"}>
+                              <User className="h-4 w-4 text-muted-foreground" />
+                              <span className={user.full_name ? "" : "text-muted-foreground italic"}>
                                 {user.full_name || "N/A"}
                               </span>
                             </div>
                           </TableCell>
-                          <TableCell className="text-white py-4 px-4">
+                          <TableCell className="text-foreground py-4 px-4">
                             <div className="flex items-center gap-2">
-                              <Mail className="h-4 w-4 text-rainy-grey" />
-                              <span className={user.email ? "" : "text-rainy-grey italic"}>
+                              <Mail className="h-4 w-4 text-muted-foreground" />
+                              <span className={user.email ? "" : "text-muted-foreground italic"}>
                                 {user.email || "N/A"}
                               </span>
                             </div>
                           </TableCell>
-                          <TableCell className="text-white py-4 px-4">
+                          <TableCell className="text-foreground py-4 px-4">
                             <div className="flex items-center gap-2">
-                              <Phone className="h-4 w-4 text-rainy-grey" />
-                              <span className={user.phone_number ? "" : "text-rainy-grey italic"}>
+                              <Phone className="h-4 w-4 text-muted-foreground" />
+                              <span className={user.phone_number ? "" : "text-muted-foreground italic"}>
                                 {user.phone_number || "N/A"}
                               </span>
                             </div>
                           </TableCell>
                           <TableCell className="py-4 px-4">{getRoleBadge(user.role)}</TableCell>
-                          <TableCell className="text-rainy-grey py-4 px-4">
+                          <TableCell className="text-muted-foreground py-4 px-4">
                             <div className="space-y-1">
-                              <div className="text-sm font-medium text-white/90">
+                              <div className="text-sm font-medium text-foreground/90">
                                 {format(new Date(user.created_at), "MMM dd, yyyy")}
                               </div>
                               <div className="text-xs flex items-center gap-1">
@@ -422,7 +422,7 @@ const AdminUsers: React.FC = () => {
                                   })
                                 }
                               >
-                                <SelectTrigger className="w-[140px] bg-nero border-steel-wool text-white text-xs h-8 hover:border-gold/50">
+                                <SelectTrigger className="w-[140px] bg-card border-border text-foreground text-xs h-8 hover:border-primary/50">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>

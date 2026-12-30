@@ -9,6 +9,7 @@ import type { Signal } from '../../shared/types/signal';
 import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
 import SignalPaywall from '../components/SignalPaywall';
 import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { Fonts, tabularNums } from '../constants/Typography';
 
 export default function SignalsScreen() {
   const [signals, setSignals] = useState<Signal[]>([]);
@@ -179,9 +180,9 @@ export default function SignalsScreen() {
             {signal.entry_price != null && (
               <Text style={{ 
                 marginLeft: 8,
-                color: '#A0A0A0',
+                color: Colors.mutedForeground,
                 fontSize: 14,
-                fontFamily: 'Axiforma-Regular'
+                fontFamily: Fonts.regular
               }}>
                 Entry: {String(signal.entry_price)}
               </Text>
@@ -232,15 +233,15 @@ export default function SignalsScreen() {
           </Text>
           {signal.confidence_level && (
             <View style={{ 
-              backgroundColor: '#222A2A', 
+              backgroundColor: Colors.card, 
               borderRadius: 8, 
               paddingVertical: 4, 
               paddingHorizontal: 10,
               marginLeft: 8
             }}>
               <Text style={{ 
-                color: '#9d9d9d', 
-                fontFamily: 'Axiforma-Bold', 
+                color: Colors.mutedForeground, 
+                fontFamily: Fonts.bold, 
                 fontSize: 12, 
                 letterSpacing: 0.5
               }}>
@@ -251,7 +252,7 @@ export default function SignalsScreen() {
         </View>
         {hasUpdates && (
           <View style={styles.updateBadge}>
-            <Edit3 size={12} color="#FFF" strokeWidth={2.5} />
+            <Edit3 size={12} color={Colors.statusForeground} strokeWidth={2.5} />
             <Text style={styles.updateBadgeText}>{updateCount(signal)} update{updateCount(signal) === 1 ? '' : 's'}</Text>
           </View>
         )}
@@ -267,14 +268,14 @@ export default function SignalsScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <ChevronLeft size={28} color={Colors.gold} strokeWidth={2.5} />
+          <ChevronLeft size={28} color={Colors.primary} strokeWidth={2.5} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Signals</Text>
         <TouchableOpacity 
           style={styles.notificationIcon}
           onPress={() => router.push('/notifications')}
         >
-          <Bell size={20} color={Colors.gold} strokeWidth={2} />
+          <Bell size={20} color={Colors.primary} strokeWidth={2} />
           {unreadCount > 0 && (
             <View style={styles.notificationBadge}>
               <Text style={styles.notificationBadgeText}>
@@ -292,7 +293,7 @@ export default function SignalsScreen() {
         </ScrollView>
         ) : (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.gold} />
+            <ActivityIndicator size="large" color={Colors.primary} />
           </View>
         )
       ) : (
@@ -304,8 +305,8 @@ export default function SignalsScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={Colors.gold}
-            colors={[Colors.gold]}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
           />
         }
       >
@@ -314,7 +315,7 @@ export default function SignalsScreen() {
 
         {isLoading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.gold} />
+            <ActivityIndicator size="large" color={Colors.primary} />
           </View>
         ) : (
           <>
@@ -356,7 +357,7 @@ export default function SignalsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -373,19 +374,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   notificationIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
   },
   notificationBadge: {
@@ -395,15 +396,15 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   scrollView: {
@@ -414,24 +415,24 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   pageTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 28,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 24,
   },
   section: {
     marginBottom: 32,
   },
   sectionTitle: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginBottom: 16,
   },
   signalCard: {
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
     borderRadius: 20,
     padding: 20,
     marginBottom: 16,
@@ -442,7 +443,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
@@ -450,9 +451,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   updateBadgeText: {
-    color: '#FFF',
+    color: Colors.statusForeground,
     fontSize: 11,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   signalHeader: {
     flexDirection: 'row',
@@ -461,9 +462,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   signalPair: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 22,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   signalButton: {
@@ -472,15 +473,15 @@ const styles = StyleSheet.create({
     borderRadius: 30,
   },
   buyButton: {
-    backgroundColor: '#22C55E',
+    backgroundColor: Colors.gain,
   },
   sellButton: {
-    backgroundColor: '#FF4444',
+    backgroundColor: Colors.loss,
   },
   signalButtonText: {
-    color: '#FFFFFF',
+    color: Colors.statusForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 1,
   },
   signalInfo: {
@@ -494,20 +495,21 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   signalInfoLabel: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginRight: 4,
   },
   signalInfoValue: {
-    color: '#FFFFFF',
+    ...tabularNums,
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   signalTimestamp: {
-    color: '#9A9A9A',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginTop: 0,
   },
   loadingContainer: {
@@ -515,9 +517,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   noSignalsText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     paddingVertical: 40,
   },

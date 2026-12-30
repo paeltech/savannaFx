@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { Colors } from '../../shared/constants/colors';
+import { Colors, withAlpha } from '../../shared/constants/colors';
 import { supabase } from '../lib/supabase';
 import type { SignalPricing } from '../../shared/types/signal';
 import {
@@ -14,6 +14,7 @@ import {
   type SignalDuration,
   type SignalProviderId,
 } from '../../shared/utils/signal-payment';
+import { Fonts, tabularNums } from '../constants/Typography';
 
 async function readInvokeError(error: unknown): Promise<{ payment_id?: string; error?: string } | null> {
   const context = (error as { context?: { json?: () => Promise<unknown> } })?.context;
@@ -145,7 +146,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
       <View style={styles.card}>
         <Text style={styles.title}>Approve the USSD prompt on your phone</Text>
         <Text style={styles.hint}>Enter your mobile money PIN to finish. This screen updates when the payment is confirmed.</Text>
-        <ActivityIndicator color={Colors.gold} style={{ marginTop: 16 }} />
+        <ActivityIndicator color={Colors.primary} style={{ marginTop: 16 }} />
       </View>
     );
   }
@@ -173,7 +174,7 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
             activeOpacity={0.88}
           >
             <View style={[styles.radio, active && styles.radioSelected]}>
-              {active ? <Check size={14} color="#111111" strokeWidth={3} /> : null}
+              {active ? <Check size={14} color={Colors.primaryForeground} strokeWidth={3} /> : null}
             </View>
             <View style={styles.optionCopy}>
               <View style={styles.optionTitleRow}>
@@ -220,9 +221,9 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
         value={phone}
         onChangeText={setPhone}
         placeholder="0712345678"
-        placeholderTextColor="#666666"
+        placeholderTextColor={Colors.foregroundSubtle}
         keyboardType="phone-pad"
-        selectionColor={Colors.gold}
+        selectionColor={Colors.primary}
       />
 
       {message ? <Text style={styles.error}>{message}</Text> : null}
@@ -242,35 +243,35 @@ export default function SignalPaywall({ onPaid }: { onPaid: () => void }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#161616',
+    backgroundColor: Colors.card,
     borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: 'rgba(244, 196, 100, 0.28)',
+    borderColor: withAlpha(Colors.primary, 0.28),
   },
   eyebrow: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 12,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
     marginBottom: 6,
   },
   title: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 8,
   },
   hint: {
-    color: '#B5B5B5',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 21,
     marginBottom: 18,
   },
   option: {
     borderWidth: 1,
-    borderColor: '#2C2C2C',
-    backgroundColor: '#1E1E1E',
+    borderColor: Colors.border,
+    backgroundColor: Colors.surfaceRaised,
     borderRadius: 16,
     paddingVertical: 14,
     paddingHorizontal: 12,
@@ -279,22 +280,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   optionActive: {
-    borderColor: Colors.gold,
-    backgroundColor: 'rgba(244, 196, 100, 0.08)',
+    borderColor: Colors.primary,
+    backgroundColor: withAlpha(Colors.primary, 0.08),
   },
   radio: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: '#5A5A5A',
+    borderColor: Colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   radioSelected: {
-    backgroundColor: Colors.gold,
-    borderColor: Colors.gold,
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   optionCopy: {
     flex: 1,
@@ -308,47 +309,48 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   optionLabel: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   badge: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
   badgeText: {
-    color: '#111111',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   optionDetail: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   optionPriceBlock: {
     alignItems: 'flex-end',
   },
   optionPrice: {
-    color: '#FFFFFF',
+    ...tabularNums,
+    color: Colors.foreground,
     fontSize: 15,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   optionPriceActive: {
-    color: Colors.gold,
+    color: Colors.primary,
   },
   optionRate: {
-    color: '#8E8E8E',
+    color: Colors.foregroundSubtle,
     fontSize: 11,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginTop: 3,
   },
   fieldLabel: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 13,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginTop: 12,
     marginBottom: 8,
   },
@@ -359,38 +361,38 @@ const styles = StyleSheet.create({
   },
   provider: {
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 12,
     width: '48%',
   },
   input: {
-    backgroundColor: '#111111',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
-    color: '#FFFFFF',
+    borderColor: Colors.border,
+    color: Colors.foreground,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     fontSize: 16,
   },
   error: {
-    color: '#F87171',
+    color: Colors.loss,
     marginTop: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   confirm: {
     marginTop: 16,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
   },
   confirmText: {
-    color: '#111111',
-    fontFamily: 'Axiforma-Bold',
+    color: Colors.primaryForeground,
+    fontFamily: Fonts.bold,
     fontSize: 16,
   },
 });

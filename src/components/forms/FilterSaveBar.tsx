@@ -31,7 +31,7 @@ const FilterSaveBar: React.FC<Props> = ({ page, values }) => {
 
   return (
     <div className="flex items-center justify-end">
-      <Button className="bg-blue-600 hover:bg-blue-700 text-white" onClick={handleSave}>
+      <Button className="bg-primary hover:bg-primary-hover text-primary-foreground" onClick={handleSave}>
         Save Filters
       </Button>
     </div>

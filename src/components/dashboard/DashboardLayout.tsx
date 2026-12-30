@@ -93,7 +93,7 @@ const MemberAppLink: React.FC<{ onNavigate?: () => void }> = ({ onNavigate }) =>
     target="_blank"
     rel="noopener noreferrer"
     onClick={onNavigate}
-    className="flex items-center gap-2 rounded-lg border border-gold/40 px-3 py-2 text-sm text-gold hover:bg-gold/10"
+    className="flex items-center gap-2 rounded-lg border border-primary/40 px-3 py-2 text-sm text-primary hover:bg-primary/10"
   >
     <ExternalLink size={16} />
     <span>Open member app</span>
@@ -113,9 +113,9 @@ const MembershipBadge: React.FC = () => {
     <Badge className={
       access.active
         ? endingSoon
-          ? "border border-yellow-500/40 bg-yellow-500/10 text-yellow-200"
-          : "bg-gold text-cursed-black"
-        : "border border-steel-wool bg-nero text-rainy-grey"
+          ? "border border-warning/40 bg-warning/10 text-warning"
+          : "bg-primary text-primary-foreground"
+        : "border border-border bg-card text-muted-foreground"
     }>
       {access.active && access.endDate ? accessRemainingLabel(access.endDate) : access.active ? "Paid member" : "Unpaid"}
     </Badge>
@@ -128,14 +128,14 @@ const Topbar: React.FC<{ onMenuClick?: () => void; adminShell?: boolean }> = ({ 
   const firstName = session?.user?.user_metadata?.first_name || "Trader";
 
   return (
-    <div className="flex h-14 sm:h-16 items-center justify-between px-3 sm:px-6 border-b border-steel-wool/40 bg-black/95 backdrop-blur-md sticky top-0 z-10">
+    <div className="flex h-14 sm:h-16 items-center justify-between px-3 sm:px-6 border-b border-border/40 bg-background/95 backdrop-blur-md sticky top-0 z-10">
       <div className="flex items-center gap-2 sm:gap-4">
         {isMobile && (
           <Button 
             variant="ghost" 
             size="icon" 
             onClick={onMenuClick}
-            className="text-gold hover:bg-nero/50 min-w-[44px] min-h-[44px] -ml-2"
+            className="text-primary hover:bg-surface-raised/50 min-w-[44px] min-h-[44px] -ml-2"
             aria-label="Open menu"
           >
             <Menu size={22} />
@@ -145,7 +145,7 @@ const Topbar: React.FC<{ onMenuClick?: () => void; adminShell?: boolean }> = ({ 
           <img src="/assets/logo.png" alt="SavannaFX logo" className="h-7 sm:h-8" />
         </Link>
         {!adminShell && (
-          <span className="text-rainy-grey text-xs sm:text-base hidden md:inline">
+          <span className="text-muted-foreground text-xs sm:text-base hidden md:inline">
             {isMobile ? "Dashboard" : `Welcome, ${firstName}`}
           </span>
         )}
@@ -155,17 +155,17 @@ const Topbar: React.FC<{ onMenuClick?: () => void; adminShell?: boolean }> = ({ 
         {!adminShell && <MembershipBadge />}
         <Button 
           variant="outline" 
-          className="h-8 sm:h-9 border-steel-wool text-rainy-grey hover:bg-nero hover:text-gold hover:border-gold/40 transition-all duration-200 text-xs px-2 sm:px-3 hidden lg:inline-flex"
+          className="h-8 sm:h-9 border-border text-muted-foreground hover:bg-surface-raised hover:text-primary hover:border-primary/40 transition-all duration-200 text-xs px-2 sm:px-3 hidden lg:inline-flex"
         >
           <span className="mr-1.5">Forecast</span>
-          <Badge variant="secondary" className="bg-gold text-cursed-black text-[9px] px-1">NEW</Badge>
+          <Badge variant="secondary" className="bg-primary text-primary-foreground text-[9px] px-1">NEW</Badge>
         </Button>
         
         {!isMobile && (
           <Button 
             variant="ghost" 
             size="icon" 
-            className="text-rainy-grey hover:text-gold transition-colors duration-200 min-w-[44px] min-h-[44px]"
+            className="text-muted-foreground hover:text-primary transition-colors duration-200 min-w-[44px] min-h-[44px]"
           >
             <Settings size={18} />
           </Button>
@@ -175,11 +175,11 @@ const Topbar: React.FC<{ onMenuClick?: () => void; adminShell?: boolean }> = ({ 
           <Button 
             variant="ghost" 
             size="icon" 
-            className="text-rainy-grey hover:text-gold transition-colors duration-200 min-w-[44px] min-h-[44px]"
+            className="text-muted-foreground hover:text-primary transition-colors duration-200 min-w-[44px] min-h-[44px]"
           >
             <Bell size={isMobile ? 20 : 18} />
           </Button>
-          <span className="absolute top-1 right-1 bg-gold text-cursed-black text-[9px] sm:text-[10px] rounded-full px-1 sm:px-1.5 min-w-[16px] sm:min-w-[18px] text-center font-bold">
+          <span className="absolute top-1 right-1 bg-primary text-primary-foreground text-[9px] sm:text-[10px] rounded-full px-1 sm:px-1.5 min-w-[16px] sm:min-w-[18px] text-center font-bold">
             2
           </span>
         </div>
@@ -188,13 +188,13 @@ const Topbar: React.FC<{ onMenuClick?: () => void; adminShell?: boolean }> = ({ 
           <>
             <Button 
               variant="ghost" 
-              className="gap-2 text-rainy-grey hover:text-gold transition-colors duration-200 min-h-[44px] hidden md:inline-flex"
+              className="gap-2 text-muted-foreground hover:text-primary transition-colors duration-200 min-h-[44px] hidden md:inline-flex"
             >
               <UserRound className="opacity-80" size={18} />
               <span className="hidden lg:inline">{firstName}</span>
             </Button>
             <button
-              className="p-2 rounded-lg hover:bg-nero/50 text-rainy-grey hover:text-gold transition-colors duration-200 min-w-[44px] min-h-[44px] flex items-center justify-center"
+              className="p-2 rounded-lg hover:bg-surface-raised/50 text-muted-foreground hover:text-primary transition-colors duration-200 min-w-[44px] min-h-[44px] flex items-center justify-center"
               onClick={async () => {
                 await supabase.auth.signOut();
                 showSuccess("Signed out");
@@ -215,7 +215,7 @@ const MobileBottomNav: React.FC<{ items: NavItem[] }> = ({ items }) => {
   const bottomNavItems = items.filter(item => item.showInBottomNav);
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-md border-t border-steel-wool/40 md:hidden">
+    <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border/40 md:hidden">
       <div className="flex items-center justify-around px-2 py-2 safe-area-inset-bottom">
         {bottomNavItems.map((item) => {
           const Icon = item.icon;
@@ -230,8 +230,8 @@ const MobileBottomNav: React.FC<{ items: NavItem[] }> = ({ items }) => {
               to={item.to}
               className={`flex flex-col items-center justify-center min-w-[64px] py-2 px-3 rounded-lg transition-all duration-200 ${
                 isActive
-                  ? "text-gold bg-nero/50"
-                  : "text-rainy-grey hover:text-gold hover:bg-nero/30"
+                  ? "text-primary bg-card/50"
+                  : "text-muted-foreground hover:text-primary hover:bg-surface-raised/30"
               }`}
             >
               <Icon
@@ -244,7 +244,7 @@ const MobileBottomNav: React.FC<{ items: NavItem[] }> = ({ items }) => {
                 {item.shortLabel || item.label}
               </span>
               {item.badge && isActive && (
-                <span className="absolute top-1 right-1 w-2 h-2 bg-gold rounded-full" />
+                <span className="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full" />
               )}
             </Link>
           );
@@ -278,20 +278,20 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   return (
     <SidebarProvider 
-      className="min-h-screen bg-black text-foreground"
+      className="min-h-screen bg-background text-foreground"
       open={isMobile ? isSidebarOpen : undefined}
       onOpenChange={isMobile ? setIsSidebarOpen : undefined}
     >
       <Sidebar 
         side="left" 
         variant="sidebar" 
-        className="bg-black border-r border-steel-wool/40 text-rainy-grey"
+        className="bg-background border-r border-border/40 text-muted-foreground"
         collapsible={isMobile ? "offcanvas" : "icon"}
       >
         <SidebarHeader className="pt-4">
           <SidebarGroup>
             {!adminShell && (
-              <SidebarGroupLabel className="text-rainy-grey mb-4 text-xs font-semibold">
+              <SidebarGroupLabel className="text-muted-foreground mb-4 text-xs font-semibold">
                 Navigation
               </SidebarGroupLabel>
             )}
@@ -313,9 +313,9 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       >
                         <SidebarMenuButton
                           isActive={isActive}
-                          className={`text-rainy-grey hover:text-gold transition-all duration-200 min-h-[44px] ${
+                          className={`text-muted-foreground hover:text-primary transition-all duration-200 min-h-[44px] ${
                             isActive
-                              ? "text-gold bg-nero/80 border-l-2 border-gold"
+                              ? "text-primary bg-card/80 border-l-2 border-primary"
                               : ""
                           }`}
                         >
@@ -324,7 +324,7 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
                         </SidebarMenuButton>
                       </Link>
                       {item.badge && (
-                        <SidebarMenuBadge className="bg-gold text-cursed-black text-[10px] font-bold">
+                        <SidebarMenuBadge className="bg-primary text-primary-foreground text-[10px] font-bold">
                           {item.badge}
                         </SidebarMenuBadge>
                       )}
@@ -342,7 +342,7 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </SidebarHeader>
       </Sidebar>
 
-      <SidebarInset className="bg-black">
+      <SidebarInset className="bg-background">
         <Topbar adminShell={adminShell} onMenuClick={() => setIsSidebarOpen(true)} />
         <div className={`px-3 sm:px-6 py-4 sm:py-6 md:py-8 ${isMobile ? "pb-20" : ""}`}>
           {children}

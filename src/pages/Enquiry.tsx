@@ -104,12 +104,12 @@ const Enquiry: React.FC = () => {
                   variants={fadeInUp}
                   className="flex items-center gap-4"
                 >
-                  <div className="w-12 h-12 rounded-lg bg-nero flex items-center justify-center">
-                    <MessageSquare className="text-gold" size={24} />
+                  <div className="w-12 h-12 rounded-lg bg-card flex items-center justify-center">
+                    <MessageSquare className="text-primary" size={24} />
                   </div>
                   <div>
-                    <h1 className="text-2xl md:text-3xl font-semibold text-white">Live Enquiry</h1>
-                    <p className="text-rainy-grey mt-1">
+                    <h1 className="text-2xl md:text-3xl font-semibold text-foreground">Live Enquiry</h1>
+                    <p className="text-muted-foreground mt-1">
                       Have a question? We're here to help. Send us your enquiry and we'll respond promptly.
                     </p>
                   </div>
@@ -123,12 +123,12 @@ const Enquiry: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-nero flex items-center justify-center">
-                    <Mail className="text-gold" size={18} />
+                  <div className="w-10 h-10 rounded-lg bg-card flex items-center justify-center">
+                    <Mail className="text-primary" size={18} />
                   </div>
                   <div>
-                    <div className="text-white font-medium text-sm">Email</div>
-                    <div className="text-rainy-grey text-xs">info@savannafx.co</div>
+                    <div className="text-foreground font-medium text-sm">Email</div>
+                    <div className="text-muted-foreground text-xs">info@savannafx.co</div>
                   </div>
                 </div>
               </CardContent>
@@ -136,12 +136,12 @@ const Enquiry: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-nero flex items-center justify-center">
-                    <Phone className="text-gold" size={18} />
+                  <div className="w-10 h-10 rounded-lg bg-card flex items-center justify-center">
+                    <Phone className="text-primary" size={18} />
                   </div>
                   <div>
-                    <div className="text-white font-medium text-sm">Phone</div>
-                    <div className="text-rainy-grey text-xs">Available on request</div>
+                    <div className="text-foreground font-medium text-sm">Phone</div>
+                    <div className="text-muted-foreground text-xs">Available on request</div>
                   </div>
                 </div>
               </CardContent>
@@ -149,12 +149,12 @@ const Enquiry: React.FC = () => {
             <SavannaCard>
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-nero flex items-center justify-center">
-                    <Clock className="text-gold" size={18} />
+                  <div className="w-10 h-10 rounded-lg bg-card flex items-center justify-center">
+                    <Clock className="text-primary" size={18} />
                   </div>
                   <div>
-                    <div className="text-white font-medium text-sm">Response Time</div>
-                    <div className="text-rainy-grey text-xs">Within 24 hours</div>
+                    <div className="text-foreground font-medium text-sm">Response Time</div>
+                    <div className="text-muted-foreground text-xs">Within 24 hours</div>
                   </div>
                 </div>
               </CardContent>
@@ -173,11 +173,11 @@ const Enquiry: React.FC = () => {
                         name="name"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Full Name</FormLabel>
+                            <FormLabel className="text-foreground">Full Name</FormLabel>
                             <FormControl>
                               <Input
                                 placeholder="Enter your full name"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                                className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                                 {...field}
                               />
                             </FormControl>
@@ -190,12 +190,12 @@ const Enquiry: React.FC = () => {
                         name="email"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Email Address</FormLabel>
+                            <FormLabel className="text-foreground">Email Address</FormLabel>
                             <FormControl>
                               <Input
                                 type="email"
                                 placeholder="your.email@example.com"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                                className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                                 {...field}
                               />
                             </FormControl>
@@ -211,12 +211,12 @@ const Enquiry: React.FC = () => {
                         name="phone"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Phone Number (Optional)</FormLabel>
+                            <FormLabel className="text-foreground">Phone Number (Optional)</FormLabel>
                             <FormControl>
                               <Input
                                 type="tel"
                                 placeholder="+1234567890"
-                                className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                                className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                                 {...field}
                               />
                             </FormControl>
@@ -229,10 +229,10 @@ const Enquiry: React.FC = () => {
                         name="enquiryType"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-white">Enquiry Type</FormLabel>
+                            <FormLabel className="text-foreground">Enquiry Type</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
                               <FormControl>
-                                <SelectTrigger className="bg-nero border-steel-wool text-white focus:ring-gold">
+                                <SelectTrigger className="bg-card border-border text-foreground focus:ring-primary">
                                   <SelectValue placeholder="Select enquiry type" />
                                 </SelectTrigger>
                               </FormControl>
@@ -241,7 +241,7 @@ const Enquiry: React.FC = () => {
                                   <SelectItem
                                     key={type.value}
                                     value={type.value}
-                                    className="text-white focus:bg-nero"
+                                    className="text-foreground focus:bg-surface-raised"
                                   >
                                     {type.label}
                                   </SelectItem>
@@ -259,11 +259,11 @@ const Enquiry: React.FC = () => {
                       name="subject"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Subject</FormLabel>
+                          <FormLabel className="text-foreground">Subject</FormLabel>
                           <FormControl>
                             <Input
                               placeholder="Brief description of your enquiry"
-                              className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold"
+                              className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                               {...field}
                             />
                           </FormControl>
@@ -277,11 +277,11 @@ const Enquiry: React.FC = () => {
                       name="message"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-white">Message</FormLabel>
+                          <FormLabel className="text-foreground">Message</FormLabel>
                           <FormControl>
                             <Textarea
                               placeholder="Please provide details about your enquiry..."
-                              className="bg-nero border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold min-h-[150px] resize-none"
+                              className="bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary min-h-[150px] resize-none"
                               {...field}
                             />
                           </FormControl>
@@ -295,13 +295,13 @@ const Enquiry: React.FC = () => {
                         type="button"
                         variant="outline"
                         onClick={() => form.reset()}
-                        className="border-steel-wool text-rainy-grey hover:bg-nero/50 hover:border-gold/40"
+                        className="border-border text-muted-foreground hover:bg-surface-raised/50 hover:border-primary/40"
                       >
                         Clear Form
                       </Button>
                       <Button
                         type="submit"
-                        className="bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-lg hover:shadow-gold/20 font-semibold"
+                        className="bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-lg hover:shadow-primary/20 font-semibold"
                       >
                         <Send className="mr-2 h-4 w-4" />
                         Submit Enquiry

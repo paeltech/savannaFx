@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { Picker } from '@react-native-picker/picker';
 import { supabase } from '../lib/supabase';
 import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { Fonts } from '../constants/Typography';
 
 const enquiryTypes = [
   { value: '', label: 'Select enquiry type...' },
@@ -110,14 +111,14 @@ export default function HelpScreen() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Help & Support</Text>
           <TouchableOpacity 
             style={styles.notificationIcon}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
+            <Bell size={20} color={Colors.primary} strokeWidth={2} />
             {unreadCount > 0 && (
               <View style={styles.notificationBadge}>
                 <Text style={styles.notificationBadgeText}>
@@ -130,7 +131,7 @@ export default function HelpScreen() {
 
         {/* Hero Section */}
         <View style={styles.heroCard}>
-          <MessageSquare size={32} color={Colors.gold} strokeWidth={2} />
+          <MessageSquare size={32} color={Colors.primary} strokeWidth={2} />
           <Text style={styles.heroTitle}>How Can We Help?</Text>
           <Text style={styles.heroDescription}>
             Send us your enquiry and our team will get back to you as soon as possible
@@ -142,11 +143,11 @@ export default function HelpScreen() {
           <Text style={styles.sectionTitle}>Get In Touch</Text>
           <View style={styles.contactCard}>
             <View style={styles.contactRow}>
-              <Mail size={18} color={Colors.gold} strokeWidth={2} />
+              <Mail size={18} color={Colors.primary} strokeWidth={2} />
               <Text style={styles.contactText}>info@savannafx.co</Text>
             </View>
             <View style={styles.contactRow}>
-              <Phone size={18} color={Colors.gold} strokeWidth={2} />
+              <Phone size={18} color={Colors.primary} strokeWidth={2} />
               <Text style={styles.contactText}>+255716885996</Text>
             </View>
             <View style={styles.contactRow}>
@@ -169,8 +170,8 @@ export default function HelpScreen() {
               value={name}
               onChangeText={setName}
               placeholder="Your full name"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
+              placeholderTextColor={Colors.mutedForeground}
+              selectionColor={Colors.primary}
             />
           </View>
 
@@ -181,10 +182,10 @@ export default function HelpScreen() {
               value={email}
               onChangeText={setEmail}
               placeholder="your@email.com"
-              placeholderTextColor="#A0A0A0"
+              placeholderTextColor={Colors.mutedForeground}
               keyboardType="email-address"
               autoCapitalize="none"
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
             />
           </View>
 
@@ -195,9 +196,9 @@ export default function HelpScreen() {
               value={phone}
               onChangeText={setPhone}
               placeholder="+255716885996"
-              placeholderTextColor="#A0A0A0"
+              placeholderTextColor={Colors.mutedForeground}
               keyboardType="phone-pad"
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
             />
           </View>
 
@@ -208,7 +209,7 @@ export default function HelpScreen() {
                 selectedValue={enquiryType}
                 onValueChange={(itemValue) => setEnquiryType(itemValue)}
                 style={styles.picker}
-                dropdownIconColor={Colors.gold}
+                dropdownIconColor={Colors.primary}
               >
                 {enquiryTypes.map((type) => (
                   <Picker.Item key={type.value} label={type.label} value={type.value} />
@@ -224,8 +225,8 @@ export default function HelpScreen() {
               value={subject}
               onChangeText={setSubject}
               placeholder="Brief subject of your enquiry"
-              placeholderTextColor="#A0A0A0"
-              selectionColor={Colors.gold}
+              placeholderTextColor={Colors.mutedForeground}
+              selectionColor={Colors.primary}
             />
           </View>
 
@@ -236,11 +237,11 @@ export default function HelpScreen() {
               value={message}
               onChangeText={setMessage}
               placeholder="Describe your enquiry in detail..."
-              placeholderTextColor="#A0A0A0"
+              placeholderTextColor={Colors.mutedForeground}
               multiline
               numberOfLines={6}
               textAlignVertical="top"
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
             />
           </View>
 
@@ -249,7 +250,7 @@ export default function HelpScreen() {
             onPress={handleSubmit}
             disabled={isSubmitting}
           >
-            <Send size={18} color="#FFFFFF" strokeWidth={2} />
+            <Send size={18} color={Colors.primaryForeground} strokeWidth={2} />
             <Text style={styles.submitButtonText}>
               {isSubmitting ? 'Submitting...' : 'Submit Enquiry'}
             </Text>
@@ -267,7 +268,7 @@ export default function HelpScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -287,25 +288,25 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
   },
   headerTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
   },
   notificationBadge: {
@@ -315,38 +316,38 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   heroCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 20,
     padding: 24,
     alignItems: 'center',
     marginBottom: 32,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
   },
   heroTitle: {
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     textAlign: 'center',
     marginTop: 16,
     marginBottom: 8,
   },
   heroDescription: {
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -355,12 +356,12 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 16,
   },
   contactCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 20,
   },
@@ -371,8 +372,8 @@ const styles = StyleSheet.create({
   },
   contactText: {
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSecondary,
     marginLeft: 12,
   },
   formSection: {
@@ -383,41 +384,41 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginBottom: 8,
   },
   input: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: '#FFFFFF',
+    fontFamily: Fonts.regular,
+    color: Colors.foreground,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
   },
   textArea: {
     minHeight: 120,
     paddingTop: 14,
   },
   pickerContainer: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
     overflow: 'hidden',
   },
   picker: {
-    color: '#FFFFFF',
-    backgroundColor: '#2A2A2A',
+    color: Colors.foreground,
+    backgroundColor: Colors.card,
   },
   submitButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
     marginTop: 8,
@@ -427,14 +428,14 @@ const styles = StyleSheet.create({
   },
   submitButtonText: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
     marginLeft: 8,
   },
   formNote: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     textAlign: 'center',
     marginTop: 16,
   },

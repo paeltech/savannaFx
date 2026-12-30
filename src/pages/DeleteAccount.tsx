@@ -147,22 +147,22 @@ const DeleteAccount: React.FC = () => {
         <SavannaCard className="mb-6">
           <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-red-500/10 rounded-lg">
-                <Trash2 className="text-red-500" size={24} />
+              <div className="p-2 bg-loss/10 rounded-lg">
+                <Trash2 className="text-loss" size={24} />
               </div>
               <div>
-                <h1 className="text-2xl font-semibold text-white">Delete Account</h1>
-                <p className="text-rainy-grey text-sm mt-1">
+                <h1 className="text-2xl font-semibold text-foreground">Delete Account</h1>
+                <p className="text-muted-foreground text-sm mt-1">
                   Permanently delete your account and all associated data
                 </p>
               </div>
             </div>
 
             {/* Warning Alert */}
-            <Alert className="bg-red-900/20 border-red-700/50 mb-6">
-              <AlertTriangle className="h-4 w-4 text-red-500" />
-              <AlertDescription className="text-red-200 mt-2">
-                <strong className="text-white">Warning:</strong> This action cannot be undone. All
+            <Alert className="bg-loss/10 border-loss/40 mb-6">
+              <AlertTriangle className="h-4 w-4 text-loss" />
+              <AlertDescription className="text-loss mt-2">
+                <strong className="text-foreground">Warning:</strong> This action cannot be undone. All
                 your data will be permanently deleted, including:
                 <ul className="list-disc list-inside mt-2 space-y-1 ml-4">
                   <li>Your profile information</li>
@@ -175,37 +175,37 @@ const DeleteAccount: React.FC = () => {
             </Alert>
 
             {/* What Happens Section */}
-            <div className="bg-nero border border-steel-wool rounded-lg p-6 mb-6">
-              <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                <Shield className="text-gold" size={20} />
+            <div className="bg-card border border-border rounded-lg p-6 mb-6">
+              <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                <Shield className="text-primary" size={20} />
                 What Will Be Deleted
               </h2>
-              <div className="space-y-3 text-rainy-grey text-sm">
+              <div className="space-y-3 text-muted-foreground text-sm">
                 <div className="flex items-start gap-2">
-                  <CheckCircle2 className="text-red-500 mt-0.5" size={16} />
+                  <CheckCircle2 className="text-loss mt-0.5" size={16} />
                   <span>
-                    <strong className="text-white">Account Information:</strong> Email, phone number,
+                    <strong className="text-foreground">Account Information:</strong> Email, phone number,
                     profile data
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <CheckCircle2 className="text-red-500 mt-0.5" size={16} />
+                  <CheckCircle2 className="text-loss mt-0.5" size={16} />
                   <span>
-                    <strong className="text-white">Trading Data:</strong> Signal subscriptions,
+                    <strong className="text-foreground">Trading Data:</strong> Signal subscriptions,
                     purchase history, trade analyses
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <CheckCircle2 className="text-red-500 mt-0.5" size={16} />
+                  <CheckCircle2 className="text-loss mt-0.5" size={16} />
                   <span>
-                    <strong className="text-white">Preferences:</strong> Notification settings,
+                    <strong className="text-foreground">Preferences:</strong> Notification settings,
                     account preferences
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <CheckCircle2 className="text-red-500 mt-0.5" size={16} />
+                  <CheckCircle2 className="text-loss mt-0.5" size={16} />
                   <span>
-                    <strong className="text-white">Access:</strong> You will lose access to all
+                    <strong className="text-foreground">Access:</strong> You will lose access to all
                     premium features and content
                   </span>
                 </div>
@@ -214,14 +214,14 @@ const DeleteAccount: React.FC = () => {
 
             {/* Reason Section */}
             <div className="mb-6">
-              <Label className="text-white mb-2 block">
+              <Label className="text-foreground mb-2 block">
                 Reason for Deletion (Optional)
               </Label>
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Help us improve by telling us why you're leaving..."
-                className="w-full min-h-[100px] bg-black border border-steel-wool rounded-lg p-3 text-white placeholder:text-rainy-grey focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent resize-none"
+                className="w-full min-h-[100px] bg-background border border-border rounded-lg p-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
               />
             </div>
 
@@ -232,9 +232,9 @@ const DeleteAccount: React.FC = () => {
                   type="checkbox"
                   checked={isConfirmed}
                   onChange={(e) => setIsConfirmed(e.target.checked)}
-                  className="mt-1 w-4 h-4 rounded border-steel-wool bg-black text-gold focus:ring-gold focus:ring-offset-black"
+                  className="mt-1 w-4 h-4 rounded border-border bg-background text-primary focus:ring-primary focus:ring-offset-background"
                 />
-                <span className="text-rainy-grey text-sm">
+                <span className="text-muted-foreground text-sm">
                   I understand that this action is permanent and cannot be undone. I confirm that I
                   want to delete my account and all associated data.
                 </span>
@@ -243,15 +243,15 @@ const DeleteAccount: React.FC = () => {
 
             {/* Confirmation Text Input */}
             <div className="mb-6">
-              <Label className="text-white mb-2 block">
-                Type <strong className="text-red-500">{requiredText}</strong> to confirm:
+              <Label className="text-foreground mb-2 block">
+                Type <strong className="text-loss">{requiredText}</strong> to confirm:
               </Label>
               <Input
                 type="text"
                 value={confirmationText}
                 onChange={(e) => setConfirmationText(e.target.value.toUpperCase())}
                 placeholder={requiredText}
-                className="bg-black border-steel-wool text-white uppercase"
+                className="bg-background border-border text-foreground uppercase"
               />
             </div>
 
@@ -264,7 +264,7 @@ const DeleteAccount: React.FC = () => {
                   !isConfirmed ||
                   deleteAccountMutation.isPending
                 }
-                className="bg-red-600 hover:bg-red-700 text-white flex-1"
+                className="bg-loss hover:bg-loss/90 text-loss-foreground flex-1"
               >
                 {deleteAccountMutation.isPending ? (
                   <>Processing...</>
@@ -278,7 +278,7 @@ const DeleteAccount: React.FC = () => {
               <Button
                 onClick={() => navigate("/dashboard")}
                 variant="outline"
-                className="flex-1 border-steel-wool text-white hover:bg-nero"
+                className="flex-1 border-border text-foreground hover:bg-surface-raised"
                 disabled={deleteAccountMutation.isPending}
               >
                 Cancel
@@ -286,13 +286,13 @@ const DeleteAccount: React.FC = () => {
             </div>
 
             {/* Additional Info */}
-            <div className="mt-6 pt-6 border-t border-steel-wool">
-              <p className="text-xs text-rainy-grey leading-relaxed">
-                <strong className="text-white">Note:</strong> If you have an active subscription,
+            <div className="mt-6 pt-6 border-t border-border">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                <strong className="text-foreground">Note:</strong> If you have an active subscription,
                 it will be cancelled. If you have any outstanding payments or credits, please contact
                 support before deleting your account. For questions or concerns, please contact us
                 at{" "}
-                <a href="mailto:info@savannafx.co" className="text-gold hover:underline">
+                <a href="mailto:info@savannafx.co" className="text-primary hover:underline">
                   info@savannafx.co
                 </a>
                 .

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { Colors } from '../../shared/constants/colors';
+import { Colors, Palette, withAlpha } from '../../shared/constants/colors';
 import { 
   User, 
   Bell, 
@@ -25,6 +25,7 @@ import { supabase } from '../lib/supabase';
 import type { Signal } from '../../shared/types/signal';
 import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
 import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { Fonts, tabularNums } from '../constants/Typography';
 
 export default function HomeScreen() {
   const [latestSignal, setLatestSignal] = useState<Signal | null>(null);
@@ -159,8 +160,8 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={Colors.gold}
-            colors={[Colors.gold]}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
           />
         }
       >
@@ -171,7 +172,7 @@ export default function HomeScreen() {
             onPress={() => router.push('/profile')}
           >
             <View style={styles.profileIcon}>
-              <User size={24} color={Colors.gold} strokeWidth={2} />
+              <User size={24} color={Colors.primary} strokeWidth={2} />
             </View>
             <View style={{ marginLeft: 12 }}>
               <Text style={styles.welcomeText}>Welcome back,</Text>
@@ -188,13 +189,13 @@ export default function HomeScreen() {
               style={styles.notificationIcon}
               onPress={() => router.push('/notifications')}
             >
-              <Bell size={20} color={Colors.gold} strokeWidth={2} />
+              <Bell size={20} color={Colors.primary} strokeWidth={2} />
               {unreadNotificationsCount > 0 && (
                 <View style={styles.notificationBadge}>
                   <Text style={{ 
-                    color: 'white', 
+                    color: Colors.statusForeground, 
                     fontSize: 11, 
-                    fontFamily: 'Axiforma-Bold',
+                    fontFamily: Fonts.bold,
                     lineHeight: 13
                   }}>
                     {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
@@ -216,7 +217,7 @@ export default function HomeScreen() {
           >
             <View style={styles.paywallHeader}>
               <View style={styles.paywallIcon}>
-                <Lock size={18} color={Colors.gold} strokeWidth={2.2} />
+                <Lock size={18} color={Colors.primary} strokeWidth={2.2} />
               </View>
               <View style={styles.paywallCopy}>
                 <Text style={styles.paywallEyebrow}>Signals locked</Text>
@@ -230,12 +231,12 @@ export default function HomeScreen() {
             </Text>
             <View style={styles.paywallCta}>
               <Text style={styles.paywallCtaText}>Choose a pass</Text>
-              <ChevronRight size={18} color="#111111" strokeWidth={2.4} />
+              <ChevronRight size={18} color={Colors.primaryForeground} strokeWidth={2.4} />
             </View>
           </TouchableOpacity>
         ) : isLoading ? (
           <View style={styles.signalCard}>
-            <ActivityIndicator size="large" color={Colors.gold} />
+            <ActivityIndicator size="large" color={Colors.primary} />
           </View>
         ) : latestSignal ? (
           <TouchableOpacity
@@ -249,9 +250,9 @@ export default function HomeScreen() {
                  {latestSignal.entry_price != null && (
                    <Text style={{ 
                      marginLeft: 8,
-                     color: '#A0A0A0',
+                     color: Colors.mutedForeground,
                      fontSize: 14,
-                     fontFamily: 'Axiforma-Regular'
+                     fontFamily: Fonts.regular
                    }}>
                      Entry: {String(latestSignal.entry_price)}
                    </Text>
@@ -302,15 +303,15 @@ export default function HomeScreen() {
                </Text>
                {latestSignal.confidence_level && (
                  <View style={{ 
-                   backgroundColor: '#222A2A', 
+                   backgroundColor: Colors.card, 
                    borderRadius: 8, 
                    paddingVertical: 4, 
                    paddingHorizontal: 10,
                    marginLeft: 8
                  }}>
                    <Text style={{ 
-                     color: '#9d9d9d', 
-                     fontFamily: 'Axiforma-Bold', 
+                     color: Colors.mutedForeground, 
+                     fontFamily: Fonts.bold, 
                      fontSize: 12, 
                      letterSpacing: 0.5
                    }}>
@@ -321,7 +322,7 @@ export default function HomeScreen() {
              </View>
              {latestSignalUpdateCount > 0 && (
                <View style={styles.signalUpdateBadge}>
-                 <Edit3 size={12} color="#FFF" strokeWidth={2.5} />
+                 <Edit3 size={12} color={Colors.statusForeground} strokeWidth={2.5} />
                  <Text style={styles.signalUpdateBadgeText}>{latestSignalUpdateCount} update{latestSignalUpdateCount === 1 ? '' : 's'}</Text>
                </View>
              )}
@@ -342,7 +343,7 @@ export default function HomeScreen() {
               onPress={() => router.push('/signals')}
             >
               <View style={styles.featureIcon}>
-                <TrendingUp size={16} color={Colors.gold} strokeWidth={2.5} />
+                <TrendingUp size={16} color={Colors.primary} strokeWidth={2.5} />
               </View>
               <Text style={styles.featureTitle}>Signals</Text>
               <Text style={styles.featureDescription}>Real-time trade signals</Text>
@@ -352,7 +353,7 @@ export default function HomeScreen() {
               onPress={() => router.push('/analysis')}
             >
               <View style={styles.featureIcon}>
-                <BarChart3 size={16} color={Colors.gold} strokeWidth={2.5} />
+                <BarChart3 size={16} color={Colors.primary} strokeWidth={2.5} />
               </View>
               <Text style={styles.featureTitle}>Analysis</Text>
               <Text style={styles.featureDescription}>Daily trade pair analysis</Text>
@@ -364,7 +365,7 @@ export default function HomeScreen() {
             activeOpacity={0.85}
           >
             <View style={[styles.featureIcon, styles.tipsWideIcon]}>
-              <Lightbulb size={16} color={Colors.gold} strokeWidth={2.5} />
+              <Lightbulb size={16} color={Colors.primary} strokeWidth={2.5} />
             </View>
             <View style={{ flex: 1, marginLeft: 4 }}>
               <Text style={[styles.featureTitle, { textAlign: 'left' }]}>Tips & Quotes</Text>
@@ -380,7 +381,7 @@ export default function HomeScreen() {
             <TouchableOpacity style={styles.learnIcon} onPress={() => router.push('/academy')}>
               <View style={{ alignItems: 'center' }}>
                 <View style={styles.learnIconCircle}>
-                  <GraduationCap size={30} color="#1A1A1A" strokeWidth={2} />
+                  <GraduationCap size={30} color={Colors.primaryForeground} strokeWidth={2} />
                 </View>
                 <Text style={styles.learnIconLabel}>Academy</Text>
               </View>
@@ -388,7 +389,7 @@ export default function HomeScreen() {
             <TouchableOpacity style={[styles.learnIcon, { marginLeft: 8 }]} onPress={() => router.push('/mentorship')}>
               <View style={{ alignItems: 'center' }}>
                 <View style={styles.learnIconCircle}>
-                  <Users size={30} color="#1A1A1A" strokeWidth={2} />
+                  <Users size={30} color={Colors.primaryForeground} strokeWidth={2} />
                 </View>
                 <Text style={styles.learnIconLabel}>Mentorship</Text>
               </View>
@@ -396,7 +397,7 @@ export default function HomeScreen() {
             <TouchableOpacity style={[styles.learnIcon, { marginLeft: 8 }]} onPress={() => router.push('/events')}>
               <View style={{ alignItems: 'center' }}>
                 <View style={styles.learnIconCircle}>
-                  <CalendarIcon size={30} color="#1A1A1A" strokeWidth={2} />
+                  <CalendarIcon size={30} color={Colors.primaryForeground} strokeWidth={2} />
                 </View>
                 <Text style={styles.learnIconLabel}>Events</Text>
               </View>
@@ -404,7 +405,7 @@ export default function HomeScreen() {
             <TouchableOpacity style={[styles.learnIcon, { marginLeft: 8 }]} onPress={() => router.push('/one-on-one')}>
               <View style={{ alignItems: 'center' }}>
                 <View style={styles.learnIconCircle}>
-                  <UserRound size={30} color="#1A1A1A" strokeWidth={2} />
+                  <UserRound size={30} color={Colors.primaryForeground} strokeWidth={2} />
                 </View>
                 <Text style={styles.learnIconLabel}>1 on 1</Text>
               </View>
@@ -418,25 +419,25 @@ export default function HomeScreen() {
           <View style={styles.iconRow}>
             <TouchableOpacity style={styles.toolIcon} onPress={() => router.push('/calculator')}>
               <View style={styles.toolIconCircle}>
-                <Calculator size={22} color={Colors.gold} strokeWidth={2} />
+                <Calculator size={22} color={Colors.primary} strokeWidth={2} />
               </View>
               <Text style={styles.toolIconLabel}>Calculator</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.toolIcon, { marginLeft: 8 }]} onPress={() => router.push('/calendar')}>
               <View style={styles.toolIconCircle}>
-                <CalendarIcon size={22} color={Colors.gold} strokeWidth={2} />
+                <CalendarIcon size={22} color={Colors.primary} strokeWidth={2} />
               </View>
               <Text style={styles.toolIconLabel}>Calendar</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.toolIcon, { marginLeft: 8 }]} onPress={() => router.push('/sentiment')}>
               <View style={styles.toolIconCircle}>
-                <TrendingDown size={22} color={Colors.gold} strokeWidth={2} />
+                <TrendingDown size={22} color={Colors.primary} strokeWidth={2} />
               </View>
               <Text style={styles.toolIconLabel}>Sentiment</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.toolIcon, { marginLeft: 8 }]} onPress={() => router.push('/help')}>
               <View style={styles.toolIconCircle}>
-                <FolderOpen size={22} color={Colors.gold} strokeWidth={2} />
+                <FolderOpen size={22} color={Colors.primary} strokeWidth={2} />
               </View>
               <Text style={styles.toolIconLabel}>Help</Text>
             </TouchableOpacity>
@@ -450,7 +451,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -474,30 +475,30 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
   },
   welcomeText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   userName: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   notificationIcon: {
     width: 48,
     height: 48,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
     overflow: 'visible',
   },
@@ -508,13 +509,13 @@ const styles = StyleSheet.create({
     minWidth: 20,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 5,
   },
   signalCard: {
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
     borderRadius: 20,
     padding: 24,
     marginBottom: 48,
@@ -522,13 +523,13 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   paywallCard: {
-    backgroundColor: '#1C1C1C',
+    backgroundColor: Colors.card,
     borderRadius: 20,
     padding: 20,
     marginBottom: 48,
     marginTop: 24,
     borderWidth: 1,
-    borderColor: 'rgba(244, 196, 100, 0.35)',
+    borderColor: withAlpha(Colors.primary, 0.35),
   },
   paywallHeader: {
     flexDirection: 'row',
@@ -540,8 +541,8 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: Colors.gold,
-    backgroundColor: 'rgba(244, 196, 100, 0.1)',
+    borderColor: Colors.primary,
+    backgroundColor: withAlpha(Colors.primary, 0.1),
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -550,25 +551,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   paywallEyebrow: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 12,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
     marginBottom: 2,
   },
   paywallTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 22,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   paywallBody: {
-    color: '#C8C8C8',
+    color: Colors.foregroundSecondary,
     fontSize: 14,
     lineHeight: 21,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginBottom: 18,
   },
   paywallCta: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 14,
     minHeight: 48,
     paddingHorizontal: 16,
@@ -577,16 +578,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   paywallCtaText: {
-    color: '#111111',
+    color: Colors.primaryForeground,
     fontSize: 15,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   signalUpdateBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 12,
@@ -594,9 +595,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   signalUpdateBadgeText: {
-    color: '#FFF',
+    color: Colors.statusForeground,
     fontSize: 11,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   signalHeader: {
     flexDirection: 'row',
@@ -605,30 +606,30 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   signalPair: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   sellButton: {
-    backgroundColor: '#FF4444',
+    backgroundColor: Colors.loss,
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 30,
   },
   buyButton: {
-    backgroundColor: '#22C55E',
+    backgroundColor: Colors.gain,
   },
   sellButtonText: {
-    color: '#FFFFFF',
+    color: Colors.statusForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 1,
   },
   noSignalText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     paddingVertical: 20,
   },
@@ -643,35 +644,36 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   signalInfoLabel: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginRight: 2,
   },
   signalInfoValue: {
-    color: '#FFFFFF',
+    ...tabularNums,
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   signalTimestamp: {
-    color: '#9A9A9A',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginTop: 0,
   },
   section: {
     marginBottom: 28,
   },
   sectionTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 2,
   },
   sectionSubtitle: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginBottom: 14,
@@ -682,7 +684,7 @@ const styles = StyleSheet.create({
   },
   featureCard: {
     flex: 1,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 18,
     alignItems: 'flex-start',
@@ -690,7 +692,7 @@ const styles = StyleSheet.create({
   tipsWideCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 18,
     marginTop: 12,
@@ -703,22 +705,22 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
-    backgroundColor: 'rgba(212, 175, 55, 0.08)',
+    backgroundColor: withAlpha(Colors.primary, 0.08),
   },
   featureTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 4,
   },
   featureDescription: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
     lineHeight: 15,
   },
@@ -737,27 +739,27 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 16,
-    backgroundColor: '#EBEBEB',
+    backgroundColor: Palette.softWhite,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
   },
   learnIconLabel: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
   },
   toolsSection: {
-    backgroundColor: '#EBEBEB',
+    backgroundColor: Palette.softWhite,
     borderRadius: 16,
     padding: 20,
     marginTop: 4,
   },
   toolsTitle: {
-    color: '#1A1A1A',
+    color: Colors.primaryForeground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 8,
   },
   toolIcon: {
@@ -768,17 +770,17 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderWidth: 0,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
   },
   toolIconLabel: {
-    color: '#1A1A1A',
+    color: Colors.primaryForeground,
     fontSize: 12,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
   },
 });

@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
+import { Colors, withAlpha } from '../../shared/constants/colors';
 import { ChevronLeft, Bell, Users, CheckCircle2, Calendar, Video, MessageSquare, TrendingUp } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { Fonts } from '../constants/Typography';
 
 interface MentorshipFeature {
   icon: typeof Users;
@@ -67,14 +68,14 @@ export default function MentorshipScreen() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Mentorship</Text>
           <TouchableOpacity 
             style={styles.notificationIcon}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
+            <Bell size={20} color={Colors.primary} strokeWidth={2} />
             {unreadCount > 0 && (
               <View style={styles.notificationBadge}>
                 <Text style={styles.notificationBadgeText}>
@@ -88,7 +89,7 @@ export default function MentorshipScreen() {
         {/* Hero Section */}
         <View style={styles.heroCard}>
           <View style={styles.heroIcon}>
-            <Users size={32} color={Colors.gold} strokeWidth={2} />
+            <Users size={32} color={Colors.primary} strokeWidth={2} />
           </View>
           <Text style={styles.heroTitle}>Join Our Mentorship Program</Text>
           <Text style={styles.heroDescription}>
@@ -105,7 +106,7 @@ export default function MentorshipScreen() {
               return (
                 <View key={index} style={styles.featureCard}>
                   <View style={styles.featureIconContainer}>
-                    <Icon size={24} color={Colors.gold} strokeWidth={2} />
+                    <Icon size={24} color={Colors.primary} strokeWidth={2} />
                   </View>
                   <Text style={styles.featureTitle}>{feature.title}</Text>
                   <Text style={styles.featureDescription}>{feature.description}</Text>
@@ -121,7 +122,7 @@ export default function MentorshipScreen() {
           <View style={styles.benefitsCard}>
             {benefits.map((benefit, index) => (
               <View key={index} style={styles.benefitRow}>
-                <CheckCircle2 size={18} color={Colors.gold} strokeWidth={2.5} />
+                <CheckCircle2 size={18} color={Colors.primary} strokeWidth={2.5} />
                 <Text style={styles.benefitText}>{benefit}</Text>
               </View>
             ))}
@@ -135,7 +136,7 @@ export default function MentorshipScreen() {
             Request a spot on the waitlist. Our team will reach out when cohorts open. The app does not collect payment for this.
           </Text>
           <TouchableOpacity style={styles.ctaButton} onPress={handleJoin}>
-            <Users size={20} color="#FFFFFF" strokeWidth={2} />
+            <Users size={20} color={Colors.primaryForeground} strokeWidth={2} />
             <Text style={styles.ctaButtonText}>Join waitlist</Text>
           </TouchableOpacity>
           <Text style={styles.ctaNote}>We'll follow up by email or phone</Text>
@@ -148,7 +149,7 @@ export default function MentorshipScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -168,25 +169,25 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
   },
   headerTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
   },
   notificationBadge: {
@@ -196,19 +197,19 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   heroCard: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 20,
     padding: 24,
     alignItems: 'center',
@@ -218,22 +219,22 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
   },
   heroTitle: {
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    color: '#000000',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
     textAlign: 'center',
     marginBottom: 8,
   },
   heroDescription: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: '#1A1A1A',
+    fontFamily: Fonts.regular,
+    color: Colors.primaryForeground,
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -242,8 +243,8 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 16,
   },
   featuresGrid: {
@@ -253,7 +254,7 @@ const styles = StyleSheet.create({
   },
   featureCard: {
     width: '48%',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -262,27 +263,27 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
+    backgroundColor: withAlpha(Colors.primary, 0.1),
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
   },
   featureTitle: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 4,
   },
   featureDescription: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     lineHeight: 18,
   },
   benefitsCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 20,
   },
@@ -294,29 +295,29 @@ const styles = StyleSheet.create({
   benefitText: {
     flex: 1,
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSecondary,
     marginLeft: 12,
   },
   ctaCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 20,
     padding: 24,
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
   },
   ctaTitle: {
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     textAlign: 'center',
     marginBottom: 8,
   },
   ctaDescription: {
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 24,
@@ -325,7 +326,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 24,
@@ -333,14 +334,14 @@ const styles = StyleSheet.create({
   },
   ctaButtonText: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
     marginLeft: 8,
   },
   ctaNote: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.gold,
+    fontFamily: Fonts.regular,
+    color: Colors.primary,
     marginTop: 12,
     textAlign: 'center',
   },

@@ -15,6 +15,7 @@ import { router } from 'expo-router';
 import { supabase } from '../../lib/supabase';
 import { Colors } from '../../../shared/constants/colors';
 import { Mail } from 'lucide-react-native';
+import { Fonts } from '../../constants/Typography';
 
 // Redirect URL for password reset email. Add this exact URL to Supabase Auth > URL Configuration > Redirect URLs.
 const PASSWORD_RESET_REDIRECT_URL = 'savannafx://auth/reset-password';
@@ -79,18 +80,18 @@ export default function ForgotPasswordScreen() {
 
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <Mail size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <Mail size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="Email"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
               editable={!loading}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoComplete="email"
             />
           </View>
@@ -121,7 +122,7 @@ export default function ForgotPasswordScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   keyboardView: {
     flex: 1,
@@ -136,37 +137,37 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     marginBottom: 24,
     paddingHorizontal: 16,
     height: 56,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: Colors.border,
   },
   inputIconContainer: {
     marginRight: 12,
   },
   input: {
     flex: 1,
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   submitButton: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     height: 56,
     justifyContent: 'center',
@@ -177,17 +178,17 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   submitButtonText: {
-    color: '#000000',
+    color: Colors.primaryForeground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   backLink: {
     alignSelf: 'center',
   },
   backLinkText: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
   },
 });

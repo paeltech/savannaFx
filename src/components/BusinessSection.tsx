@@ -51,15 +51,15 @@ const BusinessSection: React.FC = () => {
     <section className="py-12 sm:py-16 md:py-20 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white text-center font-heading leading-tight px-4">
-            Build Your Business <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold via-gold-light to-gold font-heading drop-shadow-[0_0_20px_rgba(244,196,100,0.4)]">Right from Your Browser</span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground text-center font-heading leading-tight px-4">
+            Build Your Business <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-copper-light to-primary font-heading drop-shadow-[0_0_20px_rgba(196,159,140,0.4)]">Right from Your Browser</span>
           </h2>
           <motion.p 
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-gold/90 font-semibold text-center mt-4 sm:mt-6 text-lg sm:text-xl leading-relaxed max-w-3xl mx-auto px-4"
+            className="text-primary/90 font-semibold text-center mt-4 sm:mt-6 text-lg sm:text-xl leading-relaxed max-w-3xl mx-auto px-4"
           >
             Everything you need to start, grow, and scale your trading business is accessible from any device.
           </motion.p>
@@ -87,17 +87,17 @@ const BusinessSection: React.FC = () => {
               }}
               whileHover={{ y: -8, transition: { duration: 0.3 } }}
             >
-              <Card className="bg-nero flex flex-col border border-steel-wool/30 hover:border-gold/60 hover:shadow-xl hover:shadow-gold/20 transition-all duration-300 group relative overflow-hidden">
+              <Card className="bg-card flex flex-col border border-border/30 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 group relative overflow-hidden">
                 {/* Animated gradient overlay on hover */}
-                <div className="absolute inset-0 bg-gradient-to-br from-gold/0 via-gold/0 to-gold/0 group-hover:from-gold/5 group-hover:via-gold/0 group-hover:to-gold/5 transition-all duration-500 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/0 group-hover:from-primary/5 group-hover:via-primary/0 group-hover:to-primary/5 transition-all duration-500 pointer-events-none" />
                 
                 <CardHeader className="pb-3 sm:pb-4 relative z-10">
-                  <CardTitle className="text-white text-lg sm:text-xl flex items-center gap-2 group-hover:text-gold transition-colors duration-300">
+                  <CardTitle className="text-foreground text-lg sm:text-xl flex items-center gap-2 group-hover:text-primary transition-colors duration-300">
                     {s.icon && (
                       <motion.div
                         animate={{ rotate: [0, 10, -10, 0] }}
                         transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-                        className="text-gold"
+                        className="text-primary"
                       >
                         {s.icon}
                       </motion.div>
@@ -105,9 +105,9 @@ const BusinessSection: React.FC = () => {
                     {s.title}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="text-gold relative z-10">
+                <CardContent className="text-primary relative z-10">
                   <motion.div 
-                    className="text-gold font-semibold text-base sm:text-lg mb-3 sm:mb-4"
+                    className="text-primary font-semibold text-base sm:text-lg mb-3 sm:mb-4"
                     whileHover={{ scale: 1.05 }}
                     transition={{ type: "spring", stiffness: 400, damping: 17 }}
                   >
@@ -117,21 +117,21 @@ const BusinessSection: React.FC = () => {
                     {s.bullets.map((b, idx) => (
                       <motion.li 
                         key={b} 
-                        className="text-xs sm:text-sm text-rainy-grey leading-relaxed flex items-start gap-2"
+                        className="text-xs sm:text-sm text-muted-foreground leading-relaxed flex items-start gap-2"
                         initial={{ opacity: 0, x: -10 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: index * 0.1 + idx * 0.05 }}
                       >
-                        <span className="text-gold mt-1">•</span>
-                        <span className="group-hover:text-gold/80 transition-colors duration-300">{b}</span>
+                        <span className="text-primary mt-1">•</span>
+                        <span className="group-hover:text-primary/80 transition-colors duration-300">{b}</span>
                       </motion.li>
                     ))}
                   </ul>
                 </CardContent>
                 <CardFooter className="mt-auto pt-3 sm:pt-4 relative z-10">
                   <Button 
-                    className="w-full bg-gradient-to-r from-gold-dark to-gold text-cursed-black hover:shadow-xl hover:shadow-gold/30 transition-all duration-300 rounded-md font-semibold min-h-[44px] text-sm sm:text-base group/btn relative overflow-hidden"
+                    className="w-full bg-gradient-to-r from-copper-dark to-primary text-primary-foreground hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 rounded-md font-semibold min-h-[44px] text-sm sm:text-base group/btn relative overflow-hidden"
                     asChild
                   >
                     <motion.button
@@ -143,7 +143,7 @@ const BusinessSection: React.FC = () => {
                         <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
                       </span>
                       <motion.div
-                        className="absolute inset-0 bg-gradient-to-r from-gold to-gold-light"
+                        className="absolute inset-0 bg-gradient-to-r from-primary to-copper-light"
                         initial={{ x: "-100%" }}
                         whileHover={{ x: 0 }}
                         transition={{ duration: 0.3 }}

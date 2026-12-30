@@ -15,6 +15,7 @@ import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import { pickDailyTip, type TradingTipRow } from '../../shared/utils/trading-tips';
 import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { Fonts } from '../constants/Typography';
 
 type FilterKind = 'all' | 'tip' | 'quote';
 
@@ -61,11 +62,11 @@ export default function TipsScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
+          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Tips & Quotes</Text>
         <TouchableOpacity style={styles.bellWrap} onPress={() => router.push('/notifications')}>
-          <Bell size={22} color={Colors.gold} strokeWidth={2} />
+          <Bell size={22} color={Colors.primary} strokeWidth={2} />
           {unreadCount > 0 && (
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
@@ -78,20 +79,20 @@ export default function TipsScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.gold} colors={[Colors.gold]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} colors={[Colors.primary]} />
         }
         showsVerticalScrollIndicator={false}
       >
         {isLoading ? (
           <View style={styles.centered}>
-            <ActivityIndicator size="large" color={Colors.gold} />
+            <ActivityIndicator size="large" color={Colors.primary} />
           </View>
         ) : (
           <>
             {dailyPick && (
               <View style={styles.hero}>
                 <View style={styles.heroBadgeRow}>
-                  <Lightbulb size={18} color={Colors.gold} strokeWidth={2} />
+                  <Lightbulb size={18} color={Colors.primary} strokeWidth={2} />
                   <Text style={styles.heroBadge}>Tip of the day</Text>
                 </View>
                 <Text style={styles.heroTitle}>{dailyPick.title}</Text>
@@ -118,9 +119,9 @@ export default function TipsScreen() {
               <View key={item.id} style={styles.card}>
                 <View style={styles.cardHeader}>
                   {item.content_kind === 'quote' ? (
-                    <Quote size={18} color={Colors.gold} strokeWidth={2} />
+                    <Quote size={18} color={Colors.primary} strokeWidth={2} />
                   ) : (
-                    <Lightbulb size={18} color={Colors.gold} strokeWidth={2} />
+                    <Lightbulb size={18} color={Colors.primary} strokeWidth={2} />
                   )}
                   <Text style={styles.cardKind}>{item.content_kind === 'quote' ? 'Quote' : 'Tip'}</Text>
                 </View>
@@ -144,26 +145,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
+    borderBottomColor: Colors.border,
   },
   backButton: { padding: 8 },
   headerTitle: {
     color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   bellWrap: { width: 44, alignItems: 'flex-end', padding: 8 },
   badge: {
     position: 'absolute',
     top: 2,
     right: 2,
-    backgroundColor: '#C45C26',
+    backgroundColor: Colors.primary,
     borderRadius: 8,
     minWidth: 16,
     paddingHorizontal: 4,
     alignItems: 'center',
   },
-  badgeText: { color: '#FFF', fontSize: 10, fontFamily: 'Axiforma-Bold' },
+  badgeText: { color: Colors.statusForeground, fontSize: 10, fontFamily: Fonts.bold },
   scroll: { flex: 1 },
   scrollContent: { padding: 16, paddingBottom: 40 },
   centered: { paddingVertical: 48, alignItems: 'center' },
@@ -173,31 +174,31 @@ const styles = StyleSheet.create({
     padding: 20,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: Colors.border,
   },
   heroBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   heroBadge: {
-    color: Colors.gold,
-    fontFamily: 'Axiforma-SemiBold',
+    color: Colors.primary,
+    fontFamily: Fonts.bold,
     fontSize: 13,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   heroTitle: {
     color: Colors.foreground,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     fontSize: 20,
     marginBottom: 10,
   },
   heroBody: {
-    color: Colors.rainyGrey,
-    fontFamily: 'Axiforma-Regular',
+    color: Colors.mutedForeground,
+    fontFamily: Fonts.regular,
     fontSize: 15,
     lineHeight: 22,
   },
   sectionLabel: {
     color: Colors.foreground,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     fontSize: 16,
     marginBottom: 12,
   },
@@ -206,35 +207,35 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 20,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: Colors.border,
   },
-  chipActive: { backgroundColor: '#2A2418', borderColor: Colors.gold },
-  chipText: { color: Colors.rainyGrey, fontFamily: 'Axiforma-Medium', fontSize: 13 },
-  chipTextActive: { color: Colors.gold },
+  chipActive: { backgroundColor: Colors.primaryMuted, borderColor: Colors.primary },
+  chipText: { color: Colors.mutedForeground, fontFamily: Fonts.regular, fontSize: 13 },
+  chipTextActive: { color: Colors.primary },
   card: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 14,
     padding: 16,
     marginBottom: 12,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   cardKind: {
-    color: Colors.steelWool,
-    fontFamily: 'Axiforma-Medium',
+    color: Colors.foregroundSubtle,
+    fontFamily: Fonts.regular,
     fontSize: 12,
     textTransform: 'capitalize',
   },
   cardTitle: {
     color: Colors.foreground,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     fontSize: 16,
     marginBottom: 6,
   },
   cardBody: {
-    color: Colors.rainyGrey,
-    fontFamily: 'Axiforma-Regular',
+    color: Colors.mutedForeground,
+    fontFamily: Fonts.regular,
     fontSize: 14,
     lineHeight: 21,
   },

@@ -3,6 +3,7 @@ import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { supabase, isInvalidRefreshTokenError } from '../lib/supabase';
 import { Colors } from '../../shared/constants/colors';
+import { Fonts } from '../constants/Typography';
 
 export default function IndexScreen() {
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function IndexScreen() {
         </View>
         <Text style={styles.appName}>SavannaFX</Text>
         <Text style={styles.tagline}>PIPS HUNTING</Text>
-        <ActivityIndicator size="large" color={Colors.gold} style={{ marginTop: 24 }} />
+        <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 24 }} />
           </View>
         </View>
   );
@@ -53,7 +54,7 @@ export default function IndexScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -64,26 +65,26 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
   },
   logoText: {
     fontSize: 64,
-    fontFamily: 'Axiforma-Bold',
-    color: '#000000',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
   },
   appName: {
     fontSize: 36,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 8,
   },
   tagline: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.gold,
+    fontFamily: Fonts.regular,
+    color: Colors.primary,
     letterSpacing: 2,
   },
 });

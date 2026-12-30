@@ -244,13 +244,13 @@ const TradeAnalysis: React.FC = () => {
   const getRiskBadgeColor = (risk: string | null) => {
     switch (risk) {
       case "low":
-        return "bg-green-600 text-white";
+        return "bg-gain text-gain-foreground";
       case "medium":
-        return "bg-yellow-600 text-white";
+        return "bg-warning text-warning-foreground";
       case "high":
-        return "bg-red-600 text-white";
+        return "bg-loss text-loss-foreground";
       default:
-        return "bg-slate-700 text-slate-300";
+        return "bg-muted text-foreground-secondary";
     }
   };
 
@@ -266,18 +266,18 @@ const TradeAnalysis: React.FC = () => {
                   <motion.div
                     whileHover={{ rotate: 360 }}
                     transition={{ duration: 0.5 }}
-                    className="w-9 h-9 rounded-md bg-gold/20 flex items-center justify-center"
+                    className="w-9 h-9 rounded-md bg-primary/20 flex items-center justify-center"
                   >
-                    <LineChart className="text-gold" size={18} />
+                    <LineChart className="text-primary" size={18} />
                   </motion.div>
                   <div>
-                    <h1 className="text-xl md:text-2xl font-semibold text-white">Trade Analysis</h1>
-                    <p className="text-slate-400 text-sm mt-1">
+                    <h1 className="text-xl md:text-2xl font-semibold text-foreground">Trade Analysis</h1>
+                    <p className="text-muted-foreground text-sm mt-1">
                       Get daily in-depth analysis for your favorite trading pairs
                     </p>
                   </div>
                 </div>
-                <Badge className="bg-gold text-cursed-black px-3 py-1">
+                <Badge className="bg-primary text-primary-foreground px-3 py-1">
                   ${DEFAULT_DAILY_FEE.toFixed(2)} / day
                 </Badge>
               </div>
@@ -290,14 +290,14 @@ const TradeAnalysis: React.FC = () => {
           <Button
             variant={activeTab === "purchase" ? "default" : "outline"}
             onClick={() => setActiveTab("purchase")}
-            className={activeTab === "purchase" ? "bg-gold text-cursed-black hover:bg-gold/90" : "border-slate-700 text-slate-300"}
+            className={activeTab === "purchase" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border-border-strong text-foreground-secondary"}
           >
             Purchase Analysis
           </Button>
           <Button
             variant={activeTab === "my-analyses" ? "default" : "outline"}
             onClick={() => setActiveTab("my-analyses")}
-            className={activeTab === "my-analyses" ? "bg-gold text-cursed-black hover:bg-gold/90" : "border-slate-700 text-slate-300"}
+            className={activeTab === "my-analyses" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border-border-strong text-foreground-secondary"}
           >
             My Analyses
           </Button>
@@ -310,12 +310,12 @@ const TradeAnalysis: React.FC = () => {
             <ScrollReveal>
               <SavannaCard className="mb-6">
                 <CardContent className="p-6">
-                  <h2 className="text-white font-semibold mb-4">Select Trading Pair & Date</h2>
+                  <h2 className="text-foreground font-semibold mb-4">Select Trading Pair & Date</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-slate-300 text-sm mb-2 block">Trading Pair</label>
+                      <label className="text-foreground-secondary text-sm mb-2 block">Trading Pair</label>
                       <Select value={selectedPair} onValueChange={(v) => setSelectedPair(v as TradingPair)}>
-                        <SelectTrigger className="bg-slate-900/60 border-slate-800 text-slate-200">
+                        <SelectTrigger className="bg-card/60 border-border text-foreground">
                           <SelectValue placeholder="Select a trading pair" />
                         </SelectTrigger>
                         <SelectContent>
@@ -328,13 +328,13 @@ const TradeAnalysis: React.FC = () => {
                       </Select>
                     </div>
                     <div>
-                      <label className="text-slate-300 text-sm mb-2 block">Analysis Date</label>
+                      <label className="text-foreground-secondary text-sm mb-2 block">Analysis Date</label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
                             className={cn(
-                              "w-full justify-start text-left font-normal bg-slate-900/60 border-slate-800 text-slate-200",
+                              "w-full justify-start text-left font-normal bg-card/60 border-border text-foreground",
                               !selectedDate && "text-muted-foreground"
                             )}
                           >
@@ -342,14 +342,14 @@ const TradeAnalysis: React.FC = () => {
                             {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
                           </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0 bg-slate-900 border-slate-800" align="start">
+                        <PopoverContent className="w-auto p-0 bg-card border-border" align="start">
                           <Calendar
                             mode="single"
                             selected={selectedDate}
                             onSelect={setSelectedDate}
                             disabled={(date) => date > new Date()}
                             initialFocus
-                            className="bg-slate-900"
+                            className="bg-card"
                           />
                         </PopoverContent>
                       </Popover>
@@ -364,28 +364,28 @@ const TradeAnalysis: React.FC = () => {
               <ScrollReveal>
                 <SavannaCard>
                   <CardContent className="p-6">
-                    <h2 className="text-white font-semibold mb-4">
+                    <h2 className="text-foreground font-semibold mb-4">
                       Available Analysis for {TRADING_PAIRS.find((p) => p.value === selectedPair)?.label} - {format(selectedDate, "MMM dd, yyyy")}
                     </h2>
                     {isLoading ? (
-                      <div className="text-center py-8 text-slate-400">Loading...</div>
+                      <div className="text-center py-8 text-muted-foreground">Loading...</div>
                     ) : availableAnalyses.length === 0 ? (
                       <div className="text-center py-8">
-                        <AlertCircle className="w-12 h-12 mx-auto mb-3 text-slate-500 opacity-50" />
-                        <p className="text-slate-400 mb-2">No analysis available for this date</p>
-                        <p className="text-slate-500 text-sm">Analyses are typically published daily. Check back later or try a different date.</p>
+                        <AlertCircle className="w-12 h-12 mx-auto mb-3 text-foreground-subtle opacity-50" />
+                        <p className="text-muted-foreground mb-2">No analysis available for this date</p>
+                        <p className="text-foreground-subtle text-sm">Analyses are typically published daily. Check back later or try a different date.</p>
                       </div>
                     ) : (
                       <div className="space-y-4">
                         {availableAnalyses.map((analysis) => (
                           <motion.div key={analysis.id} variants={fadeInUp}>
                             <HoverScale>
-                              <SavannaCard className="border-slate-800">
+                              <SavannaCard className="border-border">
                                 <CardContent className="p-6">
                                   <div className="flex items-start justify-between gap-4">
                                     <div className="flex-1">
                                       <div className="flex items-center gap-3 mb-2">
-                                        <h3 className="text-white font-semibold text-lg">{analysis.title || `${analysis.trading_pair} Analysis`}</h3>
+                                        <h3 className="text-foreground font-semibold text-lg">{analysis.title || `${analysis.trading_pair} Analysis`}</h3>
                                         {analysis.risk_level && (
                                           <Badge className={getRiskBadgeColor(analysis.risk_level)}>
                                             {analysis.risk_level.toUpperCase()} RISK
@@ -393,9 +393,9 @@ const TradeAnalysis: React.FC = () => {
                                         )}
                                       </div>
                                       {analysis.summary && (
-                                        <p className="text-slate-400 text-sm mb-3">{analysis.summary}</p>
+                                        <p className="text-muted-foreground text-sm mb-3">{analysis.summary}</p>
                                       )}
-                                      <div className="flex items-center gap-4 text-sm text-slate-500">
+                                      <div className="flex items-center gap-4 text-sm text-foreground-subtle">
                                         <div className="flex items-center gap-1">
                                           <Clock size={14} />
                                           <span>{format(new Date(analysis.analysis_date), "MMM dd, yyyy")}</span>
@@ -405,7 +405,7 @@ const TradeAnalysis: React.FC = () => {
                                           <span>${analysis.price.toFixed(2)}</span>
                                         </div>
                                         {analysis.chart_image_url && (
-                                          <div className="flex items-center gap-1 text-green-500">
+                                          <div className="flex items-center gap-1 text-gain">
                                             <LineChart size={14} />
                                             <span>Chart included</span>
                                           </div>
@@ -415,7 +415,7 @@ const TradeAnalysis: React.FC = () => {
                                     <Button
                                       onClick={() => handlePurchase(analysis)}
                                       disabled={isPurchasing}
-                                      className="bg-gold text-cursed-black hover:bg-gold/90"
+                                      className="bg-primary text-primary-foreground hover:bg-primary/90"
                                     >
                                       {isPurchasing ? "Processing..." : `Purchase $${analysis.price.toFixed(2)}`}
                                     </Button>
@@ -439,14 +439,14 @@ const TradeAnalysis: React.FC = () => {
           <ScrollReveal>
             <SavannaCard>
               <CardContent className="p-6">
-                <h2 className="text-white font-semibold mb-4">Your Purchased Analyses</h2>
+                <h2 className="text-foreground font-semibold mb-4">Your Purchased Analyses</h2>
                 {isLoading ? (
-                  <div className="text-center py-8 text-slate-400">Loading...</div>
+                  <div className="text-center py-8 text-muted-foreground">Loading...</div>
                 ) : purchasedAnalyses.length === 0 ? (
                   <div className="text-center py-12">
-                    <FileText className="w-12 h-12 mx-auto mb-3 text-slate-500 opacity-50" />
-                    <p className="text-slate-400 mb-2">No purchased analyses yet</p>
-                    <p className="text-slate-500 text-sm">Purchase an analysis to view it here</p>
+                    <FileText className="w-12 h-12 mx-auto mb-3 text-foreground-subtle opacity-50" />
+                    <p className="text-muted-foreground mb-2">No purchased analyses yet</p>
+                    <p className="text-foreground-subtle text-sm">Purchase an analysis to view it here</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -455,23 +455,23 @@ const TradeAnalysis: React.FC = () => {
                       return (
                         <motion.div key={purchase.id} variants={fadeInUp}>
                           <HoverScale>
-                            <SavannaCard className="border-slate-800">
+                            <SavannaCard className="border-border">
                               <CardContent className="p-6">
                                 <div className="flex items-start justify-between gap-4 mb-4">
                                   <div className="flex-1">
                                     <div className="flex items-center gap-3 mb-2">
-                                      <h3 className="text-white font-semibold text-lg">{analysis.title || `${analysis.trading_pair} Analysis`}</h3>
+                                      <h3 className="text-foreground font-semibold text-lg">{analysis.title || `${analysis.trading_pair} Analysis`}</h3>
                                       {analysis.risk_level && (
                                         <Badge className={getRiskBadgeColor(analysis.risk_level)}>
                                           {analysis.risk_level.toUpperCase()} RISK
                                         </Badge>
                                       )}
-                                      <Badge className="bg-green-600 text-white">
+                                      <Badge className="bg-gain text-gain-foreground">
                                         <CheckCircle2 size={12} className="mr-1" />
                                         Purchased
                                       </Badge>
                                     </div>
-                                    <div className="flex items-center gap-4 text-sm text-slate-500 mb-3">
+                                    <div className="flex items-center gap-4 text-sm text-foreground-subtle mb-3">
                                       <div className="flex items-center gap-1">
                                         <Clock size={14} />
                                         <span>{format(new Date(analysis.analysis_date), "MMM dd, yyyy")}</span>
@@ -485,7 +485,7 @@ const TradeAnalysis: React.FC = () => {
                                   <Button
                                     variant="outline"
                                     onClick={() => setSelectedAnalysis(selectedAnalysis?.id === analysis.id ? null : analysis)}
-                                    className="border-slate-700 text-slate-300"
+                                    className="border-border-strong text-foreground-secondary"
                                   >
                                     {selectedAnalysis?.id === analysis.id ? "Hide Analysis" : "View Analysis"}
                                   </Button>
@@ -493,11 +493,11 @@ const TradeAnalysis: React.FC = () => {
 
                                 {/* Analysis Content */}
                                 {selectedAnalysis?.id === analysis.id && (
-                                  <div className="mt-4 pt-4 border-t border-slate-800 space-y-4">
+                                  <div className="mt-4 pt-4 border-t border-border space-y-4">
                                   {analysis.chart_image_url && (
                                     <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Chart</h4>
-                                      <div className="bg-slate-900/60 p-4 rounded-lg">
+                                      <h4 className="text-foreground font-medium mb-2">Chart</h4>
+                                      <div className="bg-card/60 p-4 rounded-lg">
                                         <img
                                           src={analysis.chart_image_url}
                                           alt={`${analysis.trading_pair} chart`}
@@ -511,44 +511,44 @@ const TradeAnalysis: React.FC = () => {
                                   )}
                                   {analysis.summary && (
                                     <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Summary</h4>
-                                      <p className="text-slate-300">{analysis.summary}</p>
+                                      <h4 className="text-foreground font-medium mb-2">Summary</h4>
+                                      <p className="text-foreground-secondary">{analysis.summary}</p>
                                     </div>
                                   )}
                                   <div className="mb-4">
-                                    <h4 className="text-white font-medium mb-2">Full Analysis</h4>
-                                    <div className="text-slate-300 whitespace-pre-wrap bg-slate-900/60 p-4 rounded-lg">
+                                    <h4 className="text-foreground font-medium mb-2">Full Analysis</h4>
+                                    <div className="text-foreground-secondary whitespace-pre-wrap bg-card/60 p-4 rounded-lg">
                                       {analysis.content}
                                     </div>
                                   </div>
                                   {analysis.entry_levels && (
                                     <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Entry Levels</h4>
-                                      <div className="text-slate-300 bg-slate-900/60 p-4 rounded-lg">
+                                      <h4 className="text-foreground font-medium mb-2">Entry Levels</h4>
+                                      <div className="text-foreground-secondary bg-card/60 p-4 rounded-lg">
                                         <pre className="whitespace-pre-wrap">{JSON.stringify(analysis.entry_levels, null, 2)}</pre>
                                       </div>
                                     </div>
                                   )}
                                   {analysis.exit_levels && (
                                     <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Exit Levels</h4>
-                                      <div className="text-slate-300 bg-slate-900/60 p-4 rounded-lg">
+                                      <h4 className="text-foreground font-medium mb-2">Exit Levels</h4>
+                                      <div className="text-foreground-secondary bg-card/60 p-4 rounded-lg">
                                         <pre className="whitespace-pre-wrap">{JSON.stringify(analysis.exit_levels, null, 2)}</pre>
                                       </div>
                                     </div>
                                   )}
                                   {analysis.technical_analysis && (
                                     <div className="mb-4">
-                                      <h4 className="text-white font-medium mb-2">Technical Analysis</h4>
-                                      <div className="text-slate-300 bg-slate-900/60 p-4 rounded-lg">
+                                      <h4 className="text-foreground font-medium mb-2">Technical Analysis</h4>
+                                      <div className="text-foreground-secondary bg-card/60 p-4 rounded-lg">
                                         <pre className="whitespace-pre-wrap">{JSON.stringify(analysis.technical_analysis, null, 2)}</pre>
                                       </div>
                                     </div>
                                   )}
                                   {analysis.fundamental_analysis && (
                                     <div>
-                                      <h4 className="text-white font-medium mb-2">Fundamental Analysis</h4>
-                                      <div className="text-slate-300 bg-slate-900/60 p-4 rounded-lg">
+                                      <h4 className="text-foreground font-medium mb-2">Fundamental Analysis</h4>
+                                      <div className="text-foreground-secondary bg-card/60 p-4 rounded-lg">
                                         <pre className="whitespace-pre-wrap">{JSON.stringify(analysis.fundamental_analysis, null, 2)}</pre>
                                       </div>
                                     </div>

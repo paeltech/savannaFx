@@ -6,6 +6,7 @@ import { ChevronLeft, Bell, CheckCircle2, AlertCircle, Info, TrendingUp, Calenda
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import { fetchPaidSignalAccess } from '../../shared/utils/signal-payment';
+import { Fonts } from '../constants/Typography';
 
 interface Notification {
   id: string;
@@ -141,17 +142,17 @@ export default function NotificationsScreen() {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'signal':
-        return <TrendingUp size={20} color={Colors.gold} strokeWidth={2} />;
+        return <TrendingUp size={20} color={Colors.primary} strokeWidth={2} />;
       case 'event':
-        return <Calendar size={20} color={Colors.gold} strokeWidth={2} />;
+        return <Calendar size={20} color={Colors.primary} strokeWidth={2} />;
       case 'tip':
-        return <Lightbulb size={20} color={Colors.gold} strokeWidth={2} />;
+        return <Lightbulb size={20} color={Colors.primary} strokeWidth={2} />;
       case 'success':
-        return <CheckCircle2 size={20} color="#22C55E" strokeWidth={2} />;
+        return <CheckCircle2 size={20} color={Colors.gain} strokeWidth={2} />;
       case 'warning':
-        return <AlertCircle size={20} color="#FFBF00" strokeWidth={2} />;
+        return <AlertCircle size={20} color={Colors.warning} strokeWidth={2} />;
       default:
-        return <Info size={20} color={Colors.gold} strokeWidth={2} />;
+        return <Info size={20} color={Colors.primary} strokeWidth={2} />;
     }
   };
 
@@ -233,7 +234,7 @@ export default function NotificationsScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
+          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Notifications</Text>
         <TouchableOpacity style={styles.markAllButton} onPress={markAllAsRead}>
@@ -249,16 +250,16 @@ export default function NotificationsScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={Colors.gold}
-            colors={[Colors.gold]}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
           />
         }
       >
         {isLoading ? (
-          <ActivityIndicator size="large" color={Colors.gold} style={{ marginTop: 50 }} />
+          <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 50 }} />
         ) : notifications.length === 0 ? (
           <View style={styles.emptyState}>
-            <Bell size={64} color="#666666" strokeWidth={1.5} />
+            <Bell size={64} color={Colors.foregroundSubtle} strokeWidth={1.5} />
             <Text style={styles.emptyStateTitle}>No notifications</Text>
             <Text style={styles.emptyStateText}>You're all caught up! Check back later.</Text>
           </View>
@@ -294,7 +295,7 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -303,24 +304,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
+    borderBottomColor: Colors.border,
   },
   backButton: {
     padding: 8,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   markAllButton: {
     paddingVertical: 6,
     paddingHorizontal: 8,
   },
   markAllText: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 14,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
   },
   scrollView: {
     flex: 1,
@@ -333,30 +334,30 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionHeader: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 12,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 1,
     marginBottom: 12,
   },
   notificationCard: {
     flexDirection: 'row',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     alignItems: 'flex-start',
   },
   unreadCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     borderLeftWidth: 3,
-    borderLeftColor: Colors.gold,
+    borderLeftColor: Colors.primary,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.surfaceRaised,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -365,28 +366,28 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   notificationTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     marginBottom: 4,
   },
   notificationMessage: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     marginBottom: 6,
     lineHeight: 20,
   },
   notificationTime: {
-    color: '#666666',
+    color: Colors.foregroundSubtle,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   unreadDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     marginLeft: 8,
     marginTop: 6,
   },
@@ -397,16 +398,16 @@ const styles = StyleSheet.create({
     marginTop: 100,
   },
   emptyStateTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginTop: 20,
     marginBottom: 8,
   },
   emptyStateText: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     textAlign: 'center',
   },
 });

@@ -11,11 +11,12 @@ import {
   Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
+import { Colors, withAlpha } from '../../shared/constants/colors';
 import { ChevronLeft, Trash2, AlertTriangle, Shield } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import { deleteUserAccount } from '../lib/delete-account';
+import { Fonts } from '../constants/Typography';
 
 const CONFIRM_WORD = 'DELETE';
 
@@ -105,7 +106,7 @@ export default function DeleteAccountScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()} disabled={isDeleting}>
-          <ChevronLeft size={24} color={Colors.gold} strokeWidth={2} />
+          <ChevronLeft size={24} color={Colors.primary} strokeWidth={2} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Delete Account</Text>
         <View style={styles.headerSpacer} />
@@ -119,7 +120,7 @@ export default function DeleteAccountScreen() {
       >
         <View style={styles.titleRow}>
           <View style={styles.iconWrap}>
-            <Trash2 size={28} color="#EF4444" strokeWidth={2} />
+            <Trash2 size={28} color={Colors.loss} strokeWidth={2} />
           </View>
           <View style={styles.titleCol}>
             <Text style={styles.title}>Permanent account deletion</Text>
@@ -130,7 +131,7 @@ export default function DeleteAccountScreen() {
         </View>
 
         <View style={styles.warningCard}>
-          <AlertTriangle size={22} color="#EF4444" strokeWidth={2} />
+          <AlertTriangle size={22} color={Colors.loss} strokeWidth={2} />
           <Text style={styles.warningText}>
             This action cannot be undone. The following will be permanently deleted:
           </Text>
@@ -141,7 +142,7 @@ export default function DeleteAccountScreen() {
         </View>
 
         <View style={styles.infoCard}>
-          <Shield size={20} color={Colors.gold} strokeWidth={2} />
+          <Shield size={20} color={Colors.primary} strokeWidth={2} />
           <Text style={styles.infoText}>
             Deletion is completed in this app. You do not need to email support to finish. Optional feedback below is only used to improve SavannaFX.
           </Text>
@@ -153,12 +154,12 @@ export default function DeleteAccountScreen() {
           value={reason}
           onChangeText={setReason}
           placeholder="Tell us why you're leaving..."
-          placeholderTextColor="#666666"
+          placeholderTextColor={Colors.foregroundSubtle}
           multiline
           numberOfLines={4}
           textAlignVertical="top"
           editable={!isDeleting}
-          selectionColor={Colors.gold}
+          selectionColor={Colors.primary}
         />
 
         <View style={styles.switchRow}>
@@ -166,8 +167,8 @@ export default function DeleteAccountScreen() {
             value={understood}
             onValueChange={setUnderstood}
             disabled={isDeleting}
-            trackColor={{ false: '#3A3A3A', true: Colors.gold }}
-            thumbColor="#FFFFFF"
+            trackColor={{ false: Colors.muted, true: Colors.primary }}
+            thumbColor={understood ? Colors.primaryForeground : Colors.foreground}
           />
           <Text style={styles.switchLabel}>
             I understand this is permanent and I want to delete my account and associated data.
@@ -182,11 +183,11 @@ export default function DeleteAccountScreen() {
           value={confirmationText}
           onChangeText={(t) => setConfirmationText(t.toUpperCase())}
           placeholder={CONFIRM_WORD}
-          placeholderTextColor="#666666"
+          placeholderTextColor={Colors.foregroundSubtle}
           autoCapitalize="characters"
           autoCorrect={false}
           editable={!isDeleting}
-          selectionColor={Colors.gold}
+          selectionColor={Colors.primary}
         />
 
         <TouchableOpacity
@@ -195,7 +196,7 @@ export default function DeleteAccountScreen() {
           disabled={!canSubmit}
         >
           {isDeleting ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={Colors.statusForeground} />
           ) : (
             <Text style={styles.deleteButtonText}>Permanently delete my account</Text>
           )}
@@ -220,7 +221,7 @@ export default function DeleteAccountScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -229,15 +230,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#1A1A1A',
+    borderBottomColor: Colors.border,
   },
   backButton: {
     padding: 8,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   headerSpacer: {
     width: 40,
@@ -257,7 +258,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 12,
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+    backgroundColor: withAlpha(Colors.loss, 0.15),
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
@@ -266,37 +267,37 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     marginBottom: 6,
   },
   subtitle: {
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
   },
   warningCard: {
-    backgroundColor: 'rgba(127, 29, 29, 0.25)',
+    backgroundColor: withAlpha(Colors.loss, 0.25),
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.4)',
+    borderColor: withAlpha(Colors.loss, 0.4),
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
   },
   warningText: {
-    color: '#FECACA',
+    color: Colors.loss,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
     marginTop: 10,
     marginBottom: 8,
   },
   bullet: {
-    color: '#E0E0E0',
+    color: Colors.foregroundSecondary,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
     marginLeft: 4,
   },
@@ -304,52 +305,52 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 14,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: Colors.border,
   },
   infoText: {
     flex: 1,
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 19,
   },
   label: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 14,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
     marginBottom: 8,
   },
   deleteWord: {
-    color: '#EF4444',
-    fontFamily: 'Axiforma-Bold',
+    color: Colors.loss,
+    fontFamily: Fonts.bold,
   },
   textArea: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
     padding: 14,
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 15,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     minHeight: 100,
     marginBottom: 20,
   },
   input: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
     paddingHorizontal: 14,
     paddingVertical: 14,
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 2,
     marginBottom: 20,
   },
@@ -361,13 +362,13 @@ const styles = StyleSheet.create({
   },
   switchLabel: {
     flex: 1,
-    color: '#A0A0A0',
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 20,
   },
   deleteButton: {
-    backgroundColor: '#DC2626',
+    backgroundColor: Colors.loss,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
@@ -377,27 +378,27 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   deleteButtonText: {
-    color: '#FFFFFF',
+    color: Colors.statusForeground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
   cancelButton: {
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#3A3A3A',
+    borderColor: Colors.borderStrong,
     marginBottom: 20,
   },
   cancelButtonText: {
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-SemiBold',
+    fontFamily: Fonts.bold,
   },
   footerNote: {
-    color: '#666666',
+    color: Colors.foregroundSubtle,
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
     lineHeight: 18,
     textAlign: 'center',
   },

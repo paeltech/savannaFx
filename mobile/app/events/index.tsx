@@ -6,6 +6,7 @@ import { ChevronLeft, Bell, Calendar as CalendarIcon, MapPin, Users } from 'luci
 import { router } from 'expo-router';
 import { supabase } from '../../lib/supabase';
 import { useUnreadNotificationsCount } from '../../hooks/use-unread-notifications';
+import { Fonts } from '../../constants/Typography';
 
 interface Event {
   id: string;
@@ -83,21 +84,21 @@ export default function EventsScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={Colors.gold}
-            colors={[Colors.gold]}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
           />
         }
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Events</Text>
           <TouchableOpacity
             style={styles.notificationIcon}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
+            <Bell size={20} color={Colors.primary} strokeWidth={2} />
             {unreadCount > 0 && (
               <View style={styles.notificationBadge}>
                 <Text style={styles.notificationBadgeText}>
@@ -110,11 +111,11 @@ export default function EventsScreen() {
 
         {isLoading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.gold} />
+            <ActivityIndicator size="large" color={Colors.primary} />
           </View>
         ) : events.length === 0 ? (
           <View style={styles.emptyState}>
-            <CalendarIcon size={48} color={Colors.rainyGrey} />
+            <CalendarIcon size={48} color={Colors.mutedForeground} />
             <Text style={styles.emptyStateText}>No upcoming events</Text>
           </View>
         ) : (
@@ -133,7 +134,7 @@ export default function EventsScreen() {
                   />
                 ) : (
                   <View style={styles.eventImagePlaceholder}>
-                    <CalendarIcon size={48} color={Colors.rainyGrey} strokeWidth={2} />
+                    <CalendarIcon size={48} color={Colors.mutedForeground} strokeWidth={2} />
                   </View>
                 )}
                 <View style={styles.eventBadges}>
@@ -156,19 +157,19 @@ export default function EventsScreen() {
                   </Text>
                   <View style={styles.eventMeta}>
                     <View style={styles.eventMetaRow}>
-                      <CalendarIcon size={14} color="#A0A0A0" strokeWidth={1.5} />
+                      <CalendarIcon size={14} color={Colors.mutedForeground} strokeWidth={1.5} />
                       <Text style={styles.eventMetaText}>{formatDate(eventItem.start_date)}</Text>
                     </View>
                     {eventItem.location != null && (
                       <View style={styles.eventMetaRow}>
-                        <MapPin size={14} color="#A0A0A0" strokeWidth={1.5} />
+                        <MapPin size={14} color={Colors.mutedForeground} strokeWidth={1.5} />
                         <Text style={styles.eventMetaText} numberOfLines={1}>
                           {eventItem.location}
                         </Text>
                       </View>
                     )}
                     <View style={styles.eventMetaRow}>
-                      <Users size={14} color="#A0A0A0" strokeWidth={1.5} />
+                      <Users size={14} color={Colors.mutedForeground} strokeWidth={1.5} />
                       <Text style={styles.eventMetaText}>
                         {eventItem.registration_count || 0}/{eventItem.capacity}
                       </Text>
@@ -187,7 +188,7 @@ export default function EventsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -207,25 +208,25 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
   },
   headerTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
   },
   notificationBadge: {
@@ -235,15 +236,15 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   loadingContainer: {
@@ -259,15 +260,15 @@ const styles = StyleSheet.create({
   },
   emptyStateText: {
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginTop: 16,
   },
   eventsList: {
     marginTop: 8,
   },
   eventCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     marginBottom: 16,
     overflow: 'hidden',
@@ -276,12 +277,12 @@ const styles = StyleSheet.create({
   eventImage: {
     width: '100%',
     height: 180,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
   },
   eventImagePlaceholder: {
     width: '100%',
     height: 180,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -298,18 +299,18 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
   typeBadgeVirtual: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: Colors.info,
   },
   typeBadgePhysical: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.gain,
   },
   typeBadgeHybrid: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: Colors.primary,
   },
   typeBadgeText: {
     fontSize: 11,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.statusForeground,
     textTransform: 'uppercase',
   },
   eventContent: {
@@ -317,20 +318,20 @@ const styles = StyleSheet.create({
   },
   eventTitle: {
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 4,
   },
   eventOrganizer: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginBottom: 8,
   },
   eventDescription: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSecondary,
     lineHeight: 20,
     marginBottom: 12,
   },
@@ -344,8 +345,8 @@ const styles = StyleSheet.create({
   },
   eventMetaText: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginLeft: 8,
     flex: 1,
   },

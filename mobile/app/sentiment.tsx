@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../../shared/constants/colors';
+import { Colors, withAlpha } from '../../shared/constants/colors';
 import { ChevronLeft, Bell, TrendingUp, TrendingDown, Minus } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import { useUnreadNotificationsCount } from '../hooks/use-unread-notifications';
+import { Fonts, tabularNums } from '../constants/Typography';
 
 type SentimentType = 'bullish' | 'bearish' | 'neutral';
 type CurrencyPair = 'EUR/USD' | 'GBP/USD' | 'USD/JPY' | 'AUD/USD' | 'USD/CAD' | 'EUR/GBP' | 'XAU/USD';
@@ -151,22 +152,22 @@ export default function SentimentScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={Colors.gold}
-            colors={[Colors.gold]}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
           />
         }
       >
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <ChevronLeft size={24} color={Colors.gold} strokeWidth={2.5} />
+            <ChevronLeft size={24} color={Colors.primary} strokeWidth={2.5} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Sentiment</Text>
           <TouchableOpacity 
             style={styles.notificationIcon}
             onPress={() => router.push('/notifications')}
           >
-            <Bell size={20} color={Colors.gold} strokeWidth={2} />
+            <Bell size={20} color={Colors.primary} strokeWidth={2} />
             {unreadCount > 0 && (
               <View style={styles.notificationBadge}>
                 <Text style={styles.notificationBadgeText}>
@@ -186,7 +187,7 @@ export default function SentimentScreen() {
 
         {isLoading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.gold} />
+            <ActivityIndicator size="large" color={Colors.primary} />
           </View>
         ) : (
           <View style={styles.pairsList}>
@@ -200,13 +201,13 @@ export default function SentimentScreen() {
                 {/* Vote Bars */}
                 <View style={styles.voteBarContainer}>
                   <View style={styles.voteBarRow}>
-                    <View style={[styles.voteBar, { width: `${getPercentage(stat.bullish, stat.total)}%`, backgroundColor: '#22C55E' }]} />
+                    <View style={[styles.voteBar, { width: `${getPercentage(stat.bullish, stat.total)}%`, backgroundColor: Colors.gain }]} />
                   </View>
                   <View style={styles.voteBarRow}>
-                    <View style={[styles.voteBar, { width: `${getPercentage(stat.bearish, stat.total)}%`, backgroundColor: '#FF4444' }]} />
+                    <View style={[styles.voteBar, { width: `${getPercentage(stat.bearish, stat.total)}%`, backgroundColor: Colors.loss }]} />
                   </View>
                   <View style={styles.voteBarRow}>
-                    <View style={[styles.voteBar, { width: `${getPercentage(stat.neutral, stat.total)}%`, backgroundColor: '#9A9A9A' }]} />
+                    <View style={[styles.voteBar, { width: `${getPercentage(stat.neutral, stat.total)}%`, backgroundColor: Colors.mutedForeground }]} />
                   </View>
                 </View>
 
@@ -236,7 +237,7 @@ export default function SentimentScreen() {
                     ]}
                     onPress={() => handleVote(stat.pair, 'bullish')}
                   >
-                    <TrendingUp size={18} color={stat.userVote === 'bullish' ? '#FFFFFF' : '#22C55E'} strokeWidth={2.5} />
+                    <TrendingUp size={18} color={stat.userVote === 'bullish' ? Colors.primaryForeground : Colors.gain} strokeWidth={2.5} />
                     <Text style={[styles.voteButtonText, stat.userVote === 'bullish' && styles.voteButtonTextActive]}>
                       Bullish
                     </Text>
@@ -249,7 +250,7 @@ export default function SentimentScreen() {
                     ]}
                     onPress={() => handleVote(stat.pair, 'bearish')}
                   >
-                    <TrendingDown size={18} color={stat.userVote === 'bearish' ? '#FFFFFF' : '#FF4444'} strokeWidth={2.5} />
+                    <TrendingDown size={18} color={stat.userVote === 'bearish' ? Colors.primaryForeground : Colors.loss} strokeWidth={2.5} />
                     <Text style={[styles.voteButtonText, stat.userVote === 'bearish' && styles.voteButtonTextActive]}>
                       Bearish
                     </Text>
@@ -262,7 +263,7 @@ export default function SentimentScreen() {
                     ]}
                     onPress={() => handleVote(stat.pair, 'neutral')}
                   >
-                    <Minus size={18} color={stat.userVote === 'neutral' ? '#FFFFFF' : '#9A9A9A'} strokeWidth={2.5} />
+                    <Minus size={18} color={stat.userVote === 'neutral' ? Colors.primaryForeground : Colors.mutedForeground} strokeWidth={2.5} />
                     <Text style={[styles.voteButtonText, stat.userVote === 'neutral' && styles.voteButtonTextActive]}>
                       Neutral
                     </Text>
@@ -280,7 +281,7 @@ export default function SentimentScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -300,25 +301,25 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
   },
   headerTitle: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     position: 'relative',
   },
   notificationBadge: {
@@ -328,29 +329,29 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.loss,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   notificationBadgeText: {
-    color: 'white',
+    color: Colors.statusForeground,
     fontSize: 10,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     lineHeight: 12,
   },
   infoBanner: {
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
+    backgroundColor: withAlpha(Colors.primary, 0.1),
     borderRadius: 12,
     padding: 16,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: Colors.gold,
+    borderColor: Colors.primary,
   },
   infoBannerText: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: '#D0D0D0',
+    fontFamily: Fonts.regular,
+    color: Colors.foregroundSecondary,
     textAlign: 'center',
   },
   loadingContainer: {
@@ -361,7 +362,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   pairCard: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: Colors.card,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
@@ -374,20 +375,20 @@ const styles = StyleSheet.create({
   },
   pairName: {
     fontSize: 20,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   pairVotes: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
   },
   voteBarContainer: {
     marginBottom: 16,
   },
   voteBarRow: {
     height: 8,
-    backgroundColor: '#3A3A3A',
+    backgroundColor: Colors.muted,
     borderRadius: 4,
     overflow: 'hidden',
     marginBottom: 6,
@@ -406,14 +407,15 @@ const styles = StyleSheet.create({
   },
   voteStatLabel: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Regular',
-    color: '#A0A0A0',
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
     marginBottom: 4,
   },
   voteStatValue: {
+    ...tabularNums,
     fontSize: 18,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
   },
   voteButtons: {
     flexDirection: 'row',
@@ -430,28 +432,28 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   voteButtonBullish: {
-    borderColor: '#22C55E',
+    borderColor: Colors.gain,
     backgroundColor: 'transparent',
   },
   voteButtonBearish: {
-    borderColor: '#FF4444',
+    borderColor: Colors.loss,
     backgroundColor: 'transparent',
   },
   voteButtonNeutral: {
-    borderColor: '#9A9A9A',
+    borderColor: Colors.borderStrong,
     backgroundColor: 'transparent',
   },
   voteButtonActive: {
-    backgroundColor: Colors.gold,
-    borderColor: Colors.gold,
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   voteButtonText: {
     fontSize: 13,
-    fontFamily: 'Axiforma-Bold',
-    color: '#D0D0D0',
+    fontFamily: Fonts.bold,
+    color: Colors.foregroundSecondary,
     marginLeft: 6,
   },
   voteButtonTextActive: {
-    color: '#FFFFFF',
+    color: Colors.primaryForeground,
   },
 });

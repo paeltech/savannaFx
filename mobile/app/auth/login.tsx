@@ -6,6 +6,7 @@ import { formatAuthErrorMessage } from '../../lib/auth-errors';
 import { supabase, canReachSupabase } from '../../lib/supabase';
 import { Colors } from '../../../shared/constants/colors';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
+import { Fonts } from '../../constants/Typography';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -79,18 +80,18 @@ export default function LoginScreen() {
           {/* Email Input */}
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <Mail size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <Mail size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="Email"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
               editable={!loading}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoComplete="email"
             />
           </View>
@@ -98,17 +99,17 @@ export default function LoginScreen() {
           {/* Password Input */}
           <View style={styles.inputContainer}>
             <View style={styles.inputIconContainer}>
-              <Lock size={20} color={Colors.rainyGrey} strokeWidth={2} />
+              <Lock size={20} color={Colors.mutedForeground} strokeWidth={2} />
             </View>
             <TextInput
               style={styles.input}
               placeholder="Password"
-              placeholderTextColor="#666666"
+              placeholderTextColor={Colors.foregroundSubtle}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
               editable={!loading}
-              selectionColor={Colors.gold}
+              selectionColor={Colors.primary}
               autoComplete="password"
             />
             <TouchableOpacity
@@ -116,9 +117,9 @@ export default function LoginScreen() {
               onPress={() => setShowPassword(!showPassword)}
             >
               {showPassword ? (
-                <EyeOff size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <EyeOff size={20} color={Colors.mutedForeground} strokeWidth={2} />
               ) : (
-                <Eye size={20} color={Colors.rainyGrey} strokeWidth={2} />
+                <Eye size={20} color={Colors.mutedForeground} strokeWidth={2} />
               )}
             </TouchableOpacity>
           </View>
@@ -158,7 +159,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: Colors.background,
   },
   keyboardView: {
     flex: 1,
@@ -176,26 +177,26 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
   },
   logoText: {
     fontSize: 48,
-    fontFamily: 'Axiforma-Bold',
-    color: '#000000',
+    fontFamily: Fonts.bold,
+    color: Colors.primaryForeground,
   },
   appName: {
     fontSize: 28,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 4,
   },
   tagline: {
     fontSize: 12,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.gold,
+    fontFamily: Fonts.regular,
+    color: Colors.primary,
     letterSpacing: 2,
   },
   welcomeContainer: {
@@ -203,34 +204,34 @@ const styles = StyleSheet.create({
   },
   welcomeTitle: {
     fontSize: 24,
-    fontFamily: 'Axiforma-Bold',
-    color: '#FFFFFF',
+    fontFamily: Fonts.bold,
+    color: Colors.foreground,
     marginBottom: 8,
   },
   welcomeSubtitle: {
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
-    color: Colors.rainyGrey,
+    fontFamily: Fonts.regular,
+    color: Colors.mutedForeground,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     marginBottom: 16,
     paddingHorizontal: 16,
     height: 56,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: Colors.border,
   },
   inputIconContainer: {
     marginRight: 12,
   },
   input: {
     flex: 1,
-    color: '#FFFFFF',
+    color: Colors.foreground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   eyeIcon: {
     padding: 4,
@@ -240,12 +241,12 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   forgotPasswordText: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 14,
-    fontFamily: 'Axiforma-Medium',
+    fontFamily: Fonts.regular,
   },
   loginButton: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     height: 56,
     justifyContent: 'center',
@@ -256,9 +257,9 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   loginButtonText: {
-    color: '#000000',
+    color: Colors.primaryForeground,
     fontSize: 16,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
     letterSpacing: 0.5,
   },
   signupContainer: {
@@ -267,13 +268,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   signupText: {
-    color: Colors.rainyGrey,
+    color: Colors.mutedForeground,
     fontSize: 14,
-    fontFamily: 'Axiforma-Regular',
+    fontFamily: Fonts.regular,
   },
   signupLink: {
-    color: Colors.gold,
+    color: Colors.primary,
     fontSize: 14,
-    fontFamily: 'Axiforma-Bold',
+    fontFamily: Fonts.bold,
   },
 });

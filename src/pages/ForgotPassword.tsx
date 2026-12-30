@@ -60,11 +60,11 @@ const ForgotPassword: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center px-4 py-8">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         <Link
           to="/login"
-          className="inline-flex items-center gap-2 text-rainy-grey hover:text-gold transition-colors mb-6 min-h-[44px]"
+          className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6 min-h-[44px]"
         >
           <ArrowLeft className="h-5 w-5" />
           <span className="text-sm font-medium">Back to sign in</span>
@@ -76,15 +76,15 @@ const ForgotPassword: React.FC = () => {
             alt="SavannaFX logo"
             className="w-32 mx-auto rounded-lg mb-6"
           />
-          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2 font-heading">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 font-heading">
             Reset password
           </h1>
-          <p className="text-sm sm:text-base text-rainy-grey">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Enter your email and we&apos;ll send you a link to reset your password
           </p>
         </div>
 
-        <div className="bg-nero border border-steel-wool rounded-lg p-6 sm:p-8">
+        <div className="bg-card border border-border rounded-lg p-6 sm:p-8">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
               <FormField
@@ -92,14 +92,14 @@ const ForgotPassword: React.FC = () => {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-white">
+                    <FormLabel className="text-sm font-medium text-foreground">
                       Email Address
                     </FormLabel>
                     <FormControl>
                       <Input
                         type="email"
                         placeholder="Enter your email"
-                        className="bg-black border-steel-wool text-white placeholder:text-rainy-grey focus-visible:ring-gold focus-visible:border-gold h-12 text-base"
+                        className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-primary focus-visible:border-primary h-12 text-base"
                         {...field}
                       />
                     </FormControl>
@@ -110,7 +110,7 @@ const ForgotPassword: React.FC = () => {
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-to-r from-gold-dark to-gold text-cursed-black h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-gold/20 transition-all duration-300 text-base"
+                className="w-full bg-gradient-to-r from-copper-dark to-primary text-primary-foreground h-14 rounded-md font-semibold hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 text-base"
               >
                 Send reset link
               </Button>
@@ -118,11 +118,11 @@ const ForgotPassword: React.FC = () => {
           </Form>
 
           <div className="mt-6 text-center">
-            <p className="text-sm text-rainy-grey">
+            <p className="text-sm text-muted-foreground">
               Remember your password?{" "}
               <Link
                 to="/login"
-                className="text-gold hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
+                className="text-primary hover:underline font-medium transition-colors min-h-[32px] inline-flex items-center"
               >
                 Sign in
               </Link>
