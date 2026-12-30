@@ -351,6 +351,11 @@ html.lp-root body {
   --foreground-secondary: 0 0% 88%;
   --border-strong: 0 0% 60%;
 }
+/* Jumps land with the heading clear of the header. */
+.lp-inside,
+.lp-risk {
+  scroll-margin-top: calc(var(--header) - clamp(2rem, 4vh, 3rem));
+}
 .lp-inside__head {
   align-items: end;
 }
@@ -1416,6 +1421,7 @@ html.lp-root body {
     border-top: 1px solid hsl(var(--foreground));
   }
   .lp-table tbody th,
+  .lp-table tbody th:first-child,
   .lp-table td {
     display: block;
     width: auto;
