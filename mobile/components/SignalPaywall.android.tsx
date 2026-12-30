@@ -10,10 +10,10 @@ import { usePaymentConfirmation } from './paywall/usePaymentConfirmation';
 import { Button, FieldError, RiskNote, SkeletonList, Spacing, Text } from './ui';
 
 const PRODUCT_IDS = ['signals_daily', 'signals_weekly', 'signals_monthly'] as const;
-const PLAN_META: Record<(typeof PRODUCT_IDS)[number], { label: string; duration: string; detail: string; days: number; badge?: string }> = {
-  signals_daily: { label: 'Daily', duration: '1 day', detail: 'Live signals for today', days: 1 },
-  signals_weekly: { label: 'Weekly', duration: '7 days', detail: 'A full trading week', days: 7 },
-  signals_monthly: { label: 'Monthly', duration: '30 days', detail: 'Lowest cost per day', days: 30, badge: 'Best value' },
+const PLAN_META: Record<(typeof PRODUCT_IDS)[number], { label: string; days: number; badge?: string }> = {
+  signals_daily: { label: 'Daily', days: 1 },
+  signals_weekly: { label: 'Weekly', days: 7 },
+  signals_monthly: { label: 'Monthly', days: 30, badge: 'Best value' },
 };
 
 function formatPlayPrice(displayPrice: string): string {
@@ -204,12 +204,12 @@ function PlayPaywall({ onPaid }: { onPaid: () => void }) {
   const options = ordered.flatMap((product) => {
     if (!isSignalProduct(product.id)) return [];
     const meta = PLAN_META[product.id];
-    return [{ id: product.id, label: meta.label, detail: `${meta.duration} · ${meta.detail}`, price: formatPlayPrice(product.displayPrice), rate: perDayPrice(product, meta.days), badge: meta.badge }];
+    return [{ id: product.id, label: meta.label, detail: `${meta.days} ${meta.days === 1 ? 'day' : 'days'} of access`, price: formatPlayPrice(product.displayPrice), rate: perDayPrice(product, meta.days), badge: meta.badge }];
   });
 
   return (
     <View style={{ gap: Spacing.section }}>
-      <PaywallIntro title="Choose a pass" body="One-time Google Play payment. Access lasts for the pass you choose and does not renew automatically." />
+      <PaywallIntro body="One-time Google Play payment. Access lasts for the pass you choose and does not renew automatically." />
       {!connected ? <Text tone="muted">Connecting to Google Play…</Text> : null}
       {connected && !catalogLoaded ? <SkeletonList count={3} lines={1} /> : null}
       {options.length > 0 && (

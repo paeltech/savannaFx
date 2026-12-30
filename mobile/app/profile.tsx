@@ -207,8 +207,8 @@ export default function ProfileScreen() {
                   {isPaidMember
                     ? 'Your signal subscription is active.'
                     : Platform.OS === 'android'
-                      ? 'Choose a pass and pay with Google Play to see signals.'
-                      : 'Choose a pass and pay with mobile money to see signals.'}
+                      ? 'Choose your pass and pay with Google Play to view signals.'
+                      : 'Choose your pass and pay with mobile money to view signals.'}
                 </Text>
               </Card>
             </Reveal>

@@ -1,15 +1,15 @@
-SavannaFX Mobile v1.0.0 - Internal Testing
+SavannaFX Mobile v1.1.0 - Internal Testing
 
-First release of SavannaFX Mobile app for Android.
+A refreshed SavannaFX with faster startup and navigation.
 
 Features:
-• Real-time trading signals
-• Trade analysis and insights
-• Educational content (Academy, Mentorship, Coaching)
-• Trading calculator and tools
-• Push notifications
-• Profile management
+• Courses and short lessons
+• Market analysis
+• Signals with entry, stop-loss and take-profit levels
+• Risk calculator, economic calendar and sentiment
+• Mentorship and events
+• Notifications and account settings
 
-Testing focus: Authentication, signals, notifications, navigation.
+Testing focus: Sign-up and log in, signals, notifications, navigation.
 
 Report issues to: info@savannafx.co

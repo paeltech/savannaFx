@@ -52,7 +52,7 @@ const Hero = memo(function Hero({ firstName }: { firstName: string }) {
         <Fade start={0.55} />
         <Fade direction="up" start={0.8} />
       </View>
-      <Reveal style={{ gap: Spacing.tight }}>
+      <Reveal style={{ gap: Spacing.related }}>
         <Text variant="overline" tone="brand">
           {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
         </Text>
@@ -102,11 +102,9 @@ const LatestSignal = memo(function LatestSignal({ userId }: { userId?: string })
 
 const Learning = memo(function Learning() {
   return (
-    <Section title="Learning" action={{ label: OFFERINGS.courses.cta, onPress: () => router.navigate('/academy') }}>
-      <View style={styles.group}>
-        <LessonCarousel />
-        <GuidanceList />
-      </View>
+    <Section headingGap={Spacing.heading} gap={Spacing.group} title="Learning" action={{ label: OFFERINGS.courses.cta, onPress: () => router.navigate('/academy') }}>
+      <LessonCarousel />
+      <GuidanceList roomy />
     </Section>
   );
 });
@@ -123,12 +121,12 @@ const UpcomingEvents = memo(function UpcomingEvents() {
   }, [data]);
 
   return (
-    <Section title="Upcoming events" action={{ label: narrow ? 'All events' : OFFERINGS.events.cta, onPress: openEvents }}>
+    <Section headingGap={Spacing.heading} gap={Spacing.group} title="Upcoming events" action={{ label: narrow ? 'All events' : OFFERINGS.events.cta, onPress: openEvents }}>
       {isLoading ? (
         <Skeleton height={200} radius={16} />
       ) : events.length === 0 ? (
         <ListGroup>
-          <ListItem icon={CalendarDays} title="Nothing scheduled" subtitle="Browse past and unscheduled events" onPress={openEvents} />
+          <ListItem roomy icon={CalendarDays} title="Nothing scheduled" subtitle="Browse past and unscheduled events" onPress={openEvents} />
         </ListGroup>
       ) : (
         <Carousel label="Upcoming events" data={events} keyExtractor={eventKey} renderItem={renderEvent} />
@@ -140,31 +138,31 @@ const UpcomingEvents = memo(function UpcomingEvents() {
 const Markets = memo(function Markets() {
   const { data: analysis } = useQuery(latestAnalysisQuery);
   return (
-    <Section title="Markets">
-      <View style={styles.group}>
-        <BrandPanel image={Images.landscape} onPress={openAnalysis} accessibilityLabel={OFFERINGS.analysis.cta} style={styles.markets}>
+    <Section headingGap={Spacing.heading} gap={Spacing.group} title="Markets">
+      <BrandPanel image={Images.landscape} onPress={openAnalysis} accessibilityLabel={OFFERINGS.analysis.cta} style={styles.markets}>
+        <View style={styles.marketsCopy}>
           <Text variant="overline" tone="brand">
             {analysis ? `Latest analysis · ${analysis.trading_pair}` : 'Market analysis'}
           </Text>
           <Text variant="h3" numberOfLines={2}>
             {analysis?.title ?? OFFERINGS.analysis.title}
           </Text>
-          <Row gap={Spacing.tight}>
-            <Text variant="label">{OFFERINGS.analysis.cta}</Text>
-            <ArrowRight size={16} color={Colors.foreground} />
-          </Row>
-        </BrandPanel>
-        <ListGroup>
-          <ListItem icon={ChartCandlestick} title={OFFERINGS.signals.cta} subtitle={OFFERINGS.signals.headline} onPress={openSignals} />
-        </ListGroup>
-      </View>
+        </View>
+        <Row gap={Spacing.tight}>
+          <Text variant="label">{OFFERINGS.analysis.cta}</Text>
+          <ArrowRight size={16} color={Colors.foreground} />
+        </Row>
+      </BrandPanel>
+      <ListGroup>
+        <ListItem roomy icon={ChartCandlestick} title={OFFERINGS.signals.cta} subtitle={OFFERINGS.signals.headline} onPress={openSignals} />
+      </ListGroup>
     </Section>
   );
 });
 
 const Tools = memo(function Tools() {
   return (
-    <Section title="Tools">
+    <Section headingGap={Spacing.heading} gap={Spacing.group} title="Tools">
       <Row gap={Spacing.related} align="stretch">
         {TOOLS.map(({ label, icon: Icon, href }) => (
           <PressableScale key={label} onPress={() => router.push(href)} accessibilityLabel={label} scaleTo={0.94} style={styles.tool}>
@@ -236,11 +234,12 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 0 },
-  hero: { paddingTop: Space.lg },
+  content: { paddingTop: 0, gap: Spacing.sectionWide },
+  // The headline belongs with the card below it, so it sits closer than sections do.
+  hero: { paddingTop: Space.xl, marginBottom: Spacing.section - Spacing.sectionWide },
   heroArt: { position: 'absolute', top: 0, bottom: -Spacing.section, left: -Layout.gutter, right: -Layout.gutter },
-  group: { gap: Spacing.group },
   cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.related, minHeight: 44, borderRadius: Radius.md, backgroundColor: Colors.primary },
-  markets: { minHeight: 190, justifyContent: 'flex-end', gap: Spacing.related },
+  markets: { minHeight: 190, justifyContent: 'flex-end', padding: Space.xl },
+  marketsCopy: { gap: Spacing.tight },
   tool: { flex: 1, alignItems: 'center', gap: Spacing.related, paddingVertical: Spacing.card, paddingHorizontal: Space.xxs, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card },
 });

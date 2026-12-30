@@ -59,7 +59,7 @@ export default function SignalsScreen() {
 
   if (hasAccess === false) {
     return (
-      <Screen tab title="Signals" subtitle={OFFERINGS.signals.text} headerRight={<NotificationBell />} onRefresh={onRefresh} keyboard>
+      <Screen tab title="Signals" headerRight={<NotificationBell />} onRefresh={onRefresh} keyboard>
         <SignalPaywall onPaid={onRefresh} />
       </Screen>
     );
