@@ -1,157 +1,127 @@
-import React, { useRef, useState } from 'react';
-import type { TextInputInstance } from 'react-native';
-import { router } from 'expo-router';
-import { Lock, Mail, Phone, UserRound } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
+import { BackHandler, Keyboard } from 'react-native';
+import { router, Stack } from 'expo-router';
 import { formatAuthErrorMessage } from '../../lib/auth-errors';
 import { supabase, canReachSupabase } from '../../lib/supabase';
-import AuthLayout, { AuthLink, AuthSuccess, FormError } from '../../components/auth/AuthLayout';
-import { haptic } from '../../components/motion';
-import { Button, Input, Space } from '../../components/ui';
+import AuthField from '../../components/auth/AuthField';
+import AuthLayout, { AuthLink, AuthStatus, FormError } from '../../components/auth/AuthLayout';
+import PasswordRules from '../../components/auth/PasswordRules';
+import { FieldPresets, isEmail, LENGTH_RULE, MIN_PASSWORD, useAuthForm, useSubmit, validateEmail } from '../../components/auth/useAuthForm';
+import { Button, Text } from '../../components/ui';
 
 type Field = 'fullName' | 'email' | 'phone' | 'password' | 'confirmPassword';
-type FieldErrors = Partial<Record<Field | 'form', string>>;
+type Step = 'details' | 'password';
+
+const DETAILS: Field[] = ['fullName', 'email', 'phone'];
+const PASSWORDS: Field[] = ['password', 'confirmPassword'];
+
+const validators = {
+  fullName: (v: string) => (v.trim() ? undefined : 'Enter your full name'),
+  email: validateEmail,
+  phone: (v: string) => (v.trim().length > 0 && v.trim().length < 10 ? 'Enter a valid phone number or leave it blank' : undefined),
+  password: (v: string) => (!v ? 'Enter a password' : v.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters` : undefined),
+  confirmPassword: (v: string, all: Record<Field, string>) =>
+    !v && all.password ? 'Confirm your password' : v !== all.password ? 'Passwords do not match' : undefined,
+};
 
 export default function SignupScreen() {
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+  const form = useAuthForm<Field>(validators);
+  const { fullName, email, phone, password, confirmPassword } = form.values;
+  const { loading, run } = useSubmit();
+  const [step, setStep] = useState<Step>('details');
   const [created, setCreated] = useState(false);
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [errorKey, setErrorKey] = useState(0);
-  const refs = useRef<Partial<Record<Field, TextInputInstance | null>>>({});
+  const onPassword = step === 'password';
 
-  const showError = (field: Field | 'form', message: string) => {
-    setErrors({ [field]: message });
-    setErrorKey((k) => k + 1);
-    if (field !== 'form') {
-      haptic('error');
-      refs.current[field]?.focus();
-    }
+  const goToDetails = () => {
+    if (loading) return;
+    Keyboard.dismiss();
+    setStep('details');
   };
 
-  /** Binds an input to its state and clears its error as the user types. */
-  const bind = (field: Field, value: string, setValue: (value: string) => void, next?: Field) => ({
-    ref: (input: TextInputInstance | null) => {
-      refs.current[field] = input;
-    },
-    value,
-    onChangeText: (text: string) => {
-      setValue(text);
-      if (errors[field]) setErrors((e) => ({ ...e, [field]: undefined }));
-    },
-    error: errors[field],
-    errorKey,
-    editable: !loading,
-    returnKeyType: next ? ('next' as const) : ('go' as const),
-    submitBehavior: next ? ('submit' as const) : ('blurAndSubmit' as const),
-    onSubmitEditing: () => {
-      if (next) refs.current[next]?.focus();
-      else if (!loading) void handleSignup();
-    },
-  });
+  useEffect(() => {
+    if (!onPassword || created) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!loading) {
+        Keyboard.dismiss();
+        setStep('details');
+      }
+      return true;
+    });
+    return () => sub.remove();
+  }, [onPassword, created, loading]);
 
-  const validateInputs = () => {
-    if (!fullName.trim()) {
-      showError('fullName', 'Please enter your full name');
-      return false;
-    }
-    if (!email.trim()) {
-      showError('email', 'Please enter your email');
-      return false;
-    }
-    const phoneTrimmed = phone.trim();
-    if (phoneTrimmed.length > 0 && phoneTrimmed.length < 10) {
-      showError('phone', 'Please enter a valid phone number or leave it blank');
-      return false;
-    }
-    if (!password) {
-      showError('password', 'Please enter a password');
-      return false;
-    }
-    if (password.length < 8) {
-      showError('password', 'Password must be at least 8 characters');
-      return false;
-    }
-    if (password !== confirmPassword) {
-      showError('confirmPassword', 'Passwords do not match');
-      return false;
-    }
-    return true;
+  const handleContinue = () => {
+    if (form.validate(DETAILS)) setStep('password');
   };
 
-  const handleSignup = async () => {
-    if (!validateInputs()) return;
+  const handleSignup = () => {
+    if (loading || !form.validate(PASSWORDS)) return;
 
-    setErrors({});
-    try {
-      setLoading(true);
-
-      const reachable = await canReachSupabase();
-      if (!reachable) {
-        showError(
-          'form',
-          'SavannaFX could not reach the server. Check Wi‑Fi or cellular data, turn off VPN if you use one, then try again.'
-        );
-        return;
-      }
-
-      const phoneTrimmed = phone.trim();
-      const hasPhone = phoneTrimmed.length > 0;
-      const fullPhoneForMetadata = hasPhone
-        ? phoneTrimmed.startsWith('+')
-          ? phoneTrimmed
-          : `+${phoneTrimmed}`
-        : undefined;
-
-      // Sign up the user
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          data: {
-            full_name: fullName.trim(),
-            ...(fullPhoneForMetadata ? { phone: fullPhoneForMetadata } : {}),
-          },
-        },
-      });
-
-      if (authError) {
-        showError('form', formatAuthErrorMessage(authError));
-        return;
-      }
-
-      if (authData.user) {
-        const fullPhoneNumber = fullPhoneForMetadata ?? '';
-        const { error: profileError } = await supabase.rpc('update_user_profile_on_signup', {
-          user_id: authData.user.id,
-          phone_number_param: fullPhoneNumber,
-          phone_verified_param: hasPhone,
-          whatsapp_notifications_param: hasPhone,
-          email_notifications_param: true,
-          full_name_param: fullName.trim() || null,
-        });
-
-        if (profileError) {
-          console.warn('Profile update after signup:', profileError.message);
+    void run(async () => {
+      try {
+        const reachable = await canReachSupabase();
+        if (!reachable) {
+          form.fail('SavannaFX could not reach the server. Check Wi‑Fi or cellular data, turn off VPN if you use one, then try again.');
+          return;
         }
 
-        setCreated(true);
+        const phoneTrimmed = phone.trim();
+        const hasPhone = phoneTrimmed.length > 0;
+        const fullPhoneForMetadata = hasPhone
+          ? phoneTrimmed.startsWith('+')
+            ? phoneTrimmed
+            : `+${phoneTrimmed}`
+          : undefined;
+
+        // Sign up the user
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: {
+              full_name: fullName.trim(),
+              ...(fullPhoneForMetadata ? { phone: fullPhoneForMetadata } : {}),
+            },
+          },
+        });
+
+        if (authError) {
+          form.fail(formatAuthErrorMessage(authError));
+          return;
+        }
+
+        if (authData.user) {
+          const fullPhoneNumber = fullPhoneForMetadata ?? '';
+          const { error: profileError } = await supabase.rpc('update_user_profile_on_signup', {
+            user_id: authData.user.id,
+            phone_number_param: fullPhoneNumber,
+            phone_verified_param: hasPhone,
+            whatsapp_notifications_param: hasPhone,
+            email_notifications_param: true,
+            full_name_param: fullName.trim() || null,
+          });
+
+          if (profileError) {
+            console.warn('Profile update after signup:', profileError.message);
+          }
+
+          setCreated(true);
+        }
+      } catch (error: unknown) {
+        form.fail(formatAuthErrorMessage(error));
       }
-    } catch (error: unknown) {
-      showError('form', formatAuthErrorMessage(error));
-    } finally {
-      setLoading(false);
-    }
+    });
   };
 
   if (created) {
     return (
-      <AuthSuccess
+      <AuthStatus
         title="Check your email"
-        message="Your account has been created. Please check your email to verify your account."
+        message={
+          <>
+            Verify <Text inline weight="bold" tone="default">{email.trim()}</Text> to finish setting up your account.
+          </>
+        }
         actionLabel="Continue to log in"
         onAction={() => router.replace('/auth/login')}
       />
@@ -159,69 +129,56 @@ export default function SignupScreen() {
   }
 
   return (
-    <AuthLayout
-      compact
-      back="/"
-      title="Create your account"
-      subtitle="Start building a disciplined process."
-      // Signup opens from both the welcome and login screens.
-      footer={<AuthLink prompt="Already have an account?" label="Log in" onPress={() => router.dismissTo('/auth/login')} />}
-    >
-      <Input label="Full name" icon={UserRound} placeholder="Your full name" autoComplete="name" autoCapitalize="words" {...bind('fullName', fullName, setFullName, 'email')} />
-
-      <Input
-        label="Email"
-        icon={Mail}
-        placeholder="you@example.com"
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        autoComplete="email"
-        {...bind('email', email, setEmail, 'phone')}
-      />
-
-      <Input
-        label="Phone number (optional)"
-        icon={Phone}
-        placeholder="+255 700 000 000"
-        hint="Include your country code to get WhatsApp updates."
-        keyboardType="phone-pad"
-        autoComplete="tel"
-        {...bind('phone', phone, setPhone, 'password')}
-      />
-
-      <Input
-        label="Password"
-        icon={Lock}
-        placeholder="At least 8 characters"
-        secureTextEntry
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="password-new"
-        {...bind('password', password, setPassword, 'confirmPassword')}
-      />
-
-      <Input
-        label="Confirm password"
-        icon={Lock}
-        placeholder="Repeat your password"
-        secureTextEntry
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="password-new"
-        {...bind('confirmPassword', confirmPassword, setConfirmPassword)}
-      />
-
-      <FormError message={errors.form} errorKey={errorKey} />
-
-      <Button
-        label={loading ? 'Creating account...' : 'Create account'}
-        size="lg"
-        fullWidth
-        loading={loading}
-        onPress={handleSignup}
-        style={{ marginTop: Space.sm }}
-      />
-    </AuthLayout>
+    <>
+      {/* On the second step, back returns to the first instead of leaving. */}
+      <Stack.Screen options={{ gestureEnabled: !onPassword }} />
+      <AuthLayout
+        back="/"
+        onBack={onPassword ? goToDetails : undefined}
+        step={{ current: onPassword ? 2 : 1, total: 2 }}
+        contentKey={step}
+        title={onPassword ? 'Create a password' : 'Create account'}
+        subtitle={onPassword ? email.trim() : undefined}
+        action={
+          <>
+            <FormError message={form.formError} errorKey={form.attempt} />
+            {onPassword ? (
+              <Button label={loading ? 'Creating account…' : 'Create account'} size="lg" fullWidth loading={loading} onPress={handleSignup} />
+            ) : (
+              <Button label="Continue" size="lg" fullWidth onPress={handleContinue} />
+            )}
+          </>
+        }
+        // Signup opens from both the welcome and login screens.
+        secondary={<AuthLink prompt="Have an account?" label="Log in" disabled={loading} onPress={() => router.dismissTo('/auth/login')} />}
+      >
+        {onPassword ? (
+          <>
+            <AuthField label="Password" {...FieldPresets.newPassword} {...form.field('password', 'confirmPassword')} onBlur={undefined} editable={!loading} />
+            <PasswordRules rules={[LENGTH_RULE]} value={password} invalid={Boolean(form.errors.password)} />
+            <AuthField
+              label="Confirm password"
+              {...FieldPresets.newPassword}
+              {...form.field('confirmPassword', handleSignup)}
+              hint={confirmPassword && confirmPassword === password ? 'Passwords match' : undefined}
+              editable={!loading}
+            />
+          </>
+        ) : (
+          <>
+            <AuthField label="Full name" {...FieldPresets.name} {...form.field('fullName', 'email')} valid={Boolean(fullName.trim())} />
+            <AuthField label="Email" placeholder="you@example.com" {...FieldPresets.email} {...form.field('email', 'phone')} valid={isEmail(email)} />
+            <AuthField
+              label="Phone number (optional)"
+              placeholder="+255 700 000 000"
+              hint="Include your country code to get WhatsApp updates."
+              {...FieldPresets.phone}
+              {...form.field('phone', handleContinue)}
+              returnKeyType="next"
+            />
+          </>
+        )}
+      </AuthLayout>
+    </>
   );
 }

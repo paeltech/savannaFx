@@ -1,96 +1,262 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ScrollViewInstance,
+  type StyleProp,
+  type TextInputInstance,
+  type ViewInstance,
+  type ViewStyle,
+} from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Href } from 'expo-router';
+import { ArrowLeft } from 'lucide-react-native';
 import { getLogoLayout } from '../../../shared/brand/logo';
 import { Colors, withAlpha } from '../../constants/Colors';
 import BrandLogo from '../brand/BrandLogo';
-import ShieldContour from '../brand/ShieldContour';
-import { DrawnCheck, haptic, PressableScale, Reveal, useShake } from '../motion';
-import { Button, Fade, FieldError, IconTile, Layout, Radius, Row, Screen, Space, Text, type IconType } from '../ui';
+import { DrawnCheck, haptic, PressableScale, Reveal, tween, useReduceMotion, useShake } from '../motion';
+import { Button, FieldError, goBack, IconButton, Layout, Radius, Row, Space, Text, type IconType } from '../ui';
+import { dockInset, RevealFieldContext } from './useAuthForm';
 
-const LOGO_WIDTH = 140;
-/** Below this height the contours would read as a stray sliver. */
-const MIN_ART_HEIGHT = 120;
-const logoClear = getLogoLayout('horizontal', 'dark', LOGO_WIDTH).clearSpace;
+const GUTTER = Space.xxl;
+/** Room kept below a focused field for its hint or error. */
+const FIELD_CLEARANCE = 56;
+const BAR_HEIGHT = 64;
+const LOGO_MIN = 100;
+const LOGO_MAX = 220;
+/** Height of the stacked logo with its clear space, per unit of width. */
+const LOGO_BOX = (() => {
+  const { height, clearSpace } = getLogoLayout('stacked', 'dark', 100);
+  return (height + 2 * clearSpace) / 100;
+})();
+
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(() => Platform.OS !== 'web' && Keyboard.isVisible());
+  // Layout events can arrive before the state above has rendered.
+  const current = useRef(visible);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const ios = Platform.OS === 'ios';
+    const set = (value: boolean) => {
+      current.current = value;
+      setVisible(value);
+    };
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => set(true));
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => set(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return [visible, current] as const;
+}
 
 export interface AuthLayoutProps {
   title?: string;
-  subtitle?: string;
-  /** Marks the screen as an error state. */
-  icon?: IconType;
-  /** `false` hides the back button; a route is the fallback for deep links. */
+  subtitle?: ReactNode;
+  /** `false` shows the brand mark in place of the back button; a route is the fallback for deep links. */
   back?: boolean | Href;
   onBack?: () => void;
-  /** Tighter spacing for longer forms. */
-  compact?: boolean;
-  /** Links shown below the form. */
-  footer?: ReactNode;
+  /** Position in a multi-step flow, counted from 1. */
+  step?: { current: number; total: number };
+  /** Changing this replays the entrance of the content. */
+  contentKey?: string;
+  /** Centres the content vertically, for status screens. */
+  centered?: boolean;
+  /** Primary action, docked at the bottom and above the keyboard. */
+  action?: ReactNode;
+  /** Secondary action below the primary one. Hidden while the keyboard is open. */
+  secondary?: ReactNode;
   children?: ReactNode;
 }
 
 /** Frame for the sign-in and account screens. */
-export default function AuthLayout({ title, subtitle, icon, back = '/', onBack, compact = false, footer, children }: AuthLayoutProps) {
+export default function AuthLayout({ title, subtitle, back = '/', onBack, step, contentKey, centered = false, action, secondary, children }: AuthLayoutProps) {
   const insets = useSafeAreaInsets();
-  const wide = useWindowDimensions().width > Layout.formWidth;
-  const [artHeight, setArtHeight] = useState(0);
+  const [keyboard, keyboardNow] = useKeyboardVisible();
+  const { height: windowHeight } = useWindowDimensions();
+  // Resting sizes, held while the keyboard is open so the logo returns unchanged.
+  const [room, setRoom] = useState(windowHeight - insets.top - insets.bottom - BAR_HEIGHT - 140);
+  const [formHeight, setFormHeight] = useState(280);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const viewport = useRef<ViewInstance>(null);
+  const offset = useRef(0);
+  const focused = useRef<TextInputInstance | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const keepVisible = useCallback(() => {
+    const input = focused.current;
+    if (!input?.isFocused()) return;
+    viewport.current?.measureInWindow((_x, top, _w, height) => {
+      input.measureInWindow((_ix, y, _iw, h) => {
+        const below = y + h + FIELD_CLEARANCE - (top + height);
+        const above = top + Space.md - y;
+        if (below > 0) scroll.current?.scrollTo({ y: offset.current + Math.max(0, Math.min(below, -above)), animated: true });
+        else if (above > 0) scroll.current?.scrollTo({ y: Math.max(0, offset.current - above), animated: true });
+      });
+    });
+  }, []);
+
+  const schedule = useCallback(() => {
+    if (Platform.OS === 'web') return;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(keepVisible, 120);
+  }, [keepVisible]);
+
+  const reveal = useCallback(
+    (input: TextInputInstance | null) => {
+      focused.current = input;
+      schedule();
+    },
+    [schedule],
+  );
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [contentKey]);
+
+  const branded = !centered;
+  // A pixel of slack keeps rounding from making the content scroll.
+  const free = Math.floor(room - formHeight - Space.md) - 1;
+  const fits = free / LOGO_BOX;
+  // On short screens the logo gives way so the fields stay in view.
+  const logoWidth = branded && fits >= LOGO_MIN ? Math.round(Math.min(LOGO_MAX, windowHeight * 0.27, fits)) : 0;
+
+  const showSecondary = Boolean(secondary) && !keyboard;
+  // Text links carry their own padding.
+  const bottom = keyboard ? Space.md : dockInset(insets.bottom) - (showSecondary ? Space.sm : 0);
+
   return (
-    <Screen
-      header={back === false ? 'none' : 'large'}
-      back={back}
-      onBack={onBack}
-      keyboard
-      maxWidth={Layout.formWidth}
-      contentStyle={styles.content}
-      hero={
-        <View style={[styles.hero, compact && styles.heroCompact, back === false && styles.heroTop]}>
-          <Reveal distance={8}>
-            <BrandLogo width={LOGO_WIDTH} style={{ alignSelf: 'flex-start', marginLeft: -logoClear }} />
-          </Reveal>
-          {title ? (
-            <Reveal index={1} style={[styles.heading, compact && styles.headingCompact]}>
-              {icon ? (
-                <View style={styles.icon}>
-                  <IconTile icon={icon} tone="loss" size={56} />
-                </View>
-              ) : null}
-              <Text variant={compact ? 'h2' : 'h1'} weight="extrabold">
-                {title}
-              </Text>
-              {subtitle ? <Text tone="muted">{subtitle}</Text> : null}
-            </Reveal>
-          ) : null}
-        </View>
-      }
-    >
-      <Reveal index={2} style={[styles.body, compact && styles.bodyCompact]}>
-        {children}
-      </Reveal>
-      {footer ? (
-        <Reveal index={3} style={styles.footer}>
-          {footer}
-        </Reveal>
-      ) : null}
-      <View
-        style={[styles.art, { minHeight: insets.bottom + Space.xxxl }]}
-        pointerEvents="none"
-        onLayout={(e) => setArtHeight(e.nativeEvent.layout.height)}
-      >
-        {artHeight >= MIN_ART_HEIGHT && (
-          <>
-            <ShieldContour centerX={0.5} centerY={1} innerSize={120} spacing={52} strokeWidth={1.2} maxRings={8} opacityRange={[0.7, 0.2]} reveal />
-            <Fade direction="up" start={0.3} />
-            {wide && (
-              <>
-                <Fade direction="left" start={0.75} />
-                <Fade direction="right" start={0.75} />
-              </>
-            )}
-          </>
+    <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
+      <View style={styles.bar}>
+        {back === false ? (
+          logoWidth > 0 && !keyboard ? null : <BrandLogo variant="standalone" width={30} style={styles.mark} />
+        ) : (
+          <IconButton icon={ArrowLeft} label="Back" onPress={onBack ?? (() => goBack(typeof back === 'boolean' ? '/' : back))} />
         )}
+        {step ? <StepProgress {...step} /> : null}
       </View>
-    </Screen>
+      {/* Edge-to-edge Android needs avoidance too. */}
+      <KeyboardAvoidingView style={styles.fill} behavior="padding">
+        <View
+          ref={viewport}
+          collapsable={false}
+          style={styles.fill}
+          onLayout={(e) => {
+            if (!keyboardNow.current) setRoom(e.nativeEvent.layout.height);
+            schedule();
+          }}
+        >
+          <ScrollView
+            ref={scroll}
+            style={styles.fill}
+            contentContainerStyle={[styles.content, centered ? styles.centered : logoWidth === 0 && styles.plain]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+            showsVerticalScrollIndicator={false}
+            alwaysBounceVertical={false}
+            scrollEventThrottle={16}
+            onScroll={(e) => {
+              offset.current = e.nativeEvent.contentOffset.y;
+            }}
+            onContentSizeChange={schedule}
+          >
+            <RevealFieldContext.Provider value={reveal}>
+              {logoWidth > 0 ? <AuthBrand width={logoWidth} height={free} collapsed={keyboard} /> : null}
+              <View key={contentKey} style={styles.stack} onLayout={(e) => setFormHeight(e.nativeEvent.layout.height)}>
+                {title ? (
+                  <Reveal distance={10} style={styles.heading}>
+                    <Text variant="h1" align="center" maxFontSizeMultiplier={1.4}>
+                      {title}
+                    </Text>
+                    {subtitle ? (
+                      <Text tone="muted" align="center">
+                        {subtitle}
+                      </Text>
+                    ) : null}
+                  </Reveal>
+                ) : null}
+                {children ? (
+                  <Reveal index={1} distance={10} style={styles.body}>
+                    {children}
+                  </Reveal>
+                ) : null}
+              </View>
+            </RevealFieldContext.Provider>
+          </ScrollView>
+        </View>
+        {action || secondary ? (
+          <View style={[styles.dock, { paddingBottom: bottom }]}>
+            {action}
+            {showSecondary ? secondary : null}
+          </View>
+        ) : null}
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+/** Stacked logo filling the space above a form. Folds away while typing. */
+function AuthBrand({ width, height, collapsed }: { width: number; height: number; collapsed: boolean }) {
+  const reduce = useReduceMotion();
+  const open = useSharedValue(collapsed ? 0 : 1);
+  useEffect(() => {
+    const to = collapsed ? 0 : 1;
+    open.value = reduce ? to : tween(to, 'base', 'standard');
+  }, [collapsed, reduce, open]);
+
+  const frame = useAnimatedStyle(() => ({ height: Space.lg + (height - Space.lg) * open.value, opacity: open.value }));
+  const mark = useAnimatedStyle(() => ({ transform: [{ scale: 0.85 + 0.15 * open.value }] }));
+
+  return (
+    <Animated.View
+      testID="auth-brand"
+      pointerEvents="none"
+      style={[styles.brand, frame]}
+      accessibilityElementsHidden={collapsed}
+      importantForAccessibility={collapsed ? 'no-hide-descendants' : 'auto'}
+      aria-hidden={collapsed}
+    >
+      <Animated.View style={mark}>
+        <Reveal distance={0} scale>
+          <BrandLogo variant="stacked" width={width} />
+        </Reveal>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+function StepProgress({ current, total }: { current: number; total: number }) {
+  const reduce = useReduceMotion();
+  const target = current / total;
+  const progress = useSharedValue(reduce ? target : (current - 1) / total);
+  useEffect(() => {
+    progress.value = reduce ? target : tween(target, 'slow', 'enter');
+  }, [target, reduce, progress]);
+  const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
+
+  return (
+    <View
+      style={styles.progress}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Step ${current} of ${total}`}
+      accessibilityValue={{ min: 0, max: total, now: current }}
+    >
+      <View style={styles.track}>
+        <Animated.View style={[styles.trackFill, fill]} />
+      </View>
+      <Text variant="caption" tone="muted" tabular>
+        {current} of {total}
+      </Text>
+    </View>
   );
 }
 
@@ -148,46 +314,58 @@ export function AuthLink({
   );
 }
 
-/** Confirmation shown in place of a form once it has been submitted. */
-export function AuthSuccess({
+/** Outcome screen: a mark, a short message and one docked action. */
+export function AuthStatus({
+  icon: Icon,
   title,
   message,
   actionLabel,
   onAction,
+  secondary,
 }: {
+  /** Error icon. Omit for a success check. */
+  icon?: IconType;
   title: string;
-  message: string;
+  message: ReactNode;
   actionLabel: string;
   onAction: () => void;
+  secondary?: ReactNode;
 }) {
   return (
-    <AuthLayout onBack={onAction}>
-      <View style={styles.success} accessibilityLiveRegion="polite">
-        <View style={styles.check}>
-          <DrawnCheck size={64} />
+    <AuthLayout back={false} centered action={<Button label={actionLabel} size="lg" fullWidth onPress={onAction} />} secondary={secondary}>
+      <View style={styles.status} accessibilityLiveRegion="polite">
+        <View style={[styles.badge, { backgroundColor: Icon ? Colors.lossMuted : Colors.gainMuted }]}>
+          {Icon ? <Icon size={36} color={Colors.loss} strokeWidth={1.8} /> : <DrawnCheck size={60} />}
         </View>
-        <View style={styles.successCopy}>
-          <Text variant="h1">{title}</Text>
-          <Text tone="muted">{message}</Text>
+        <View style={styles.statusCopy}>
+          <Text variant="h1" align="center" maxFontSizeMultiplier={1.4}>
+            {title}
+          </Text>
+          <Text tone="muted" align="center">
+            {message}
+          </Text>
         </View>
-        <Button label={actionLabel} size="lg" fullWidth onPress={onAction} style={styles.successAction} />
       </View>
     </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, paddingTop: 0, paddingBottom: 0 },
-  hero: { paddingTop: Space.sm, paddingBottom: Space.md },
-  heroCompact: { paddingTop: 0, paddingBottom: 0 },
-  heroTop: { paddingTop: Space.xxl },
-  heading: { gap: Space.sm, marginTop: Space.lg },
-  headingCompact: { gap: Space.xs, marginTop: Space.sm },
-  icon: { marginTop: Space.lg, marginBottom: Space.sm },
-  body: { gap: Space.lg },
-  bodyCompact: { gap: Space.md },
-  footer: { alignItems: 'center' },
-  art: { flexGrow: 1, marginHorizontal: -Layout.gutter, overflow: 'hidden' },
+  root: { flex: 1, backgroundColor: Colors.background },
+  fill: { flex: 1 },
+  bar: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', height: BAR_HEIGHT, paddingHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', gap: Space.lg },
+  mark: { marginLeft: -8 },
+  progress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  track: { flex: 1, height: 4, borderRadius: 2, backgroundColor: Colors.muted, overflow: 'hidden' },
+  trackFill: { height: 4, borderRadius: 2, backgroundColor: Colors.primary },
+  content: { flexGrow: 1, width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: GUTTER, paddingBottom: Space.md },
+  plain: { paddingTop: Space.lg, paddingBottom: Space.xxl },
+  brand: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  centered: { justifyContent: 'center', paddingTop: Space.lg, paddingBottom: Space.huge },
+  stack: { gap: Space.xxl },
+  heading: { gap: Space.sm },
+  body: { gap: Space.md },
+  dock: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: GUTTER, paddingTop: Space.md, gap: Space.sm, backgroundColor: Colors.background },
   error: {
     paddingHorizontal: Space.lg,
     paddingVertical: Space.md,
@@ -196,10 +374,9 @@ const styles = StyleSheet.create({
     borderColor: withAlpha(Colors.loss, 0.3),
     backgroundColor: Colors.lossMuted,
   },
-  link: { minHeight: 36, justifyContent: 'center' },
+  link: { minHeight: 40, justifyContent: 'center' },
   disabled: { opacity: 0.45 },
-  success: { gap: Space.xl, paddingTop: Space.xxxl },
-  check: { width: 96, height: 96, borderRadius: 48, backgroundColor: Colors.gainMuted, alignItems: 'center', justifyContent: 'center' },
-  successCopy: { gap: Space.sm },
-  successAction: { marginTop: Space.sm },
+  status: { alignItems: 'center', gap: Space.xxl },
+  badge: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
+  statusCopy: { gap: Space.sm, alignItems: 'center' },
 });
