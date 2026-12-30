@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { directionLabel } from "@shared/utils/signal-setup";
 import { queryClient } from "@/lib/query-client";
 import {
   ArrowRight,
@@ -82,6 +83,7 @@ interface SignalRow {
   id: string;
   trading_pair: string;
   signal_type: string;
+  order_type?: string | null;
   status: string;
   created_at: string;
 }
@@ -408,7 +410,7 @@ const SignalsPanel = ({ data }: { data?: Overview }) => {
                     <>
                       <span className="type-label w-[72px] shrink-0 text-foreground-secondary">{formatPair(signal.trading_pair)}</span>
                       <span className="type-caption min-w-0 flex-1 truncate text-muted-foreground">
-                        {humanize(signal.signal_type)} · {humanize(signal.status)}
+                        {directionLabel(signal.signal_type, signal.order_type)} · {humanize(signal.status)}
                       </span>
                       <span className="type-caption shrink-0 tabular-nums text-foreground-subtle">{formatDate(signal.created_at, "d MMM, HH:mm")}</span>
                     </>
@@ -418,7 +420,7 @@ const SignalsPanel = ({ data }: { data?: Overview }) => {
                         <p className="type-label">{formatPair(signal.trading_pair)}</p>
                         <p className="type-caption mt-0.5 text-muted-foreground">{formatDate(signal.created_at, "d MMM, HH:mm")}</p>
                       </div>
-                      <DirectionTag direction={signal.signal_type} />
+                      <DirectionTag direction={signal.signal_type} orderType={signal.order_type} />
                       <span className="w-[88px] text-right"><StatusTag status={signal.status} /></span>
                     </>
                   )}
@@ -520,9 +522,10 @@ const overviewQuery = queryOptions<Overview>({
         .in("status", ["pending", "in_progress"])
         .order("created_at", { ascending: false })
         .limit(6),
+      // Every column, so order_type comes along wherever that column exists.
       supabase
         .from("signals")
-        .select("id, trading_pair, signal_type, status, created_at")
+        .select("*")
         .order("created_at", { ascending: false })
         .limit(6),
       supabase

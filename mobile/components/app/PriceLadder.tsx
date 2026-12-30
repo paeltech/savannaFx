@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay } from 'react-native-reanimated';
 import { ArrowDownRight, ArrowUpRight, CircleDot, PencilLine, ShieldX, Target } from 'lucide-react-native';
 import type { Signal } from '../../../shared/types/signal';
-import { orderTypeLabel, pipConvention, signalPips } from '../../../shared/utils/signal-setup';
+import { executionLabel, pipConvention, signalPips } from '../../../shared/utils/signal-setup';
 import { Colors } from '../../constants/Colors';
 import { price } from '../../lib/format';
 import { spring, tween, useReduceMotion } from '../motion';
@@ -15,7 +15,7 @@ interface Rung {
   label: string;
   value: number;
   kind: Kind;
-  /** Order type for the entry, distance in pips for the rest. */
+  /** "Market" for a market entry, distance in pips for the rest. */
   note: string | null;
 }
 
@@ -100,7 +100,7 @@ export default function PriceLadder({ signal, changed }: { signal: Signal; chang
       label,
       kind,
       value: Number(signal[key]),
-      note: kind === 'entry' ? orderTypeLabel(signal.order_type, signal.signal_type) : signalPips(signal, Number(signal[key])),
+      note: kind === 'entry' ? executionLabel(signal.order_type) : signalPips(signal, Number(signal[key])),
     }))
     .sort((a, b) => b.value - a.value);
 

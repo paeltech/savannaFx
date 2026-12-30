@@ -1,4 +1,4 @@
-import { orderTypeLabel, signalPips } from "@shared/utils/signal-setup";
+import { executionLabel, signalPips } from "@shared/utils/signal-setup";
 import React from "react";
 import { Link } from "react-router-dom";
 import { format, isSameDay, parseISO } from "date-fns";
@@ -118,9 +118,9 @@ const SignalAccessPanel = () => {
               <li key={signal.id}>
                 <Link to={signalHref(signal.id)} className={rowClass}>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="type-label">{formatPair(signal.trading_pair)}</span>
-                      <DirectionTag direction={signal.signal_type} />
+                      <DirectionTag direction={signal.signal_type} orderType={signal.order_type} />
                     </div>
                     <p className="type-caption mt-1 truncate text-muted-foreground">{signal.title}</p>
                   </div>
@@ -128,7 +128,7 @@ const SignalAccessPanel = () => {
                     <div>
                       <dt className="type-caption text-foreground-subtle">Entry</dt>
                       <dd className="type-body-small tabular-nums">{formatPrice(signal.entry_price)}</dd>
-                      {orderTypeLabel(signal.order_type) && <dd className="type-caption text-primary">{orderTypeLabel(signal.order_type, signal.signal_type)}</dd>}
+                      {executionLabel(signal.order_type) && <dd className="type-caption text-primary">{executionLabel(signal.order_type)}</dd>}
                     </div>
                     <div className="hidden min-w-20 sm:block">
                       <dt className="type-caption text-foreground-subtle">Stop loss</dt>

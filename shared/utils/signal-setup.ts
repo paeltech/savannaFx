@@ -1,4 +1,4 @@
-import type { Signal, SignalOrderType } from "../types/signal";
+import type { Signal, SignalOrderType, SignalUpdate } from "../types/signal";
 import { findInstrument, formatPips, levelMove } from "./instruments";
 
 type Direction = Signal["signal_type"];
@@ -25,6 +25,35 @@ export function orderTypeLabel(orderType: unknown, direction?: string | null): s
   if (orderType === "market") return "Market";
   if (direction === "buy" || direction === "sell") return `${direction === "buy" ? "Buy" : "Sell"} ${orderType}`;
   return `${orderType === "limit" ? "Limit" : "Stop"} order`;
+}
+
+/** Text of the direction badge: "Buy limit" for a pending order, otherwise "Buy". */
+export function directionLabel(direction: string, orderType?: unknown): string {
+  if (isPendingOrder(orderType) && (direction === "buy" || direction === "sell")) return orderTypeLabel(orderType, direction)!;
+  return direction === "buy" ? "Buy" : "Sell";
+}
+
+/** Note under the entry price of a market order. Pending orders are named in the direction badge. */
+export const executionLabel = (orderType: unknown): string | null => (orderType === "market" ? "Market" : null);
+
+/**
+ * Direction in effect before and after each revision, so an order type in the
+ * history reads as "Buy limit". Walks back from the current direction.
+ * Expects `updates` oldest first.
+ */
+export function revisionDirections(updates: SignalUpdate[], current: string) {
+  const byId: Record<string, { old: string; new: string }> = {};
+  let direction = current;
+  for (let i = updates.length - 1; i >= 0; i--) {
+    const { id, changes, snapshot } = updates[i];
+    const change = changes && typeof changes === "object" ? changes.signal_type : undefined;
+    const recorded = snapshot && typeof snapshot === "object" ? snapshot.signal_type : undefined;
+    const after = String(change?.new ?? recorded ?? direction);
+    const before = String(change?.old ?? after);
+    byId[id] = { old: before, new: after };
+    direction = before;
+  }
+  return byId;
 }
 
 /** Longer wording for detail pages. */

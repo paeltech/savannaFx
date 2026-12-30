@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Search, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
+import { directionLabel } from "@shared/utils/signal-setup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -46,11 +47,12 @@ export const Tag = ({
   </span>
 );
 
-export const DirectionTag = ({ direction }: { direction: string }) =>
+/** "Buy" or "Sell", or the full order such as "Buy limit" for a pending order. */
+export const DirectionTag = ({ direction, orderType }: { direction: string; orderType?: string | null }) =>
   direction === "buy" ? (
-    <Tag tone="gain" icon={TrendingUp}>Buy</Tag>
+    <Tag tone="gain" icon={TrendingUp}>{directionLabel(direction, orderType)}</Tag>
   ) : (
-    <Tag tone="loss" icon={TrendingDown}>Sell</Tag>
+    <Tag tone="loss" icon={TrendingDown}>{directionLabel(direction, orderType)}</Tag>
   );
 
 const riskTones: Record<string, { tone: Tone; label: string }> = {

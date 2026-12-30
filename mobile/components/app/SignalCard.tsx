@@ -3,19 +3,15 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowDownRight, ArrowUpRight, ChevronRight, PencilLine } from 'lucide-react-native';
 import type { Signal } from '../../../shared/types/signal';
-import { orderTypeLabel, signalPips } from '../../../shared/utils/signal-setup';
+import { directionLabel, executionLabel, signalPips } from '../../../shared/utils/signal-setup';
 import { Colors } from '../../constants/Colors';
 import { capitalize, plural, price, timeAgo } from '../../lib/format';
 import { Badge, Card, Divider, Row, Space, Spacing, Text, type Tone } from '../ui';
 
-export function DirectionBadge({ type }: { type: Signal['signal_type'] }) {
+/** "Buy" or "Sell", or the full order such as "Buy limit" for a pending order. */
+export function DirectionBadge({ type, orderType }: { type: Signal['signal_type']; orderType?: Signal['order_type'] }) {
   const buy = type === 'buy';
-  return <Badge label={buy ? 'Buy' : 'Sell'} tone={buy ? 'gain' : 'loss'} icon={buy ? ArrowUpRight : ArrowDownRight} />;
-}
-
-export function OrderTypeBadge({ signal }: { signal: Signal }) {
-  const label = orderTypeLabel(signal.order_type, signal.signal_type);
-  return label ? <Badge label={label === 'Market' ? 'Market order' : label} /> : null;
+  return <Badge label={directionLabel(type, orderType)} tone={buy ? 'gain' : 'loss'} icon={buy ? ArrowUpRight : ArrowDownRight} />;
 }
 
 const statusTone: Record<Signal['status'], Tone> = { active: 'info', closed: 'neutral', cancelled: 'warning', inactive: 'neutral' };
@@ -36,7 +32,7 @@ function Level({ label, value, featured, note, tone }: { label: string; value: n
         {price(value)}
       </Text>
       {note && (
-        <Text variant="caption" tone={tone} tabular numberOfLines={1} adjustsFontSizeToFit>
+        <Text variant="caption" tone={tone} tabular numberOfLines={1} adjustsFontSizeToFit={!featured}>
           {note}
         </Text>
       )}
@@ -45,9 +41,8 @@ function Level({ label, value, featured, note, tone }: { label: string; value: n
 }
 
 function SignalCard({ signal, updates = 0, featured = false }: { signal: Signal; updates?: number; featured?: boolean }) {
-  const order = orderTypeLabel(signal.order_type, signal.signal_type);
   const levels: ({ label: string; value: number | null } & Note)[] = [
-    { label: 'Entry', value: signal.entry_price, note: order, tone: 'brand' },
+    { label: 'Entry', value: signal.entry_price, note: executionLabel(signal.order_type), tone: 'brand' },
     { label: 'Stop loss', value: signal.stop_loss, note: signalPips(signal, signal.stop_loss), tone: 'loss' },
     { label: 'Target 1', value: signal.take_profit_1, note: signalPips(signal, signal.take_profit_1), tone: 'gain' },
     { label: 'Target 2', value: signal.take_profit_2, note: signalPips(signal, signal.take_profit_2), tone: 'gain' },
@@ -58,7 +53,7 @@ function SignalCard({ signal, updates = 0, featured = false }: { signal: Signal;
   return (
     <Card
       onPress={() => router.push(`/signals/${signal.id}`)}
-      accessibilityLabel={`${signal.trading_pair} ${signal.signal_type} signal, ${summary}`}
+      accessibilityLabel={`${signal.trading_pair} ${directionLabel(signal.signal_type, signal.order_type)} signal, ${summary}`}
       gap={Spacing.item}
     >
       <Row justify="space-between" align="flex-start">
@@ -75,7 +70,7 @@ function SignalCard({ signal, updates = 0, featured = false }: { signal: Signal;
         </View>
         <Row gap={Spacing.tight}>
           {signal.status && signal.status !== 'active' && <StatusBadge status={signal.status} />}
-          <DirectionBadge type={signal.signal_type} />
+          <DirectionBadge type={signal.signal_type} orderType={signal.order_type} />
         </Row>
       </Row>
       <View style={styles.levels}>

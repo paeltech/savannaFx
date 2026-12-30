@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Activity, ArrowRight, Ban, CheckCircle2, PauseCircle, ShieldAlert, Target } from "lucide-react";
 import type { Signal } from "@shared/types/signal";
-import { orderTypeLabel, signalPips } from "@shared/utils/signal-setup";
+import { directionLabel, executionLabel, signalPips } from "@shared/utils/signal-setup";
 import { DirectionTag, Tag, type Tone } from "@/components/dashboard/ui";
 import { cn } from "@/lib/utils";
 import { formatDate, formatPair, formatPrice, signalHref, stretchedLink } from "@/utils/dashboard";
@@ -54,7 +54,7 @@ export const SignalLevels = ({ signal, large = false, className }: { signal: Sig
   return (
     <div className={cn("space-y-4 rounded-lg bg-background", large ? "p-4 sm:p-6" : "p-4", className)}>
       <dl className="grid grid-cols-2 gap-4">
-        <Level label="Entry" value={signal.entry_price} large={large} note={large ? null : orderTypeLabel(signal.order_type, signal.signal_type)} noteClass="font-medium text-primary" />
+        <Level label="Entry" value={signal.entry_price} large={large} note={executionLabel(signal.order_type)} noteClass="font-medium text-primary" />
         <Level label="Stop loss" value={signal.stop_loss} large={large} note={signalPips(signal, signal.stop_loss)} noteClass="text-loss" icon={<ShieldAlert aria-hidden="true" className="h-3.5 w-3.5 text-loss" />} />
       </dl>
       {targets.length > 0 && (
@@ -79,11 +79,11 @@ const SignalCard = ({ signal }: { signal: Signal }) => {
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <h2 className="type-h3 truncate transition-colors group-hover:text-primary">
-              <Link to={href} className={stretchedLink} aria-label={`View ${formatPair(signal.trading_pair)} signal: ${signal.title}`}>
+              <Link to={href} className={stretchedLink} aria-label={`View ${formatPair(signal.trading_pair)} ${directionLabel(signal.signal_type, signal.order_type)} signal: ${signal.title}`}>
                 {formatPair(signal.trading_pair)}
               </Link>
             </h2>
-            <DirectionTag direction={signal.signal_type} />
+            <DirectionTag direction={signal.signal_type} orderType={signal.order_type} />
           </div>
           <SignalStatusTag status={signal.status} />
         </div>
