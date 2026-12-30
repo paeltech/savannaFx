@@ -30,6 +30,14 @@ For ring `i` from 0 to 14, with the outline in the 280 × 303 symbol space:
 
 Each crest is the shield outline plus the kudu outline, drawn with `scale(0.43)`, `stroke-width="3"` and `opacity="0.75"`. Crests are 170 px apart horizontally and rows are 140 px apart, with alternate rows offset by 85 px. A seamless tile is therefore 170 × 280.
 
+## Runtime code
+
+Both apps render the artwork from these modules:
+
+- `paths.ts`: path data extracted from the master SVGs.
+- `logo.ts`: colourways, clear space and minimum widths.
+- `patterns.ts`: contour ring generation and the crest repeat tile.
+
 ## Images
 
 | File | Size | Use |

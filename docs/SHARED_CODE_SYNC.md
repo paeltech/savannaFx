@@ -11,8 +11,11 @@ SavannaFX/
 ├── src/                    # Web app (React + Vite)
 ├── mobile/                 # Mobile app (Expo + React Native)
 ├── shared/                 # Shared code used by both apps
+│   ├── brand/             # Brand assets, logo rules and pattern geometry
 │   ├── constants/         # Shared constants
-│   │   ├── colors.ts      # Color palette
+│   │   ├── colors.ts      # Color palette and themes
+│   │   ├── typography.ts  # Font roles and type scale
+│   │   ├── motion.ts      # Durations, easing and springs
 │   │   └── supabase.ts    # Supabase config
 │   ├── types/             # Shared TypeScript types
 │   │   ├── signal.ts      # Signal types
@@ -26,14 +29,20 @@ SavannaFX/
 ## What's Shared
 
 ### Constants
-- **Colors**: Color palette used by both web and mobile
+- **Colors**: Brand palette and themes. `tailwind.config.ts` generates the web theme from `colors.ts`; mobile imports it through `mobile/constants/Colors.ts`
+- **Typography**: Font roles and type scale. The font family is bound in `src/fonts.css` (web) and `mobile/constants/Typography.ts` (mobile)
+- **Motion**: Durations, easing curves and springs (`src/lib/animations.tsx`, `mobile/constants/Motion.ts`)
 - **Supabase Config**: URL and API keys (single source of truth)
+
+### Brand
+- **Logo and patterns**: Path data from the master SVGs, logo rules and contour geometry in `shared/brand/*.ts`, rendered by `src/components/brand/` and `mobile/components/brand/`
 
 ### Types
 - **Signal Types**: `Signal`, `SignalPricing` interfaces
 - **Notification Types**: `Notification`, `NotificationData`, `NotificationType`
 
 ### Utilities
+- **Lot Size**: `calculateLotSize()`, `currencyPairs` and `accountCurrencies` in `lot-size.ts`
 - **Notification Utils**: `formatRelativeTime()`, `formatSignalNotification()`, etc.
 
 ## How to Use Shared Code

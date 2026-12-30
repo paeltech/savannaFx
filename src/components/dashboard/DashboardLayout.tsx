@@ -52,7 +52,7 @@ import { isMemberView, MEMBER_APP_HREF } from "@/lib/member-view";
 type NavItem = {
   label: string;
   shortLabel?: string;
-  icon: React.ComponentType<{ className?: string; size?: number }>;
+  icon: React.ComponentType<{ className?: string; size?: number | string }>;
   to: string;
   badge?: string;
   showInBottomNav?: boolean;

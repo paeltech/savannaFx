@@ -10,7 +10,7 @@ type Props = {
   to: string;
   title: string;
   description: string;
-  Icon: React.ComponentType<{ className?: string; size?: number }>;
+  Icon: React.ComponentType<{ className?: string; size?: number | string }>;
   iconBg?: string;
 };
 

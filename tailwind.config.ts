@@ -49,6 +49,13 @@ const designTokens = plugin(({ addBase, addComponents }) => {
       ...Object.fromEntries(Object.entries(easings).map(([n, v]) => [`--ease-${n}`, v])),
     },
   });
+  addBase({
+    // Scoped themes paint their own surface.
+    ":where(.theme-dark, .theme-light, .theme-copper)": {
+      backgroundColor: token("background"),
+      color: token("foreground"),
+    },
+  });
   addComponents(
     Object.fromEntries(
       Object.entries(TypeScale).map(([name, style]) => [
@@ -76,6 +83,8 @@ export default {
     "./app/**/*.{ts,tsx}",
     "./src/**/*.{ts,tsx}",
   ],
+  // Keep scoped themes available even when the class name is built dynamically.
+  safelist: ["theme-dark", "theme-light", "theme-copper"],
   prefix: "",
   theme: {
     container: {

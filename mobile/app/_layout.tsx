@@ -20,6 +20,7 @@ const queryClient = new QueryClient();
 
 const screenOptions: NativeStackNavigationOptions = {
   headerShown: false,
+  contentStyle: { backgroundColor: Colors.background },
 };
 
 function ErrorFallback({ error }: { error: Error }) {

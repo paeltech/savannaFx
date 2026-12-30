@@ -66,7 +66,7 @@ const AdminUsers: React.FC = () => {
 
         // Get user emails from auth.users (we'll need to use a service role or admin function for this)
         // For now, return users with roles and mark emails as unavailable
-        const usersWithRoles = (roles || []).map((role: { user_id: string; created_at: string; role: string }) => ({
+        const usersWithRoles = (roles || []).map((role: { user_id: string; created_at: string; role: UserWithRole["role"] }) => ({
           user_id: role.user_id,
           full_name: null,
           email: "", // Email not available in fallback without service role

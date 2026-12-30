@@ -75,11 +75,6 @@
 }
 
 @layer components {
-  /* Scoped themes paint their own surface. */
-  .theme-dark, .theme-light, .theme-copper {
-    @apply bg-background text-foreground;
-  }
-
   /* Fluid marketing headline for the landing page. */
   .type-hero {
     font-size: clamp(2.75rem, 1.5rem + 6vw, 6.5rem);
