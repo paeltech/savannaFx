@@ -46,7 +46,6 @@ The CSV includes:
 - Email (if available)
 - Phone Number
 - Phone Verified status
-- WhatsApp Notifications Enabled
 - Email Notifications Enabled
 - Created At
 - Updated At
@@ -62,7 +61,6 @@ The CSV includes:
 - Phone Number
 - Phone Verified
 - Email Notifications Enabled
-- WhatsApp Notifications Enabled
 - User Created At
 - Profile Created At
 - Profile Updated At
@@ -89,7 +87,7 @@ The SQL script provides three options:
 
 1. **Simple Query**: Returns all phone numbers with user details (copy results manually)
 2. **COPY Command**: Exports directly to CSV file (requires superuser privileges)
-3. **Summary Statistics**: Shows counts of verified phones, WhatsApp enabled, etc.
+3. **Summary Statistics**: Shows counts of verified phones and email settings.
 
 ## Security Notes
 
@@ -123,6 +121,6 @@ The email export script uses the Supabase Admin API as a fallback. If you encoun
 ## Example Output
 
 ```csv
-User ID,Email,Phone Number,Phone Verified,WhatsApp Notifications Enabled,Email Notifications Enabled,Created At,Updated At
-123e4567-e89b-12d3-a456-426614174000,user@example.com,+255712345678,true,true,true,2024-01-15T10:30:00Z,2024-01-15T10:30:00Z
+User ID,Email,Phone Number,Phone Verified,Email Notifications Enabled,Created At,Updated At
+123e4567-e89b-12d3-a456-426614174000,user@example.com,+255712345678,true,true,2024-01-15T10:30:00Z,2024-01-15T10:30:00Z
 ```

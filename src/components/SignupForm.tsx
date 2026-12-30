@@ -390,16 +390,14 @@ const SignupForm: React.FC<SignupFormProps> = ({
       }
 
       // Create or update user profile with phone number
-      // Use RPC function to bypass RLS (user may not have session yet if email confirmation required)
-      if (data?.user) {
+      // The RPC needs a session. Without one (email confirmation required) the
+      // signup trigger has already copied the name and phone from the metadata.
+      if (data?.user && data.session) {
         const fullPhoneNumber = fullPhone ?? "";
-        const hasPhone = Boolean(fullPhone);
         const fullName = `${values.firstName} ${values.lastName}`.trim();
         const { error: profileError } = await supabase.rpc('update_user_profile_on_signup', {
           user_id: data.user.id,
           phone_number_param: fullPhoneNumber,
-          phone_verified_param: hasPhone,
-          whatsapp_notifications_param: hasPhone,
           email_notifications_param: true,
           full_name_param: fullName || null,
         });
@@ -482,7 +480,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
 
           <div className="space-y-2">
             <Label htmlFor="signup-phone" className={authLabel}>
-              WhatsApp number <span className="text-muted-foreground">(optional)</span>
+              Phone number <span className="text-muted-foreground">(optional)</span>
             </Label>
             <div className="flex gap-2">
               <FormField
@@ -553,8 +551,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
               />
             </div>
             <p id="signup-phone-help" className="text-[13px] leading-relaxed text-muted-foreground">
-              Add your number for WhatsApp updates. Choose your country code, then enter digits only, without the
-              country code or leading zeros.
+              Choose your country code, then enter digits only, without the country code or leading zeros.
             </p>
           </div>
 

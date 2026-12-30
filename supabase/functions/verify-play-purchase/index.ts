@@ -150,6 +150,18 @@ function paidAmount(planPrice: number): number | null {
   return null;
 }
 
+/** The subscription this purchase already paid for, if any. */
+async function findGranted(admin: ReturnType<typeof createClient>, reference: string) {
+  const { data, error } = await admin
+    .from("signal_subscriptions")
+    .select("id, user_id")
+    .eq("payment_reference", reference)
+    .maybeSingle();
+  // Treating a failed lookup as "not granted" could grant the purchase twice.
+  if (error) throw error;
+  return data as { id: string; user_id: string } | null;
+}
+
 async function grantAccess(
   admin: ReturnType<typeof createClient>,
   purchase: {
@@ -191,7 +203,6 @@ async function grantAccess(
       amount_paid: purchase.amount,
       start_date: now.toISOString(),
       end_date: end.toISOString(),
-      whatsapp_notifications: true,
       email_notifications: true,
       telegram_notifications: false,
     })
@@ -244,12 +255,11 @@ serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const { data: existing } = await admin
-      .from("signal_subscriptions")
-      .select("id")
-      .eq("payment_reference", purchaseToken)
-      .maybeSingle();
+    const existing = await findGranted(admin, purchaseToken);
     if (existing?.id) {
+      if (existing.user_id !== user.id) {
+        return json({ error: "That purchase belongs to another account." }, 403);
+      }
       try {
         const accessToken = await playAccessToken(serviceAccount);
         const verified = await fetchPlayPurchase(accessToken, productId, purchaseToken);
@@ -278,6 +288,16 @@ serve(async (req) => {
       return json({ error: "That purchase belongs to another account." }, 403);
     }
 
+    // Purchases are settled only after access is granted. A settled one with no
+    // subscription was used before and its reference has since been replaced or removed.
+    if (purchase.consumptionState === 1 || purchase.acknowledgementState === 1) {
+      const raced = await findGranted(admin, purchaseToken);
+      if (raced?.user_id === user.id) {
+        return json({ ok: true, subscription_id: raced.id, already_granted: true });
+      }
+      return json({ error: "That purchase has already been used." }, 409);
+    }
+
     const { data: pricing, error: pricingError } = await admin
       .from("signal_pricing")
       .select("id, price")
@@ -297,9 +317,8 @@ serve(async (req) => {
       reference: purchaseToken,
     });
 
-    if (purchase.consumptionState !== 1) {
-      await settlePurchase(accessToken, productId, purchaseToken, purchase);
-    }
+    if (!subscriptionId) throw new Error("Purchase was not granted");
+    await settlePurchase(accessToken, productId, purchaseToken, purchase);
 
     return json({ ok: true, subscription_id: subscriptionId });
   } catch (error) {

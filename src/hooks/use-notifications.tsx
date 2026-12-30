@@ -1,9 +1,11 @@
 import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { queryClient } from "@/lib/query-client";
 import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { showSuccess, showError } from "@/utils/toast";
+import { useAdmin } from "@/hooks/use-admin";
+import { useSignalAccess } from "@/hooks/use-member-data";
 import type { Notification } from "@/utils/notifications";
 
 interface UseNotificationsOptions {
@@ -44,12 +46,37 @@ export const notificationsQuery = (userId: string | undefined, options: UseNotif
   });
 };
 
+// Older notifications stay readable. Same cutoff as migration 20261230213000.
+const GATED_FROM = Date.parse("2026-12-30T20:00:00Z");
+const isSignalNotification = (n: Notification) =>
+  (n.notification_type === "signal" || !!n.metadata?.signal_id) && !(Date.parse(n.created_at) < GATED_FROM);
+
 /**
  * Hook to fetch user's notifications with pagination and filters
  */
 export function useNotifications(options: UseNotificationsOptions = {}) {
   const { session } = useSupabaseSession();
-  return useQuery({ ...notificationsQuery(session?.user?.id, options), enabled: !!session?.user?.id });
+  const query = useQuery({ ...notificationsQuery(session?.user?.id, options), enabled: !!session?.user?.id });
+  const access = useSignalAccess();
+  const { isAdmin, loading: checkingAdmin } = useAdmin();
+  const canSeeSignals = isAdmin || !!access.data?.active;
+  const hasSignals = !!query.data?.some(isSignalNotification);
+
+  // The database withholds these. This covers anything cached before a pass ended.
+  const data = useMemo(
+    () =>
+      canSeeSignals
+        ? query.data
+        : query.data?.map((n) =>
+            isSignalNotification(n)
+              ? { ...n, title: "New trading signal", message: "Pay to view this signal.", metadata: { signal_id: n.metadata?.signal_id } }
+              : n,
+          ),
+    [query.data, canSeeSignals],
+  );
+  // Wait for the access check so paid titles are not masked by mistake.
+  const isLoading = query.isLoading || (hasSignals && !canSeeSignals && (access.isLoading || checkingAdmin));
+  return { data, isLoading, isError: query.isError, refetch: query.refetch };
 }
 
 export const unreadCountQuery = (userId: string | undefined) =>
@@ -107,6 +134,11 @@ function joinFeed(userId: string) {
             return;
           }
           queryClient.invalidateQueries({ queryKey: ["notifications"] });
+          // A signal arriving here means the user has access, perhaps bought on another device.
+          const accessKey = ["signal-access-details", userId];
+          if (isSignalNotification(payload.new as Notification) && !queryClient.getQueryData<{ active: boolean }>(accessKey)?.active) {
+            queryClient.invalidateQueries({ queryKey: accessKey });
+          }
           listeners.forEach((listener) => listener(payload.new as Notification));
         },
       )

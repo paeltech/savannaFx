@@ -2,7 +2,7 @@
 
 ## Overview
 
-Successfully implemented a complete in-app notification system that allows users to receive notifications for signals, events, announcements, and system messages without requiring WhatsApp or Telegram. This system provides a better user experience with real-time updates and works alongside the existing WhatsApp notifications.
+Successfully implemented a complete in-app notification system that allows users to receive notifications for signals, events, announcements, and system messages without requiring an external messaging service. This system provides a better user experience with real-time updates.
 
 ## What Was Implemented
 
@@ -90,7 +90,8 @@ When admin creates a signal:
 2. Type is 'signal', and metadata includes `signal_id`, which web and mobile use to open the signal
 3. A failure is logged as a warning and doesn't block the signal
 4. The `skip_client_new_signal_notification` trigger drops copies inserted by older admin clients
-5. The `skip_unpaid_signal_notification` trigger drops any signal notification for someone without paid access or the admin role. `send-push-for-notification` applies the same rule through `can_receive_signal_notifications()`. `send-whatsapp-notification` filters subscriptions with the same paid conditions, adds admins, sends once per user and accepts only an admin's session
+5. The `skip_unpaid_signal_notification` trigger drops any signal notification for someone without paid access or the admin role. `send-push-for-notification` applies the same rule through `can_receive_signal_notifications()`.
+6. A restrictive read policy hides stored signal notifications from anyone who no longer has paid access. The rows are kept and reappear when access returns
 
 ### 8. Event Notifications Integration ✅
 **File**: `src/pages/admin/AdminEvents.tsx`
@@ -138,7 +139,7 @@ Notification Marked as Read
 
 ## Benefits of This Implementation
 
-1. **No External Dependencies**: No WhatsApp/Telegram API required
+1. **No External Dependencies**: No messaging API required
 2. **No Rate Limiting**: Unlimited notifications
 3. **Reliable Delivery**: Always works, no phone verification needed
 4. **Better UX**: Notifications in context of the app
@@ -146,7 +147,7 @@ Notification Marked as Read
 6. **Offline Support**: Users see notifications when they next login
 7. **Real-Time**: Instant updates without page refresh
 8. **Extensible**: Easy to add new notification types
-9. **Dual Channel**: Works alongside WhatsApp for maximum reach
+9. **Push**: Each notification can also be delivered as a mobile push
 10. **Privacy**: No phone numbers required
 
 ## Notification Types Supported
@@ -169,14 +170,11 @@ Optimized with indexes on:
 ## Migration Strategy
 
 **Phase 1 (Current Implementation)**:
-- In-app notification system running in parallel with WhatsApp
-- Users receive both in-app and WhatsApp notifications
-- No breaking changes to existing functionality
+- Users receive in-app notifications and mobile push notifications
 
 **Phase 2 (Future)**:
 - Add user preference to choose notification channels
-- Allow users to disable WhatsApp if they prefer in-app only
-- Add email notifications as third option
+- Add email notifications
 - Add announcement creation UI for admins
 
 ## Testing Checklist

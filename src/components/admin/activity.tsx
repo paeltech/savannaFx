@@ -200,7 +200,7 @@ export const PartialFailure = ({ failed, onRetry, className }: { failed: Activit
     <div role="status" className={cn("type-body-small flex items-start gap-2.5 rounded-lg bg-warning-muted px-3 py-2.5 text-foreground-secondary", className)}>
       <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
       <p className="min-w-0 flex-1">
-        Some activity is missing: {failed.map((type) => activityTypes[type].label.toLowerCase().replace("whatsapp", "WhatsApp")).join(", ")}.{" "}
+        Some activity is missing: {failed.map((type) => activityTypes[type].label.toLowerCase()).join(", ")}.{" "}
         <button type="button" onClick={onRetry} className="font-bold text-foreground underline underline-offset-4">Try again</button>
       </p>
     </div>
