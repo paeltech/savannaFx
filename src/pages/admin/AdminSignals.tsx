@@ -2,20 +2,18 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryClient as cache } from "@/lib/query-client";
-import { observedFetch } from "@/lib/data-writes";
 import { useForm } from "react-hook-form";
 import type { Signal } from "@shared/types/signal";
 import { executionLabel, signalPips } from "@shared/utils/signal-setup";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Check, Eye, MessageCircle, PauseCircle, Pencil, Plus, Receipt, RefreshCw, Signal as SignalIcon, Tag as TagIcon, UsersRound } from "lucide-react";
+import { Check, Eye, PauseCircle, Pencil, Plus, Receipt, Signal as SignalIcon, Tag as TagIcon, UsersRound } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { prefetchProfiles, type Person } from "@/hooks/use-admin-data";
 import { showSuccess, showError } from "@/utils/toast";
 import { Button } from "@/components/ui/button";
 import EmptyState from "@/components/common/EmptyState";
 import RiskNote from "@/components/common/RiskNote";
-import { AnimatedBar, Reveal } from "@/components/dashboard/motion";
 import SlidingTabs from "@/components/dashboard/SlidingTabs";
 import { DetailState } from "@/components/dashboard/detail";
 import { DirectionTag, GridSkeleton, SearchField, Tag } from "@/components/dashboard/ui";
@@ -114,19 +112,6 @@ interface SignalSubscription {
   user_profiles?: {
     phone_number: string | null;
   };
-}
-
-interface WhatsAppGroup {
-  id: string;
-  group_name: string;
-  group_jid: string;
-  group_number: number;
-  member_count: number;
-  max_members: number;
-  is_active: boolean;
-  month_year: string;
-  created_at: string;
-  updated_at: string;
 }
 
 const pricingSchema = z.object({
@@ -247,29 +232,12 @@ const signalsQuery = queryOptions<Signal[]>({
   },
 });
 
-const whatsappGroupsQuery = queryOptions<WhatsAppGroup[]>({
-  queryKey: ["whatsapp-groups"],
-  queryFn: async () => {
-    const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
-    const { data, error } = await supabase
-      .from("whatsapp_groups")
-      .select("*")
-      .eq("is_active", true)
-      .eq("month_year", currentMonth)
-      .order("group_number", { ascending: true });
-
-    if (error) throw error;
-    return data || [];
-  },
-});
-
 /** Starts loading this page's data before it opens. */
 export const prefetch = () => {
   cache.prefetchQuery(signalPricingQuery);
   cache.prefetchQuery(signalSubscriptionsQuery);
   cache.prefetchQuery(signalPaymentsAdminQuery);
   cache.prefetchQuery(signalsQuery);
-  cache.prefetchQuery(whatsappGroupsQuery);
 };
 
 const AdminSignals: React.FC = () => {
@@ -285,12 +253,11 @@ const AdminSignals: React.FC = () => {
   const [activeTab, setActiveTab] = useState(() => {
     const tab = searchParams.get("tab");
     if (searchParams.get("payment") || searchParams.get("member")) return "subscriptions";
-    return tab === "subscriptions" || tab === "groups" ? tab : "signals";
+    return tab === "subscriptions" ? tab : "signals";
   });
   const [signalFilter, setSignalFilter] = useState("all");
   const [memberQuery, setMemberQuery] = useState(() => searchParams.get("member") ?? "");
   const [memberStatus, setMemberStatus] = useState("all");
-  const [isRefreshingGroups, setIsRefreshingGroups] = useState(false);
   const [viewedPayment, setViewedPayment] = useState<Payment | null>(null);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -360,62 +327,6 @@ const AdminSignals: React.FC = () => {
     enabled: !!signals && signals.length > 0,
   });
 
-  // Fetch WhatsApp groups
-  const { data: whatsappGroups, isLoading: groupsLoading, isError: groupsFailed, refetch: refetchGroups } = useQuery(whatsappGroupsQuery);
-
-  // Refresh groups mutation
-  const refreshGroupsMutation = useMutation({
-    mutationFn: async () => {
-      const SUPABASE_URL = "https://iurstpwtdnlmpvwyhqfn.supabase.co";
-      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1cnN0cHd0ZG5sbXB2d3locWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4NjAzNDMsImV4cCI6MjA4MTQzNjM0M30.pGCrGsPACMxGgsnMDZf-J-kszQPB1N5y008w_KOj-3o";
-
-      const response = await observedFetch(
-        `${SUPABASE_URL}/functions/v1/refresh-whatsapp-groups`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-            "apikey": SUPABASE_ANON_KEY,
-          },
-        }
-      );
-
-      const responseText = await response.text();
-      
-      if (!response.ok) {
-        let errorMessage = "Failed to refresh groups";
-        try {
-          const errorData = JSON.parse(responseText);
-          errorMessage = errorData.error || errorData.message || errorMessage;
-        } catch {
-          errorMessage = responseText || `HTTP ${response.status}: ${response.statusText}`;
-        }
-        throw new Error(errorMessage);
-      }
-
-      try {
-        return JSON.parse(responseText);
-      } catch {
-        throw new Error("Invalid response from server");
-      }
-    },
-    onSuccess: (data) => {
-      showSuccess(`Groups refreshed successfully! ${data.subscribersAdded || 0} subscribers added to ${data.groups?.length || 0} groups.`);
-      refetchGroups();
-      setIsRefreshingGroups(false);
-    },
-    onError: (error: any) => {
-      showError(error.message || "Failed to refresh groups");
-      setIsRefreshingGroups(false);
-    },
-  });
-
-  const handleRefreshGroups = () => {
-    setIsRefreshingGroups(true);
-    refreshGroupsMutation.mutate();
-  };
-
   const updatePricingMutation = useMutation({
     mutationFn: async ({ id, values }: { id: string; values: PricingFormValues }) => {
       const { error } = await supabase
@@ -480,82 +391,9 @@ const AdminSignals: React.FC = () => {
         (row) => supabase.from("signals").insert(row).select().single(),
       );
     },
-    onSuccess: async (signal) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["signals"] });
       showSuccess("Signal created successfully!");
-
-      // Call Edge Function to send WhatsApp notifications
-      try {
-        const SUPABASE_URL = "https://iurstpwtdnlmpvwyhqfn.supabase.co";
-        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1cnN0cHd0ZG5sbXB2d3locWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4NjAzNDMsImV4cCI6MjA4MTQzNjM0M30.pGCrGsPACMxGgsnMDZf-J-kszQPB1N5y008w_KOj-3o";
-
-        console.log('Calling WhatsApp Edge Function for signal:', signal.id);
-
-        // The function only accepts an admin's session token.
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) throw new Error("Your session has expired. Sign in again.");
-
-        const response = await observedFetch(
-          `${SUPABASE_URL}/functions/v1/send-whatsapp-notification`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${session.access_token}`,
-              'apikey': SUPABASE_ANON_KEY,
-            },
-            body: JSON.stringify({ signalId: signal.id }),
-          }
-        );
-
-        console.log('Response status:', response.status);
-        console.log('Response headers:', Object.fromEntries(response.headers.entries()));
-
-        // Check if response has content
-        const responseText = await response.text();
-        console.log('Response text:', responseText);
-
-        if (!responseText) {
-          showError('Signal created but Edge Function returned empty response. Check if function is deployed.');
-          setIsSignalDialogOpen(false);
-          signalForm.reset(emptySignal);
-          return;
-        }
-
-        let result;
-        try {
-          result = JSON.parse(responseText);
-        } catch (parseError) {
-          console.error('Failed to parse response:', parseError);
-          showError(`Signal created but Edge Function returned invalid response: ${responseText.substring(0, 100)}`);
-          setIsSignalDialogOpen(false);
-          signalForm.reset(emptySignal);
-          return;
-        }
-
-        console.log('Response data:', result);
-
-        if (response.ok) {
-          const successMsg = result.successCount 
-            ? `WhatsApp notifications sent to ${result.successCount} of ${result.totalSubscribers} subscribers!`
-            : `Signal created but no notifications were sent.`;
-          
-          if (result.warning) {
-            showError(result.warning); // Show warning as error for visibility
-            setTimeout(() => showSuccess(successMsg), 3000); // Then show success
-          } else if (result.failureCount > 0) {
-            showError(`${result.failureCount} notifications failed. ${successMsg}`);
-          } else {
-            showSuccess(successMsg);
-          }
-        } else {
-          console.error('WhatsApp notification error:', result);
-          showError(`Signal created but WhatsApp notifications failed: ${result.error || 'Unknown error'}`);
-        }
-      } catch (error) {
-        console.error('Error calling WhatsApp function:', error);
-        showError(`Signal created but failed to send WhatsApp notifications: ${error instanceof Error ? error.message : 'Unknown error'}`);
-      }
 
       // In-app notifications come from the on_signal_created_notification trigger.
       setIsSignalDialogOpen(false);
@@ -750,9 +588,6 @@ const AdminSignals: React.FC = () => {
   );
   const sortedPricing = [...(pricingData ?? [])].sort((a, b) => PLAN_ORDER.indexOf(a.pricing_type) - PLAN_ORDER.indexOf(b.pricing_type));
   const payments = paymentsResult?.rows ?? [];
-  const groups = whatsappGroups ?? [];
-  const groupMembers = groups.reduce((sum, g) => sum + g.member_count, 0);
-  const groupCapacity = groups.reduce((sum, g) => sum + g.max_members, 0);
   const draftIssue =
     selectedPricing &&
     checkoutIssue({
@@ -806,7 +641,6 @@ const AdminSignals: React.FC = () => {
         options={[
           { value: "signals", label: "Signals", count: signals?.length },
           { value: "subscriptions", label: "Plans & access" },
-          { value: "groups", label: "WhatsApp" },
         ]}
       />
 
@@ -1080,61 +914,6 @@ const AdminSignals: React.FC = () => {
           </section>
         </div>
       )}
-
-      {activeTab === "groups" && (
-        <div role="tabpanel" aria-label="WhatsApp groups" className="space-y-4">
-          <SectionHeading title="WhatsApp groups" description="Refreshing creates this month's groups and moves subscribers into them.">
-            <Button variant="outline" onClick={handleRefreshGroups} disabled={isRefreshingGroups} className="border-border bg-card">
-              <RefreshCw aria-hidden="true" className={cn("text-primary", isRefreshingGroups && "animate-spin")} />
-              {isRefreshingGroups ? "Refreshing…" : "Refresh groups"}
-            </Button>
-          </SectionHeading>
-          <ListState
-            what="groups"
-            loading={groupsLoading}
-            failed={groupsFailed}
-            onRetry={() => refetchGroups()}
-            count={groups.length}
-            skeleton={<GridSkeleton />}
-            empty={{
-              icon: MessageCircle,
-              title: "No WhatsApp groups this month",
-              description: "Use Refresh groups to create them and move subscribers across.",
-            }}
-          >
-            <div className="space-y-4">
-              <StatStrip
-                stats={[
-                  { label: "Groups", value: groups.length, detail: formatDate(`${groups[0]?.month_year}-01`, "MMMM yyyy") },
-                  { label: "Members", value: groupMembers, detail: `of ${groupCapacity.toLocaleString("en-US")} places` },
-                  { label: "Capacity used", value: (groupMembers / groupCapacity) * 100, format: (value) => `${value.toFixed(1)}%` },
-                ]}
-              />
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {groups.map((group, index) => (
-                  <Reveal key={group.id} index={index}>
-                    <article className="h-full rounded-xl border border-border bg-card p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h3 className="type-h4 break-words">{group.group_name}</h3>
-                          <p className="type-caption mt-1 text-muted-foreground">Group #{group.group_number} · {group.month_year}</p>
-                        </div>
-                        <StatusTag status={group.is_active ? "active" : "inactive"} />
-                      </div>
-                      <div className="type-body-small mb-2 mt-6 flex justify-between text-muted-foreground">
-                        <span>Members</span>
-                        <span className="tabular-nums text-foreground">{group.member_count} / {group.max_members}</span>
-                      </div>
-                      <AnimatedBar segments={[{ key: "members", className: "bg-primary", value: (group.member_count / group.max_members) * 100 }]} />
-                      <p className="mt-4 truncate font-mono text-xs text-foreground-subtle" title={group.group_jid}>JID: {group.group_jid}</p>
-                    </article>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-          </ListState>
-        </div>
-      )}
     </>
   );
 
@@ -1247,7 +1026,7 @@ const AdminSignals: React.FC = () => {
         description={
           selectedSignal
             ? "Changes are kept in the update history and paid members and admins get an in-app notification."
-            : "Publishing sends a WhatsApp notification to paid members and admins."
+            : "Publishing notifies paid members and admins in the app and by push notification."
         }
       >
         <AdminForm

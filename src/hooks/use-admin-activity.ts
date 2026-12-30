@@ -7,7 +7,6 @@ import {
   Handshake,
   KeyRound,
   Landmark,
-  MessageCircle,
   MessageSquare,
   ShoppingCart,
   UserPlus,
@@ -32,7 +31,6 @@ export const activityTypes = {
   vote: { label: "Sentiment votes", icon: BarChart3 },
   verification: { label: "Broker verifications", icon: Landmark },
   collaboration: { label: "Collaborations", icon: Handshake },
-  whatsapp: { label: "WhatsApp groups", icon: MessageCircle },
 } satisfies Record<string, { label: string; icon: LucideIcon }>;
 
 export type ActivityType = keyof typeof activityTypes;
@@ -296,27 +294,6 @@ const sources: Source[] = [
       status: row.status,
       href: adminLinks.collaboration(row.id),
     }),
-  },
-  {
-    type: "whatsapp",
-    table: "whatsapp_group_operations",
-    select: "id, user_id, operation_type, phone_number, success, error_message, created_at, group:whatsapp_groups(group_name)",
-    time: "created_at",
-    where: () => [["operation_type", "in", "(add_member,remove_member)"]],
-    map: (row) => {
-      const group = row.group?.group_name ?? "a WhatsApp group";
-      const adding = row.operation_type === "add_member";
-      return {
-        actor: row.phone_number,
-        action: row.success
-          ? adding ? `was added to ${group}` : `was removed from ${group}`
-          : adding ? `couldn't be added to ${group}` : `couldn't be removed from ${group}`,
-        detail: join("WhatsApp group", row.phone_number),
-        problem: row.success ? null : row.error_message,
-        status: row.success ? null : "failed",
-        href: "/admin/signals?tab=groups",
-      };
-    },
   },
 ];
 

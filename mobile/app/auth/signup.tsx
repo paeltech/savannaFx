@@ -92,18 +92,19 @@ export default function SignupScreen() {
         }
 
         if (authData.user) {
-          const fullPhoneNumber = fullPhoneForMetadata ?? '';
-          const { error: profileError } = await supabase.rpc('update_user_profile_on_signup', {
-            user_id: authData.user.id,
-            phone_number_param: fullPhoneNumber,
-            phone_verified_param: hasPhone,
-            whatsapp_notifications_param: hasPhone,
-            email_notifications_param: true,
-            full_name_param: fullName.trim() || null,
-          });
+          // The RPC needs a session. Without one the signup trigger has already
+          // copied the name and phone from the metadata.
+          if (authData.session) {
+            const { error: profileError } = await supabase.rpc('update_user_profile_on_signup', {
+              user_id: authData.user.id,
+              phone_number_param: fullPhoneForMetadata ?? '',
+              email_notifications_param: true,
+              full_name_param: fullName.trim() || null,
+            });
 
-          if (profileError) {
-            console.warn('Profile update after signup:', profileError.message);
+            if (profileError) {
+              console.warn('Profile update after signup:', profileError.message);
+            }
           }
 
           setCreated(true);
@@ -172,7 +173,7 @@ export default function SignupScreen() {
             <AuthField
               label="Phone number (optional)"
               placeholder="+255 700 000 000"
-              hint="Include your country code to get WhatsApp updates."
+              hint="Include your country code."
               {...FieldPresets.phone}
               {...form.field('phone', handleContinue)}
               returnKeyType="next"

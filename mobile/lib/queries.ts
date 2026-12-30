@@ -89,11 +89,14 @@ async function checkAccess(userId: string, force: boolean): Promise<Access> {
     staleTime: 0,
     queryFn: async () => {
       try {
-        const wasDenied = queryClient.getQueryData<Access>(accessKey)?.active === false;
+        const before = queryClient.getQueryData<Access>(accessKey)?.active;
+        const wasDenied = before === false;
         const access = await fetchSignalAccessDetails(supabase, userId);
         if (!access.active) revokeSignals();
         // A new pass opens every screen that was showing the lock.
         else if (wasDenied) setTimeout(() => invalidate(['paid']), 0);
+        // The database shows signal notifications only while access lasts.
+        if (before !== undefined && before !== access.active) invalidate(['notifications']);
         return access;
       } catch (error) {
         console.error('Error checking signal access:', error);
