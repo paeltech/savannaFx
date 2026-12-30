@@ -14,6 +14,8 @@ interface FieldProps {
   centerY?: number;
   /** Width of the innermost ring, as a fraction of the shorter side. */
   inner?: number;
+  /** Smallest width of the innermost ring in dp, for framing fixed-size content. */
+  minInner?: number;
   /** Growth between rings, as a fraction of the shorter side. */
   gap?: number;
   opacityRange?: [number, number];
@@ -21,13 +23,13 @@ interface FieldProps {
   maxRings?: number;
 }
 
-function useField({ centerX = 0.5, centerY = 0.5, inner = 0.6, gap = 0.2, opacityRange = [0.25, 0.75], strokeWidth = 1.25, maxRings = 24 }: FieldProps) {
+function useField({ centerX = 0.5, centerY = 0.5, inner = 0.6, minInner = 0, gap = 0.2, opacityRange = [0.25, 0.75], strokeWidth = 1.25, maxRings = 24 }: FieldProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [a, b] = opacityRange;
   const rings = useMemo(() => {
     const side = Math.min(Math.min(size.width, size.height), 520);
-    return getContourRings({ ...size, centerX, centerY, innerSize: side * inner, spacing: side * gap, strokeWidth, maxRings, opacityRange: [a, b] });
-  }, [size, centerX, centerY, inner, gap, strokeWidth, maxRings, a, b]);
+    return getContourRings({ ...size, centerX, centerY, innerSize: Math.max(side * inner, minInner), spacing: side * gap, strokeWidth, maxRings, opacityRange: [a, b] });
+  }, [size, centerX, centerY, inner, minInner, gap, strokeWidth, maxRings, a, b]);
   const onLayout = (e: { nativeEvent: { layout: { width: number; height: number } } }) => {
     const { width, height } = e.nativeEvent.layout;
     if (width !== size.width || height !== size.height) setSize({ width, height });
@@ -53,7 +55,7 @@ function RippleRing({ ring, width, height, reduce }: { ring: ContourRing; width:
   }, [reduce, ring.index, progress]);
   const style = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [{ scale: 0.7 + 0.3 * progress.value }],
+    transform: [{ scale: 0.8 + 0.2 * progress.value }],
   }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [ring.cx, ring.cy, 0] }, style]}>
