@@ -1,5 +1,5 @@
-import { createContext, useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, Platform, type TextInputInstance, type TextInputProps } from 'react-native';
+import { createContext, useCallback, useRef, useState } from 'react';
+import { Keyboard, type TextInputInstance, type TextInputProps } from 'react-native';
 import { haptic } from '../motion/haptics';
 import { Space } from '../ui/theme';
 
@@ -104,16 +104,7 @@ export function useAuthForm<K extends string>(
         : null),
   });
 
-  return { values, errors, formError, attempt, field, validate, fail, focus };
-}
-
-/** Opens the keyboard on a field once the screen transition has settled. */
-export function useAutoFocus<K extends string>(focus: (key: K) => void, key: K | null) {
-  useEffect(() => {
-    if (!key || Platform.OS === 'web') return;
-    const timer = setTimeout(() => focus(key), 450);
-    return () => clearTimeout(timer);
-  }, [focus, key]);
+  return { values, errors, formError, attempt, field, validate, fail };
 }
 
 /** Runs one submission at a time, even when taps land in the same frame. */

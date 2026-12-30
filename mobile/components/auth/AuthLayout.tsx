@@ -5,6 +5,7 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
   type ScrollViewInstance,
   type StyleProp,
@@ -16,6 +17,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Href } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
+import { getLogoLayout } from '../../../shared/brand/logo';
 import { Colors, withAlpha } from '../../constants/Colors';
 import BrandLogo from '../brand/BrandLogo';
 import { DrawnCheck, haptic, PressableScale, Reveal, tween, useReduceMotion, useShake } from '../motion';
@@ -25,20 +27,34 @@ import { dockInset, RevealFieldContext } from './useAuthForm';
 const GUTTER = Space.xxl;
 /** Room kept below a focused field for its hint or error. */
 const FIELD_CLEARANCE = 56;
+const BAR_HEIGHT = 64;
+const LOGO_MIN = 100;
+const LOGO_MAX = 220;
+/** Height of the stacked logo with its clear space, per unit of width. */
+const LOGO_BOX = (() => {
+  const { height, clearSpace } = getLogoLayout('stacked', 'dark', 100);
+  return (height + 2 * clearSpace) / 100;
+})();
 
 function useKeyboardVisible() {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(() => Platform.OS !== 'web' && Keyboard.isVisible());
+  // Layout events can arrive before the state above has rendered.
+  const current = useRef(visible);
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const ios = Platform.OS === 'ios';
-    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setVisible(true));
-    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setVisible(false));
+    const set = (value: boolean) => {
+      current.current = value;
+      setVisible(value);
+    };
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => set(true));
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => set(false));
     return () => {
       show.remove();
       hide.remove();
     };
   }, []);
-  return visible;
+  return [visible, current] as const;
 }
 
 export interface AuthLayoutProps {
@@ -63,7 +79,11 @@ export interface AuthLayoutProps {
 /** Frame for the sign-in and account screens. */
 export default function AuthLayout({ title, subtitle, back = '/', onBack, step, contentKey, centered = false, action, secondary, children }: AuthLayoutProps) {
   const insets = useSafeAreaInsets();
-  const keyboard = useKeyboardVisible();
+  const [keyboard, keyboardNow] = useKeyboardVisible();
+  const { height: windowHeight } = useWindowDimensions();
+  // Resting sizes, held while the keyboard is open so the logo returns unchanged.
+  const [room, setRoom] = useState(windowHeight - insets.top - insets.bottom - BAR_HEIGHT - 140);
+  const [formHeight, setFormHeight] = useState(280);
   const scroll = useRef<ScrollViewInstance>(null);
   const viewport = useRef<ViewInstance>(null);
   const offset = useRef(0);
@@ -102,6 +122,13 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, [contentKey]);
 
+  const branded = !centered;
+  // A pixel of slack keeps rounding from making the content scroll.
+  const free = Math.floor(room - formHeight - Space.md) - 1;
+  const fits = free / LOGO_BOX;
+  // On short screens the logo gives way so the fields stay in view.
+  const logoWidth = branded && fits >= LOGO_MIN ? Math.round(Math.min(LOGO_MAX, windowHeight * 0.27, fits)) : 0;
+
   const showSecondary = Boolean(secondary) && !keyboard;
   // Text links carry their own padding.
   const bottom = keyboard ? Space.md : dockInset(insets.bottom) - (showSecondary ? Space.sm : 0);
@@ -110,7 +137,7 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
     <View style={[styles.root, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <View style={styles.bar}>
         {back === false ? (
-          <BrandLogo variant="standalone" width={30} style={styles.mark} />
+          logoWidth > 0 && !keyboard ? null : <BrandLogo variant="standalone" width={30} style={styles.mark} />
         ) : (
           <IconButton icon={ArrowLeft} label="Back" onPress={onBack ?? (() => goBack(typeof back === 'boolean' ? '/' : back))} />
         )}
@@ -118,11 +145,19 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
       </View>
       {/* Edge-to-edge Android needs avoidance too. */}
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
-        <View ref={viewport} collapsable={false} style={styles.fill} onLayout={schedule}>
+        <View
+          ref={viewport}
+          collapsable={false}
+          style={styles.fill}
+          onLayout={(e) => {
+            if (!keyboardNow.current) setRoom(e.nativeEvent.layout.height);
+            schedule();
+          }}
+        >
           <ScrollView
             ref={scroll}
             style={styles.fill}
-            contentContainerStyle={[styles.content, centered && styles.centered]}
+            contentContainerStyle={[styles.content, centered ? styles.centered : logoWidth === 0 && styles.plain]}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
             showsVerticalScrollIndicator={false}
@@ -134,13 +169,18 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
             onContentSizeChange={schedule}
           >
             <RevealFieldContext.Provider value={reveal}>
-              <View key={contentKey} style={styles.stack}>
+              {logoWidth > 0 ? <AuthBrand width={logoWidth} height={free} collapsed={keyboard} /> : null}
+              <View key={contentKey} style={styles.stack} onLayout={(e) => setFormHeight(e.nativeEvent.layout.height)}>
                 {title ? (
                   <Reveal distance={10} style={styles.heading}>
-                    <Text variant="h1" maxFontSizeMultiplier={1.4}>
+                    <Text variant="h1" align="center" maxFontSizeMultiplier={1.4}>
                       {title}
                     </Text>
-                    {subtitle ? <Text tone="muted">{subtitle}</Text> : null}
+                    {subtitle ? (
+                      <Text tone="muted" align="center">
+                        {subtitle}
+                      </Text>
+                    ) : null}
                   </Reveal>
                 ) : null}
                 {children ? (
@@ -160,6 +200,36 @@ export default function AuthLayout({ title, subtitle, back = '/', onBack, step, 
         ) : null}
       </KeyboardAvoidingView>
     </View>
+  );
+}
+
+/** Stacked logo filling the space above a form. Folds away while typing. */
+function AuthBrand({ width, height, collapsed }: { width: number; height: number; collapsed: boolean }) {
+  const reduce = useReduceMotion();
+  const open = useSharedValue(collapsed ? 0 : 1);
+  useEffect(() => {
+    const to = collapsed ? 0 : 1;
+    open.value = reduce ? to : tween(to, 'base', 'standard');
+  }, [collapsed, reduce, open]);
+
+  const frame = useAnimatedStyle(() => ({ height: Space.lg + (height - Space.lg) * open.value, opacity: open.value }));
+  const mark = useAnimatedStyle(() => ({ transform: [{ scale: 0.85 + 0.15 * open.value }] }));
+
+  return (
+    <Animated.View
+      testID="auth-brand"
+      pointerEvents="none"
+      style={[styles.brand, frame]}
+      accessibilityElementsHidden={collapsed}
+      importantForAccessibility={collapsed ? 'no-hide-descendants' : 'auto'}
+      aria-hidden={collapsed}
+    >
+      <Animated.View style={mark}>
+        <Reveal distance={0} scale>
+          <BrandLogo variant="stacked" width={width} />
+        </Reveal>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -283,13 +353,15 @@ export function AuthStatus({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
   fill: { flex: 1 },
-  bar: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', height: 64, paddingHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', gap: Space.lg },
+  bar: { width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', height: BAR_HEIGHT, paddingHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', gap: Space.lg },
   mark: { marginLeft: -8 },
   progress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Space.md },
   track: { flex: 1, height: 4, borderRadius: 2, backgroundColor: Colors.muted, overflow: 'hidden' },
   trackFill: { height: 4, borderRadius: 2, backgroundColor: Colors.primary },
-  content: { flexGrow: 1, width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: GUTTER, paddingTop: Space.lg, paddingBottom: Space.xxl },
-  centered: { justifyContent: 'center', paddingBottom: Space.huge },
+  content: { flexGrow: 1, width: '100%', maxWidth: Layout.formWidth, alignSelf: 'center', paddingHorizontal: GUTTER, paddingBottom: Space.md },
+  plain: { paddingTop: Space.lg, paddingBottom: Space.xxl },
+  brand: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  centered: { justifyContent: 'center', paddingTop: Space.lg, paddingBottom: Space.huge },
   stack: { gap: Space.xxl },
   heading: { gap: Space.sm },
   body: { gap: Space.md },
