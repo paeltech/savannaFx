@@ -181,28 +181,33 @@ async function logNotificationOperation(
     success: boolean,
     errorMessage: string | null,
     messageId: string | null = null,
-    messageContent: string | null = null,
-    responseData: any = null
+    messageContent: string | null = null
 ) {
     try {
-        await supabaseClient.from("notification_logs").insert({
+        const { error } = await supabaseClient.from("notification_logs").insert({
             signal_id: signalId,
             user_id: userId,
             notification_type: "whatsapp",
             phone_number: phoneNumber,
             message_content: messageContent || "Signal notification",
-            success,
             error_message: errorMessage,
             provider_message_id: messageId, // Use provider_message_id for webhook tracking
             status: success ? "sent" : "failed",
             sent_at: success ? new Date().toISOString() : null,
-            response_data: responseData,
         });
+        if (error) console.error("Failed to log notification operation:", error);
     } catch (error) {
         console.error("Failed to log notification operation:", error);
     }
 }
 
+
+function refuse(status: number, error: string) {
+    return new Response(
+        JSON.stringify({ success: false, error }),
+        { status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+}
 
 serve(async (req) => {
     // Handle CORS preflight requests
@@ -211,6 +216,33 @@ serve(async (req) => {
     }
 
     try {
+        // Initialize Supabase client with service role
+        const supabaseClient = createClient(
+            Deno.env.get("SUPABASE_URL") ?? "",
+            Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+            { auth: { autoRefreshToken: false, persistSession: false } }
+        );
+
+        // Only a signed-in admin may start a broadcast.
+        const token = req.headers.get("Authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+        if (!token) return refuse(401, "Unauthorized");
+
+        const { data: caller, error: callerError } = await supabaseClient.auth.getUser(token);
+        if (callerError || !caller?.user) return refuse(401, "Unauthorized");
+
+        const { data: callerRole, error: roleError } = await supabaseClient
+            .from("user_roles")
+            .select("user_id")
+            .eq("user_id", caller.user.id)
+            .eq("role", "admin")
+            .maybeSingle();
+
+        if (roleError) {
+            console.error("Admin check failed:", roleError);
+            return refuse(500, "Could not verify admin access");
+        }
+        if (!callerRole) return refuse(403, "Forbidden");
+
         const { signalId } = await req.json();
 
         if (!signalId) {
@@ -234,12 +266,6 @@ serve(async (req) => {
             accessTokenPrefix: WHATSAPP_ACCESS_TOKEN.substring(0, 10) + "...",
             accessTokenLength: WHATSAPP_ACCESS_TOKEN.length
         });
-
-        // Initialize Supabase client with service role
-        const supabaseClient = createClient(
-            Deno.env.get("SUPABASE_URL") ?? "",
-            Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-        );
 
         console.log("Fetching signal with ID:", signalId);
 
@@ -266,41 +292,94 @@ serve(async (req) => {
         // Format the message
         const message = formatSignalMessage(signal);
 
-        console.log("Fetching users with WhatsApp notifications enabled...");
+        console.log("Fetching paid subscribers and admins with WhatsApp notifications enabled...");
 
-        // Fetch all users with verified phone numbers and WhatsApp notifications enabled
-        // (Subscription check removed - all users can receive notifications)
+        // Fetch paid subscribers with WhatsApp notifications enabled.
+        // The paid conditions match public.has_paid_signal_access().
+        const { data: subscriptions, error: subscriptionsError } = await supabaseClient
+            .from("signal_subscriptions")
+            .select("id, user_id, whatsapp_notifications")
+            .eq("status", "active")
+            .eq("payment_status", "completed")
+            .gt("amount_paid", 0)
+            .gt("end_date", new Date().toISOString())
+            .eq("whatsapp_notifications", true);
+
+        if (subscriptionsError) {
+            throw new Error(`Failed to fetch subscriptions: ${subscriptionsError.message}`);
+        }
+
+        // Admins receive signal notifications too, as they do in the app.
+        const { data: admins, error: adminsError } = await supabaseClient
+            .from("user_roles")
+            .select("user_id")
+            .eq("role", "admin");
+
+        if (adminsError) {
+            throw new Error(`Failed to fetch admins: ${adminsError.message}`);
+        }
+
+        // One message per user, however many subscriptions they hold.
+        const userIds: string[] = [...new Set([...(subscriptions || []), ...(admins || [])].map((row: { user_id: string }) => row.user_id))];
+
+        if (userIds.length === 0) {
+            return new Response(
+                JSON.stringify({
+                    success: true,
+                    message: "No paid subscribers with WhatsApp notifications enabled found.",
+                    totalSubscribers: 0,
+                    successCount: 0,
+                    failureCount: 0,
+                }),
+                { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
+        }
+
+        console.log(`Found ${userIds.length} eligible users. Fetching user profiles...`);
+
+        // Fetch user profiles for these users
         const { data: profiles, error: profilesError } = await supabaseClient
             .from("user_profiles")
             .select("id, phone_number, phone_verified, whatsapp_notifications_enabled")
-            .eq("phone_verified", true)
-            .eq("whatsapp_notifications_enabled", true);
+            .in("id", userIds);
 
         if (profilesError) {
             throw new Error(`Failed to fetch user profiles: ${profilesError.message}`);
         }
 
-        console.log(`Found ${profiles?.length || 0} users with verified phone numbers and WhatsApp notifications enabled.`);
+        // Create a map of user_id to profile for quick lookup
+        const profileMap = new Map();
+        if (profiles) {
+            profiles.forEach((profile: any) => {
+                profileMap.set(profile.id, profile);
+            });
+        }
 
-        // Filter users with valid phone numbers
-        const validSubscribers = (profiles || [])
-            .filter((profile: any) => {
+        console.log(`Found ${profiles?.length || 0} user profiles. Filtering for valid phone numbers...`);
+
+        // Filter subscribers with valid phone numbers and WhatsApp enabled
+        const validSubscribers = userIds
+            .map((userId) => {
+                const profile = profileMap.get(userId);
+                return {
+                    user_id: userId,
+                    profile: profile || null,
+                };
+            })
+            .filter((sub: any) => {
+                const profile = sub.profile;
                 return profile &&
                     profile.phone_number &&
                     profile.phone_verified === true &&
                     profile.whatsapp_notifications_enabled === true;
-            })
-            .map((profile: any) => ({
-                user_id: profile.id,
-                profile: profile,
-            }));
+            });
 
         if (validSubscribers.length === 0) {
             return new Response(
                 JSON.stringify({
                     success: true,
-                    message: "No users with verified phone numbers and WhatsApp notifications enabled.",
-                    totalUsers: 0,
+                    message: "No subscribers with verified phone numbers and WhatsApp notifications enabled.",
+                    totalSubscribers: userIds.length,
                     validSubscribers: 0,
                     successCount: 0,
                     failureCount: 0,
@@ -327,8 +406,8 @@ serve(async (req) => {
             console.log(`Processing batch ${batchIndex + 1}/${totalBatches} (messages ${batchStart + 1}-${batchEnd})`);
 
             // Send all messages in the batch in parallel
-            const batchPromises = batch.map(async (subscriber: any) => {
-                const profile = subscriber.profile;
+            const batchPromises = batch.map(async (subscription: any) => {
+                const profile = subscription.profile;
                 const phoneNumber = profile.phone_number;
 
                 try {
@@ -349,21 +428,20 @@ serve(async (req) => {
                         messageId: messageId
                     });
 
-                    // Log notification operation (non-blocking)
-                    logNotificationOperation(
+                    // Await the log so it is written before the function returns
+                    await logNotificationOperation(
                         supabaseClient,
                         signalId,
-                        subscriber.user_id,
+                        subscription.user_id,
                         phoneNumber,
                         finalSuccess,
                         sendResult.error || sendResult.error_message || null,
                         messageId,
-                        message, // Include message content
-                        sendResult
+                        message // Include message content
                     ).catch(err => console.error(`Failed to log notification for ${phoneNumber}:`, err));
 
                     return {
-                        userId: subscriber.user_id,
+                        userId: subscription.user_id,
                         phoneNumber: phoneNumber,
                         success: finalSuccess,
                         messageId: messageId,
@@ -374,21 +452,20 @@ serve(async (req) => {
                     const errorMessage = error instanceof Error ? error.message : String(error);
                     console.error(`Error sending to ${phoneNumber}:`, error);
 
-                    // Log failed operation (non-blocking)
-                    logNotificationOperation(
+                    // Await the log so it is written before the function returns
+                    await logNotificationOperation(
                         supabaseClient,
                         signalId,
-                        subscriber.user_id,
+                        subscription.user_id,
                         phoneNumber,
                         false,
                         errorMessage,
                         null,
-                        message, // Include message content
-                        null
+                        message // Include message content
                     ).catch(err => console.error(`Failed to log notification for ${phoneNumber}:`, err));
 
                     return {
-                        userId: subscriber.user_id,
+                        userId: subscription.user_id,
                         phoneNumber: phoneNumber,
                         success: false,
                         error: errorMessage,

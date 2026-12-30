@@ -41,22 +41,6 @@ export function formatRelativeTime(dateString: string): string {
 }
 
 /**
- * Format notification message for signal
- */
-export function formatSignalNotification(signal: {
-  title: string;
-  trading_pair: string;
-  signal_type: string;
-  entry_price: string;
-}) {
-  const emoji = signal.signal_type === 'buy' ? '📈' : '📉';
-  return {
-    title: `${emoji} New Signal: ${signal.trading_pair}`,
-    message: `${signal.title} - Entry at ${signal.entry_price}`,
-  };
-}
-
-/**
  * Format notification message for event
  */
 export function formatEventNotification(event: {

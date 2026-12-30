@@ -24,12 +24,10 @@ Created a comprehensive `notifications` table with:
 - `src/hooks/use-notifications.tsx` - React hooks
 
 **Utilities Created**:
-- `createNotificationForUser()` - Create notification for single user
 - `createNotificationForUsers()` - Bulk create notifications
 - `getNotificationIcon()` - Get icon component by type
 - `getNotificationColor()` - Get color by type
 - `formatRelativeTime()` - Format timestamps (e.g., "5m ago")
-- `formatSignalNotification()` - Format signal notifications
 - `formatEventNotification()` - Format event notifications
 
 **Hooks Created**:
@@ -85,18 +83,14 @@ Added routes:
 - `/dashboard/notification-preferences` - Notification preferences (MOVED from /notifications)
 
 ### 7. Signal Notifications Integration ✅
-**File**: `src/pages/admin/AdminSignals.tsx`
+**Source**: the `on_signal_created_notification` database trigger (`create_signal_notifications()`)
 
 When admin creates a signal:
-1. Fetches all users with active signal subscriptions
-2. Creates in-app notification for each user with:
-   - Type: 'signal'
-   - Title: "📈 New Signal: [PAIR]" or "📉 New Signal: [PAIR]"
-   - Message: Signal title and entry price
-   - Action URL: `/dashboard/signals`
-   - Metadata: signal_id, trading_pair, signal_type
-3. Logs notification creation (doesn't block if fails)
-4. Works alongside existing WhatsApp notifications
+1. The trigger creates one notification for each user with `push_signals` enabled who has paid access or is an admin
+2. Type is 'signal', and metadata includes `signal_id`, which web and mobile use to open the signal
+3. A failure is logged as a warning and doesn't block the signal
+4. The `skip_client_new_signal_notification` trigger drops copies inserted by older admin clients
+5. The `skip_unpaid_signal_notification` trigger drops any signal notification for someone without paid access or the admin role. `send-push-for-notification` applies the same rule through `can_receive_signal_notifications()`. `send-whatsapp-notification` filters subscriptions with the same paid conditions, adds admins, sends once per user and accepts only an admin's session
 
 ### 8. Event Notifications Integration ✅
 **File**: `src/pages/admin/AdminEvents.tsx`
@@ -217,7 +211,7 @@ To verify the implementation:
 
 - `src/components/SiteHeader.tsx` - Added bell icon
 - `src/App.tsx` - Added notification routes
-- `src/pages/admin/AdminSignals.tsx` - Added notification creation
+- `src/pages/admin/AdminSignals.tsx` - Relies on the database trigger for notifications
 - `src/pages/admin/AdminEvents.tsx` - Added notification creation
 
 ## Next Steps (Future Enhancements)
@@ -240,7 +234,7 @@ For issues or questions about the notification system:
 1. Check database migration was applied successfully
 2. Verify RLS policies are active
 3. Check browser console for real-time subscription errors
-4. Verify user has active subscriptions (for signal notifications)
+4. Verify user has paid signal access and `push_signals` enabled (for signal notifications)
 5. Check notification creation logs in admin panels
 
 ---
