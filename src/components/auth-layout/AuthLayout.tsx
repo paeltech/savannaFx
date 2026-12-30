@@ -41,7 +41,11 @@ const AuthLayout = ({
           <p className="mt-6 max-w-[34ch] text-lg text-primary">{TRADER_PROPOSITION}</p>
         </div>
         <div className="relative min-h-0 flex-1 overflow-hidden">
-          <img src="/scenes/terrain.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+          {/* Only fetched where this panel is shown. */}
+          <picture>
+            <source media="(min-width: 1024px)" srcSet="/scenes/terrain.webp" />
+            <img alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+          </picture>
           <ShieldContour
             className="absolute inset-0"
             centerX={0.5}

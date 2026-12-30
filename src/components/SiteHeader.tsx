@@ -1,15 +1,24 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Bell, Menu, X } from "lucide-react";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
-import NotificationDropdown from "@/components/notifications/NotificationDropdown";
 import { BROKERS_PATH, HEADER_LINKS, OFFERINGS, type NavLink } from "@/components/landing/content";
 import { jumpTo, useMediaQuery } from "@/components/landing/scroll";
 import { ActLink, GetStarted, SiteLink } from "@/components/landing/ui";
 import type { ChromeState } from "@/components/landing/use-chrome";
 import { cn } from "@/lib/utils";
-import "@/components/landing/chrome.css";
+
+const HeaderNotifications = lazy(() =>
+  import("@/components/notifications/HeaderNotifications").catch(() => ({ default: () => null })),
+);
+
+// Holds the bell's place while the menu loads.
+const bellPlaceholder = (
+  <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center text-muted-foreground">
+    <Bell className="h-5 w-5" />
+  </span>
+);
 
 type SiteHeaderProps = {
   /** Homepage state. Other pages get the plain header. */
@@ -81,7 +90,9 @@ const SiteHeader = ({ landing, quietCta }: SiteHeaderProps) => {
         <div className="site-header__actions">
           {session ? (
             <>
-              <NotificationDropdown />
+              <Suspense fallback={bellPlaceholder}>
+                <HeaderNotifications />
+              </Suspense>
               <Link to="/dashboard" className="site-header__login">
                 Dashboard
               </Link>

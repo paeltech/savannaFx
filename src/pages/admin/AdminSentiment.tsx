@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
 import { useReducedMotion } from "framer-motion";
 import { BarChart3 } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -48,21 +49,28 @@ const tooltipStyle = {
   color: Colors.foreground,
 };
 
+const adminSentimentVotesQuery = queryOptions<SentimentVote[]>({
+  queryKey: ["admin-sentiment-votes"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("sentiment_votes")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+  },
+});
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminSentimentVotesQuery);
+};
+
 const AdminSentiment: React.FC = () => {
   const [params] = useSearchParams();
   const linkedPair = params.get("pair");
-  const { data: votes, isLoading, isError, refetch } = useQuery<SentimentVote[]>({
-    queryKey: ["admin-sentiment-votes"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("sentiment_votes")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    },
-  });
+  const { data: votes, isLoading, isError, refetch } = useQuery(adminSentimentVotesQuery);
 
   const sentimentData = React.useMemo(() => {
     if (!votes) return [];

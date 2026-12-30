@@ -31,6 +31,8 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
     let phase = 0;
     let visible = false;
     let p = pinnedProgress(act);
+    let drawnP = -1;
+    let drawnD = -1;
 
     const [lo, hi] = compact ? [0.6, 2.4] : [0.4, 1.8];
 
@@ -55,7 +57,12 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
 
       const goal = pinnedProgress(act);
       p = isJumping() || Math.abs(goal - p) < 0.0008 ? goal : p + (goal - p) * (1 - Math.exp(-dt / 0.08));
-      if (field) drawField(ctx, field, p, d, phase);
+      // Skip redrawing a frame that has not changed.
+      if (field && (p !== drawnP || d !== drawnD || d > 0.002)) {
+        drawField(ctx, field, p, d, phase);
+        drawnP = p;
+        drawnD = d;
+      }
 
       const terrain = smoothstep(PHASES.terrain[0], PHASES.terrain[1], p) * (1 - smoothstep(PHASES.shield[0], PHASES.shield[1], p));
       backdropRef.current.style.opacity = (0.22 + terrain * 0.6).toFixed(3);
@@ -81,6 +88,7 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
       const width = box.clientWidth;
       const height = box.clientHeight;
       if (!width || !height) return;
+      if (field && field.layout.width === width && field.layout.height === height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -88,17 +96,29 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
       field = buildField({ width, height, rings: compact ? 10 : 15, compact });
       p = pinnedProgress(act);
       drawField(ctx, field, p, d, phase);
+      drawnP = p;
+      drawnD = d;
     };
 
+    // The field is built shortly before the visitor reaches it.
     const ro = new ResizeObserver(resize);
-    ro.observe(box);
-    resize();
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        resize();
+        ro.observe(box);
+      },
+      { rootMargin: "150% 0px" },
+    );
+    near.observe(act);
 
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       lastY = window.scrollY;
       p = pinnedProgress(act);
       if (visible) {
+        if (!field) resize();
         wake();
       } else {
         cancelAnimationFrame(frame);
@@ -111,6 +131,7 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
+      near.disconnect();
       ro.disconnect();
       io.disconnect();
       cancelAnimationFrame(frame);
@@ -122,7 +143,7 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
     <section ref={actRef} id="method" className="lp-method" data-sc-act="pin" data-sc-span={compact ? 2.2 : 2.6} data-jump-at={0.78}>
       <div className="lp-method__stage" data-sc-stage="">
         <div className="lp-method__field">
-          <img ref={backdropRef} className="lp-method__backdrop" src="/scenes/terrain.webp" alt="" loading="lazy" />
+          <img ref={backdropRef} className="lp-method__backdrop" src="/scenes/terrain.webp" alt="" loading="lazy" decoding="async" />
           <div ref={boxRef} className="lp-method__canvas">
             <canvas ref={canvasRef} aria-hidden="true" />
           </div>
@@ -166,7 +187,7 @@ const StillMethod = () => (
       </div>
       <figure>
         <div className="lp-method__stillfield">
-          <img className="lp-method__backdrop" src="/scenes/terrain.webp" alt="" loading="lazy" />
+          <img className="lp-method__backdrop" src="/scenes/terrain.webp" alt="" loading="lazy" decoding="async" />
           <ShieldContour className="absolute inset-0" innerSize={130} rings={14} strokeWidth={1.25} opacityRange={[0.95, 0.4]} />
           <svg className="lp-method__sample" viewBox="0 0 400 120" aria-hidden="true" preserveAspectRatio="none">
             <path d={seriesPath(400, 120)} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />

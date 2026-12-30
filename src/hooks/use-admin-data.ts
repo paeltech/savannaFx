@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { PostgrestError } from "@supabase/supabase-js";
 import supabase from "@/integrations/supabase/client";
 
 export interface Person {
@@ -77,4 +78,19 @@ export function useEventRegistrations(eventId: string) {
       return { registrations, people: await fetchPeople(registrations.map((registration) => registration.user_id)) };
     },
   });
+}
+
+/**
+ * Starts reading a table of profiles before the ids are known, so the lookup
+ * overlaps the query that produces them. The returned lookup resolves to at
+ * least the rows for `ids`.
+ */
+export function prefetchProfiles<T extends { id: string }>(columns: string) {
+  const all = Promise.resolve(supabase.from("user_profiles").select(columns, { count: "exact" }));
+  return async (ids: string[]): Promise<{ data: T[] | null; error: PostgrestError | null }> => {
+    const { data, error, count } = await all;
+    if (!error && data && count !== null && data.length >= count) return { data: data as unknown as T[], error: null };
+    const fallback = await supabase.from("user_profiles").select(columns).in("id", ids);
+    return { data: fallback.data as unknown as T[] | null, error: fallback.error };
+  };
 }

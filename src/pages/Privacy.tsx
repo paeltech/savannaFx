@@ -4,7 +4,7 @@ import { ArrowLeft, Lock } from "lucide-react";
 import PageFooter from "@/components/PageFooter";
 import SiteHeader from "@/components/SiteHeader";
 import ShieldContour from "@/components/brand/ShieldContour";
-import { Reveal } from "@/components/dashboard/motion";
+import { Reveal } from "@/components/common/Reveal";
 
 /** Date the policy text last changed. Update it whenever the wording changes. */
 const LAST_UPDATED = "February 7, 2026";

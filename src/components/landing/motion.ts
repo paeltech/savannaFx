@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, type CSSProperties, type RefObject } from "react";
 import { mountScrollCraft } from "@/vendor/scrollcraft";
 import { clamp01, isJumping, type SceneMode } from "./scroll";
+import { scrollVar } from "./scroll-vars";
 
 /*
  * Damped scroll progress for the page's own choreography. It runs beside the
@@ -21,12 +22,14 @@ export const useScene = () => useContext(SceneContext);
  */
 export type TrackKind = "enter" | "pass" | "exit" | "pin" | "lead";
 
+type Draw = (t: number, visible: boolean, rect: DOMRect) => void;
+
 interface Track {
   el: HTMLElement;
   kind: TrackKind;
   from: number;
   to: number;
-  draw: (t: number, visible: boolean) => void;
+  draw: Draw;
   value: number;
   target: number;
   visible: boolean;
@@ -78,7 +81,7 @@ function tick(now: number) {
     }
     t.fresh = false;
     t.visible = visible;
-    t.draw(t.value, visible);
+    t.draw(t.value, visible, r);
   });
 
   if (moving) frame = requestAnimationFrame(tick);
@@ -90,18 +93,18 @@ export function wakeTracks() {
   frame = requestAnimationFrame(tick);
 }
 
-export function addTrack(el: HTMLElement, kind: TrackKind, draw: Track["draw"], [from, to] = [0.95, 0.4]) {
+export function addTrack(el: HTMLElement, kind: TrackKind, draw: Track["draw"], [from, to] = [0.95, 0.4], measured?: DOMRect) {
   const track: Track = { el, kind, from, to, draw, value: 0, target: 0, visible: false, fresh: true };
   if (!tracks.size) {
     window.addEventListener("scroll", wakeTracks, { passive: true });
     window.addEventListener("resize", wakeTracks);
   }
   tracks.add(track);
-  const r = el.getBoundingClientRect();
+  const r = measured ?? el.getBoundingClientRect();
   track.value = track.target = measure(track, r, window.innerHeight);
   track.visible = isVisible(track, r, window.innerHeight);
   track.fresh = false;
-  draw(track.value, track.visible);
+  draw(track.value, track.visible, r);
   return () => {
     tracks.delete(track);
     if (tracks.size) return;
@@ -113,18 +116,21 @@ export function addTrack(el: HTMLElement, kind: TrackKind, draw: Track["draw"], 
 }
 
 /**
- * Binds every `[data-track]` under `root`. Each receives `--t` (0 to 1), or the
- * property named in `data-track-var`. `data-track-range="from to"` sets the
+ * Binds every `[data-track]` under `root`. Each supplies `--t` (0 to 1), or the
+ * property named in `data-track-var`, to the elements inside it that read it. `data-track-range="from to"` sets the
  * window of an `enter` track.
  */
 export function bindTracks(root: HTMLElement) {
-  const stops = Array.from(root.querySelectorAll<HTMLElement>("[data-track]")).map((el) => {
+  const els = Array.from(root.querySelectorAll<HTMLElement>("[data-track]"));
+  // Measure everything before writing anything, so layout runs once.
+  const rects = els.map((el) => el.getBoundingClientRect());
+  const stops = els.map((el, i) => {
     const range = el.dataset.trackRange?.split(" ").map(Number) as [number, number] | undefined;
-    const name = el.dataset.trackVar ?? "--t";
-    const stop = addTrack(el, el.dataset.track as TrackKind, (t) => el.style.setProperty(name, t.toFixed(4)), range);
+    const value = scrollVar(el, el.dataset.trackVar ?? "--t");
+    const stop = addTrack(el, el.dataset.track as TrackKind, value.set, range, rects[i]);
     return () => {
       stop();
-      el.style.removeProperty(name);
+      value.clear();
     };
   });
   return () => stops.forEach((s) => s());

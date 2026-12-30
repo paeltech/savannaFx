@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import BrandLogo from "@/components/brand/BrandLogo";
 import ShieldContour from "@/components/brand/ShieldContour";
-import { Reveal } from "@/components/dashboard/motion";
+import { Reveal } from "@/components/common/Reveal";
 import { Button } from "@/components/ui/button";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 

@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
+import { observedFetch } from "@/lib/data-writes";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Check, Eye, MessageCircle, PauseCircle, Pencil, Plus, Receipt, RefreshCw, Signal as SignalIcon, Tag as TagIcon, UsersRound } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
+import { prefetchProfiles, type Person } from "@/hooks/use-admin-data";
 import { showSuccess, showError } from "@/utils/toast";
 import { createNotificationForUsers, formatSignalNotification } from "@/utils/notifications";
 import { Button } from "@/components/ui/button";
@@ -190,6 +193,103 @@ function checkoutIssue(pricing: { price: number; currency: string; is_active: bo
   return null;
 }
 
+const signalPricingQuery = queryOptions<SignalPricing[]>({
+  queryKey: ["signal-pricing"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("signal_pricing")
+      .select("*")
+      .order("pricing_type");
+
+    if (error) throw error;
+    return data || [];
+  },
+});
+
+const signalSubscriptionsQuery = queryOptions<SignalSubscription[]>({
+  queryKey: ["signal-subscriptions"],
+  queryFn: async () => {
+    const profilesFor = prefetchProfiles<Pick<Person, "id" | "phone_number">>("id, phone_number");
+    // Fetch subscriptions
+    const { data: subscriptionsData, error: subscriptionsError } = await supabase
+      .from("signal_subscriptions")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (subscriptionsError) throw subscriptionsError;
+    if (!subscriptionsData || subscriptionsData.length === 0) return [];
+
+    // Fetch user profiles for all user IDs
+    const userIds = subscriptionsData.map(sub => sub.user_id);
+    const { data: profilesData, error: profilesError } = await profilesFor(userIds);
+
+    if (profilesError) throw profilesError;
+    const phones = new Map(profilesData?.map((profile) => [profile.id, profile.phone_number]));
+
+    // Merge phone numbers into subscriptions
+    const subscriptionsWithPhone = subscriptionsData.map(sub => ({
+      ...sub,
+      user_profiles: { phone_number: phones.get(sub.user_id) || null },
+    }));
+
+    return subscriptionsWithPhone;
+  },
+});
+
+const signalPaymentsAdminQuery = queryOptions<{
+    rows: Payment[];
+    error: string | null;
+  }>({
+  queryKey: ["signal-payments-admin"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("signal_payments")
+      .select("id, user_id, phone_number, provider, subscription_type, amount, currency, status, failure_reason, snippe_reference, created_at")
+      .order("created_at", { ascending: false })
+      .limit(40);
+    if (error) return { rows: [], error: error.message };
+    return { rows: data ?? [], error: null };
+  },
+});
+
+const signalsQuery = queryOptions<Signal[]>({
+  queryKey: ["signals"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("signals")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+  },
+});
+
+const whatsappGroupsQuery = queryOptions<WhatsAppGroup[]>({
+  queryKey: ["whatsapp-groups"],
+  queryFn: async () => {
+    const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
+    const { data, error } = await supabase
+      .from("whatsapp_groups")
+      .select("*")
+      .eq("is_active", true)
+      .eq("month_year", currentMonth)
+      .order("group_number", { ascending: true });
+
+    if (error) throw error;
+    return data || [];
+  },
+});
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(signalPricingQuery);
+  cache.prefetchQuery(signalSubscriptionsQuery);
+  cache.prefetchQuery(signalPaymentsAdminQuery);
+  cache.prefetchQuery(signalsQuery);
+  cache.prefetchQuery(whatsappGroupsQuery);
+};
+
 const AdminSignals: React.FC = () => {
   const { signalId } = useParams<{ signalId: string }>();
   const navigate = useNavigate();
@@ -253,82 +353,15 @@ const AdminSignals: React.FC = () => {
   });
 
   // Fetch pricing data
-  const { data: pricingData, isLoading: pricingLoading, isError: pricingFailed, refetch: refetchPricing } = useQuery<SignalPricing[]>({
-    queryKey: ["signal-pricing"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("signal_pricing")
-        .select("*")
-        .order("pricing_type");
-
-      if (error) throw error;
-      return data || [];
-    },
-  });
+  const { data: pricingData, isLoading: pricingLoading, isError: pricingFailed, refetch: refetchPricing } = useQuery(signalPricingQuery);
 
   // Fetch subscriptions data with user phone numbers
-  const { data: subscriptions, isLoading: subscriptionsLoading, isError: subscriptionsFailed, refetch: refetchSubscriptions } = useQuery<SignalSubscription[]>({
-    queryKey: ["signal-subscriptions"],
-    queryFn: async () => {
-      // Fetch subscriptions
-      const { data: subscriptionsData, error: subscriptionsError } = await supabase
-        .from("signal_subscriptions")
-        .select("*")
-        .order("created_at", { ascending: false });
+  const { data: subscriptions, isLoading: subscriptionsLoading, isError: subscriptionsFailed, refetch: refetchSubscriptions } = useQuery(signalSubscriptionsQuery);
 
-      if (subscriptionsError) throw subscriptionsError;
-      if (!subscriptionsData || subscriptionsData.length === 0) return [];
-
-      // Fetch user profiles for all user IDs
-      const userIds = subscriptionsData.map(sub => sub.user_id);
-      const { data: profilesData, error: profilesError } = await supabase
-        .from("user_profiles")
-        .select("id, phone_number")
-        .in("id", userIds);
-
-      if (profilesError) throw profilesError;
-
-      // Merge phone numbers into subscriptions
-      const subscriptionsWithPhone = subscriptionsData.map(sub => ({
-        ...sub,
-        user_profiles: profilesData?.find(profile => profile.id === sub.user_id) 
-          ? { phone_number: profilesData.find(profile => profile.id === sub.user_id)?.phone_number || null }
-          : { phone_number: null }
-      }));
-
-      return subscriptionsWithPhone;
-    },
-  });
-
-  const { data: paymentsResult, isLoading: paymentsLoading, refetch: refetchPayments } = useQuery<{
-    rows: Payment[];
-    error: string | null;
-  }>({
-    queryKey: ["signal-payments-admin"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("signal_payments")
-        .select("id, user_id, phone_number, provider, subscription_type, amount, currency, status, failure_reason, snippe_reference, created_at")
-        .order("created_at", { ascending: false })
-        .limit(40);
-      if (error) return { rows: [], error: error.message };
-      return { rows: data ?? [], error: null };
-    },
-  });
+  const { data: paymentsResult, isLoading: paymentsLoading, refetch: refetchPayments } = useQuery(signalPaymentsAdminQuery);
 
   // Fetch signals data
-  const { data: signals, isLoading: signalsLoading, isError: signalsFailed, refetch: refetchSignals } = useQuery<Signal[]>({
-    queryKey: ["signals"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("signals")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    },
-  });
+  const { data: signals, isLoading: signalsLoading, isError: signalsFailed, refetch: refetchSignals } = useQuery(signalsQuery);
 
   // Fetch signal update counts (for badges in table)
   const { data: signalUpdateCounts } = useQuery<Record<string, number>>({
@@ -357,21 +390,7 @@ const AdminSignals: React.FC = () => {
   });
 
   // Fetch WhatsApp groups
-  const { data: whatsappGroups, isLoading: groupsLoading, isError: groupsFailed, refetch: refetchGroups } = useQuery<WhatsAppGroup[]>({
-    queryKey: ["whatsapp-groups"],
-    queryFn: async () => {
-      const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
-      const { data, error } = await supabase
-        .from("whatsapp_groups")
-        .select("*")
-        .eq("is_active", true)
-        .eq("month_year", currentMonth)
-        .order("group_number", { ascending: true });
-
-      if (error) throw error;
-      return data || [];
-    },
-  });
+  const { data: whatsappGroups, isLoading: groupsLoading, isError: groupsFailed, refetch: refetchGroups } = useQuery(whatsappGroupsQuery);
 
   // Refresh groups mutation
   const refreshGroupsMutation = useMutation({
@@ -379,7 +398,7 @@ const AdminSignals: React.FC = () => {
       const SUPABASE_URL = "https://iurstpwtdnlmpvwyhqfn.supabase.co";
       const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1cnN0cHd0ZG5sbXB2d3locWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4NjAzNDMsImV4cCI6MjA4MTQzNjM0M30.pGCrGsPACMxGgsnMDZf-J-kszQPB1N5y008w_KOj-3o";
 
-      const response = await fetch(
+      const response = await observedFetch(
         `${SUPABASE_URL}/functions/v1/refresh-whatsapp-groups`,
         {
           method: "POST",
@@ -503,7 +522,7 @@ const AdminSignals: React.FC = () => {
 
         console.log('Calling WhatsApp Edge Function for signal:', signal.id);
 
-        const response = await fetch(
+        const response = await observedFetch(
           `${SUPABASE_URL}/functions/v1/send-whatsapp-notification`,
           {
             method: 'POST',

@@ -17,7 +17,7 @@ Travel is vertical movement as a percentage of stage height. Scale runs from p =
 | 1 | Sky | `hero-sky.webp`, opaque clean plate with no land in it | +1.5%, scale 1.00 to 1.04 | Oversized 4% on every side. Highlights are rolled off so copper lines stay legible. |
 | 2 | Far ridge | `hero-far.webp`, alpha cutout, softened and hazed | +0.5%, scale 1.00 to 1.07 | Solid below its crest. Its lower half is always hidden by the mid ridge. |
 | 3 | Contour field (focal subject) | Shared `ShieldContour`, 13 rings of the master shield outline | +10% to −3%, scale 0.96 to 1.06, opacity 0.9 to 1 | Rises in front of the far ridge and behind the mid ridge. Never rotated, never behind the copy. |
-| 4 | Haze | `hero-mist.webp`, soft alpha band | −2%, scale 1.00 to 1.10, opacity 0.6 to 0.4 | Sits on the horizon only, to seat the contours in the air. |
+| 4 | Haze | `hero-mist-800.webp`, soft alpha band | −2%, scale 1.00 to 1.10, opacity 0.6 to 0.4 | Sits on the horizon only, to seat the contours in the air. |
 | 5 | Mid ridge | `hero-mid.webp`, alpha cutout | +3%, scale 1.00 to 1.16 | Occludes the base of the contours. The acacia is part of this plate, so it cannot float. |
 | 6 | Foreground | `hero-fore.webp`, alpha cutout, darkened and defocused | +8%, scale 1.00 to 1.30 | Frames the lower right and passes below the viewer. Stays clear of the copy. |
 | 7 | Floor and scrim | CSS gradients | Fixed | The floor fades the last 14% to Obsidian. The scrim covers only the copy column and is a sibling of the copy. |
@@ -49,7 +49,7 @@ Used at 860 px and below in portrait. Landscape tablets and short landscape phon
 
 ## Loading and fallbacks
 
-- Show `hero-poster.webp` or `hero-poster-portrait.webp` first. Each is the exact p = 0 composite. Swap to the live planes only after all of them decode. If one fails, keep the poster.
+- The planes start downloading from `index.html` (`vite.preload.ts`) and appear together once all of them decode. `hero-poster.webp` or `hero-poster-portrait.webp`, the exact p = 0 composite, loads only if the planes take longer than 1.2 s or one fails. If one fails, keep the poster.
 - Reduced motion: no pin and no transforms. Show the composite at p = 0.5, or the poster.
 - All planes are decorative: `alt=""` and `aria-hidden` on the scene.
 - Pointer parallax is left out on purpose. The page's one responsive behaviour belongs to act 3.
@@ -63,7 +63,8 @@ All delivery files are in `public/scenes/`, about 730 KB in total. The desktop h
 | `hero-sky.webp` / `hero-sky-portrait.webp` | 1920 × 1080 / 900 × 1600 | Hero sky |
 | `hero-far.webp` / `hero-far-portrait.webp` | 1920 × 633 / 1000 × 588 | Far ridge, alpha |
 | `source/hero-contours*.svg` | 1600 / 1000 square | Contour reference for the poster renderer |
-| `hero-mist.webp` | 1600 × 360 | Haze, alpha, shared |
+| `hero-mist.webp` | 1600 × 360 | Haze master, alpha |
+| `hero-mist-800.webp` | 800 × 180 | Haze used on the site, shared |
 | `hero-mid.webp` / `hero-mid-portrait.webp` | 1920 × 856 / 1000 × 919 | Mid ridge, alpha |
 | `hero-fore.webp` / `hero-fore-portrait.webp` | 1920 × 728 / 1000 × 676 | Foreground, alpha |
 | `hero-poster.webp` / `hero-poster-portrait.webp` | 1600 × 1000 / 900 × 2000 | Fallback composite |
@@ -71,11 +72,12 @@ All delivery files are in `public/scenes/`, about 730 KB in total. The desktop h
 | `kudu.webp` | 864 × 1152 | Act 4 kudu story. The body runs off the right edge, so anchor that edge to the frame or viewport edge. |
 | `app-mockup.webp` / `app-mockup-800.webp` | 1536 × 1024 / 800 × 533 | Act 7, the supplied mockup |
 | `product/<id>-wide.webp` | 1200 × 750 | Act 6 on desktop, cropped from the dashboard captures |
+| `product/<id>-wide-thumb.webp` | 560 × 350 | Tiles and hover previews |
 | `product/<id>-tight.webp` | 780 × 780 | Act 6 on phones and tablets, cropped from the app captures |
 
 Raster files are WebP because `vite.config.ts` precaches every PNG in `public/`. The PWA caches images for 30 days, so changed art needs a new filename.
 
-Product screenshots for act 6 are registered in `src/components/landing/product-screens.ts`. `tools/build_product_screens.py <capture-dir>` cuts them from `web-<id>.png` and `mobile-<id>.png`. The ten files total under 400 KB and load as the visitor nears the act.
+Product screenshots for act 6 are registered in `src/components/landing/product-screens.ts`. `tools/build_product_screens.py <capture-dir>` cuts them from `web-<id>.png` and `mobile-<id>.png`. The ten files total under 400 KB and load as the visitor nears the act. Run `tools/build_variants.py` after rebuilding any of these to refresh the lighter copies.
 
 ## How the assets were made
 

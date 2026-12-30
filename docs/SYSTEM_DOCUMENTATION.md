@@ -126,6 +126,8 @@ SavannaFX/
 │   ├── lib/                 # Utility libraries
 │   ├── utils/               # Helper functions
 │   ├── App.tsx              # Main app component with routing
+│   ├── route-table.ts       # Every route and the page that renders it
+│   ├── app-runtime.tsx      # Providers and guards for dashboard pages
 │   ├── main.tsx             # Application entry point
 │   └── globals.css          # Global styles
 ├── supabase/
@@ -430,6 +432,7 @@ sequenceDiagram
 - Context provider that manages authentication state
 - Provides `session` and `loading` state to all components
 - Wraps the entire application in `App.tsx`
+- Loads the Supabase client on demand through `src/lib/auth-client.ts`, so signed-out visitors on public pages skip it
 
 #### 2. **RequireAuth**
 - Higher-order component for protecting routes
@@ -1014,9 +1017,11 @@ npm run dev
    - Follow existing component patterns
 
 3. **Add Routes** (if needed)
-   - Update `src/App.tsx`
-   - Add route protection as needed
+   - Update `src/route-table.ts`. Each page loads as its own chunk.
+   - Choose the route kind (`site`, `auth`, `member`, `admin`) to set protection
    - Create page component in `src/pages/`
+   - To load a page's data early, add it to `src/lib/prefetch-data.ts` (member pages) or export a `prefetch()` function from the page (admin pages)
+   - `site` pages have no query client or toaster, and `site` and `auth` pages avoid Framer Motion, so they stay small
 
 4. **Update Documentation**
    - Update this file for significant changes

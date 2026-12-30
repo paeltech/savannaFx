@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { prefersReducedMotion } from "@/vendor/scrollcraft";
 import type { ActId } from "./content";
+
+/** React 18 passes this attribute through only in lowercase. */
+export const HIGH_PRIORITY = { fetchpriority: "high" };
 
 export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -34,7 +37,8 @@ export function useSceneMode(): SceneMode {
   const portrait = useMediaQuery("(max-width: 860px) and (max-aspect-ratio: 1/1)");
   const wide = useMediaQuery("(min-width: 1024px) and (min-height: 620px)");
   const tall = useMediaQuery("(min-height: 560px)");
-  return { motion: !prefersReducedMotion() && tall, portrait, wide };
+  const motion = !prefersReducedMotion() && tall;
+  return useMemo(() => ({ motion, portrait, wide }), [motion, portrait, wide]);
 }
 
 /** Progress through a pinned act, matching the engine's mapping. */

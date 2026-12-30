@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
 import { Eye, Lightbulb, Pencil, Plus, Quote } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
@@ -40,6 +41,25 @@ const emptyForm = {
   active: true,
 };
 
+const adminTradingTipsQuery = queryOptions<TradingTip[]>({
+  queryKey: ["admin-trading-tips"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("trading_tips")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+    return (data || []) as TradingTip[];
+  },
+});
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminTradingTipsQuery);
+};
+
 const AdminTips: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<string>("all");
@@ -55,19 +75,7 @@ const AdminTips: React.FC = () => {
   };
   const queryClient = useQueryClient();
 
-  const { data: tips, isLoading, isError, refetch } = useQuery<TradingTip[]>({
-    queryKey: ["admin-trading-tips"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("trading_tips")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: true });
-
-      if (error) throw error;
-      return (data || []) as TradingTip[];
-    },
-  });
+  const { data: tips, isLoading, isError, refetch } = useQuery(adminTradingTipsQuery);
 
   const saveMutation = useMutation({
     mutationFn: async (payload: typeof form & { id?: string }) => {

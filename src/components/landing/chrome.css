@@ -1,4 +1,4 @@
-/* Header and footer anchors. Loaded wherever SiteHeader is used. */
+/* Header and footer anchors. Loaded by main.tsx ahead of the global styles. */
 .site-header {
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
   position: fixed;

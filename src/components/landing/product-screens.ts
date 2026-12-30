@@ -14,13 +14,21 @@ export interface ScreenImage {
 export interface ProductScreen {
   /** 16:10 image for desktop. */
   wide: ScreenImage;
+  /** Smaller copy of `wide` for tiles and previews. */
+  thumb?: string;
   /** Square image that stays legible on phones. Falls back to `wide`. */
   compact?: ScreenImage;
   alt: string;
 }
 
+// Thumbnails come from scrollcraft/builds/savannafx/tools/build_variants.py.
+const wideImage = (name: string) => ({
+  wide: { src: `/scenes/product/${name}.webp`, width: 1200, height: 750 },
+  thumb: `/scenes/product/${name}-thumb.webp`,
+});
+
 const screen = (id: StartId, alt: string, compactAlt: string): ProductScreen => ({
-  wide: { src: `/scenes/product/${id}-wide.webp`, width: 1200, height: 750 },
+  ...wideImage(`${id}-wide`),
   compact: { src: `/scenes/product/${id}-tight.webp`, width: 780, height: 780, alt: compactAlt },
   alt,
 });
@@ -49,7 +57,7 @@ export const PRODUCT_SCREENS: Record<StartId, ProductScreen | null> = {
   ),
   mentorship: {
     ...screen("mentorship", "The one-on-one mentorship page in the SavannaFX dashboard", "The mentorship programme page in the SavannaFX app"),
-    wide: { src: "/scenes/product/mentorship-wide-v2.webp", width: 1200, height: 750 },
+    ...wideImage("mentorship-wide-v2"),
   },
   events: screen(
     "events",

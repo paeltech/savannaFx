@@ -1,31 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
-import { Durations, Easings, MotionValues, staggerDelay } from "@shared/constants/motion";
+import { Durations, Easings } from "@shared/constants/motion";
 import { tween } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-/** Short entrance for list items and panels. The stagger is capped. */
-export const Reveal = ({
-  index = 0,
-  className,
-  children,
-}: {
-  index?: number;
-  className?: string;
-  children: ReactNode;
-}) => {
-  const reduceMotion = useReducedMotion();
-  return (
-    <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: MotionValues.distanceSmall }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...tween("base"), delay: staggerDelay(index, 35) / 1000 }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-};
+export { Reveal } from "@/components/common/Reveal";
 
 const formatWhole = (value: number) => Math.round(value).toLocaleString("en-US");
 

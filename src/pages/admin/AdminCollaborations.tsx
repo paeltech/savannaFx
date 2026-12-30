@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
 import { CheckCircle2, ExternalLink, Eye, Handshake, XCircle } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
@@ -44,14 +45,8 @@ interface Collaboration {
   updated_at: string;
 }
 
-const AdminCollaborations: React.FC = () => {
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCollaboration, setSelectedCollaboration] = useState<Collaboration | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const queryClient = useQueryClient();
-
-  const { data: collaborations, isLoading, isError, refetch } = useQuery<Collaboration[]>({
+const adminCollaborationsQuery = (statusFilter: string) =>
+  queryOptions<Collaboration[]>({
     queryKey: ["admin-collaborations", statusFilter],
     queryFn: async () => {
       let query = supabase
@@ -69,6 +64,20 @@ const AdminCollaborations: React.FC = () => {
       return data || [];
     },
   });
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminCollaborationsQuery("all"));
+};
+
+const AdminCollaborations: React.FC = () => {
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCollaboration, setSelectedCollaboration] = useState<Collaboration | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: collaborations, isLoading, isError, refetch } = useQuery(adminCollaborationsQuery(statusFilter));
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: Collaboration["status"] }) => {

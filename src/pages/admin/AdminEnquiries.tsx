@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
 import { CheckCircle2, Eye, MessageSquare, XCircle } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
@@ -42,14 +43,8 @@ interface Enquiry {
   updated_at: string;
 }
 
-const AdminEnquiries: React.FC = () => {
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const queryClient = useQueryClient();
-
-  const { data: enquiries, isLoading, isError, refetch } = useQuery<Enquiry[]>({
+const adminEnquiriesQuery = (statusFilter: string) =>
+  queryOptions<Enquiry[]>({
     queryKey: ["admin-enquiries", statusFilter],
     queryFn: async () => {
       let query = supabase.from("enquiries").select("*").order("created_at", { ascending: false });
@@ -64,6 +59,20 @@ const AdminEnquiries: React.FC = () => {
       return data || [];
     },
   });
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminEnquiriesQuery("all"));
+};
+
+const AdminEnquiries: React.FC = () => {
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: enquiries, isLoading, isError, refetch } = useQuery(adminEnquiriesQuery(statusFilter));
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: Enquiry["status"] }) => {

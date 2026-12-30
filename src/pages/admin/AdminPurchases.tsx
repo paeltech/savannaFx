@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
 import { ShoppingCart } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
@@ -28,13 +29,8 @@ interface Purchase {
   };
 }
 
-const AdminPurchases: React.FC = () => {
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [params] = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState(() => params.get("q") ?? "");
-  const queryClient = useQueryClient();
-
-  const { data: purchases, isLoading, isError, refetch } = useQuery<Purchase[]>({
+const adminPurchasesQuery = (statusFilter: string) =>
+  queryOptions<Purchase[]>({
     queryKey: ["admin-purchases", statusFilter],
     queryFn: async () => {
       let query = supabase
@@ -57,6 +53,19 @@ const AdminPurchases: React.FC = () => {
       return (data || []) as Purchase[];
     },
   });
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminPurchasesQuery("all"));
+};
+
+const AdminPurchases: React.FC = () => {
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [params] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(() => params.get("q") ?? "");
+  const queryClient = useQueryClient();
+
+  const { data: purchases, isLoading, isError, refetch } = useQuery(adminPurchasesQuery(statusFilter));
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({

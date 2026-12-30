@@ -1,5 +1,6 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { queryClient } from "@/lib/query-client";
 import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { showSuccess, showError } from "@/utils/toast";
@@ -12,22 +13,17 @@ interface UseNotificationsOptions {
   unreadOnly?: boolean;
 }
 
-/**
- * Hook to fetch user's notifications with pagination and filters
- */
-export function useNotifications(options: UseNotificationsOptions = {}) {
-  const { session } = useSupabaseSession();
+export const notificationsQuery = (userId: string | undefined, options: UseNotificationsOptions = {}) => {
   const { limit = 10, offset = 0, type, unreadOnly = false } = options;
-
-  return useQuery<Notification[]>({
-    queryKey: ["notifications", session?.user?.id, limit, offset, type, unreadOnly],
+  return queryOptions<Notification[]>({
+    queryKey: ["notifications", userId, limit, offset, type, unreadOnly],
     queryFn: async () => {
-      if (!session?.user?.id) throw new Error("Not authenticated");
+      if (!userId) throw new Error("Not authenticated");
 
       let query = supabase
         .from("notifications")
         .select("*")
-        .eq("user_id", session.user.id)
+        .eq("user_id", userId)
         .eq("deleted", false)
         .order("created_at", { ascending: false })
         .range(offset, offset + limit - 1);
@@ -45,8 +41,98 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
       if (error) throw error;
       return data as Notification[];
     },
-    enabled: !!session?.user?.id,
   });
+};
+
+/**
+ * Hook to fetch user's notifications with pagination and filters
+ */
+export function useNotifications(options: UseNotificationsOptions = {}) {
+  const { session } = useSupabaseSession();
+  return useQuery({ ...notificationsQuery(session?.user?.id, options), enabled: !!session?.user?.id });
+}
+
+export const unreadCountQuery = (userId: string | undefined) =>
+  queryOptions<number>({
+    queryKey: ["notifications-unread-count", userId],
+    queryFn: async () => {
+      if (!userId) throw new Error("Not authenticated");
+
+      const { count, error } = await supabase
+        .from("notifications")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("read", false)
+        .eq("deleted", false);
+
+      if (error) throw error;
+      return count || 0;
+    },
+  });
+
+type InsertListener = (notification: Notification) => void;
+
+interface Feed {
+  userId: string;
+  users: number;
+  listeners: Set<InsertListener>;
+  close: () => void;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+let feed: Feed | null = null;
+let generation = 0;
+
+/**
+ * One realtime channel for all notification hooks. Each page mounts its own
+ * layout, so the channel lingers briefly to survive moving between pages.
+ */
+function joinFeed(userId: string) {
+  if (feed && feed.userId !== userId) {
+    feed.close();
+    feed = null;
+  }
+  if (!feed) {
+    const listeners = new Set<InsertListener>();
+    const channel = supabase
+      .channel(`notifications-${++generation}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        (payload) => {
+          queryClient.invalidateQueries({ queryKey: ["notifications-unread-count"] });
+          if (payload.eventType !== "INSERT") {
+            // Changes from other devices show on the next visit.
+            queryClient.invalidateQueries({ queryKey: ["notifications"], refetchType: "none" });
+            return;
+          }
+          queryClient.invalidateQueries({ queryKey: ["notifications"] });
+          listeners.forEach((listener) => listener(payload.new as Notification));
+        },
+      )
+      .subscribe();
+    const created: Feed = {
+      userId,
+      users: 0,
+      listeners,
+      close: () => {
+        clearTimeout(created.timer);
+        supabase.removeChannel(channel);
+      },
+    };
+    feed = created;
+  }
+  const joined = feed;
+  clearTimeout(joined.timer);
+  joined.users++;
+  const leave = () => {
+    if (--joined.users > 0 || feed !== joined) return;
+    joined.timer = setTimeout(() => {
+      joined.close();
+      if (feed === joined) feed = null;
+    }, 5000);
+  };
+  return { listeners: joined.listeners, leave };
 }
 
 /**
@@ -54,68 +140,15 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
  */
 export function useUnreadCount() {
   const { session } = useSupabaseSession();
-  const [count, setCount] = useState(0);
-
-  const { data: initialCount } = useQuery<number>({
-    queryKey: ["notifications-unread-count", session?.user?.id],
-    queryFn: async () => {
-      if (!session?.user?.id) throw new Error("Not authenticated");
-
-      const { count, error } = await supabase
-        .from("notifications")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", session.user.id)
-        .eq("read", false)
-        .eq("deleted", false);
-
-      if (error) throw error;
-      return count || 0;
-    },
-    enabled: !!session?.user?.id,
-  });
+  const userId = session?.user?.id;
+  const { data } = useQuery({ ...unreadCountQuery(userId), enabled: !!userId });
 
   useEffect(() => {
-    if (initialCount !== undefined) {
-      setCount(initialCount);
-    }
-  }, [initialCount]);
+    if (!userId) return;
+    return joinFeed(userId).leave;
+  }, [userId]);
 
-  // Real-time subscription for unread count updates
-  useEffect(() => {
-    if (!session?.user?.id) return;
-
-    const channel = supabase
-      .channel("notifications-changes")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${session.user.id}`,
-        },
-        async (payload) => {
-          // Refetch count when notifications change
-          const { count: newCount, error } = await supabase
-            .from("notifications")
-            .select("*", { count: "exact", head: true })
-            .eq("user_id", session.user.id)
-            .eq("read", false)
-            .eq("deleted", false);
-
-          if (!error && newCount !== null) {
-            setCount(newCount);
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [session?.user?.id]);
-
-  return count;
+  return data ?? 0;
 }
 
 /**
@@ -204,38 +237,15 @@ export function useDeleteNotification() {
  */
 export function useNotificationListener(onNewNotification?: (notification: Notification) => void) {
   const { session } = useSupabaseSession();
-  const queryClient = useQueryClient();
+  const userId = session?.user?.id;
 
   useEffect(() => {
-    if (!session?.user?.id) return;
-
-    const channel = supabase
-      .channel("new-notifications")
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${session.user.id}`,
-        },
-        (payload) => {
-          const notification = payload.new as Notification;
-          
-          // Invalidate queries to refresh data
-          queryClient.invalidateQueries({ queryKey: ["notifications"] });
-          queryClient.invalidateQueries({ queryKey: ["notifications-unread-count"] });
-
-          // Call callback if provided
-          if (onNewNotification) {
-            onNewNotification(notification);
-          }
-        }
-      )
-      .subscribe();
-
+    if (!userId) return;
+    const { listeners, leave } = joinFeed(userId);
+    if (onNewNotification) listeners.add(onNewNotification);
     return () => {
-      supabase.removeChannel(channel);
+      if (onNewNotification) listeners.delete(onNewNotification);
+      leave();
     };
-  }, [session?.user?.id, onNewNotification, queryClient]);
+  }, [userId, onNewNotification]);
 }

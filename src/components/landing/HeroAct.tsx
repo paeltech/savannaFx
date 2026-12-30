@@ -5,7 +5,8 @@ import { useElementSize } from "@/components/brand/use-element-size";
 import scenes from "./hero-scene.json";
 import { BROKERS_PATH } from "./content";
 import { enter, addTrack, easeOut } from "./motion";
-import { clamp01, lerp, reportState, smoothstep, type SceneMode } from "./scroll";
+import { clamp01, HIGH_PRIORITY, lerp, reportState, smoothstep, type SceneMode } from "./scroll";
+import { scrollVar } from "./scroll-vars";
 import { Headline, PrimaryAction, TextAction } from "./ui";
 
 interface Layer {
@@ -35,6 +36,9 @@ interface Scene {
 
 const asset = (file: string) => `/scenes/${file}`;
 
+/** The poster shares bandwidth with the planes, so it loads only when they are slow or fail. */
+const POSTER_DELAY = 1200;
+
 /** Fits the master's ring spacing inside a square of `size`. */
 const HeroContours = ({ layer, size }: { layer: Layer; size: number }) => {
   const outer = 0.8 + 0.3 * (layer.rings - 1);
@@ -61,6 +65,7 @@ export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTML
   const [frameRef, { width: vw, height: vh }] = useElementSize<HTMLDivElement>();
   const stageRef = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
+  const [poster, setPoster] = useState(false);
   const arrived = useRef(false);
 
   const [sw, sh] = scene.stage;
@@ -74,12 +79,21 @@ export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTML
     if (!sized) return;
     let cancelled = false;
     const images = Array.from(stageRef.current.querySelectorAll("img"));
+    const timer = setTimeout(() => setPoster(true), POSTER_DELAY);
     Promise.all(images.map((img) => img.decode())).then(
-      () => !cancelled && setLive(true),
-      () => !cancelled && setLive(false),
+      () => {
+        clearTimeout(timer);
+        if (!cancelled) setLive(true);
+      },
+      () => {
+        if (cancelled) return;
+        setLive(false);
+        setPoster(true);
+      },
     );
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [sized]);
 
@@ -149,17 +163,18 @@ export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTML
       if (held) act.style.top = `${Math.min(0, window.innerHeight - act.offsetHeight)}px`;
     };
     layout();
-    const stop = addTrack(probe, held ? "lead" : "exit", (t, visible) => {
+    const vars = held ? [scrollVar(act, "--t"), scrollVar(act, "--cover"), scrollVar(act, "--leave")] : [];
+    const stop = addTrack(probe, held ? "lead" : "exit", (t, visible, rect) => {
       scroll = t;
       draw();
       if (held) {
-        const start = Math.max(probe.getBoundingClientRect().top + window.scrollY, 1);
+        const start = Math.max(rect.top + window.scrollY, 1);
         const hold = clamp01((start - window.innerHeight) / start);
         const cover = clamp01((t - hold) / Math.max(1 - hold, 0.01));
         const leave = smoothstep(hold * 0.7, hold + (1 - hold) * 0.45, t);
-        act.style.setProperty("--t", t.toFixed(4));
-        act.style.setProperty("--cover", cover.toFixed(4));
-        act.style.setProperty("--leave", leave.toFixed(4));
+        vars[0].set(t);
+        vars[1].set(cover);
+        vars[2].set(leave);
         act.toggleAttribute("data-left", leave > 0.6);
         act.toggleAttribute("data-covered", t >= 1);
       }
@@ -175,7 +190,8 @@ export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTML
       window.removeEventListener("resize", layout);
       act.removeAttribute("data-covered");
       act.removeAttribute("data-left");
-      ["--t", "--cover", "--leave", "top"].forEach((name) => act.style.removeProperty(name));
+      vars.forEach((v) => v.clear());
+      act.style.removeProperty("top");
       reportState(act, false, "");
     };
   }, [actRef, scene, H, motion, sized, live]);
@@ -184,7 +200,7 @@ export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTML
     <div ref={frameRef} className="lp-hero__scene" aria-hidden="true">
       {sized && (
         <div className="lp-hero__frame" style={{ left: (vw - W) / 2, top: (vh - H) * scene.anchorY, width: W, height: H }}>
-          {!live && (
+          {!live && poster && (
             <img
               className="lp-hero__poster"
               src={asset(portrait ? "hero-poster-portrait.webp" : "hero-poster.webp")}
@@ -208,7 +224,7 @@ export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTML
                   <HeroContours layer={l} size={w} />
                 </div>
               ) : (
-                <img key={l.id} className="lp-hero__plane" src={asset(l.src)} alt="" style={style} />
+                <img key={l.id} className="lp-hero__plane" src={asset(l.src)} alt="" style={style} {...HIGH_PRIORITY} />
               );
             })}
           </div>

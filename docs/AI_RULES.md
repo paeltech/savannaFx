@@ -2,7 +2,7 @@
 
 - You are building a React application.
 - Use TypeScript.
-- Use React Router. KEEP the routes in src/App.tsx
+- Use React Router. KEEP the routes in src/route-table.ts
 - Always put source code in the src folder.
 - Put pages into src/pages/
 - Put components into src/components/

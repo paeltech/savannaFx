@@ -14,18 +14,12 @@ import { pluralize } from "@/utils/dashboard";
 import { pressable } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import supabase from "@/integrations/supabase/client";
+import { sentimentVotesQuery, type SentimentVoteRow } from "@/hooks/use-member-data";
+import { queryClient } from "@/lib/query-client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 
 type SentimentType = "bullish" | "bearish" | "neutral";
 type CurrencyPair = "EUR/USD" | "GBP/USD" | "USD/JPY" | "AUD/USD" | "USD/CAD" | "EUR/GBP" | "XAU/USD";
-
-interface SentimentVote {
-  id: string;
-  currency_pair: CurrencyPair;
-  sentiment: SentimentType;
-  user_id: string;
-  created_at: string;
-}
 
 interface PairStats {
   pair: CurrencyPair;
@@ -56,9 +50,34 @@ const OPTIONS: Record<SentimentType, { label: string; icon: LucideIcon; tone: To
 
 const percent = (value: number) => `${Math.round(value)}%`;
 
+const buildStats = (votes: SentimentVoteRow[], userId: string | undefined): PairStats[] =>
+  CURRENCY_PAIRS.map((pair) => {
+    const pairVotes = votes?.filter((v) => v.currency_pair === pair) || [];
+    const bullishCount = pairVotes.filter((v) => v.sentiment === "bullish").length;
+    const bearishCount = pairVotes.filter((v) => v.sentiment === "bearish").length;
+    const neutralCount = pairVotes.filter((v) => v.sentiment === "neutral").length;
+    const total = bullishCount + bearishCount + neutralCount;
+
+    const userVoteData = userId
+      ? (pairVotes.find((v) => v.user_id === userId)?.sentiment as SentimentType) || null
+      : null;
+
+    return {
+      pair,
+      bullish: bullishCount,
+      bearish: bearishCount,
+      neutral: neutralCount,
+      total,
+      userVote: userVoteData,
+    };
+  });
+
 const Sentiment: React.FC = () => {
   const { session } = useSupabaseSession();
-  const [allPairStats, setAllPairStats] = useState<PairStats[]>([]);
+  const [allPairStats, setAllPairStats] = useState<PairStats[]>(() => {
+    const cached = queryClient.getQueryData(sentimentVotesQuery.queryKey);
+    return cached ? buildStats(cached, session?.user?.id) : [];
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [isPolling, setIsPolling] = useState(false);
   const [tableError, setTableError] = useState(false);
@@ -67,11 +86,15 @@ const Sentiment: React.FC = () => {
   const [loadFailed, setLoadFailed] = useState(false);
 
   // Fetch all sentiment data
-  const fetchAllSentimentData = async () => {
+  const fetchAllSentimentData = async (force = true) => {
     try {
-      const { data: votes, error } = await supabase
-        .from("sentiment_votes")
-        .select("*");
+      let votes: SentimentVoteRow[] = [];
+      let error: { message?: string } | null = null;
+      try {
+        votes = await queryClient.fetchQuery(force ? { ...sentimentVotesQuery, staleTime: 0 } : sentimentVotesQuery);
+      } catch (e) {
+        error = e as { message?: string };
+      }
 
       if (error) {
         if (error.message?.includes("relation") && error.message?.includes("does not exist")) {
@@ -85,29 +108,7 @@ const Sentiment: React.FC = () => {
 
       setTableError(false);
 
-      // Calculate stats for each pair
-      const stats: PairStats[] = CURRENCY_PAIRS.map((pair) => {
-        const pairVotes = votes?.filter((v) => v.currency_pair === pair) || [];
-        const bullishCount = pairVotes.filter((v) => v.sentiment === "bullish").length;
-        const bearishCount = pairVotes.filter((v) => v.sentiment === "bearish").length;
-        const neutralCount = pairVotes.filter((v) => v.sentiment === "neutral").length;
-        const total = bullishCount + bearishCount + neutralCount;
-
-        const userVoteData = session?.user?.id
-          ? pairVotes.find((v) => v.user_id === session.user.id)?.sentiment || null
-          : null;
-
-        return {
-          pair,
-          bullish: bullishCount,
-          bearish: bearishCount,
-          neutral: neutralCount,
-          total,
-          userVote: userVoteData,
-        };
-      });
-
-      setAllPairStats(stats);
+      setAllPairStats(buildStats(votes, session?.user?.id));
       setLoadFailed(false);
     } catch (error: any) {
       setLoadFailed(true);
@@ -118,12 +119,13 @@ const Sentiment: React.FC = () => {
 
   // Initial load
   useEffect(() => {
-    fetchAllSentimentData();
+    fetchAllSentimentData(false);
   }, [session?.user?.id]);
 
   // Polling mechanism - refresh every 10 seconds
   useEffect(() => {
     const interval = setInterval(() => {
+      if (document.hidden) return;
       setIsPolling(true);
       fetchAllSentimentData().finally(() => {
         setIsPolling(false);

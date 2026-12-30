@@ -26,6 +26,7 @@ const EventCard: React.FC<{ event: MemberEvent }> = ({ event }) => {
             src={event.cover_image_url}
             alt=""
             loading="lazy"
+            decoding="async"
             onError={() => setCoverFailed(true)}
             className="h-full w-full object-cover transition-transform duration-slow group-hover:scale-[1.03]"
           />

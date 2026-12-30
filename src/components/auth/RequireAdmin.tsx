@@ -3,7 +3,7 @@
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useSupabaseSession } from "./SupabaseSessionProvider";
-import supabase from "@/integrations/supabase/client";
+import { useAdmin } from "@/hooks/use-admin";
 import { ShieldAlert } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -11,54 +11,7 @@ const RequireAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   const { session, loading } = useSupabaseSession();
   const location = useLocation();
   const isMobile = useIsMobile();
-  const [isAdmin, setIsAdmin] = React.useState<boolean | null>(null);
-  const [checking, setChecking] = React.useState(true);
-
-  React.useEffect(() => {
-    const checkAdminStatus = async () => {
-      if (loading) return;
-
-      if (!session) {
-        setIsAdmin(false);
-        setChecking(false);
-        return;
-      }
-
-      try {
-        // First, try to get the user's role
-        const { data, error } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", session.user.id)
-          .maybeSingle();
-
-        if (error) {
-          console.error("Error checking admin status:", error);
-          console.error("User ID:", session.user.id);
-          setIsAdmin(false);
-        } else {
-          // Check if user has admin role
-          const hasAdminRole = data?.role === "admin";
-          // Only log in development to reduce console spam
-          if (process.env.NODE_ENV === 'development') {
-            console.log("Admin check result:", { 
-              userId: session.user.id, 
-              role: data?.role, 
-              isAdmin: hasAdminRole 
-            });
-          }
-          setIsAdmin(hasAdminRole);
-        }
-      } catch (error) {
-        console.error("Error checking admin status:", error);
-        setIsAdmin(false);
-      } finally {
-        setChecking(false);
-      }
-    };
-
-    checkAdminStatus();
-  }, [session, loading]);
+  const { isAdmin, loading: checking } = useAdmin();
 
   if (loading || checking) {
     return (

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { eventQuery, type MemberEventDetail } from "@/hooks/use-member-data";
 import { format } from "date-fns";
 import { Calendar, CalendarX, CheckCircle2, Clock, Loader2, MapPin, Star, Users } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
@@ -17,33 +18,7 @@ import { useAdmin } from "@/hooks/use-admin";
 import { adminLinks } from "@/utils/admin";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 
-interface Event {
-  id: string;
-  title: string;
-  organizer: string;
-  description: string;
-  category: string;
-  type: "Physical" | "Virtual" | "Hybrid";
-  price_type: "Free" | "Paid";
-  price: number;
-  location: string | null;
-  capacity: number;
-  cover_image_url: string | null;
-  start_date: string | null;
-  end_date: string | null;
-  registration_start_date: string | null;
-  registration_end_date: string | null;
-  status: string;
-  is_featured: boolean;
-  created_at: string;
-  updated_at: string;
-  registration_count?: number;
-  user_registration?: {
-    id: string;
-    registration_status: string;
-    payment_status: string | null;
-  } | null;
-}
+type Event = MemberEventDetail;
 
 const EventDetails: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
@@ -53,53 +28,7 @@ const EventDetails: React.FC = () => {
   const [isRegistering, setIsRegistering] = useState(false);
 
   const { isAdmin } = useAdmin();
-  const { data: event, isLoading, error, refetch } = useQuery<Event>({
-    queryKey: ["event", eventId],
-    queryFn: async () => {
-      if (!eventId) throw new Error("Event ID is required");
-
-      // Fetch event details
-      const { data: eventData, error: eventError } = await supabase
-        .from("events")
-        .select("*")
-        .eq("id", eventId)
-        .eq("status", "published")
-        .maybeSingle();
-
-      // 22P02: the id in the link is not a UUID.
-      if (eventError?.code === "22P02") return null;
-      if (eventError) throw eventError;
-      if (!eventData) return null;
-
-      // Get registration count
-      const { count } = await supabase
-        .from("event_registrations")
-        .select("*", { count: "exact", head: true })
-        .eq("event_id", eventId)
-        .in("registration_status", ["pending", "confirmed"]);
-
-      // Get user's registration if logged in
-      let userRegistration = null;
-      if (session?.user?.id) {
-        const { data: regData } = await supabase
-          .from("event_registrations")
-          .select("id, registration_status, payment_status")
-          .eq("event_id", eventId)
-          .eq("user_id", session.user.id)
-          .maybeSingle();
-
-        userRegistration = regData;
-      }
-
-      return {
-        ...eventData,
-        registration_count: count || 0,
-        user_registration: userRegistration,
-      };
-    },
-    enabled: !!eventId,
-    retry: 1,
-  });
+  const { data: event, isLoading, error, refetch } = useQuery({ ...eventQuery(eventId, session?.user?.id), enabled: !!eventId });
 
   const registrationMutation = useMutation({
     mutationFn: async () => {
@@ -239,7 +168,7 @@ const EventDetails: React.FC = () => {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           {event.cover_image_url ? (
-            <img src={event.cover_image_url} alt={event.title} className="h-56 w-full rounded-xl object-cover md:h-80" />
+            <img src={event.cover_image_url} alt={event.title} decoding="async" className="h-56 w-full rounded-xl object-cover md:h-80" />
           ) : (
             <PatternCover className="h-32 rounded-xl md:h-44" />
           )}

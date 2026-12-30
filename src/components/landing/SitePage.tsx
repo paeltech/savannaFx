@@ -6,9 +6,8 @@ import PageFooter from "@/components/PageFooter";
 import type { PageMeta } from "./content";
 import { HeroScene } from "./HeroAct";
 import { enter, SceneContext, useScene, useScrollCraft } from "./motion";
-import { jumpTo, useSceneMode, type SceneMode } from "./scroll";
+import { HIGH_PRIORITY, jumpTo, useSceneMode, type SceneMode } from "./scroll";
 import { Headline } from "./ui";
-import "./landing.css";
 
 const META_TAGS = ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'];
 const TITLE_TAGS = ['meta[property="og:title"]', 'meta[name="twitter:title"]'];
@@ -102,7 +101,7 @@ export const PageHero = ({
         <HeroScene key={String(mode.portrait)} actRef={ref} portrait={mode.portrait} motion={mode.motion} />
       ) : (
         <div className="lp-pagehero__backdrop" aria-hidden="true">
-          {image && <img className="lp-pagehero__image" src={image} alt="" />}
+          {image && <img className="lp-pagehero__image" src={image} alt="" {...HIGH_PRIORITY} />}
           <ShieldContour
             className="lp-pagehero__rings"
             centerX={aside ? 0.6 : 0.62}
@@ -113,7 +112,7 @@ export const PageHero = ({
             opacityRange={[0.75, 0.15]}
             reveal={mode.motion}
           />
-          {image && <img className="lp-pagehero__mist" src="/scenes/hero-mist.webp" alt="" />}
+          {image && <img className="lp-pagehero__mist" src="/scenes/hero-mist-800.webp" alt="" decoding="async" />}
         </div>
       )}
       <div className="lp-wrap lp-pagehero__grid">

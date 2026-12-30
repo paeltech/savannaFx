@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { CalendarClock, CalendarDays, MapPin, Plus, Star } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
+import { ACTIVE_REGISTRATIONS, EVENT_WITH_COUNT, withRegistrationCount } from "@/hooks/use-member-data";
 import { showSuccess, showError } from "@/utils/toast";
 import { createNotificationForUsers, formatEventNotification } from "@/utils/notifications";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
@@ -35,7 +37,7 @@ const EventCover = ({ event, large = false }: { event: Event; large?: boolean })
   return (
     <div className={large ? "relative h-56 overflow-hidden md:h-72" : "relative h-28 overflow-hidden"}>
       {event.cover_image_url && !failed ? (
-        <img src={event.cover_image_url} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+        <img src={event.cover_image_url} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-full w-full object-cover" />
       ) : (
         <PatternCover seed={seed} variant={event.is_featured ? "copper" : seed % 3 === 0 ? "crest" : "contour"} className="h-full" />
       )}
@@ -97,6 +99,33 @@ const CATEGORIES = ["Networking", "Workshop", "Webinar", "Conference", "Seminar"
 const TYPES = ["Physical", "Virtual", "Hybrid"];
 const STATUSES = ["draft", "published", "cancelled", "completed"];
 
+const adminEventsQuery = (statusFilter: string) =>
+  queryOptions<Event[]>({
+    queryKey: ["admin-events", statusFilter],
+    queryFn: async () => {
+      let query = supabase
+        .from("events")
+        .select(EVENT_WITH_COUNT)
+        .in("event_registrations.registration_status", ACTIVE_REGISTRATIONS)
+        .order("created_at", { ascending: false });
+
+      if (statusFilter !== "all") {
+        query = query.eq("status", statusFilter);
+      }
+
+      const { data: eventsData, error } = await query;
+
+      if (error) throw error;
+
+      return (eventsData || []).map((row) => withRegistrationCount<Event>(row));
+    },
+  });
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminEventsQuery("all"));
+};
+
 const AdminEvents: React.FC = () => {
   const { session } = useSupabaseSession();
   const { eventId } = useParams<{ eventId: string }>();
@@ -133,41 +162,7 @@ const AdminEvents: React.FC = () => {
     },
   });
 
-  const { data: events, isLoading, isError, refetch } = useQuery<Event[]>({
-    queryKey: ["admin-events", eventId ? "all" : statusFilter],
-    queryFn: async () => {
-      let query = supabase
-        .from("events")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (statusFilter !== "all" && !eventId) {
-        query = query.eq("status", statusFilter);
-      }
-
-      const { data: eventsData, error } = await query;
-
-      if (error) throw error;
-
-      // Get registration counts
-      const eventsWithCounts = await Promise.all(
-        (eventsData || []).map(async (event) => {
-          const { count } = await supabase
-            .from("event_registrations")
-            .select("*", { count: "exact", head: true })
-            .eq("event_id", event.id)
-            .in("registration_status", ["pending", "confirmed"]);
-
-          return {
-            ...event,
-            registration_count: count || 0,
-          };
-        })
-      );
-
-      return eventsWithCounts;
-    },
-  });
+  const { data: events, isLoading, isError, refetch } = useQuery(adminEventsQuery(eventId ? "all" : statusFilter));
 
   const uploadImage = async (file: File): Promise<string | null> => {
     try {
@@ -179,7 +174,8 @@ const AdminEvents: React.FC = () => {
       const { error: uploadError } = await supabase.storage
         .from("event-covers")
         .upload(filePath, file, {
-          cacheControl: '3600',
+          // Each upload has a unique name, so it can be cached for a year.
+          cacheControl: '31536000',
           upsert: false
         });
 

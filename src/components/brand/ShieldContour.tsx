@@ -1,5 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import type { ThemeName } from "@shared/constants/colors";
 import { SHIELD_OUTLINE } from "@shared/brand/paths";
 import {
@@ -11,7 +10,8 @@ import {
   type ContourOptions,
   type ContourRing,
 } from "@shared/brand/patterns";
-import { seconds, tween } from "@/lib/animations";
+import { Durations } from "@shared/constants/motion";
+import { playEntrance, prefersReducedMotion } from "@/lib/entrance";
 import { cn } from "@/lib/utils";
 import { useElementSize } from "./use-element-size";
 
@@ -31,6 +31,11 @@ export interface ShieldContourProps extends Partial<ContourOptions> {
   renderRing?: (ring: ContourRing, defaults: { d: string; stroke: string; strokeWidth: number }) => ReactNode;
   className?: string;
 }
+
+const DRAW = [
+  { strokeDasharray: "0 1", opacity: 0 },
+  { strokeDasharray: "1 1", opacity: 1 },
+];
 
 /**
  * Nested shield contours that fill their container. Position it with
@@ -57,7 +62,7 @@ const ShieldContour = ({
   className,
 }: ShieldContourProps) => {
   const [ref, size] = useElementSize<HTMLDivElement>();
-  const reduceMotion = useReducedMotion();
+  const [reduceMotion] = useState(() => reveal && prefersReducedMotion());
   const w = width ?? size.width;
   const h = height ?? size.height;
   const [innerOpacity, outerOpacity] = opacityRange ?? [0.22, 0.74];
@@ -83,6 +88,18 @@ const ShieldContour = ({
   const displacement = displace ?? (turbulence > 0 ? createTurbulence(turbulence, phase) : undefined);
   const [revealed, setRevealed] = useState(false);
   const animate = reveal && !reduceMotion && !revealed;
+  const drawn = contour.length > 0;
+
+  useLayoutEffect(() => {
+    if (!animate || !drawn || !ref.current) return;
+    const animations = Array.from(ref.current.querySelectorAll("path[pathLength]"), (path, i) =>
+      playEntrance(path, DRAW, "slower", i * (Durations.instant / 2)),
+    );
+    const last = animations[animations.length - 1];
+    if (last) last.onfinish = () => setRevealed(true);
+    else setRevealed(true);
+    return () => animations.forEach((a) => a?.cancel());
+  }, [animate, drawn, ref]);
 
   return (
     <div ref={ref} aria-hidden="true" className={cn("pointer-events-none h-full w-full overflow-hidden", className)}>
@@ -105,17 +122,7 @@ const ShieldContour = ({
             };
             return (
               <g key={ring.index} transform={displacement ? undefined : ring.transform} data-ring={ring.index}>
-                {animate ? (
-                  <motion.path
-                    {...common}
-                    initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ ...tween("slower"), delay: ring.index * (seconds("instant") / 2) }}
-                    onAnimationComplete={ring.index === contour.length - 1 ? () => setRevealed(true) : undefined}
-                  />
-                ) : (
-                  <path {...common} />
-                )}
+                <path {...common} pathLength={animate ? 1 : undefined} />
               </g>
             );
           })}

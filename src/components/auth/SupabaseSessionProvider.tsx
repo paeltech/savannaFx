@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { Session } from "@supabase/supabase-js";
+import type { AuthChangeEvent, Session, SupabaseClient } from "@supabase/supabase-js";
 import { useNavigate, useLocation } from "react-router-dom";
-import supabase from "@/integrations/supabase/client";
+import { AUTH_STORAGE_KEY, loadClient, loadedClient, mayHaveSession, onAuthChange, whenClientLoads } from "@/lib/auth-client";
 
 type SessionContextValue = {
   session: Session | null;
@@ -17,21 +17,16 @@ const SessionContext = React.createContext<SessionContextValue>({
 
 const SupabaseSessionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = React.useState<Session | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  // With nothing stored and no auth link, the visitor is known to be signed out.
+  const [loading, setLoading] = React.useState(() => !!loadedClient() || mayHaveSession());
   const navigate = useNavigate();
   const location = useLocation();
 
   React.useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-      // If already signed in and on landing page, redirect to dashboard
-      if (data.session && location.pathname === "/") {
-        navigate("/dashboard", { replace: true });
-      }
-    });
+    let active = true;
+    let stop: (() => void) | undefined;
 
-    const { data } = supabase.auth.onAuthStateChange((event, currentSession) => {
+    const handle = (event: AuthChangeEvent, currentSession: Session | null) => {
       setSession(currentSession || null);
       if (event === "SIGNED_IN") {
         // Check if there's a redirect path stored
@@ -52,18 +47,46 @@ const SupabaseSessionProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         // Redirect to landing page when signed out
         navigate("/", { replace: true });
       }
-    });
+    };
+
+    const connect = (supabase: SupabaseClient) => {
+      if (!active || stop) return;
+      stop = onAuthChange(handle);
+      supabase.auth.getSession().then(({ data }) => {
+        setSession(data.session);
+        setLoading(false);
+        // If already signed in and on landing page, redirect to dashboard
+        if (data.session && location.pathname === "/") {
+          navigate("/dashboard", { replace: true });
+        }
+      });
+    };
+
+    let cancel = () => {};
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === AUTH_STORAGE_KEY && e.newValue) loadClient().catch(() => {});
+    };
+    const ready = loadedClient();
+    if (ready) connect(ready);
+    else {
+      // Signed-out visitors on public pages connect once a page needs the
+      // client or another tab signs in.
+      cancel = whenClientLoads(connect);
+      window.addEventListener("storage", onStorage);
+      if (mayHaveSession()) loadClient().catch(() => setLoading(false));
+    }
 
     return () => {
-      data.subscription.unsubscribe();
+      active = false;
+      cancel();
+      window.removeEventListener("storage", onStorage);
+      stop?.();
     };
   }, [navigate, location.pathname]);
 
-  return (
-    <SessionContext.Provider value={{ session, loading }}>
-      {children}
-    </SessionContext.Provider>
-  );
+  const value = React.useMemo(() => ({ session, loading }), [session, loading]);
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 };
 
 export const useSupabaseSession = () => {

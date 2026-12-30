@@ -3,8 +3,9 @@ import * as React from "react";
 const MOBILE_BREAKPOINT = 768;
 
 export function useIsMobile() {
+  // Known on the first render: route guards may redirect straight away.
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(
-    undefined,
+    () => window.innerWidth < MOBILE_BREAKPOINT,
   );
 
   React.useEffect(() => {

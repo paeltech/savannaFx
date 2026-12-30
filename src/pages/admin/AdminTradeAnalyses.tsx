@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -67,6 +68,24 @@ const TRADING_PAIRS = [
 
 const BACK = { to: "/admin/trade-analyses", label: "All analyses" };
 
+const adminTradeAnalysesQuery = queryOptions<TradeAnalysis[]>({
+  queryKey: ["admin-trade-analyses"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("trade_analyses")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+  },
+});
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminTradeAnalysesQuery);
+};
+
 const AdminTradeAnalyses: React.FC = () => {
   const { analysisId } = useParams<{ analysisId: string }>();
   const navigate = useNavigate();
@@ -104,7 +123,8 @@ const AdminTradeAnalyses: React.FC = () => {
       const { error: uploadError, data } = await supabase.storage
         .from('trade-analysis-charts')
         .upload(filePath, file, {
-          cacheControl: '3600',
+          // Each upload has a unique name, so it can be cached for a year.
+          cacheControl: '31536000',
           upsert: false
         });
 
@@ -158,18 +178,7 @@ const AdminTradeAnalyses: React.FC = () => {
     form.setValue('chart_image_url', null);
   };
 
-  const { data: analyses, isLoading, isError, refetch } = useQuery<TradeAnalysis[]>({
-    queryKey: ["admin-trade-analyses"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("trade_analyses")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    },
-  });
+  const { data: analyses, isLoading, isError, refetch } = useQuery(adminTradeAnalysesQuery);
 
   const createMutation = useMutation({
     mutationFn: async (values: TradeAnalysisFormValues) => {
@@ -372,7 +381,7 @@ const AdminTradeAnalyses: React.FC = () => {
                   <div className="flex items-center gap-4">
                     <div className="hidden h-12 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-background sm:flex">
                       {analysis.chart_image_url ? (
-                        <img src={analysis.chart_image_url} alt="Chart" loading="lazy" className="h-full w-full object-cover" />
+                        <img src={analysis.chart_image_url} alt="Chart" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                       ) : (
                         <ImageOff aria-label="No chart" className="h-4 w-4 text-foreground-subtle" />
                       )}

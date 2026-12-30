@@ -1,0 +1,14 @@
+# Build output has a content hash in its name, so it never changes.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Changed scene art gets a new filename.
+/scenes/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+# Brand files carry a version in their names.
+/brand/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/sw.js
+  Cache-Control: no-cache

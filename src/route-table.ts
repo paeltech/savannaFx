@@ -1,0 +1,60 @@
+/*
+ * Every route and the module that renders it. vite.config.ts reads this table
+ * too, so the HTML can start fetching the current page's code early.
+ * Keep the catch-all "*" last.
+ */
+
+/** site: public pages. auth: sign-in pages. member, admin: guarded dashboard pages. */
+export type RouteKind = "site" | "auth" | "member" | "admin";
+
+export const ROUTE_TABLE: [path: string, module: string, kind: RouteKind][] = [
+  ["/", "src/pages/Index.tsx", "site"],
+  ["/login", "src/pages/Login.tsx", "auth"],
+  ["/signup", "src/components/auth-layout/SignupPage.tsx", "auth"],
+  ["/forgot-password", "src/pages/ForgotPassword.tsx", "auth"],
+  ["/reset-password", "src/pages/ResetPassword.tsx", "auth"],
+  ["/privacy", "src/pages/Privacy.tsx", "site"],
+  ["/about", "src/pages/About.tsx", "site"],
+  ["/brokers", "src/pages/Brokers.tsx", "site"],
+  ["/courses", "src/pages/Offering.tsx", "site"],
+  ["/analysis", "src/pages/Offering.tsx", "site"],
+  ["/signals", "src/pages/Offering.tsx", "site"],
+  ["/risk-tools", "src/pages/Offering.tsx", "site"],
+  ["/mentorship", "src/pages/Offering.tsx", "site"],
+  ["/events", "src/pages/Offering.tsx", "site"],
+  ["/dashboard", "src/components/auth/DashboardOrRedirectAdmin.tsx", "member"],
+  ["/dashboard/trade-with-savanna", "src/pages/TradeWithSavanna.tsx", "member"],
+  ["/dashboard/signals", "src/pages/Signals.tsx", "member"],
+  ["/dashboard/signals/:signalId", "src/pages/Signals.tsx", "member"],
+  ["/dashboard/course", "src/pages/Course.tsx", "member"],
+  ["/dashboard/one-on-one", "src/pages/OneOnOne.tsx", "member"],
+  ["/dashboard/events", "src/pages/Events.tsx", "member"],
+  ["/dashboard/events/:eventId", "src/pages/EventDetails.tsx", "member"],
+  ["/dashboard/sentiment", "src/pages/Sentiment.tsx", "member"],
+  ["/dashboard/enquiry", "src/pages/Enquiry.tsx", "member"],
+  ["/dashboard/lot-size", "src/pages/LotSize.tsx", "member"],
+  ["/dashboard/collaborations", "src/pages/Collaborations.tsx", "member"],
+  ["/dashboard/trade-analysis", "src/pages/TradeAnalysis.tsx", "member"],
+  ["/dashboard/trade-analysis/:analysisId", "src/pages/TradeAnalysis.tsx", "member"],
+  ["/dashboard/tips", "src/pages/Tips.tsx", "member"],
+  ["/dashboard/notifications", "src/pages/Notifications.tsx", "member"],
+  ["/dashboard/notification-preferences", "src/pages/NotificationPreferences.tsx", "member"],
+  ["/dashboard/delete-account", "src/pages/DeleteAccount.tsx", "member"],
+  ["/dashboard/:section", "src/pages/DashboardFeature.tsx", "member"],
+  ["/admin", "src/pages/AdminDashboard.tsx", "admin"],
+  ["/admin/enquiries", "src/pages/admin/AdminEnquiries.tsx", "admin"],
+  ["/admin/collaborations", "src/pages/admin/AdminCollaborations.tsx", "admin"],
+  ["/admin/trade-analyses", "src/pages/admin/AdminTradeAnalyses.tsx", "admin"],
+  ["/admin/trade-analyses/:analysisId", "src/pages/admin/AdminTradeAnalyses.tsx", "admin"],
+  ["/admin/purchases", "src/pages/admin/AdminPurchases.tsx", "admin"],
+  ["/admin/sentiment", "src/pages/admin/AdminSentiment.tsx", "admin"],
+  ["/admin/users", "src/pages/admin/AdminUsers.tsx", "admin"],
+  ["/admin/activity", "src/pages/admin/AdminActivity.tsx", "admin"],
+  ["/admin/events", "src/pages/admin/AdminEvents.tsx", "admin"],
+  ["/admin/events/:eventId", "src/pages/admin/AdminEvents.tsx", "admin"],
+  ["/admin/signals", "src/pages/admin/AdminSignals.tsx", "admin"],
+  ["/admin/signals/:signalId", "src/pages/admin/AdminSignals.tsx", "admin"],
+  ["/admin/tips", "src/pages/admin/AdminTips.tsx", "admin"],
+  ["/debug-admin", "src/pages/DebugAdmin.tsx", "member"],
+  ["*", "src/pages/NotFound.tsx", "site"],
+];

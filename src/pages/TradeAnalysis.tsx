@@ -21,7 +21,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { showSuccess, showError } from "@/utils/toast";
 import { analysisHref, analysisTitle, formatDate, formatPair, stretchedLink } from "@/utils/dashboard";
 import { useAdmin } from "@/hooks/use-admin";
-import { useAnalysis, useLatestAnalyses, type AnalysisPreview } from "@/hooks/use-member-data";
+import { purchasesQuery, useAnalysis, useLatestAnalyses, type AnalysisPreview } from "@/hooks/use-member-data";
+import { queryClient } from "@/lib/query-client";
 import supabase from "@/integrations/supabase/client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { cn } from "@/lib/utils";
@@ -85,10 +86,12 @@ const TradeAnalysis: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(isValid(linkedDate) ? linkedDate : undefined);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const latest = useLatestAnalyses(limit, selectedPair || undefined);
-  const [purchasesLoaded, setPurchasesLoaded] = useState(false);
+  const purchasesSource = purchasesQuery(session?.user?.id);
+  const [cachedPurchases] = useState(() => queryClient.getQueryData(purchasesSource.queryKey) as Purchase[] | undefined);
+  const [purchasesLoaded, setPurchasesLoaded] = useState(!!cachedPurchases);
   const [purchasesFailed, setPurchasesFailed] = useState(false);
   const [availableAnalyses, setAvailableAnalyses] = useState<TradeAnalysis[]>([]);
-  const [purchasedAnalyses, setPurchasedAnalyses] = useState<Purchase[]>([]);
+  const [purchasedAnalyses, setPurchasedAnalyses] = useState<Purchase[]>(cachedPurchases ?? []);
   const [isLoading, setIsLoading] = useState(false);
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [activeTab, setActiveTab] = useState<"purchase" | "my-analyses">("purchase");
@@ -126,21 +129,19 @@ const TradeAnalysis: React.FC = () => {
   };
 
   // Fetch user's purchased analyses
-  const fetchPurchasedAnalyses = async () => {
+  const fetchPurchasedAnalyses = async (force = true) => {
     if (!session?.user?.id) return;
 
-    setIsLoading(true);
+    if (force || !cachedPurchases) setIsLoading(true);
     setPurchasesFailed(false);
     try {
-      const { data, error } = await supabase
-        .from("trade_analysis_purchases")
-        .select(`
-          *,
-          trade_analysis:trade_analyses(*)
-        `)
-        .eq("user_id", session.user.id)
-        .eq("payment_status", "completed")
-        .order("purchased_at", { ascending: false });
+      let data: Purchase[] | null = null;
+      let error: { message?: string } | null = null;
+      try {
+        data = await queryClient.fetchQuery(force ? { ...purchasesSource, staleTime: 0 } : purchasesSource);
+      } catch (e) {
+        error = e as { message?: string };
+      }
 
       if (error) {
         if (error.message?.includes("relation") && error.message?.includes("does not exist")) {
@@ -193,14 +194,14 @@ const TradeAnalysis: React.FC = () => {
   };
 
   // Handle purchase
-  const handlePurchase = async (analysis: TradeAnalysis) => {
+  const handlePurchase = async (analysis: TradeAnalysis, checked?: Promise<boolean>) => {
     if (!session?.user?.id) {
       showError("Please sign in to purchase analyses");
       return;
     }
 
     // Check if already purchased
-    const alreadyPurchased = await checkPurchaseStatus(analysis.id);
+    const alreadyPurchased = await (checked ?? checkPurchaseStatus(analysis.id));
     if (alreadyPurchased) {
       showError("You have already purchased this analysis");
       setSelectedAnalysis(analysis);
@@ -262,7 +263,7 @@ const TradeAnalysis: React.FC = () => {
   // Fetch purchased analyses on mount and when session changes
   useEffect(() => {
     if (session?.user?.id) {
-      fetchPurchasedAnalyses();
+      fetchPurchasedAnalyses(false);
     }
   }, [session?.user?.id]);
 
@@ -335,12 +336,13 @@ const TradeAnalysis: React.FC = () => {
 
   // The purchase flow needs the full record, so load it with the same lookup used by the filters.
   const purchaseFromPreview = async (preview: AnalysisPreview) => {
+    const checked = checkPurchaseStatus(preview.id);
     const { data, error } = await supabase.from("trade_analyses").select("*").eq("id", preview.id).single();
     if (error || !data) {
       showError("We couldn't open this analysis. Please try again.");
       return;
     }
-    await handlePurchase(data as TradeAnalysis);
+    await handlePurchase(data as TradeAnalysis, checked);
   };
 
   if (analysisId) {

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { courseDuration, courses } from "@/components/course/courses";
-import { OFFERINGS, offering, type OfferingId } from "@/components/landing/content";
+import { OFFERINGS } from "@/components/landing/content";
 import { PageHero, SitePage } from "@/components/landing/SitePage";
 import { PRODUCT_SCREENS } from "@/components/landing/product-screens";
 import { ProductSlot, RiskSection } from "@/components/landing/sections";
@@ -10,8 +10,9 @@ import { enter } from "@/components/landing/motion";
 import { Headline, MemberLink, PrimaryAction, TextAction } from "@/components/landing/ui";
 
 /** Public page for one product. Its action carries the visitor through signup to that product. */
-const OfferingPage = ({ id }: { id: OfferingId }) => {
-  const o = offering(id);
+// `path` is the route this page is mounted on.
+const OfferingPage = ({ path }: { path?: string }) => {
+  const o = OFFERINGS.find((item) => item.page === path)!;
   const { session } = useSupabaseSession();
   const isTools = o.id === "tools";
 
@@ -40,7 +41,7 @@ const OfferingPage = ({ id }: { id: OfferingId }) => {
           aside={
             o.id !== "tools" && (
               <div className="lp-preview">
-                <ProductSlot id={o.id} eager />
+                <ProductSlot id={o.id} eager priority />
               </div>
             )
           }
@@ -109,7 +110,7 @@ const OfferingPage = ({ id }: { id: OfferingId }) => {
                   <Link to={other.page}>
                     <span className="lp-panel__name">{other.name}</span>
                     <span className="lp-more__title">{other.headline}</span>
-                    {screen && <img className="lp-more__peek" src={screen.wide.src} width={240} height={150} alt="" loading="lazy" />}
+                    {screen && <img className="lp-more__peek" src={screen.thumb ?? screen.wide.src} width={240} height={150} alt="" loading="lazy" decoding="async" />}
                     <ArrowRight aria-hidden="true" size={20} />
                   </Link>
                 </li>

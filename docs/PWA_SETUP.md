@@ -109,7 +109,8 @@ Use Chrome DevTools to verify your PWA:
 - **Fonts**: Self-hosted `woff2` files are precached on install
 - **Images**: Cached for 30 days in `images-cache-v2`. The landing page's WebP scenes are cached on first view. Site icons are excluded from this cache, and `public/sw-cleanup.js` deletes the retired `images-cache` when a new service worker activates.
 - **Supabase API**: Network-first (5-minute cache)
-- **Static assets**: Precached on install
+- **Static assets**: Precached on install. On a first visit `src/lib/service-worker.ts` waits a few seconds after load before registering, so precaching does not slow the first page.
+- **HTTP caching**: `public/_headers` caches hashed build output in `/assets/` for a year and `/scenes/` and `/brand/` for a week.
 
 ### ✅ Auto-Update
 - New versions downloaded in background

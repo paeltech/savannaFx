@@ -1,11 +1,13 @@
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryClient as cache } from "@/lib/query-client";
 import { Eye, ShieldCheck, UserCheck, UserRound, UsersRound } from "lucide-react";
 import supabase from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
 import { ArrowLink, SearchField, Tag, type Tone } from "@/components/dashboard/ui";
 import { AdminDialog, AdminPage, AdminSelect, CellStack, DataTable, DetailList, FilterTabs, Initials, ListState, RowAction, RowLink, StatStrip, Toolbar } from "@/components/admin/ui";
 import { UserTimeline } from "@/components/admin/activity";
+import { prefetchProfiles, type Person } from "@/hooks/use-admin-data";
 import { useLinkedRecord } from "@/hooks/use-linked-record";
 import { adminLinks, shortId, toOptions, withAll } from "@/utils/admin";
 import { formatDate, pluralize } from "@/utils/dashboard";
@@ -28,23 +30,18 @@ interface UserWithRole {
   phone_number?: string | null;
 }
 
-const AdminUsers: React.FC = () => {
-  const [roleFilter, setRoleFilter] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [viewed, setViewed] = useState<UserWithRole | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const queryClient = useQueryClient();
-
-  const { data: users, isLoading, isError, refetch } = useQuery<UserWithRole[]>({
+const adminAllUsersQuery = (roleFilter: string) =>
+  queryOptions<UserWithRole[]>({
     queryKey: ["admin-all-users", roleFilter],
     queryFn: async () => {
+      const profilesFor = prefetchProfiles<Pick<Person, "id" | "full_name" | "phone_number" | "email">>("id, full_name, phone_number, email");
       // Call the database function to get all users with their roles
       const { data, error } = await supabase.rpc("get_all_users_with_roles");
 
       if (error) {
         // If function doesn't exist, fall back to manual query
         console.warn("get_all_users_with_roles function not found, using fallback query:", error);
-        
+      
         // Fallback: Get all users from user_roles (which should now have all users after migration)
         let query = supabase.from("user_roles").select("*").order("created_at", { ascending: false });
 
@@ -70,14 +67,12 @@ const AdminUsers: React.FC = () => {
         // Fetch full_name and phone_number from user_profiles
         const userIds = usersWithRoles.map((u: UserWithRole) => u.user_id);
         if (userIds.length > 0) {
-          const { data: profiles, error: profilesError } = await supabase
-            .from("user_profiles")
-            .select("id, full_name, phone_number, email")
-            .in("id", userIds);
+          const { data: profiles, error: profilesError } = await profilesFor(userIds);
 
           if (!profilesError && profiles) {
+            const byId = new Map(profiles.map((p) => [p.id, p]));
             return usersWithRoles.map((user: UserWithRole) => {
-              const profile = profiles.find((p) => p.id === user.user_id);
+              const profile = byId.get(user.user_id);
               return {
                 ...user,
                 full_name: profile?.full_name ?? null,
@@ -100,14 +95,12 @@ const AdminUsers: React.FC = () => {
       // Fetch full_name, phone_number, email from user_profiles (email in case RPC omits it)
       const userIds = filteredData.map((user: UserWithRole) => user.user_id);
       if (userIds.length > 0) {
-        const { data: profiles, error: profilesError } = await supabase
-          .from("user_profiles")
-          .select("id, full_name, phone_number, email")
-          .in("id", userIds);
+        const { data: profiles, error: profilesError } = await profilesFor(userIds);
 
         if (!profilesError && profiles) {
+          const byId = new Map(profiles.map((p) => [p.id, p]));
           filteredData = filteredData.map((user: UserWithRole) => {
-            const profile = profiles.find((p) => p.id === user.user_id);
+            const profile = byId.get(user.user_id);
             return {
               ...user,
               full_name: profile?.full_name ?? user.full_name ?? null,
@@ -121,6 +114,20 @@ const AdminUsers: React.FC = () => {
       return filteredData as UserWithRole[];
     },
   });
+
+/** Starts loading this page's data before it opens. */
+export const prefetch = () => {
+  cache.prefetchQuery(adminAllUsersQuery("all"));
+};
+
+const AdminUsers: React.FC = () => {
+  const [roleFilter, setRoleFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewed, setViewed] = useState<UserWithRole | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: users, isLoading, isError, refetch } = useQuery(adminAllUsersQuery(roleFilter));
 
   const updateRoleMutation = useMutation({
     mutationFn: async ({
@@ -157,6 +164,7 @@ const AdminUsers: React.FC = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-all-users"] });
+      queryClient.invalidateQueries({ queryKey: ["is-admin"] });
       showSuccess("User role updated successfully");
     },
     onError: (error: Error) => {

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import "@/components/auth-layout/confirm-redirect";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import SiteHeader from "@/components/SiteHeader";
 import PageFooter from "@/components/PageFooter";
@@ -17,13 +16,14 @@ import { clearDestination, restoreDestination } from "@/components/landing/learn
 import { jumpTo, useSceneMode, type SceneMode } from "@/components/landing/scroll";
 import { useChrome } from "@/components/landing/use-chrome";
 import { Headline, JumpLink } from "@/components/landing/ui";
-import "@/components/landing/landing.css";
+
+/** Keeps header updates from re-rendering the whole page. */
+const LandingHeader = () => <SiteHeader landing={useChrome()} />;
 
 const Landing = ({ mode }: { mode: SceneMode }) => {
   const root = useRef<HTMLDivElement>(null);
   const { hash } = useLocation();
   const [focus, setFocus] = useState<{ id: StartId } | null>(null);
-  const chrome = useChrome();
   useScrollCraft(root, mode.motion);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ const Landing = ({ mode }: { mode: SceneMode }) => {
         <a href="#content" className="lp-skip">
           Skip to content
         </a>
-        <SiteHeader landing={chrome} />
+        <LandingHeader />
         <main id="content" tabIndex={-1}>
           <HeroAct mode={mode} />
 

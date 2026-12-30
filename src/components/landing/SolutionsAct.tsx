@@ -84,7 +84,9 @@ const SolutionsAct = ({ focus }: { focus: { id: StartId } | null }) => {
     const tabs = tabsRef.current;
     const place = () => {
       const tab = tabs.children[active] as HTMLElement;
-      setMark({ x: tab.offsetLeft, w: tab.offsetWidth });
+      const x = tab.offsetLeft;
+      const w = tab.offsetWidth;
+      setMark((prev) => (prev && prev.x === x && prev.w === w ? prev : { x, w }));
     };
     place();
     const ro = new ResizeObserver(place);

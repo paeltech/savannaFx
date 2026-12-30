@@ -79,6 +79,7 @@ const AnalysisDetail = ({ analysis, hideHeader = false }: { analysis: AnalysisCo
           <img
             src={analysis.chart_image_url}
             alt={`${formatPair(analysis.trading_pair)} chart. Opens full size in a new tab.`}
+            decoding="async"
             className="h-auto w-full"
             onError={() => setChartFailed(true)}
           />

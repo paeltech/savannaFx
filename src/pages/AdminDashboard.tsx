@@ -1,7 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/query-client";
 import {
   ArrowRight,
   ChevronRight,
@@ -30,7 +31,7 @@ import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import supabase from "@/integrations/supabase/client";
 import { MEMBER_APP_HREF } from "@/lib/member-view";
 import { cn } from "@/lib/utils";
-import { useLatestAnalyses } from "@/hooks/use-member-data";
+import { latestAnalysesQuery, useLatestAnalyses } from "@/hooks/use-member-data";
 import { adminLinks, formatAmount, humanize, planName, statusMeta } from "@/utils/admin";
 import { analysisTitle, formatDate, formatPair, pluralize } from "@/utils/dashboard";
 
@@ -488,88 +489,99 @@ const shortcuts: { to: string; icon: LucideIcon; label: string; detail: string }
   { to: "/admin/users", icon: UsersRound, label: "Manage users", detail: "Accounts and roles" },
 ];
 
+const overviewQuery = queryOptions<Overview>({
+  queryKey: ["admin-overview"],
+  queryFn: async () => {
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+
+    const [
+      paymentsRes,
+      subscriptionsRes,
+      enquiriesRes,
+      signalsRes,
+      { data: monthPayments },
+      { count: pendingPayments },
+      { count: failedPayments },
+      { count: openEnquiryCount },
+    ] = await Promise.all([
+      supabase
+        .from("signal_payments")
+        .select("id, phone_number, subscription_type, amount, currency, status, failure_reason, created_at")
+        .order("created_at", { ascending: false })
+        .limit(8),
+      supabase
+        .from("signal_subscriptions")
+        .select("status, payment_status, amount_paid, end_date, subscription_type"),
+      supabase
+        .from("enquiries")
+        .select("id, name, subject, status, created_at")
+        .in("status", ["pending", "in_progress"])
+        .order("created_at", { ascending: false })
+        .limit(6),
+      supabase
+        .from("signals")
+        .select("id, trading_pair, signal_type, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(6),
+      supabase
+        .from("signal_payments")
+        .select("amount, currency, status, created_at")
+        .eq("status", "completed")
+        .gte("created_at", monthStart.toISOString()),
+      supabase
+        .from("signal_payments")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending"),
+      supabase
+        .from("signal_payments")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "failed"),
+      supabase
+        .from("enquiries")
+        .select("id", { count: "exact", head: true })
+        .in("status", ["pending", "in_progress"]),
+    ]);
+
+    const payments = (paymentsRes.data ?? []) as PaymentRow[];
+    const subscriptions = (subscriptionsRes.data ?? []) as SubscriptionRow[];
+    const active = subscriptions.filter(isCurrentAccess);
+
+    const monthRevenue = (monthPayments ?? [])
+      .filter((row) => row.currency === "TZS")
+      .reduce((sum, row) => sum + Number(row.amount), 0);
+
+    return {
+      monthRevenue,
+      activeMembers: active.length,
+      planCounts: {
+        daily: active.filter((row) => row.subscription_type === "daily").length,
+        weekly: active.filter((row) => row.subscription_type === "weekly").length,
+        monthly: active.filter((row) => row.subscription_type === "monthly").length,
+      },
+      pendingPayments: pendingPayments ?? 0,
+      failedPayments: failedPayments ?? 0,
+      openEnquiries: openEnquiryCount ?? 0,
+      payments,
+      enquiries: (enquiriesRes.data ?? []) as EnquiryRow[],
+      signals: (signalsRes.data ?? []) as SignalRow[],
+      paymentsError: paymentsRes.error?.message ?? null,
+    };
+  },
+});
+
+export const prefetch = () => {
+  queryClient.prefetchQuery(overviewQuery);
+  queryClient.prefetchQuery(latestAnalysesQuery(4));
+};
+
 const AdminDashboard: React.FC = () => {
   const { session } = useSupabaseSession();
   const firstName = session?.user?.user_metadata?.first_name;
   const now = new Date();
 
-  const { data, refetch } = useQuery<Overview>({
-    queryKey: ["admin-overview"],
-    refetchInterval: 30000,
-    queryFn: async () => {
-      const monthStart = new Date();
-      monthStart.setDate(1);
-      monthStart.setHours(0, 0, 0, 0);
-
-      const [paymentsRes, subscriptionsRes, enquiriesRes, signalsRes] = await Promise.all([
-        supabase
-          .from("signal_payments")
-          .select("id, phone_number, subscription_type, amount, currency, status, failure_reason, created_at")
-          .order("created_at", { ascending: false })
-          .limit(8),
-        supabase
-          .from("signal_subscriptions")
-          .select("status, payment_status, amount_paid, end_date, subscription_type"),
-        supabase
-          .from("enquiries")
-          .select("id, name, subject, status, created_at")
-          .in("status", ["pending", "in_progress"])
-          .order("created_at", { ascending: false })
-          .limit(6),
-        supabase
-          .from("signals")
-          .select("id, trading_pair, signal_type, status, created_at")
-          .order("created_at", { ascending: false })
-          .limit(6),
-      ]);
-
-      const payments = (paymentsRes.data ?? []) as PaymentRow[];
-      const subscriptions = (subscriptionsRes.data ?? []) as SubscriptionRow[];
-      const active = subscriptions.filter(isCurrentAccess);
-
-      const { data: monthPayments } = await supabase
-        .from("signal_payments")
-        .select("amount, currency, status, created_at")
-        .eq("status", "completed")
-        .gte("created_at", monthStart.toISOString());
-
-      const monthRevenue = (monthPayments ?? [])
-        .filter((row) => row.currency === "TZS")
-        .reduce((sum, row) => sum + Number(row.amount), 0);
-
-      const { count: pendingPayments } = await supabase
-        .from("signal_payments")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "pending");
-
-      const { count: failedPayments } = await supabase
-        .from("signal_payments")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "failed");
-
-      const { count: openEnquiryCount } = await supabase
-        .from("enquiries")
-        .select("id", { count: "exact", head: true })
-        .in("status", ["pending", "in_progress"]);
-
-      return {
-        monthRevenue,
-        activeMembers: active.length,
-        planCounts: {
-          daily: active.filter((row) => row.subscription_type === "daily").length,
-          weekly: active.filter((row) => row.subscription_type === "weekly").length,
-          monthly: active.filter((row) => row.subscription_type === "monthly").length,
-        },
-        pendingPayments: pendingPayments ?? 0,
-        failedPayments: failedPayments ?? 0,
-        openEnquiries: openEnquiryCount ?? 0,
-        payments,
-        enquiries: (enquiriesRes.data ?? []) as EnquiryRow[],
-        signals: (signalsRes.data ?? []) as SignalRow[],
-        paymentsError: paymentsRes.error?.message ?? null,
-      };
-    },
-  });
+  const { data, refetch } = useQuery({ ...overviewQuery, refetchInterval: 30000 });
 
   return (
     <DashboardLayout>

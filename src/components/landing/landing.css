@@ -845,13 +845,12 @@ html.lp-root body {
   max-width: 1480px;
   margin-inline: auto;
   padding-inline: var(--gutter);
-  --gather: 1;
 }
 .lp-why__rings {
   position: absolute;
   inset: 0;
-  opacity: var(--gather);
-  transform: scale(calc(0.8 + var(--gather) * 0.2));
+  opacity: var(--gather, 1);
+  transform: scale(calc(0.8 + var(--gather, 1) * 0.2));
   mask-image: radial-gradient(closest-side, black 30%, transparent);
 }
 .lp-threads {
@@ -878,8 +877,12 @@ html.lp-root body {
   stroke-linecap: round;
   stroke-dasharray: 0.06 1.2;
   stroke-dashoffset: 0.06;
-  opacity: calc((var(--gather) - 0.9) * 10);
+  opacity: calc((var(--gather, 1) - 0.9) * 10);
   animation: lp-pulse 5.4s var(--ease-io) infinite;
+}
+/* The pulse costs a repaint every frame, so it rests while unseen. */
+.lp-threads[data-rest] .lp-thread__pulse {
+  animation-play-state: paused;
 }
 @keyframes lp-pulse {
   0% {
@@ -1064,9 +1067,6 @@ html.lp-root body {
 }
 
 /* Philosophy: a window opens onto the savanna. */
-.lp-savanna {
-  --open: var(--t, 1);
-}
 .lp-savanna__frame {
   position: relative;
   display: flex;
@@ -1076,7 +1076,7 @@ html.lp-root body {
   background: #161616;
 }
 .lp--live .lp-savanna__frame {
-  clip-path: inset(calc((1 - var(--open)) * 6%) calc((1 - var(--open)) * 14%) 0 round calc((1 - var(--open)) * 48px));
+  clip-path: inset(calc((1 - var(--t, 1)) * 6%) calc((1 - var(--t, 1)) * 14%) 0 round calc((1 - var(--t, 1)) * 48px));
 }
 .lp-savanna__scene {
   position: absolute;
@@ -1098,7 +1098,7 @@ html.lp-root body {
   height: 116%;
   object-fit: cover;
   object-position: 70% 30%;
-  transform: translate3d(0, calc((var(--pass, 0.5) - 0.5) * 12%), 0) scale(calc(1.18 - var(--open) * 0.18));
+  transform: translate3d(0, calc((var(--pass, 0.5) - 0.5) * 12%), 0) scale(calc(1.18 - var(--t, 1) * 0.18));
 }
 .lp-savanna__mist {
   position: absolute;
@@ -1177,6 +1177,7 @@ html.lp-root body {
   background: hsl(var(--border-strong));
 }
 .lp-trail::after {
+  --t: inherit;
   width: 2px;
   left: -0.5px;
   background: hsl(var(--primary));

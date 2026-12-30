@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import supabase from "@/integrations/supabase/client";
+import { markQueriesStale } from "@/lib/query-client";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import type { SignalPricing } from "@shared/types/signal";
 import {
@@ -161,6 +162,8 @@ const SignalPaywall: React.FC<{ onPaid: () => void }> = ({ onPaid }) => {
 
     return () => {
       stopped = true;
+      // The payment may settle after this page closes.
+      markQueriesStale();
       window.clearInterval(timer);
       supabase.removeChannel(channel);
     };

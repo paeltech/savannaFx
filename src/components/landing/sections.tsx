@@ -4,12 +4,13 @@ import ShieldContour from "@/components/brand/ShieldContour";
 import { BROKERS_PATH, CALCULATOR_COPY, KUDU, PRINCIPLES, PRINCIPLES_TITLE, type StartId } from "./content";
 import { enter, useScene } from "./motion";
 import { PRODUCT_SCREENS } from "./product-screens";
+import { HIGH_PRIORITY } from "./scroll";
 import { RiskCalculator } from "./RiskCalculator";
 import { Headline, Lines, PrimaryAction, TextAction } from "./ui";
 
 /* Sections shared by the homepage and the supporting pages. */
 
-export const ProductSlot = ({ id, compact, eager }: { id: StartId; compact?: boolean; eager?: boolean }) => {
+export const ProductSlot = ({ id, compact, eager, priority }: { id: StartId; compact?: boolean; eager?: boolean; priority?: boolean }) => {
   const screen = PRODUCT_SCREENS[id];
   const image = screen && ((compact && screen.compact) || screen.wide);
   return (
@@ -22,6 +23,7 @@ export const ProductSlot = ({ id, compact, eager }: { id: StartId; compact?: boo
           alt={image.alt ?? screen.alt}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
+          {...(priority ? HIGH_PRIORITY : undefined)}
           style={{ objectPosition: image.position ?? "top left" }}
         />
       ) : (
@@ -77,7 +79,7 @@ export const PrinciplesSection = () => {
             data-sc-reveal={mode.motion ? "right" : undefined}
             data-sc-reveal-at={mode.motion ? (mode.wide ? "0.12 0.42" : "0.3 0.5") : undefined}
           >
-            <img className="lp-kudu__photo" src="/scenes/kudu.webp" width={864} height={1152} loading="lazy" alt={KUDU.alt} />
+            <img className="lp-kudu__photo" src="/scenes/kudu.webp" width={864} height={1152} loading="lazy" decoding="async" alt={KUDU.alt} />
           </div>
         </div>
 
