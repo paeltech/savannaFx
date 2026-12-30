@@ -3,7 +3,6 @@ import ShieldContour from "@/components/brand/ShieldContour";
 import { buildField, drawField, PHASES, seriesPath, type Field } from "./pace-geometry";
 import { isJumping, pinnedProgress, reportState, smoothstep, type SceneMode } from "./scroll";
 
-const LABEL = "Illustrative sample. Not real market data.";
 const STATES = [
   { title: "Markets move.", caption: "Prices change. No one can predict every move.", cue: "0 0.24 0 0.25" },
   { title: "Understand the market.", caption: "See what is behind the price movement.", cue: "0.24 0.54 0.2 0.2" },
@@ -31,6 +30,7 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
     let d = 0;
     let phase = 0;
     let visible = false;
+    let p = pinnedProgress(act);
 
     const [lo, hi] = compact ? [0.6, 2.4] : [0.4, 1.8];
 
@@ -53,7 +53,8 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
       if (speed < 0.01) speed = 0;
       phase += dt * 5;
 
-      const p = pinnedProgress(act);
+      const goal = pinnedProgress(act);
+      p = isJumping() || Math.abs(goal - p) < 0.0008 ? goal : p + (goal - p) * (1 - Math.exp(-dt / 0.08));
       if (field) drawField(ctx, field, p, d, phase);
 
       const terrain = smoothstep(PHASES.terrain[0], PHASES.terrain[1], p) * (1 - smoothstep(PHASES.shield[0], PHASES.shield[1], p));
@@ -62,7 +63,7 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
       const held = p >= PHASES.shield[1] && p <= PHASES.release;
       reportState(act, visible, `pace-${(held ? PHASES.shield[1] : p).toFixed(2)}`, held);
 
-      if (visible && (d > 0 || speed > 0)) frame = requestAnimationFrame(tick);
+      if (visible && (d > 0 || speed > 0 || p !== goal)) frame = requestAnimationFrame(tick);
     };
 
     const wake = () => {
@@ -85,7 +86,8 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       field = buildField({ width, height, rings: compact ? 10 : 15, compact });
-      drawField(ctx, field, pinnedProgress(act), d, phase);
+      p = pinnedProgress(act);
+      drawField(ctx, field, p, d, phase);
     };
 
     const ro = new ResizeObserver(resize);
@@ -95,6 +97,7 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       lastY = window.scrollY;
+      p = pinnedProgress(act);
       if (visible) {
         wake();
       } else {
@@ -123,7 +126,6 @@ const LiveMethod = ({ compact }: { compact: boolean }) => {
           <div ref={boxRef} className="lp-method__canvas">
             <canvas ref={canvasRef} aria-hidden="true" />
           </div>
-          <p className="lp-method__label">{LABEL}</p>
         </div>
         <div className="lp-method__panel">
           {STATES.map((s) => (
@@ -170,7 +172,6 @@ const StillMethod = () => (
             <path d={seriesPath(400, 120)} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           </svg>
         </div>
-        <figcaption className="lp-small mt-3">{LABEL}</figcaption>
       </figure>
     </div>
   </section>

@@ -4,8 +4,9 @@ import ShieldContour from "@/components/brand/ShieldContour";
 import { useElementSize } from "@/components/brand/use-element-size";
 import scenes from "./hero-scene.json";
 import { BROKERS_PATH } from "./content";
-import { clamp01, lerp, onScrollFrame, reportState, type SceneMode } from "./scroll";
-import { PrimaryAction, TextAction } from "./ui";
+import { enter, addTrack, easeOut } from "./motion";
+import { clamp01, lerp, reportState, type SceneMode } from "./scroll";
+import { Headline, PrimaryAction, TextAction } from "./ui";
 
 interface Layer {
   id: string;
@@ -51,11 +52,16 @@ const HeroContours = ({ layer, size }: { layer: Layer; size: number }) => {
   );
 };
 
-const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTMLElement>; portrait: boolean; motion: boolean }) => {
+/** How far each plane follows the pointer, in px. Nearer planes move further. */
+const DEPTH: Record<string, number> = { sky: 3, far: 6, contours: 12, mist: 14, mid: 16, fore: 26 };
+
+/** The layered savanna. Other pages reuse it behind their own opening. */
+export const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTMLElement>; portrait: boolean; motion: boolean }) => {
   const scene: Scene = portrait ? scenes.portrait : scenes.desktop;
   const [frameRef, { width: vw, height: vh }] = useElementSize<HTMLDivElement>();
   const stageRef = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
+  const arrived = useRef(false);
 
   const [sw, sh] = scene.stage;
   const k = Math.max(vw / sw, vh / sh);
@@ -79,27 +85,86 @@ const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTMLElement
 
   useEffect(() => {
     const act = actRef.current;
-    if (!act || !sized) return;
+    if (!act || !sized || !live) return;
     const planes = Array.from(stageRef.current.children) as HTMLElement[];
-    const draw = (p: number) => {
+    const held = act.hasAttribute("data-held");
+    let scroll = 0;
+    let intro = motion && !arrived.current ? 0 : 1;
+    let px = 0;
+    let py = 0;
+    let tx = 0;
+    let ty = 0;
+    let frame = 0;
+    let last = 0;
+
+    const draw = () => {
+      const p = motion ? 0.2 + scroll * 0.8 : 0.5;
       scene.layers.forEach((l, i) => {
-        const [ty, s, o] = l.from.map((v, j) => lerp(v, l.to[j], p));
-        planes[i].style.transform = `translate3d(0, ${((ty / 100) * H).toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
-        planes[i].style.opacity = o.toFixed(3);
+        const [y, s, o] = l.from.map((v, j) => lerp(v, l.to[j], p));
+        const depth = DEPTH[l.id] ?? 0;
+        // On arrival each plane settles from a little lower and closer.
+        const settle = 1 - easeOut(intro * 1.25 - i * 0.05);
+        const dx = -px * depth;
+        const dy = (y / 100) * H - py * depth * 0.5 + settle * depth * 2.2;
+        planes[i].style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${(s + settle * 0.05).toFixed(4)})`;
+        planes[i].style.opacity = (l.id === "contours" ? o * (1 - settle) : o).toFixed(3);
       });
     };
+
     if (!motion) {
-      draw(0.5);
+      draw();
       return;
     }
-    return onScrollFrame(act, (visible) => {
-      // The planes drift as the hero scrolls away. The page itself never locks here.
-      const r = act.getBoundingClientRect();
-      const p = clamp01(-r.top / Math.max(r.height, 1));
-      draw(0.2 + p * 0.8);
-      reportState(act, visible, `hero-${p.toFixed(2)}`);
-    });
-  }, [actRef, scene, H, motion, sized]);
+
+    const tick = (now: number) => {
+      frame = 0;
+      const dt = Math.min(Math.max((now - last) / 1000, 0.001), 0.1);
+      last = now;
+      intro = Math.min(1, intro + dt / 2.2);
+      if (intro === 1) arrived.current = true;
+      const ease = 1 - Math.exp(-dt / 0.35);
+      px += (tx - px) * ease;
+      py += (ty - py) * ease;
+      draw();
+      if (intro < 1 || Math.abs(tx - px) > 0.002 || Math.abs(ty - py) > 0.002) frame = requestAnimationFrame(tick);
+    };
+    const wake = () => {
+      if (frame) return;
+      last = performance.now() - 16;
+      frame = requestAnimationFrame(tick);
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || scroll >= 1) return;
+      tx = clamp01(e.clientX / window.innerWidth) * 2 - 1;
+      ty = clamp01(e.clientY / window.innerHeight) * 2 - 1;
+      wake();
+    };
+
+    // A held hero stays in place while the next section covers it.
+    const probe = held ? (act.nextElementSibling as HTMLElement) : act;
+    const stop = addTrack(
+      probe,
+      held ? "enter" : "exit",
+      (t, visible) => {
+        scroll = t;
+        draw();
+        act.style.setProperty("--t", t.toFixed(4));
+        if (held) act.toggleAttribute("data-covered", t >= 1);
+        reportState(act, held ? t < 1 : visible, `hero-${t.toFixed(2)}`);
+      },
+      [1, 0],
+    );
+    if (intro < 1) wake();
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    return () => {
+      stop();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onPointer);
+      act.removeAttribute("data-covered");
+      act.style.removeProperty("--t");
+      reportState(act, false, "");
+    };
+  }, [actRef, scene, H, motion, sized, live]);
 
   return (
     <div ref={frameRef} className="lp-hero__scene" aria-hidden="true">
@@ -143,22 +208,32 @@ const HeroScene = ({ actRef, portrait, motion }: { actRef: RefObject<HTMLElement
 
 const HeroAct = ({ mode }: { mode: SceneMode }) => {
   const ref = useRef<HTMLElement>(null);
+  const held = mode.motion && mode.wide;
   return (
-    <section ref={ref} id="begin" className={`lp-hero ${mode.portrait ? "lp-hero--portrait" : ""}`} data-sc-act="flow">
+    <section
+      ref={ref}
+      id="begin"
+      className={`lp-hero ${mode.portrait ? "lp-hero--portrait" : ""}`}
+      data-sc-act="flow"
+      data-held={held ? "" : undefined}
+      onFocus={(e) => {
+        if (held && window.scrollY > 40 && e.target.matches(":focus-visible")) window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      }}
+    >
       <div className="lp-hero__stage">
         <HeroScene key={String(mode.portrait)} actRef={ref} portrait={mode.portrait} motion={mode.motion} />
+        <div className="lp-hero__veil" />
         <div className="lp-hero__copy">
-          <h1 className="type-hero lp-hero__title">
-            Become a <br />
-            better trader.
-          </h1>
-          <p className="lp-hero__sub">
+          <Headline as="h1" className="type-hero lp-hero__title" lines={["Become a", "better trader."]} delay={100} />
+          <p className="lp-hero__sub" {...enter(380)}>
             {mode.portrait
               ? "Forex education, market analysis, trading signals, risk tools and mentorship. One place to grow as a trader."
               : "Learn forex, understand the markets, explore trade ideas and plan your risk. SavannaFX brings courses, market analysis, signals, trading tools and mentorship together in one place."}
           </p>
-          <div className="lp-actions">
-            <PrimaryAction to="#solutions">Explore our solutions</PrimaryAction>
+          <div className="lp-actions" {...enter(500)}>
+            <PrimaryAction to="#solutions" magnet>
+              Explore our solutions
+            </PrimaryAction>
             <TextAction to={BROKERS_PATH}>For brokers — Partner with us</TextAction>
           </div>
         </div>

@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import { CONTACT_EMAIL, CONTACT_PHONE, META } from "@/components/landing/content";
 import PartnershipForm from "@/components/landing/PartnershipForm";
 import { PageHero, SitePage } from "@/components/landing/SitePage";
-import { Lines, PrimaryAction, TextAction } from "@/components/landing/ui";
+import { enter } from "@/components/landing/motion";
+import { Headline, PrimaryAction, TextAction } from "@/components/landing/ui";
 
 const MODEL = [
   { stage: "Before registration", text: "Reach relevant prospective traders through learning, events, content and community initiatives." },
@@ -31,29 +33,43 @@ const MEASURES = [
   "Risk-awareness indicators",
 ];
 
+/** A sentence whose words darken one by one as it scrolls into place. */
+const InkLine = ({ text }: { text: string }) => {
+  const words = text.split(" ");
+  return (
+    <p className="lp-lede lp-ink" data-track="enter" data-track-range="0.9 0.4" style={{ "--n": words.length } as CSSProperties}>
+      {words.map((w, i) => (
+        <span key={i} style={{ "--i": i } as CSSProperties}>
+          {w}{" "}
+        </span>
+      ))}
+    </p>
+  );
+};
+
 const Brokers = () => (
   <SitePage meta={META.brokers} quietCta>
     <PageHero
       label="For brokers"
       image="/scenes/terrain.webp"
-      title={<Lines lines={["Reach local traders.", "Build lasting relationships."]} />}
+      title={["Reach local traders.", "Build lasting relationships."]}
       text="SavannaFX helps brokerages grow in Tanzania and East Africa through local trader acquisition, education, onboarding support and ongoing engagement."
       actions={
         <>
-          <PrimaryAction to="#enquire">Discuss a partnership</PrimaryAction>
+          <PrimaryAction to="#enquire" magnet>
+            Discuss a partnership
+          </PrimaryAction>
           <TextAction to="#how-we-work">See how we work</TextAction>
         </>
       }
     />
 
-    <section className="lp-section theme-light">
-      <div className="lp-wrap lp-split">
-        <h2 className="lp-h2">A trading account is only the beginning.</h2>
-        <div className="lp-stack">
-          <p className="lp-lede lp-lede--sm">
-            Attracting new customers is one challenge. Helping them understand trading, use your platform and remain engaged is another.
-          </p>
-          <p className="lp-body">
+    <section className="lp-section theme-light" data-sc-act="flow">
+      <div className="lp-wrap lp-statement">
+        <Headline className="lp-h2 lp-h2--big" lines="A trading account is only the beginning." />
+        <div className="lp-statement__body">
+          <InkLine text="Attracting new customers is one challenge. Helping them understand trading, use your platform and remain engaged is another." />
+          <p className="lp-body" {...enter(150)}>
             SavannaFX is designed to complement your brokerage's infrastructure by providing local education, practical tools, market
             insights and a community around the trader's entire journey.
           </p>
@@ -61,25 +77,26 @@ const Brokers = () => (
       </div>
     </section>
 
-    <section id="how-we-work" className="lp-section">
+    <section id="how-we-work" className="lp-section" data-sc-act="flow">
       <div className="lp-wrap">
-        <h2 className="lp-h2 lp-h2--wide">Your trading platform. Our local expertise.</h2>
-        <ol className="lp-stages">
-          {MODEL.map((m) => (
-            <li key={m.stage}>
-              <h3>{m.stage}</h3>
-              <p>{m.text}</p>
-            </li>
-          ))}
-        </ol>
+        <Headline className="lp-h2 lp-h2--wide" lines="Your trading platform. Our local expertise." />
+        <div className="lp-trail" data-track="enter" data-track-range="0.9 0.35">
+          <ol className="lp-stages">
+            {MODEL.map((m, i) => (
+              <li key={m.stage} {...enter(i * 140)}>
+                <h3>{m.stage}</h3>
+                <p>{m.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
 
-    <section className="lp-section theme-light">
+    <section className="lp-section theme-light" data-sc-act="flow">
       <div className="lp-wrap lp-split lp-split--narrow">
-        <div>
-          <h2 className="lp-h2">Grow beyond customer acquisition.</h2>
-          <p className="lp-small mt-6 max-w-[40ch]">These are proposed objectives and ways to collaborate. They are not promises of results.</p>
+        <div className="lp-sticky">
+          <Headline className="lp-h2" lines="Grow beyond customer acquisition." />
         </div>
         <table className="lp-table">
           <thead>
@@ -89,8 +106,8 @@ const Brokers = () => (
             </tr>
           </thead>
           <tbody>
-            {VALUE.map(([objective, support]) => (
-              <tr key={objective}>
+            {VALUE.map(([objective, support], i) => (
+              <tr key={objective} {...enter(i * 70)}>
                 <th scope="row">{objective}</th>
                 <td>{support}</td>
               </tr>
@@ -100,11 +117,11 @@ const Brokers = () => (
       </div>
     </section>
 
-    <section className="lp-section">
+    <section className="lp-section" data-sc-act="flow">
       <div className="lp-wrap lp-split">
         <div>
-          <h2 className="lp-h2">Built together. Measured together.</h2>
-          <div className="lp-stack mt-8">
+          <Headline className="lp-h2" lines="Built together. Measured together." />
+          <div className="lp-stack mt-8" {...enter(150)}>
             <p className="lp-body">
               We begin with your market objectives, target audience and operating requirements. Together, we can define a local
               activation plan, responsibilities, the business model and success measures.
@@ -115,39 +132,45 @@ const Brokers = () => (
             </p>
           </div>
         </div>
-        <div className="lp-measures">
+        <div className="lp-measures" data-sc-spotlight="" data-sc-parallax="-0.5">
           <h3>Potential measures</h3>
           <ul>
-            {MEASURES.map((m) => (
-              <li key={m}>{m}</li>
+            {MEASURES.map((m, i) => (
+              <li key={m} className="lp-rule" {...enter(i * 70)}>
+                {m}
+              </li>
             ))}
           </ul>
         </div>
       </div>
     </section>
 
-    <section id="enquire" className="lp-section lp-enquire theme-copper">
+    <section id="enquire" className="lp-section lp-enquire theme-copper" data-sc-act="flow">
       <div className="lp-wrap lp-split">
         <div className="lp-enquire__copy">
-          <h2 className="lp-h2">Let's grow the next generation of traders in East Africa.</h2>
-          <p className="lp-body mt-6">
-            Looking for a local partner that understands both the market and the needs of traders? Let's explore how SavannaFX can
-            support your growth.
-          </p>
-          <div className="lp-actions mt-8">
-            <PrimaryAction to="#partnership-form">Start a partnership conversation</PrimaryAction>
+          <Headline className="lp-h2" lines="Let's grow the next generation of traders in East Africa." />
+          <div {...enter(150)}>
+            <p className="lp-body mt-6">
+              Looking for a local partner that understands both the market and the needs of traders? Let's explore how SavannaFX can
+              support your growth.
+            </p>
+            <div className="lp-actions mt-8">
+              <PrimaryAction to="#partnership-form">Start a partnership conversation</PrimaryAction>
+            </div>
+            <address className="lp-enquire__contact">
+              <a className="lp-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Broker partnership enquiry")}`}>
+                {CONTACT_EMAIL}
+              </a>
+              <a className="lp-link" href={CONTACT_PHONE.href}>
+                {CONTACT_PHONE.label}
+              </a>
+            </address>
           </div>
-          <address className="lp-enquire__contact">
-            <a className="lp-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Broker partnership enquiry")}`}>
-              {CONTACT_EMAIL}
-            </a>
-            <a className="lp-link" href={CONTACT_PHONE.href}>
-              {CONTACT_PHONE.label}
-            </a>
-          </address>
         </div>
         <div id="partnership-form" tabIndex={-1} className="site-anchor">
-          <PartnershipForm />
+          <div {...enter(150)}>
+            <PartnershipForm />
+          </div>
         </div>
       </div>
     </section>

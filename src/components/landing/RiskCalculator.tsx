@@ -1,8 +1,9 @@
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { calculateLotSize } from "@shared/utils/lot-size";
 import RiskNote from "@/components/common/RiskNote";
 import { CALCULATOR_COPY } from "./content";
+import { easeOut, useScene } from "./motion";
 
 const PAIR = "EUR/USD";
 
@@ -63,14 +64,46 @@ const evaluate = (f: Form) => {
   return result ? { result } : { error: "Enter a number above zero in each field." };
 };
 
+/** Glides between results. Assistive technology and the text layer get the settled value. */
+const Glide = ({ value, format }: { value: number; format: (v: number) => string }) => {
+  const { motion } = useScene();
+  const ref = useRef<HTMLElement>(null);
+  const shown = useRef(value);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const from = shown.current;
+    if (!motion || from === value) {
+      shown.current = value;
+      el.dataset.value = format(value);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(Math.max((now - start) / 450, 0), 1);
+      shown.current = t === 1 ? value : from + (value - from) * easeOut(t);
+      el.dataset.value = format(shown.current);
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    el.dataset.value = format(from);
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value, format, motion]);
+
+  return (
+    <b ref={ref} className="lp-glide">
+      <em>{format(value)}</em>
+    </b>
+  );
+};
+
 /** Public position-size calculator, limited to the case where the fixed pip value is exact. */
 export const RiskCalculator = () => {
   const [form, setForm] = useState<Form>({ balance: "10,000", risk: "1", pips: "50" });
-  const [touched, setTouched] = useState(false);
 
   const set = (key: keyof Form) => (v: string) => {
     setForm((f) => ({ ...f, [key]: v }));
-    setTouched(true);
   };
 
   const { result, error } = evaluate(form);
@@ -79,7 +112,6 @@ export const RiskCalculator = () => {
     <div className="lp-calcwrap theme-dark">
       <form className="lp-calc" onSubmit={(e) => e.preventDefault()} aria-label="Position-size calculator">
         <div className="lp-calc__inputs">
-          <p className="lp-small">{touched ? "Your values" : "Example values. Change any of them."}</p>
           <Field label="Account balance" spoken="US dollars" prefix="$" unit="USD" value={form.balance} onChange={set("balance")} />
           <Field label="Planned risk" spoken="percent of balance" unit="%" value={form.risk} onChange={set("risk")} />
           <Field label="Stop-loss distance" spoken="pips" unit="pips" value={form.pips} onChange={set("pips")} />
@@ -93,16 +125,20 @@ export const RiskCalculator = () => {
                   <div className="lp-calc__main">
                     <dt>Estimated position size</dt>
                     <dd>
-                      {lots.format(result.standardLots)} <span>Lots</span>
+                      <Glide value={result.standardLots} format={lots.format} /> <span>Lots</span>
                     </dd>
                   </div>
                   <div>
                     <dt>Estimated amount at risk</dt>
-                    <dd>{money.format(result.riskAmount)}</dd>
+                    <dd>
+                      <Glide value={result.riskAmount} format={money.format} />
+                    </dd>
                   </div>
                   <div>
                     <dt>Value per pip</dt>
-                    <dd>{cents.format(result.standardLots * result.pipValuePerStandardLot)}</dd>
+                    <dd>
+                      <Glide value={result.standardLots * result.pipValuePerStandardLot} format={cents.format} />
+                    </dd>
                   </div>
                 </dl>
                 {result.standardLots < 0.01 && (

@@ -21,7 +21,13 @@ export function useChrome(): ChromeState {
     const read = () => {
       frame = 0;
       const vh = window.innerHeight;
-      const rects = ACTS.map((act) => ({ act, r: document.getElementById(act.id)?.getBoundingClientRect() })).filter((a) => a.r);
+      const rects = ACTS.map((act) => {
+        const el = document.getElementById(act.id);
+        if (!el) return null;
+        // A held hero stays put on screen, so measure the room it takes in the flow.
+        if (el.hasAttribute("data-held")) return { act, r: { top: -window.scrollY, bottom: el.offsetHeight - window.scrollY } };
+        return { act, r: el.getBoundingClientRect() };
+      }).filter(Boolean);
       if (!rects.length) return;
       const at = (y: number) => rects.find(({ r }) => r.top <= y && r.bottom > y)?.act;
       const top = at(36);
@@ -30,7 +36,7 @@ export function useChrome(): ChromeState {
         current: mid?.id ?? (window.scrollY > 0 ? "next" : "begin"),
         headerTheme: top?.theme ?? "dark",
         headerGround: top?.id === "solutions" ? "inside" : "default",
-        solid: top?.id !== "begin" || window.scrollY > vh * 0.15,
+        solid: top?.id !== "begin" || window.scrollY > vh * 0.3,
       };
       setState((prev) => ((Object.keys(next) as (keyof ChromeState)[]).every((k) => prev[k] === next[k]) ? prev : next));
     };

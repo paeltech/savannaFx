@@ -29,6 +29,7 @@ changes only grammar and world will fail it.
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
 | savannafx | Guided lesson (new) | Right-edge lesson rail with named stops and choice marks | Layered parallax push-in, contours rise behind horizon | parallax > flow > pin > reveal > flow > pan > flow > kinetic; 8 acts, 11.8vh | Personal learning path from visitor choices, carried into signup | Scroll pace unsettles or settles the shield contours | Dusk savanna photography with vector contours | 5173 |
+| savannafx-v2 | Open house (new) | Fixed audience bar that takes each act's ground | Full-height layered scene held while the next act covers it | parallax > flow > stage > signature > reveal > pin > flow > reveal > spotlight > flow > kinetic; 11 acts, 11.9vh | Return to the visitor's starting point, with a side door for brokers | Product screens gather into an arch and thread into the shield | Dusk savanna photography with vector contours | 5173 |
 
 ---
 
@@ -40,6 +41,7 @@ act-count-and-length band. The shared columns are what the next build inherits
 as a constraint, so writing them down is the whole point.
 
 - **savannafx** claims the guided lesson grammar, a right-edge lesson rail that marks the visitor's choices, a personal learning path as the close, and scroll pace that unsettles or settles a contour field. It is the first row, so it shares nothing with earlier builds.
+- **savannafx-v2** claims the open house grammar, a hero held under the following act, and scattered products that gather and thread into one mark. It shares its world and its pinned peak with savannafx.
 
 ---
 

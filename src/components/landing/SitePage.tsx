@@ -1,10 +1,13 @@
-import { useEffect, useLayoutEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import ShieldContour from "@/components/brand/ShieldContour";
 import SiteHeader from "@/components/SiteHeader";
 import PageFooter from "@/components/PageFooter";
 import type { PageMeta } from "./content";
-import { jumpTo } from "./scroll";
+import { HeroScene } from "./HeroAct";
+import { enter, SceneContext, useScene, useScrollCraft } from "./motion";
+import { jumpTo, useSceneMode, type SceneMode } from "./scroll";
+import { Headline } from "./ui";
 import "./landing.css";
 
 const META_TAGS = ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'];
@@ -31,10 +34,16 @@ function usePageMeta({ title, description }: PageMeta) {
   }, [title, description]);
 }
 
-/** Frame for the public pages beyond the homepage. */
-export const SitePage = ({ meta, quietCta, children }: { meta: PageMeta; quietCta?: boolean; children: ReactNode }) => {
+interface SitePageProps {
+  meta: PageMeta;
+  quietCta?: boolean;
+  children: ReactNode;
+}
+
+const Frame = ({ quietCta, children, mode }: Omit<SitePageProps, "meta"> & { mode: SceneMode }) => {
+  const root = useRef<HTMLDivElement>(null);
   const { pathname, hash } = useLocation();
-  usePageMeta(meta);
+  useScrollCraft(root, mode.motion);
 
   useLayoutEffect(() => {
     const id = hash.slice(1);
@@ -43,17 +52,27 @@ export const SitePage = ({ meta, quietCta, children }: { meta: PageMeta; quietCt
   }, [pathname, hash]);
 
   return (
-    <div className="lp lp--page">
-      <a href="#content" className="lp-skip">
-        Skip to content
-      </a>
-      <SiteHeader quietCta={quietCta} />
-      <main id="content" tabIndex={-1}>
-        {children}
-      </main>
-      <PageFooter />
-    </div>
+    <SceneContext.Provider value={mode}>
+      <div ref={root} className={mode.motion ? "lp lp--live" : "lp"}>
+        <a href="#content" className="lp-skip">
+          Skip to content
+        </a>
+        <SiteHeader quietCta={quietCta} />
+        <main id="content" tabIndex={-1}>
+          {children}
+        </main>
+        <PageFooter />
+      </div>
+    </SceneContext.Provider>
   );
+};
+
+/** Frame for the public pages beyond the homepage. */
+export const SitePage = ({ meta, ...rest }: SitePageProps) => {
+  const mode = useSceneMode();
+  usePageMeta(meta);
+  // The engine reads its markup once. Width changes alone keep the page, and any half-filled form, in place.
+  return <Frame key={String(mode.motion)} mode={mode} {...rest} />;
 };
 
 export const PageHero = ({
@@ -63,35 +82,63 @@ export const PageHero = ({
   actions,
   aside,
   image,
+  scene,
 }: {
   label?: string;
-  title: ReactNode;
+  title: string | string[];
   text: string;
   actions: ReactNode;
   aside?: ReactNode;
   image?: string;
-}) => (
-  <section className="lp-pagehero" data-aside={aside ? "true" : "false"}>
-    {image && <img className="lp-pagehero__image" src={image} alt="" />}
-    {!aside && (
-      <ShieldContour
-        className="lp-pagehero__rings"
-        centerX={0.72}
-        centerY={0.55}
-        innerSize={200}
-        spacing={68}
-        strokeWidth={1.25}
-        opacityRange={[0.75, 0.15]}
-      />
-    )}
-    <div className="lp-wrap lp-pagehero__grid">
-      <div>
-        {label && <p className="lp-label">{label}</p>}
-        <h1 className="lp-h1">{title}</h1>
-        <p className="lp-body lp-pagehero__text">{text}</p>
-        <div className="lp-actions">{actions}</div>
+  /** Opens on the layered savanna from the homepage. */
+  scene?: boolean;
+}) => {
+  const ref = useRef<HTMLElement>(null);
+  const mode = useScene();
+  const kind = scene ? "scene" : aside ? "aside" : image ? "image" : "plain";
+  return (
+    <section ref={ref} className="lp-pagehero" data-kind={kind} data-sc-act="flow" data-track="exit">
+      {scene ? (
+        <HeroScene key={String(mode.portrait)} actRef={ref} portrait={mode.portrait} motion={mode.motion} />
+      ) : (
+        <div className="lp-pagehero__backdrop" aria-hidden="true">
+          {image && <img className="lp-pagehero__image" src={image} alt="" />}
+          <ShieldContour
+            className="lp-pagehero__rings"
+            centerX={aside ? 0.6 : 0.62}
+            centerY={0.5}
+            innerSize={200}
+            spacing={68}
+            strokeWidth={1.25}
+            opacityRange={[0.75, 0.15]}
+            reveal={mode.motion}
+          />
+          {image && <img className="lp-pagehero__mist" src="/scenes/hero-mist.webp" alt="" />}
+        </div>
+      )}
+      <div className="lp-wrap lp-pagehero__grid">
+        <div className="lp-pagehero__copy">
+          {label && (
+            <p className="lp-label" {...enter()}>
+              {label}
+            </p>
+          )}
+          <Headline as="h1" className="lp-h1" lines={title} delay={80} />
+          <p className="lp-body lp-pagehero__text" {...enter(300)}>
+            {text}
+          </p>
+          <div className="lp-actions" {...enter(400)}>
+            {actions}
+          </div>
+        </div>
+        {aside && (
+          <div className="lp-pagehero__aside">
+            <div {...enter(250)}>
+              <div data-sc-tilt="5">{aside}</div>
+            </div>
+          </div>
+        )}
       </div>
-      {aside}
-    </div>
-  </section>
-);
+    </section>
+  );
+};

@@ -9,12 +9,14 @@ import FAQ from "@/components/FAQ";
 import HeroAct from "@/components/landing/HeroAct";
 import MethodAct from "@/components/landing/MethodAct";
 import SolutionsAct from "@/components/landing/SolutionsAct";
-import { BrokerBand, PhilosophyBlock, PrinciplesSection, RiskSection, TraderClose, WhyBlock } from "@/components/landing/sections";
+import { SavannaAct, WhyAct } from "@/components/landing/ApproachActs";
+import { enter, SceneContext, useScrollCraft } from "@/components/landing/motion";
+import { BrokerBand, PrinciplesSection, RiskSection, TraderClose } from "@/components/landing/sections";
 import { ACTS, LEGACY_ACTS, offering, type StartId } from "@/components/landing/content";
 import { clearDestination, restoreDestination } from "@/components/landing/learning-path";
-import { jumpTo, useSceneMode, useScrollCraft, type SceneMode } from "@/components/landing/scroll";
+import { jumpTo, useSceneMode, type SceneMode } from "@/components/landing/scroll";
 import { useChrome } from "@/components/landing/use-chrome";
-import { JumpLink } from "@/components/landing/ui";
+import { Headline, JumpLink } from "@/components/landing/ui";
 import "@/components/landing/landing.css";
 
 const Landing = ({ mode }: { mode: SceneMode }) => {
@@ -22,7 +24,7 @@ const Landing = ({ mode }: { mode: SceneMode }) => {
   const { hash } = useLocation();
   const [focus, setFocus] = useState<{ id: StartId } | null>(null);
   const chrome = useChrome();
-  useScrollCraft(root);
+  useScrollCraft(root, mode.motion);
 
   useEffect(() => {
     restoreDestination();
@@ -35,54 +37,52 @@ const Landing = ({ mode }: { mode: SceneMode }) => {
   }, []);
 
   return (
-    <div ref={root} className="lp">
-      <a href="#content" className="lp-skip">
-        Skip to content
-      </a>
-      <SiteHeader landing={chrome} />
-      <main id="content" tabIndex={-1}>
-        <HeroAct mode={mode} />
+    <SceneContext.Provider value={mode}>
+      <div ref={root} className={mode.motion ? "lp lp--live" : "lp"}>
+        <a href="#content" className="lp-skip">
+          Skip to content
+        </a>
+        <SiteHeader landing={chrome} />
+        <main id="content" tabIndex={-1}>
+          <HeroAct mode={mode} />
 
-        <section id="start" className="lp-start theme-light" data-sc-act="flow">
-          <div className="lp-wrap lp-start__grid">
-            <h2 className="lp-h2 lp-h2--mid">Start where you are.</h2>
-            <article className="lp-path">
-              <h3>New to trading?</h3>
-              <p>Learn how forex works, what moves currency prices and how to understand risk before deciding whether trading is right for you.</p>
-              <Link to={offering("courses").page} className="lp-path__cta">
-                Start learning
-                <ArrowRight aria-hidden="true" size={18} />
-              </Link>
-            </article>
-            <article className="lp-path">
-              <h3>Already trading?</h3>
-              <p>Get market analysis, explore potential trade ideas, use risk tools and refine your approach with guidance from experienced traders.</p>
-              <JumpLink to="solutions" className="lp-path__cta" onJump={() => setFocus({ id: "analysis" })}>
-                Explore trading solutions
-                <ArrowRight aria-hidden="true" size={18} />
-              </JumpLink>
-            </article>
-          </div>
-        </section>
+          <section id="start" className="lp-start theme-light" data-sc-act="flow">
+            <div className="lp-wrap lp-start__grid">
+              <Headline className="lp-h2 lp-h2--mid" lines="Start where you are." />
+              <article className="lp-path" {...enter(100)}>
+                <h3>New to trading?</h3>
+                <p>Learn how forex works, what moves currency prices and how to understand risk before deciding whether trading is right for you.</p>
+                <Link to={offering("courses").page} className="lp-path__cta">
+                  Start learning
+                  <ArrowRight aria-hidden="true" size={18} />
+                </Link>
+              </article>
+              <article className="lp-path" {...enter(200)}>
+                <h3>Already trading?</h3>
+                <p>Get market analysis, explore potential trade ideas, use risk tools and refine your approach with guidance from experienced traders.</p>
+                <JumpLink to="solutions" className="lp-path__cta" onJump={() => setFocus({ id: "analysis" })}>
+                  Explore trading solutions
+                  <ArrowRight aria-hidden="true" size={18} />
+                </JumpLink>
+              </article>
+            </div>
+          </section>
 
-        <SolutionsAct compact={mode.portrait} focus={focus} />
+          <SolutionsAct focus={focus} />
 
-        <section id="approach" className="lp-section lp-approach theme-light" data-sc-act="flow">
-          <div className="lp-wrap">
-            <WhyBlock compact />
-            <PhilosophyBlock />
-          </div>
-        </section>
+          <WhyAct id="approach" compact />
+          <SavannaAct />
 
-        <MethodAct mode={mode} />
-        <RiskSection />
-        <PrinciplesSection mode={mode} />
-        <BrokerBand />
-        <FAQ />
-        <TraderClose />
-      </main>
-      <PageFooter />
-    </div>
+          <MethodAct mode={mode} />
+          <RiskSection />
+          <PrinciplesSection />
+          <BrokerBand />
+          <FAQ />
+          <TraderClose />
+        </main>
+        <PageFooter />
+      </div>
+    </SceneContext.Provider>
   );
 };
 

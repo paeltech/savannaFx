@@ -1,30 +1,37 @@
 import { Link } from "react-router-dom";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
-import { BRAND_SIGNATURE, BROKERS_PATH, META, OFFERINGS, PATHWAY, TRADER_PROPOSITION } from "@/components/landing/content";
+import { SavannaAct, WhyAct } from "@/components/landing/ApproachActs";
+import { BRAND_SIGNATURE, META, OFFERINGS, PATHWAY, TRADER_PROPOSITION } from "@/components/landing/content";
 import { PageHero, SitePage } from "@/components/landing/SitePage";
-import { CloseSection, PhilosophyBlock, PrinciplesSection, WhyBlock } from "@/components/landing/sections";
-import { PrimaryAction, TextAction } from "@/components/landing/ui";
+import { PrinciplesSection, TraderClose } from "@/components/landing/sections";
+import { enter } from "@/components/landing/motion";
+import { Headline, PrimaryAction } from "@/components/landing/ui";
 
 const About = () => {
   const { session } = useSupabaseSession();
   return (
     <SitePage meta={META.about}>
       <PageHero
-        image="/scenes/hero-poster.webp"
+        scene
         title={BRAND_SIGNATURE}
         text="Inspired by the African savanna, SavannaFX was created to give traders the knowledge, practical tools and guidance they need to navigate financial markets with greater understanding and discipline."
-        actions={<PrimaryAction to="#approach">Explore our approach</PrimaryAction>}
+        actions={
+          <PrimaryAction to="#approach" magnet>
+            Explore our approach
+          </PrimaryAction>
+        }
       />
 
-      <section id="approach" className="lp-section lp-approach theme-light">
+      <WhyAct id="approach" />
+      <SavannaAct />
+
+      <section className="lp-section lp-pathway" data-sc-act="flow">
         <div className="lp-wrap">
-          <PhilosophyBlock />
-          <WhyBlock />
-          <div className="lp-pathway">
-            <h3 className="lp-h3">{TRADER_PROPOSITION}</h3>
+          <Headline className="lp-h2 lp-h2--mid" lines={TRADER_PROPOSITION} />
+          <div className="lp-trail" data-track="enter" data-track-range="0.9 0.35">
             <ol>
-              {PATHWAY.map((step) => (
-                <li key={step.verb}>
+              {PATHWAY.map((step, i) => (
+                <li key={step.verb} {...enter(i * 90)}>
                   <strong>{step.verb}</strong>
                   <p>{step.text}</p>
                   <div>
@@ -42,14 +49,7 @@ const About = () => {
       </section>
 
       <PrinciplesSection />
-
-      <CloseSection
-        title={["Knowledge changes", "everything."]}
-        text="New to forex or already trading? Your next step starts with the right knowledge, tools and support."
-      >
-        <PrimaryAction to={session ? "/dashboard" : "/#start"}>Find your starting point</PrimaryAction>
-        <TextAction to={BROKERS_PATH}>Explore broker partnerships</TextAction>
-      </CloseSection>
+      <TraderClose to={session ? "/dashboard" : "/#start"} />
     </SitePage>
   );
 };

@@ -7,7 +7,6 @@ export const BROKERS_PATH = "/brokers";
 export const ABOUT_PATH = "/about";
 export const BRAND_SIGNATURE = "Built for the prepared.";
 export const TRADER_PROPOSITION = "One place to learn, prepare and grow as a trader.";
-export const SAMPLE_NOTE = "Screens show sample content for illustration.";
 
 export const ENQUIRY_PATH = `/dashboard/enquiry?subject=${encodeURIComponent("Question before joining SavannaFX")}`;
 
@@ -35,13 +34,14 @@ export const META = {
   },
 } satisfies Record<string, PageMeta>;
 
-export type ActId = "begin" | "start" | "solutions" | "approach" | "method" | "risk" | "principles" | "partners" | "answers" | "next";
+export type ActId = "begin" | "start" | "solutions" | "approach" | "savanna" | "method" | "risk" | "principles" | "partners" | "answers" | "next";
 
 export const ACTS: { id: ActId; theme: ThemeName }[] = [
   { id: "begin", theme: "dark" },
   { id: "start", theme: "light" },
   { id: "solutions", theme: "dark" },
   { id: "approach", theme: "light" },
+  { id: "savanna", theme: "dark" },
   { id: "method", theme: "dark" },
   { id: "risk", theme: "dark" },
   { id: "principles", theme: "copper" },
@@ -65,7 +65,7 @@ export interface NavLink {
 
 export const HEADER_LINKS: NavLink[] = [
   { label: "For traders", act: "start", covers: ["start", "solutions"] },
-  { label: "Our approach", act: "approach", covers: ["approach", "method", "risk", "principles"] },
+  { label: "Our approach", act: "approach", covers: ["approach", "savanna", "method", "risk", "principles"] },
   { label: "For brokers", to: BROKERS_PATH, covers: ["partners"] },
   { label: "About", to: ABOUT_PATH },
   { label: "Contact", to: "#contact" },
@@ -271,7 +271,7 @@ export const OFFERINGS: Offering[] = [
 
 export const offering = (id: OfferingId) => OFFERINGS.find((o) => o.id === id)!;
 
-/** Products in the carousel. Risk tools sit beneath it. */
+/** Products in the showcase. Risk tools sit beneath it. */
 export const STARTS = OFFERINGS.filter((o): o is Offering & { id: StartId } => o.id !== "tools");
 
 export const DEFAULT_DESTINATION = "/dashboard/course";

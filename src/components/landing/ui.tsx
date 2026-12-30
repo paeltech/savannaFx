@@ -1,10 +1,11 @@
-import { Fragment, type MouseEvent, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useSupabaseSession } from "@/components/auth/SupabaseSessionProvider";
 import { cn } from "@/lib/utils";
 import { CTA_LABEL, DEFAULT_DESTINATION } from "./content";
 import { pendingDestination, setDestination } from "./learning-path";
+import { useScene } from "./motion";
 import { jumpTo } from "./scroll";
 
 const isPlainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
@@ -113,20 +114,24 @@ export const MemberLink = ({
   );
 };
 
-/** The filled primary action of a section. */
-export const PrimaryAction = ({ to, member, children }: { to: string; member?: boolean; children: ReactNode }) => {
+/** The filled primary action of a section. `magnet` lets it lean toward the pointer. */
+export const PrimaryAction = ({ to, member, magnet, children }: { to: string; member?: boolean; magnet?: boolean; children: ReactNode }) => {
   const className = cn(buttonClass(), "lp-action");
-  if (member) {
-    return (
-      <MemberLink to={to} via="signup" className={className}>
-        {children}
-      </MemberLink>
-    );
-  }
-  return (
+  const action = member ? (
+    <MemberLink to={to} via="signup" className={className}>
+      {children}
+    </MemberLink>
+  ) : (
     <SiteLink to={to} className={className}>
       {children}
     </SiteLink>
+  );
+  return magnet ? (
+    <span className="lp-magnet" data-sc-magnet="0.12">
+      {action}
+    </span>
+  ) : (
+    action
   );
 };
 
@@ -154,3 +159,49 @@ export const Lines = ({ lines }: { lines: string[] }) => (
     ))}
   </>
 );
+
+/**
+ * Headline whose words rise from behind a mask the first time it is seen.
+ * Each entry in `lines` starts on its own line.
+ */
+export const Headline = ({
+  as: Tag = "h2",
+  lines,
+  className,
+  delay = 0,
+}: {
+  as?: "h1" | "h2" | "h3" | "p";
+  lines: string | string[];
+  className?: string;
+  delay?: number;
+}) => {
+  const { motion } = useScene();
+  const list = typeof lines === "string" ? [lines] : lines;
+  if (!motion) {
+    return (
+      <Tag className={className}>
+        <Lines lines={list} />
+      </Tag>
+    );
+  }
+  let n = 0;
+  return (
+    <Tag className={cn("lp-words", className)} data-sc-in="" style={{ "--d": `${delay}ms` } as CSSProperties}>
+      {list.map((line, i) => (
+        <Fragment key={line}>
+          {i > 0 && " "}
+          <span className="lp-words__line">
+            {line.split(" ").map((word, j) => (
+              <Fragment key={j}>
+                {j > 0 && " "}
+                <span className="lp-word">
+                  <span style={{ "--i": n++ } as CSSProperties}>{word}</span>
+                </span>
+              </Fragment>
+            ))}
+          </span>
+        </Fragment>
+      ))}
+    </Tag>
+  );
+};

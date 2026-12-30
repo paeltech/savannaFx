@@ -26,7 +26,7 @@ const screen = (id: StartId, alt: string, compactAlt: string): ProductScreen => 
 });
 
 /**
- * Screenshot slots for the product carousel and product pages. A null slot shows a plain contour
+ * Screenshot slots for the product showcase and product pages. A null slot shows a plain contour
  * panel. Files in public/scenes/product/ are cut by
  * scrollcraft/builds/savannafx/tools/build_product_screens.py.
  * Screenshots must not show product prices.
@@ -57,5 +57,3 @@ export const PRODUCT_SCREENS: Record<StartId, ProductScreen | null> = {
     "A sample workshop card in the SavannaFX app with its date and location",
   ),
 };
-
-export const HAS_PRODUCT_SCREENS = Object.values(PRODUCT_SCREENS).some(Boolean);
