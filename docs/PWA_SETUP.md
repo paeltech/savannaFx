@@ -29,9 +29,12 @@ Icons used by the PWA, all in `public/brand/`:
 | `savannafx-maskable-512-v2.png` | Maskable manifest icon |
 | `savannafx-icon-96-v2.png` | App shortcut icon |
 | `savannafx-apple-touch-icon-180-v2.png` | iOS home screen, linked in `index.html` |
-| `savannafx-favicon-v2.svg` | Browser favicon, with `public/favicon.ico` as fallback |
+| `savannafx-favicon-v3.ico` | Browser favicon (16, 32, 48 px), linked in `index.html` and preferred by Safari |
+| `savannafx-favicon-v3.svg` | Vector browser favicon, linked in `index.html` |
 
 The service worker caches images for 30 days, so changed artwork needs new filenames. Bump `WEB_VERSION` in the script, regenerate, and update the paths in `vite.config.ts` (the `brandIcon` helper), `index.html` and `supabase/email-templates/signup-confirmation.html`. See `mobile/scripts/README.md` for the full list of generated files.
+
+The favicon has its own version, `FAVICON_VERSION`. Safari caches favicons by URL, so `index.html` links only versioned files. `public/favicon.ico` and `public/apple-touch-icon*.png` exist for browsers that request those paths directly.
 
 ### Step 2: Create Screenshots (Optional but Recommended)
 
@@ -104,7 +107,7 @@ Use Chrome DevTools to verify your PWA:
 
 ### ✅ Caching Strategy
 - **Fonts**: Self-hosted `woff2` files are precached on install
-- **Images**: Cached for 30 days. The landing page's WebP scenes are cached on first view.
+- **Images**: Cached for 30 days in `images-cache-v2`. The landing page's WebP scenes are cached on first view. Site icons are excluded from this cache, and `public/sw-cleanup.js` deletes the retired `images-cache` when a new service worker activates.
 - **Supabase API**: Network-first (5-minute cache)
 - **Static assets**: Precached on install
 

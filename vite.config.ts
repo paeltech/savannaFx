@@ -17,7 +17,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'robots.txt'],
+      includeAssets: ['robots.txt'],
       manifest: {
         id: '/',
         name: 'SavannaFX | Trading education built on discipline',
@@ -63,6 +63,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Deletes runtime caches left by earlier versions of the site.
+        importScripts: ['sw-cleanup.js'],
+        // A request for a missing icon should fail, not receive the app shell.
+        navigateFallbackDenylist: [/^\/brand\//, /\.(?:ico|png|svg|webmanifest)$/],
         // Cache strategy for assets
         runtimeCaching: [
           {
@@ -94,10 +98,16 @@ export default defineConfig({
             }
           },
           {
-            urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/,
+            // Site icons are left out: the versioned ones are precached and the
+            // root fallbacks go to the network, so neither can go stale here.
+            // Workbox serializes this function, so it cannot use outer variables.
+            urlPattern: ({ url, sameOrigin }) => {
+              if (!/\.(?:png|jpg|jpeg|svg|gif|webp)$/.test(url.pathname)) return false
+              return !(sameOrigin && /^\/(?:brand\/|apple-touch-icon|favicon)/.test(url.pathname))
+            },
             handler: 'CacheFirst',
             options: {
-              cacheName: 'images-cache',
+              cacheName: 'images-cache-v2',
               expiration: {
                 maxEntries: 60,
                 maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
@@ -122,8 +132,14 @@ export default defineConfig({
         ],
         // Files to precache
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-        // Only email clients load this file.
-        globIgnores: ['brand/*email-logo*'],
+        globIgnores: [
+          // Only email clients load this file.
+          'brand/*email-logo*',
+          // Root fallbacks for direct requests. Pages link the versioned copies.
+          'favicon.ico',
+          'apple-touch-icon*.png',
+          'sw-cleanup.js'
+        ],
         // Maximum size of files to precache (3 MB)
         maximumFileSizeToCacheInBytes: 3000000
       },

@@ -6,12 +6,13 @@
  * Renders every raster brand asset from the master SVGs in shared/brand/svg/:
  *   - mobile/assets/   app icon, adaptive icon, splash, notification icon, favicon
  *   - public/brand/    web favicon, PWA icons, email logo and social share image
- *   - public/favicon.ico
+ *   - public/favicon.ico and public/apple-touch-icon*.png for direct requests
  *
  * Usage (from mobile/):
  *   npm run generate-icons              everything
  *   npm run generate-icons -- --mobile  mobile assets only
  *   npm run generate-icons -- --web     web assets only
+ *   npm run generate-icons -- --favicon web favicons only
  *
  * See scripts/README.md.
  */
@@ -39,6 +40,9 @@ const MONOCHROME = '#FFFFFF';
 // The PWA caches images for 30 days. Bump this when the artwork changes and
 // update the references in index.html, vite.config.ts and the email template.
 const WEB_VERSION = 'v2';
+// Browsers, Safari above all, keep a favicon for as long as its URL stays the
+// same. Bump this whenever the favicon changes and update index.html.
+const FAVICON_VERSION = 'v3';
 
 // Share image copy. Keep it in step with the landing page hero.
 const SHARE = {
@@ -160,7 +164,34 @@ async function writePng(file, svg, options) {
   report(file, `${width}x${height}`);
 }
 
-/** Packs PNG frames into an .ico container. */
+/** Encodes one frame as a 32-bit BMP, the classic ICO payload for small sizes. */
+async function toIcoFrame(svg, size) {
+  const rgba = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
+  const maskStride = Math.ceil(size / 32) * 4;
+  const frame = Buffer.alloc(40 + size * size * 4 + maskStride * size);
+  frame.writeUInt32LE(40, 0);
+  frame.writeInt32LE(size, 4);
+  frame.writeInt32LE(size * 2, 8); // Colour rows plus mask rows.
+  frame.writeUInt16LE(1, 12);
+  frame.writeUInt16LE(32, 14);
+  frame.writeUInt32LE(size * size * 4 + maskStride * size, 20);
+  const maskStart = 40 + size * size * 4;
+  for (let y = 0; y < size; y++) {
+    const row = size - 1 - y; // BMP rows run bottom to top.
+    for (let x = 0; x < size; x++) {
+      const src = (y * size + x) * 4;
+      const dst = 40 + (row * size + x) * 4;
+      frame[dst] = rgba[src + 2];
+      frame[dst + 1] = rgba[src + 1];
+      frame[dst + 2] = rgba[src];
+      frame[dst + 3] = rgba[src + 3];
+      if (rgba[src + 3] === 0) frame[maskStart + row * maskStride + (x >> 3)] |= 0x80 >> (x & 7);
+    }
+  }
+  return { size, buffer: frame };
+}
+
+/** Packs frames into an .ico container. */
 function toIco(frames) {
   const header = Buffer.alloc(6 + 16 * frames.length);
   header.writeUInt16LE(1, 2);
@@ -191,8 +222,9 @@ const ICON = {
   tile: { mark: 0.62, radius: 0.22 },
   // Maskable PWA icons keep everything inside a circle of 80% diameter.
   maskable: { mark: 0.56 },
-  // Favicons are below the 24 px minimum, so the mark fills more of the tile.
-  favicon: { mark: 0.8, radius: 0.2 },
+  // Favicons render below the 24 px minimum. The Obsidian tile keeps contrast
+  // on light tab bars, and the mark fills most of it so the kudu stays readable.
+  favicon: { mark: 0.9, radius: 0.22 },
   // 24 dp status bar grid with about 2 dp of padding.
   notification: { mark: 0.86, background: null, fill: MONOCHROME },
 };
@@ -218,7 +250,7 @@ async function generateMobile() {
 
 /* ---------- Web ---------- */
 
-const webFile = (name, ext = 'png') => path.join(WEB_DIR, `savannafx-${name}-${WEB_VERSION}.${ext}`);
+const webFile = (name, ext = 'png', version = WEB_VERSION) => path.join(WEB_DIR, `savannafx-${name}-${version}.${ext}`);
 
 function emailLogoSvg() {
   const { width, height, artwork, scale } = EMAIL_LOGO;
@@ -317,21 +349,34 @@ async function generateShareImage() {
   }
 }
 
-async function generateWeb() {
-  console.log('Web assets');
-  fs.mkdirSync(WEB_DIR, { recursive: true });
+function writeFile(file, data, note) {
+  ensureDir(file);
+  fs.writeFileSync(file, data);
+  report(file, note);
+}
 
-  const favicon = webFile('favicon', 'svg');
-  fs.writeFileSync(favicon, `${iconSvg(64, ICON.favicon)}\n`);
-  report(favicon, 'vector');
+async function generateFavicons() {
+  console.log('Web favicons');
+  writeFile(webFile('favicon', 'svg', FAVICON_VERSION), `${iconSvg(64, ICON.favicon)}\n`, 'vector');
 
+  const sizes = [16, 32, 48];
   const frames = [];
-  for (const size of [16, 32, 48]) frames.push({ size, buffer: await renderPng(iconSvg(size, ICON.favicon)) });
-  const ico = path.join(PUBLIC_DIR, 'favicon.ico');
-  fs.writeFileSync(ico, toIco(frames));
-  report(ico, '16, 32, 48');
+  for (const size of sizes) frames.push(await toIcoFrame(iconSvg(size, ICON.favicon), size));
+  const ico = toIco(frames);
+  // index.html links the versioned copy. The root file answers direct requests.
+  writeFile(webFile('favicon', 'ico', FAVICON_VERSION), ico, sizes.join(', '));
+  writeFile(path.join(PUBLIC_DIR, 'favicon.ico'), ico, sizes.join(', '));
+}
+
+async function generateWeb() {
+  await generateFavicons();
+  console.log('Web assets');
 
   await writePng(webFile('apple-touch-icon-180'), iconSvg(180, ICON.app), { opaque: true });
+  // Safari probes these root paths when it has no usable icon link.
+  for (const name of ['apple-touch-icon.png', 'apple-touch-icon-precomposed.png']) {
+    await writePng(path.join(PUBLIC_DIR, name), iconSvg(180, ICON.app), { opaque: true });
+  }
   for (const size of [96, 192, 512]) await writePng(webFile(`icon-${size}`), iconSvg(size, ICON.tile));
   for (const size of [192, 512]) {
     await writePng(webFile(`maskable-${size}`), iconSvg(size, ICON.maskable), { opaque: true });
@@ -351,10 +396,10 @@ async function generateWeb() {
 
 async function main() {
   const args = process.argv.slice(2);
-  const unknown = args.filter((arg) => !['--mobile', '--web'].includes(arg));
-  if (unknown.length) throw new Error(`Unknown option ${unknown.join(' ')}. Use --mobile or --web.`);
-  if (!args.includes('--web')) await generateMobile();
-  if (!args.includes('--mobile')) await generateWeb();
+  const targets = { '--mobile': generateMobile, '--web': generateWeb, '--favicon': generateFavicons };
+  const unknown = args.filter((arg) => !targets[arg]);
+  if (unknown.length) throw new Error(`Unknown option ${unknown.join(' ')}. Use ${Object.keys(targets).join(', ')}.`);
+  for (const arg of args.length ? args : ['--mobile', '--web']) await targets[arg]();
 }
 
 main().catch((error) => {
