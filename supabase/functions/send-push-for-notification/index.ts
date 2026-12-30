@@ -69,6 +69,27 @@ serve(async (req) => {
     }
 
     const row = notification as NotificationRow;
+
+    // Signal pushes go only to paid members and admins, checked at send time.
+    if (row.notification_type === "signal" || (row.metadata && typeof row.metadata === "object" && "signal_id" in row.metadata)) {
+      const { data: allowed, error: accessError } = await supabase.rpc("can_receive_signal_notifications", {
+        user_uuid: row.user_id,
+      });
+      if (accessError) {
+        console.error("Signal access check failed:", accessError);
+        return new Response(
+          JSON.stringify({ error: "Could not check signal access" }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      if (allowed !== true) {
+        return new Response(
+          JSON.stringify({ skipped: "user has no paid signal access" }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
     const prefKey = TYPE_TO_PREF[row.notification_type];
     if (prefKey) {
       const { data: prefs } = await supabase

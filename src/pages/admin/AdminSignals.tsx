@@ -12,7 +12,6 @@ import { Check, Eye, MessageCircle, PauseCircle, Pencil, Plus, Receipt, RefreshC
 import supabase from "@/integrations/supabase/client";
 import { prefetchProfiles, type Person } from "@/hooks/use-admin-data";
 import { showSuccess, showError } from "@/utils/toast";
-import { createNotificationForUsers, formatSignalNotification } from "@/utils/notifications";
 import { Button } from "@/components/ui/button";
 import EmptyState from "@/components/common/EmptyState";
 import RiskNote from "@/components/common/RiskNote";
@@ -492,13 +491,17 @@ const AdminSignals: React.FC = () => {
 
         console.log('Calling WhatsApp Edge Function for signal:', signal.id);
 
+        // The function only accepts an admin's session token.
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) throw new Error("Your session has expired. Sign in again.");
+
         const response = await observedFetch(
           `${SUPABASE_URL}/functions/v1/send-whatsapp-notification`,
           {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+              'Authorization': `Bearer ${session.access_token}`,
               'apikey': SUPABASE_ANON_KEY,
             },
             body: JSON.stringify({ signalId: signal.id }),
@@ -554,50 +557,7 @@ const AdminSignals: React.FC = () => {
         showError(`Signal created but failed to send WhatsApp notifications: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
 
-      // Create in-app notifications for subscribed users
-      try {
-        console.log('Creating in-app notifications for signal:', signal.id);
-
-        // Fetch all users with active signal subscriptions
-        const { data: subscriptions, error: subsError } = await supabase
-          .from('signal_subscriptions')
-          .select('user_id')
-          .eq('status', 'active');
-
-        if (subsError) {
-          console.error('Error fetching subscriptions:', subsError);
-        } else if (subscriptions && subscriptions.length > 0) {
-          const userIds = subscriptions.map(sub => sub.user_id);
-          const { title, message } = formatSignalNotification({
-            title: signal.title,
-            trading_pair: signal.trading_pair,
-            signal_type: signal.signal_type,
-            entry_price: signal.entry_price,
-            order_type: signal.order_type,
-          });
-
-          await createNotificationForUsers(userIds, {
-            notification_type: 'signal',
-            title,
-            message,
-            action_url: '/dashboard/signals',
-            metadata: {
-              signal_id: signal.id,
-              trading_pair: signal.trading_pair,
-              signal_type: signal.signal_type,
-              order_type: signal.order_type ?? null,
-            },
-          });
-
-          console.log(`In-app notifications created for ${userIds.length} users`);
-        } else {
-          console.log('No active signal subscriptions found');
-        }
-      } catch (error) {
-        console.error('Error creating in-app notifications:', error);
-        // Don't show error to user - notifications are not critical
-      }
-
+      // In-app notifications come from the on_signal_created_notification trigger.
       setIsSignalDialogOpen(false);
       signalForm.reset(emptySignal);
     },
@@ -881,7 +841,7 @@ const AdminSignals: React.FC = () => {
             empty={{
               icon: SignalIcon,
               title: "No signals yet",
-              description: "Publish a setup with its entry, stop loss and targets. Active subscribers are notified automatically.",
+              description: "Publish a setup with its entry, stop loss and targets. Paid members and admins are notified automatically.",
               action: <Button variant="outline" onClick={openCreateSignal}>Publish the first signal</Button>,
             }}
           >
@@ -1286,8 +1246,8 @@ const AdminSignals: React.FC = () => {
         title={selectedSignal ? "Edit signal" : "New signal"}
         description={
           selectedSignal
-            ? "Changes are kept in the update history and subscribers get an in-app notification."
-            : "Publishing sends a WhatsApp notification to every active subscriber."
+            ? "Changes are kept in the update history and paid members and admins get an in-app notification."
+            : "Publishing sends a WhatsApp notification to paid members and admins."
         }
       >
         <AdminForm

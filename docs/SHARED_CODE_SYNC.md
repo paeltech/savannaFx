@@ -43,7 +43,7 @@ SavannaFX/
 
 ### Utilities
 - **Lot Size**: `calculateLotSize()`, `currencyPairs` and `accountCurrencies` in `lot-size.ts`
-- **Notification Utils**: `formatRelativeTime()`, `formatSignalNotification()`, etc.
+- **Notification Utils**: `formatRelativeTime()`, `formatEventNotification()`
 
 ## How to Use Shared Code
 

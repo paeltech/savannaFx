@@ -1,4 +1,3 @@
-import { directionLabel, isPendingOrder } from "@shared/utils/signal-setup";
 import supabase from "@/integrations/supabase/client";
 import { Signal, CalendarDays, Megaphone, Settings, Lightbulb } from "lucide-react";
 import { analysisHref, eventHref, formatDate, signalHref, tipHref } from "./dashboard";
@@ -21,26 +20,6 @@ export interface Notification extends NotificationData {
   created_at: string;
   read_at: string | null;
   deleted_at: string | null;
-}
-
-/**
- * Create a notification for a single user
- */
-export async function createNotificationForUser(
-  userId: string,
-  notificationData: NotificationData
-) {
-  const { data, error } = await supabase
-    .from("notifications")
-    .insert({
-      user_id: userId,
-      ...notificationData,
-    })
-    .select()
-    .single();
-
-  if (error) throw error;
-  return data;
 }
 
 /**
@@ -127,24 +106,6 @@ export function formatRelativeTime(dateString: string): string {
 }
 
 /**
- * Format notification message for signal
- */
-export function formatSignalNotification(signal: {
-  title: string;
-  trading_pair: string;
-  signal_type: string;
-  entry_price: string;
-  order_type?: string | null;
-}) {
-  const direction = directionLabel(signal.signal_type, signal.order_type);
-  const order = isPendingOrder(signal.order_type) ? direction : `${direction} entry`;
-  return {
-    title: `New signal: ${signal.trading_pair}`,
-    message: `${signal.title}. ${order} at ${signal.entry_price}.`,
-  };
-}
-
-/**
  * Format notification message for event
  */
 export function formatEventNotification(event: {
@@ -188,7 +149,7 @@ function resolveActionUrl(url: string | null | undefined) {
 
 /**
  * Where a notification leads. Database triggers store only metadata, and
- * admin-created signal notifications link to the list, so metadata wins.
+ * older admin-created signal notifications link to the list, so metadata wins.
  */
 export function getNotificationHref(notification: Pick<NotificationData, "notification_type" | "action_url" | "metadata">) {
   const meta = notification.metadata && typeof notification.metadata === "object" ? notification.metadata : {};
