@@ -268,6 +268,13 @@ const countryCodes = [
   { code: "+263", country: "Zimbabwe", flag: "🇿🇼" },
 ];
 
+// Several countries share a dialing code, and Radix Select keys its options by
+// value. Each option gets its own id while the form keeps the plain code.
+const dialingOptions = countryCodes.map((country) => ({
+  ...country,
+  id: `${country.code}-${country.country}`,
+}));
+
 interface SignupFormProps {
   onOpenChange?: (open: boolean) => void;
   onSwitchToLogin?: () => void;
@@ -279,6 +286,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
 }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dialingId, setDialingId] = useState(dialingOptions[0].id);
   const navigate = useNavigate();
 
   const form = useForm<SignupFormValues>({
@@ -480,35 +488,48 @@ const SignupForm: React.FC<SignupFormProps> = ({
               <FormField
                 control={form.control}
                 name="countryCode"
-                render={({ field }) => (
-                  <FormItem>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger
-                          aria-label="Country code"
-                          className="h-12 w-[116px] rounded-[10px] border-input bg-card px-3 text-base text-foreground focus:ring-1 focus:ring-primary focus:ring-offset-0 sm:w-[132px]"
-                        >
-                          <SelectValue placeholder="Code" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="border-border bg-card">
-                        {countryCodes.map((country) => (
-                          <SelectItem
-                            key={country.code}
-                            value={country.code}
-                            className="cursor-pointer text-foreground"
+                render={({ field }) => {
+                  const selected =
+                    dialingOptions.find((o) => o.id === dialingId && o.code === field.value) ??
+                    dialingOptions.find((o) => o.code === field.value);
+                  return (
+                    <FormItem>
+                      <Select
+                        value={selected?.id ?? ""}
+                        onValueChange={(id) => {
+                          const option = dialingOptions.find((o) => o.id === id);
+                          if (!option) return;
+                          setDialingId(option.id);
+                          field.onChange(option.code);
+                        }}
+                      >
+                        <FormControl>
+                          <SelectTrigger
+                            aria-label="Country code"
+                            className="h-12 w-[116px] rounded-[10px] border-input bg-card px-3 text-base text-foreground focus:ring-1 focus:ring-primary focus:ring-offset-0 sm:w-[132px]"
                           >
-                            <span className="flex items-center gap-2">
-                              <span>{country.flag}</span>
-                              <span>{country.code}</span>
-                            </span>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                            <SelectValue placeholder="Code" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="border-border bg-card">
+                          {dialingOptions.map((country) => (
+                            <SelectItem
+                              key={country.id}
+                              value={country.id}
+                              className="cursor-pointer text-foreground"
+                            >
+                              <span className="flex items-center gap-2">
+                                <span>{country.flag}</span>
+                                <span>{country.code}</span>
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
               />
               <FormField
                 control={form.control}
