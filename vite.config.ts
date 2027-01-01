@@ -1,10 +1,28 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import path from 'node:path'
 import { VitePWA } from 'vite-plugin-pwa'
 import { Palette } from './shared/constants/colors'
 import { preloadRoute } from './vite.preload'
 import { ROUTE_TABLE } from './src/route-table'
+
+// Crawlers request /privacy. Serve the static policy HTML instead of the SPA shell.
+function privacyHtml(): Plugin {
+  const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
+    const pathOnly = req.url?.split('?')[0]
+    if (pathOnly === '/privacy' || pathOnly === '/privacy/') req.url = '/privacy.html'
+    next()
+  }
+  return {
+    name: 'savannafx:privacy-html',
+    configureServer(server) {
+      server.middlewares.use(rewrite)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite)
+    },
+  }
+}
 
 // Libraries that change rarely get their own files, so they stay cached
 // between deploys. App code is grouped by which part of the site needs it,
@@ -83,6 +101,7 @@ const brandIcon = (name: string, size: number) => ({
 export default defineConfig({
   plugins: [
     react(),
+    privacyHtml(),
     preloadRoute(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -141,7 +160,7 @@ export default defineConfig({
         importScripts: ['sw-cleanup.js', 'sw-navigation.js'],
         // A request for a missing icon should fail, not receive the app shell.
         // Keep sw-navigation.js in step with this list.
-        navigateFallbackDenylist: [/^\/brand\//, /\.(?:ico|png|svg|webmanifest)$/],
+        navigateFallbackDenylist: [/^\/brand\//, /^\/privacy(?:\.html)?\/?$/, /\.(?:ico|png|svg|webmanifest)$/],
         // Cache strategy for assets
         runtimeCaching: [
           {

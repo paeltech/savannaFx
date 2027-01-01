@@ -6,7 +6,7 @@
 
 const SHELL_TIMEOUT = 3000;
 // Same exclusions as navigateFallbackDenylist in vite.config.ts.
-const NOT_PAGES = [/^\/brand\//, /\.(?:ico|png|svg|webmanifest)$/];
+const NOT_PAGES = [/^\/brand\//, /^\/privacy(?:\.html)?\/?$/, /\.(?:ico|png|svg|webmanifest)$/];
 
 async function cachedShell() {
   const name = (await caches.keys()).find((key) => key.startsWith('workbox-precache'));
